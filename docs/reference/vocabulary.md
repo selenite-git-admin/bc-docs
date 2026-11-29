@@ -140,7 +140,7 @@ A tenant sees nothing until the metric is certified.
 
 | Word | Plain meaning | True when | Made true by |
 |---|---|---|---|
-| **superseded** | Replaced by a newer certified version of the same metric; preserved and readable, out of use. Values already produced stay as they were and are never rewritten | state is `superseded` | The new version of the same metric becoming certified (not built) |
+| **superseded** | Replaced by a newer certified version of the same metric, held on the metric contract that supersedes it (DEC-6187a8); preserved and readable, out of use. Values already produced stay as they were and are never rewritten | state is `superseded`, with a row in `mcf.metric_supersession` naming the successor | The successor contract's version becoming certified |
 | **retired** | A certified metric taken out of use; the whole metric is archived, its versions and values kept | parent `archived_at` is set, and the version's state field was `active` | The governed retire act (see the gap below) |
 | **abandoned** | Dropped without ever being certified: a draft, or a version in review; and a version whose certification was rejected | parent `archived_at` is set, and the version was draft or in review (for a rejected version: also a row in `mcf.rejected_version_retirement`) | The governed abandon act; the rejected exit of 0029 |
 | archived | **Not a spoken status.** It is the field, `archived_at` on `mcf.metric_contract`, that both retired and abandoned set | (the field) | (the acts above) |

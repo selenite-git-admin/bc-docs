@@ -311,7 +311,7 @@ Every contract family instance is identified by `contract_id` plus `version`. Th
 | New versions for changes | Any change is expressed as a new version. The prior version remains preserved. |
 | Version coexistence | Multiple versions may coexist. Authoritative objects remain bound to the version under which they were produced. |
 | Semantic versioning | `MAJOR` indicates incompatible change, `MINOR` backward-compatible addition, `PATCH` backward-compatible correction. |
-| Tenants move by a recorded act | When a new version enters `active`, the platform moves each tenant using the contract to it by a recorded act at the moment of the notice, with no consent step. Each evaluation names the version it applies. |
+| Tenants move by a recorded act | When a new version enters `active` (for a metric, the version of the metric contract that supersedes the old one), the platform moves each tenant using the contract to it by a recorded act at the moment of the notice, with no consent step. Each evaluation names the version it applies. |
 | Notice by kind of change | A change of meaning sends each tenant using the contract a critical notice. Any other change that alters values sends a plain notice. A wording-only change sends no notice and appears only in the release notes. |
 
 Contract version changes do not alter previously produced Canonical Objects, Metric Snapshots, or Action Objects. This is Invariant III applied to contract-governed evaluation.
@@ -392,9 +392,11 @@ on the tenant side. A certified metric is taken out of use by retiring it, which
 whole metric; its versions and their values are preserved.
 
 **Change.** The rules of Versioning and immutability on publish apply to this family. A change
-to a metric is a new version of the same metric contract; a different measure is a new metric.
-When the new version enters `active`, the prior version moves to `superseded`, where it is
-preserved and readable and out of use.
+to a metric within its member's grounded parts is a new metric contract, joined to the one it
+replaces by a supersession edge (DEC-6187a8); a change of the grain or a grounded part needs a
+new member version; a different measure is a new metric. When the successor's version enters
+`active`, the prior version moves to `superseded`, where it is preserved and readable and out
+of use.
 
 ### Business Concept Registry family
 
@@ -412,9 +414,9 @@ A governed intent/directory family — not a contract family, and never realized
 authority. A Member owns its intent state (`planned` | `blocked` + reason) and its versioned
 spec; realized state is DERIVED from the MCF substrate through the realization relation, never
 cached (DEC-b5c7ff). A metric is its Member: its name and intent. The entry remains when its metric is retired. Its formula and
-bindings belong to the versions of the MCF Metric Contract that realizes it. A version may change
-its formula and bindings only within the member's grounded parts; changing the grain or a
-grounded part needs a new member version (DEC-6187a8). Directory identity is load-bearing for lifecycle acts: governed
+bindings belong to the MCF Metric Contract that realizes it. A change within the member's
+grounded parts is a new metric contract superseding the old; changing the grain or a grounded
+part needs a new member version (DEC-6187a8). Directory identity is load-bearing for lifecycle acts: governed
 reintake requires the member identity tuple (DEC-21ca17 records the operative proof).
 
 #### Grammar commitment: concept grounding of metric groups

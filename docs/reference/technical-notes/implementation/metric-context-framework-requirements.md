@@ -234,7 +234,7 @@ The same discipline applies to MCF. Without it, MCF will re-create the contamina
 
 ### 4.2 MC structural identity tuple
 
-A metric's identity is its Metric Directory Member, its name and intent (The Contract Grammar). The tuple below describes a version; a version may change its formula and bindings only within the member's grounded parts, and changing the grain or a grounded part needs a new member version (DEC-6187a8):
+A metric's identity is its Metric Directory Member, its name and intent (The Contract Grammar). The tuple below describes a version; a change within the member's grounded parts is a new metric contract superseding the old, and changing the grain or a grounded part needs a new member version (DEC-6187a8):
 
 ```
 MC identity = (
@@ -286,17 +286,17 @@ where `operator ∈ {=, !=, <, <=, >, >=, IN, NOT_IN, LIKE, IS_NULL, IS_NOT_NULL
 
 The canonicalization rule for identity: sort filter clauses by `(business_concept_id, operator, hash(value))`; concatenate; hash. Two `filter_set`s with the same clauses in different orders hash to the same identity tuple component.
 
-### 4.6 Every change within the member's grounded parts is a new version of the same MC
+### 4.6 Every change within the member's grounded parts is a new MC superseding the old
 
 Analogue of BCF's identity-bearing vs. descriptive distinction:
 
 | Change | Type | Mechanism |
 |---|---|---|
-| Change the grain, or any part of the identity tuple that is a grounded part of the member | **New member version** | a new version of the Directory Member (DEC-6187a8), never a new version of the same MC |
-| Change formula intent / variable bindings / temporal gate shape / filter set within the member's grounded parts | **Supersession** | a new version of the same MC; the prior version moves to `superseded` when the new one enters `active` |
-| Add a descriptive attribute (display name, owner, narrative description, prose business intent, dashboard tagging) | **New version** | a new version of the same MC |
-| Change a threshold value (target, alert level) | **New version** | a new version of the same MC |
-| Change runtime-readiness intent (PE-MC-8 declaration; see §13) | **New version** | a new version of the same MC |
+| Change the grain, or any part of the identity tuple that is a grounded part of the member | **New member version** | a new version of the Directory Member (DEC-6187a8), never a successor MC of the same member version |
+| Change formula intent / variable bindings / temporal gate shape / filter set within the member's grounded parts | **Supersession** | a new MC superseding the old, joined by an `mcf.metric_supersession` edge (DEC-6187a8); the prior version moves to `superseded` when the successor's version enters `active` |
+| Add a descriptive attribute (display name, owner, narrative description, prose business intent, dashboard tagging) | **New version** | a new MC superseding the old (§10.5) |
+| Change a threshold value (target, alert level) | **New version** | a new MC superseding the old (§10.5) |
+| Change runtime-readiness intent (PE-MC-8 declaration; see §13) | **New version** | a new MC superseding the old (§10.5) |
 
 The full rule per field is recorded in §10 (lifecycle).
 
@@ -309,7 +309,7 @@ Explicit non-membership prevents accidental inclusion at substrate design time:
 - **Owner** — operational metadata.
 - **Threshold values** — operational metadata; thresholds may shift without changing what the metric *is*.
 - **Dashboard tags / categorization** — read-side metadata.
-- **MC version code** — versioning is orthogonal to identity (every change is a new version of the same MC).
+- **MC version code** — versioning is orthogonal to identity (every change is a new MC superseding the old).
 
 ### 4.8 Composite-grain edge case
 
@@ -479,12 +479,12 @@ Adding a node type to the taxonomy is an ADR-governed MCF Grammar change.
 - **Side effects** — no AST node may write state.
 - **Free-text reference resolution** — no `"resolve('unit_price')"` operators; references are by BCF id only.
 - **Implicit unit conversion** — type/unit must match at bind time, or the bind is rejected (per §6.3 check 4).
-- **Aggregation outside grain** — every aggregate operates within the metric's grain; cross-grain aggregation is a defect; correcting it is a new version of the same MC (`MC_DEFECT_CROSS_GRAIN_AGGREGATION`).
+- **Aggregation outside grain** — every aggregate operates within the metric's grain; cross-grain aggregation is a defect (`MC_DEFECT_CROSS_GRAIN_AGGREGATION`); correcting the formula within the member's grounded parts is a new MC superseding the old, and correcting the grain needs a new member version (§4.6).
 - **Recursion / self-reference** — an MC's formula cannot reference the MC itself (no `variable_ref` to the MC's own output).
 
 ### 7.4 Formula immutability
 
-Per Foundation Invariant III applied to MCs: an active MC's formula AST is immutable. Changing the AST is a new version of the same MC (per §4.6). Whether MCF additionally adopts a publication-time semantic-finality affirmation analogous to ADR DEC-26b6e2 for Characteristics is an open question (§19.5 Q14). This document's working position is that the identity tuple already carries the immutability force, but a per-publication operator affirmation may be added as a high-risk gate (analogous to BCF's C5-HR) if formula authority is load-bearing for the action contracts that reference it.
+Per Foundation Invariant III applied to MCs: an active MC's formula AST is immutable. Changing the AST is a new MC superseding the old (per §4.6). Whether MCF additionally adopts a publication-time semantic-finality affirmation analogous to ADR DEC-26b6e2 for Characteristics is an open question (§19.5 Q14). This document's working position is that the identity tuple already carries the immutability force, but a per-publication operator affirmation may be added as a high-risk gate (analogous to BCF's C5-HR) if formula authority is load-bearing for the action contracts that reference it.
 
 ### 7.5 Type promotion rules
 
@@ -754,7 +754,7 @@ Activation (`approved → active`) is the moment the MC becomes the read authori
 
 ### 10.4 Immutable-active discipline
 
-Active MCs are immutable. Operator override of an active MC = operator authors a new version of the same MC (per §4.6 — supersession discipline rooted in the identity tuple).
+Active MCs are immutable. Operator override of an active MC = operator authors a new MC superseding the old (per §4.6 — supersession discipline rooted in the identity tuple).
 
 There is no `UPDATE` on an active MC body that changes identity-tuple fields. The substrate enforces this via a `BEFORE UPDATE` trigger that rejects mutation of identity-bearing columns when the row's `lifecycle_state = 'active'` (the BCF analogue is the `business_concept` meaning-immutability trigger).
 
@@ -764,10 +764,10 @@ No update is made to an active version; every change is a new version.
 
 `active → superseded` requires:
 
-- The successor, a new version of the same MC, exists in `lifecycle_state = active` at the moment of supersession (no orphan supersession).
+- The successor, a different MC that supersedes the predecessor (DEC-6187a8), exists in `lifecycle_state = active` at the moment of supersession (no orphan supersession). This is the existing cross-contract edge, `mcf.metric_supersession`, whose check `mcs_different_mc_chk` requires the two contracts to differ.
 - An `mc_supersession` row is created with:
-  - `predecessor_mc_id` (the prior version of the same MC)
-  - `successor_mc_id` (the new version of the same MC)
+  - `predecessor_mc_id` and `predecessor_mc_version_id` (the contract replaced and its version)
+  - `successor_mc_id` and `successor_mc_version_id` (a different contract, and its version, that replaces it)
   - `correction_class` (the kind of change that sets the notice: a change of meaning, another change that alters values, or a wording-only change)
   - `operator_sub` (Cognito sub from authenticated JWT)
   - `rationale_text` (≥40-char floor for high-risk supersession)
@@ -787,13 +787,13 @@ Candidates:
 
 | Candidate | Strength |
 |---|---|
-| Formula AST | Strongest. The formula is the meaning-bearing core. Editing the formula is the strongest change of meaning; it is a new version of the same MC and sends a critical notice. |
+| Formula AST | Strongest. The formula is the meaning-bearing core. Editing the formula is the strongest change of meaning; it is a new MC superseding the old and sends a critical notice. |
 | Variable binding set | Strong. Re-binding a variable changes what the MC computes over. |
-| Grain | Strong. Changing grain redefines the metric entirely. |
+| Grain | Strong. Changing grain redefines the metric entirely: it needs a new member version (§4.6), never a successor MC of the same member version. |
 | Temporal gate shape | Moderate. Changes may sometimes be additive (extending a trailing window). |
 | Filter set | Weakest. Filter additions are often legitimate refinements. |
 
-**Working position**: the identity tuple (§4.2) already carries the immutability force — any change to formula intent / variable bindings / temporal gate shape / filter set within the member's grounded parts is a new version of the same MC; a change of the grain or of a grounded part needs a new member version, never a new version of the same MC (DEC-6187a8). **Whether MCF additionally adopts a publication-time semantic-finality affirmation analogous to ADR DEC-26b6e2 is an open question for an implementation DBCP** (§19.5 Q14). The case for adoption is strongest when the MC is the source of an action (an Intervention Contract trigger) — at that point the metric's interpretation is load-bearing for the action it triggers, in a way analogous to a characteristic's term being immutable.
+**Working position**: the identity tuple (§4.2) already carries the immutability force — a change within the member's grounded parts (formula intent / variable bindings / temporal gate shape / filter set) is a new metric contract superseding the old; a change of the grain or a grounded part needs a new member version (DEC-6187a8). **Whether MCF additionally adopts a publication-time semantic-finality affirmation analogous to ADR DEC-26b6e2 is an open question for an implementation DBCP** (§19.5 Q14). The case for adoption is strongest when the MC is the source of an action (an Intervention Contract trigger) — at that point the metric's interpretation is load-bearing for the action it triggers, in a way analogous to a characteristic's term being immutable.
 
 ### 10.7 Definition of "active MCF metric"
 
@@ -1456,7 +1456,7 @@ This section describes the substrate MCF requires at the **conceptual** level. E
 |---|---|---|
 | `mcf.metric_contract` | The MC's row | The tuple describes a version (§4.2) and is held on `mcf.metric_contract_version`; the MC's identity is its Directory Member. |
 | `mcf.metric_contract_version` | Per-version MC body (formula AST, variable binding set, temporal gate spec, filter set, descriptive metadata) | Versions are append-only; one `active` version per MC |
-| `mcf.metric_contract_revision` | Not used | Not used: every change, descriptive or not, is a new version of the same MC (§4.6, §10.4) |
+| `mcf.metric_contract_revision` | Not used | Not used: every change, descriptive or not, is a new MC superseding the old (§4.6, §10.4) |
 | `mcf.metric_supersession` | Predecessor → successor edges; correction class; operator sub; rationale; panel run uid | Per §10.5; safety net for immutable versions |
 | `mcf.metric_variable_binding` | Per-MC-per-variable binding to BCF (Entity or BC by id, role, bind-time check results) | Per §6; bind-time checks materialized as columns for audit |
 | `mcf.metric_formula_ast` | The AST itself (serialized canonical form) plus the formula identity hash | Per §7 / §8 |
@@ -1632,7 +1632,7 @@ Items the requirements surface but defer. Each becomes an implementation DBCP to
 
 ### 19.5 Lifecycle and immutability
 
-- **Q12 — Revision vs supersession boundary per identity-tuple field.** Closed by §4.6 (every change is a new version).
+- **Q12 — Revision vs supersession boundary per identity-tuple field.** Closed by §4.6 (every change is a new MC superseding the old).
 - **Q13 — Threshold change and downstream action consequence.** §11.4 flags threshold changes on MCs bound to active Intervention Contracts as high-risk. Implementation DBCP specifies the substrate trigger that detects the consequence.
 - **Q14 — MCF analogue of ADR DEC-26b6e2 (Characteristic atoms).** Whether MCF adopts publication-time semantic-finality affirmation for some MC sub-element (formula AST? grain commitment?). Implementation DBCP decides.
 

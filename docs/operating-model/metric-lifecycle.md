@@ -40,7 +40,7 @@ state — the families are decoupled by design.
 | `audit_pending` | **Awaiting certification — the honest raw-material state** (DEC-21ca17). Holds both never-certified feedstock and withdrawn subjects re-entering the lane. Nothing in this state reaches runtime. |
 | `active` | **Certified**, as The Contract Grammar states it: meaning asserted in the contract, formula, calculation proven by the mechanical checks; Demoed; the panel ran and flagged; runtime-computed, tenant-visible. The full assertion holds only for `certified_active` (live `audit_admit` cert); see §3 for the labelled exceptions. |
 | `audit_blocked` | Certification-plane invalidation (C6: revocation, blocking NC, signer compromise). **Currently a dead-end by substrate**: reachable, exit hard-closed — a standing open design item (ledger E-2), deliberately not papered over here. |
-| `superseded` | Replaced by a later active version of the same metric contract; preserved, readable, out of use (Invariant III). Re-enterable to `audit_pending` through governed reintake. |
+| `superseded` | Replaced by the active version of the metric contract that supersedes it (DEC-6187a8); preserved, readable, out of use (Invariant III). Re-enterable to `audit_pending` through governed reintake. |
 
 ## 3. The meaning-history of `active` — read this before trusting old records
 
@@ -111,12 +111,14 @@ never become a hidden gate (DEC-b049f6 boundary).
   members → operator-authorized batch → per-member cert + evidence + guarded flip. Identity is
   member-keyed: **no directory identity, no reintake** (the D546 residue exists precisely
   because of this).
-- **A new version**: a change to a metric is a new version of the same metric contract. When it
-  enters `active` the prior version moves to `superseded`, the platform moves each tenant by a
+- **A new version**: a change to a metric within its member's grounded parts is a new metric
+  contract superseding the old one (DEC-6187a8); a change of the grain or a grounded part needs a
+  new member version. When the successor's version enters `active` the prior version moves to
+  `superseded`, the platform moves each tenant by a
   recorded act with the notice its kind of change sets, and values already produced are never
   rewritten. A different measure is a new metric.
 - **Abandon**: draft/review only, via the governed abandon surface; active metrics are never
-  abandoned (a version is immutable past draft; a change is a new version).
+  abandoned (a version is immutable past draft; a change is a new contract superseding the old).
 - **Invalidation** (C6; `→ audit_blocked`): the certification-plane kill switch. Its missing
   exit is a known open item — do not design around it silently.
 
