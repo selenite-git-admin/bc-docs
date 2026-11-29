@@ -292,7 +292,8 @@ Analogue of BCF's identity-bearing vs. descriptive distinction:
 
 | Change | Type | Mechanism |
 |---|---|---|
-| Change any field of the identity tuple (grain / formula intent / variable bindings / temporal gate shape / filter set) | **Supersession** | a new version of the same MC; the prior version moves to `superseded` when the new one enters `active` |
+| Change the grain, or any part of the identity tuple that is a grounded part of the member | **New member version** | a new version of the Directory Member (DEC-6187a8), never a new version of the same MC |
+| Change formula intent / variable bindings / temporal gate shape / filter set within the member's grounded parts | **Supersession** | a new version of the same MC; the prior version moves to `superseded` when the new one enters `active` |
 | Add a descriptive attribute (display name, owner, narrative description, prose business intent, dashboard tagging) | **New version** | a new version of the same MC |
 | Change a threshold value (target, alert level) | **New version** | a new version of the same MC |
 | Change runtime-readiness intent (PE-MC-8 declaration; see §13) | **New version** | a new version of the same MC |
@@ -792,7 +793,7 @@ Candidates:
 | Temporal gate shape | Moderate. Changes may sometimes be additive (extending a trailing window). |
 | Filter set | Weakest. Filter additions are often legitimate refinements. |
 
-**Working position**: the identity tuple (§4.2) already carries the immutability force — any change to grain / formula intent / variable bindings / temporal gate shape / filter set is a new version of the same MC. **Whether MCF additionally adopts a publication-time semantic-finality affirmation analogous to ADR DEC-26b6e2 is an open question for an implementation DBCP** (§19.5 Q14). The case for adoption is strongest when the MC is the source of an action (an Intervention Contract trigger) — at that point the metric's interpretation is load-bearing for the action it triggers, in a way analogous to a characteristic's term being immutable.
+**Working position**: the identity tuple (§4.2) already carries the immutability force — any change to formula intent / variable bindings / temporal gate shape / filter set within the member's grounded parts is a new version of the same MC; a change of the grain or of a grounded part needs a new member version, never a new version of the same MC (DEC-6187a8). **Whether MCF additionally adopts a publication-time semantic-finality affirmation analogous to ADR DEC-26b6e2 is an open question for an implementation DBCP** (§19.5 Q14). The case for adoption is strongest when the MC is the source of an action (an Intervention Contract trigger) — at that point the metric's interpretation is load-bearing for the action it triggers, in a way analogous to a characteristic's term being immutable.
 
 ### 10.7 Definition of "active MCF metric"
 
