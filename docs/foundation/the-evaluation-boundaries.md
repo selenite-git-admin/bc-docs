@@ -13,10 +13,12 @@ governing_adrs:
   - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
   - DEC-29c324 (N:1 Metric Contract to Canonical Contract cardinality)
   - DEC-02f5a9 (Business Concept Registry — supersedes the BF/BO/CF vocabulary model)
+  - DEC-c7762c (Concept grounding of metric groups: the grounding additions — the canonical boundary's refusal before any write)
 errata_referenced:
   - FND-ERR-003
   - FND-ERR-004
   - FND-ERR-006
+  - FND-ERR-011
 v2_sources:
   - system/foundation/principles/evaluation-boundaries.md
   - system/foundation/principles/execution-model.md §§2-7
@@ -96,8 +98,11 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 
 **Once-only guarantee.** A canonical evaluation act produces exactly one Canonical Object version. Subsequent evaluations of the same Source Objects under the same Canonical Contract produce new Canonical Object versions, not replacements of the prior version. Multiple Canonical Object versions coexist.
 
+**Refusal before any write (DEC-c7762c, FND-ERR-011).** Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not a governed value or an active master row, refuses the whole run. The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. The population is whole or absent: a successor observation contract that maps the code lets a new run write everything.
+
 **Disallowed behaviors.**
 - A Canonical Object is produced outside this boundary.
+- A canonical evaluation run writes a Canonical Object while an admitted record of the run carries a code its governed set does not hold (DEC-c7762c).
 - A prior Canonical Object version is re-evaluated under a newer Canonical Contract version.
 - A canonical evaluation act omits Lineage to its input Source Objects.
 - A read of Source Objects triggers canonical evaluation.
@@ -118,6 +123,7 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 
 **Disallowed behaviors.**
 - A Metric Snapshot value is produced by read-time query rather than boundary evaluation.
+- A metric evaluation reports a period as a complete population while an admitted record in scope has a standing canonical refusal and no Canonical Object under the pinned contract version (DEC-c7762c).
 - A Metric Snapshot is rewritten to correct a value.
 - A metric evaluation act references raw Source Objects.
 - A metric evaluation act omits Lineage to its input Canonical Object versions.
@@ -197,6 +203,8 @@ This chapter has defined the four evaluation boundaries, the contract families t
 - FND-ERR-003: N:1 Metric cardinality (Errata)
 - FND-ERR-004: N:1 Canonical cardinality (Errata)
 - FND-ERR-006: Boundary count reconciliation, four not five (Errata)
+- FND-ERR-011: Metric groups lack the grounding additions; an unmapped code is stored as empty (Errata)
+- DEC-c7762c: Concept grounding of metric groups: the grounding additions (Decisions)
 - The Invariants: The Invariants (Invariants I, II, V, VI referenced here)
 - The Object Model: The Object Model (describes the progression objects produced at each boundary)
 - The Contract Grammar: The Contract Grammar (describes the contracts that govern each boundary)

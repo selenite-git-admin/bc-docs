@@ -13,8 +13,10 @@ governing_sources:
 governing_adrs:
   - DEC-c3e57f (D422 — MCF foundational; the Metric Contract is the realized authority)
   - DEC-6187a8 (concept grounding of metric groups; corrects §6 item 2)
+  - DEC-c7762c (the grounding additions; amends §6 item 3, the total member)
 errata_referenced:
   - FND-ERR-010
+  - FND-ERR-011
 v2_sources: []
 diagrams: []
 ratification: operator-aligned in design session 2026-07-08; no ADR filed yet
@@ -94,7 +96,7 @@ Consequences that fall straight out:
 
 1. **Source-agnostic by construction.** Because a discriminator names a canonical *concept + canonical value*, a source literal (`BLART`, `SHKZG`, an ERP entry-method code) has nowhere to live in it. This is PE-MC-12 ("filters bind status/dimension roles only") and Invariant I made structural, not a lint rule.
 2. **An age band is a typed temporal choice, not an axis** (corrected by DEC-6187a8, FND-ERR-010). The group declares its bands and age anchor. A member selects one band; the selection is a typed row on the member, separate from axis selections. Neither the group nor the member computes or stamps a record's age: selection relative to the evaluation point P is the metric contract's `age_band` temporal gate.
-3. **The empty discriminator is the total/base member** — the denominator, or the whole-population count.
+3. **The empty discriminator is the total/base member** — the denominator, or the whole-population count. It means every record of the grain's population and nothing else (amended by DEC-c7762c, FND-ERR-011). A total adds like with like: a group that exposes a total takes a measure concept that carries the sign. A group whose measure is an unsigned amount, over a population whose document types carry opposite business signs, has no total member and admits no unpartitioned realization: every member selects exactly one document type, and the sign of each type's amount is declared on the type's value rows, not assumed. A metric contract that realizes a member of such a group without that type selection is refused at realization.
 4. **It is a base-member parameter.** Derived members get their identity from the exact input definition versions pinned on their group version (DEC-6187a8), not from a discriminator — unless the derived *output* is further sliced.
 
 - **class** = `base | derived`.

@@ -18,12 +18,14 @@ governing_adrs:
   - DEC-d72560 (Business Field and Canonical Field split)
   - DEC-02f5a9 (Business Concept Registry — supersedes the BF/BO/CF vocabulary model)
   - DEC-6187a8 (Concept grounding of metric groups — the named grammar commitment of the Metric Directory Member family; the platform-version record of that change)
+  - DEC-c7762c (Concept grounding of metric groups: the grounding additions — the second amendment of that commitment; the platform-version record of that change)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-002
   - FND-ERR-003
   - FND-ERR-004
   - FND-ERR-010
+  - FND-ERR-011
 v2_sources:
   - system/foundation/contract-schemas/index.md
   - system/foundation/contract-schemas/common-header.md
@@ -467,6 +469,22 @@ sections 3.2 to 3.9).
   one currency; a sum across currencies, or a record with no valid currency, is refused.
 - **Role checks.** Every semantic reference is a foreign key with its role-specific check.
 
+##### Grounding additions (DEC-c7762c, FND-ERR-011)
+
+Adopted by DEC-c7762c, the second amendment of this commitment. No invariant is added. The
+enforcement detail of the measure's context, governed values, one population and the counting
+key is in the Business Concept Registry chapter (`docs/implementation/business-concept-registry.md`,
+sections 5 and 8).
+
+- **The measure's context is a pinned part.** The context of a `sum` measure, its currency or unit concept, is a semantic reference of the group version, pinned by concept version like every other part. It is on the measure's own entity, or on the entity that entity depends on, reached by one declared step along the measure entity's identity-bearing reference to it. The step pins the parent's exact canonical contract version set, and each evaluation records in Lineage the parent Canonical Object versions it resolved. A missing parent, or a parent with no valid currency or unit, refuses the sum; it is never an `unmatched` partition. No other step reaches a context.
+- **Governed values are canonical, and a produced code is never silently renamed.** A governed value of a code concept names a business meaning in the registry's own words; it is never a source system's literal. The binding maps a source literal to a governed value at the canonical boundary; the registry holds no literal. Every value a concept version introduces has a code matching `^[a-z][a-z0-9]*(_[a-z0-9]+)*$` and a label. The pattern checks spelling only: the panel or the operator reviews each value's meaning, and each binding's code lookup is checked against the values. A code an earlier version of the same concept holds is carried forward by the successor unchanged, as an immutable reference to the earlier value. A produced code changes only by one coordinated, reviewed change: a new concept version, successor observation and canonical contract versions that produce the new code, and a governed historical selection rule that maps the old code to the new for periods recorded under the old contract versions.
+- **A value outside its governed set is refused at canonical evaluation, before any object is written.** A code concept takes only its governed values: its value rows, or the active rows of its master. Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not a governed value or an active master row, refuses the whole run. The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. A metric evaluation never reports a period as a complete population while an admitted record in scope has a standing refusal and no Canonical Object under the pinned contract version: it refuses that period. A member selection of an inactive or absent value is refused. A master gains a row only by its own governed act; a deactivated row never breaks a pinned selection.
+- **The grain is one population.** A group's grain is the population of its entity as the registry defines it. The empty selection (the total member) means every record of that population and nothing else. A canonical contract for an entity admits only records of that entity's population, and the entity's governed values name only kinds within it. A value that names the records of another entity is a registry defect, fixed by a concept act; it is never compensated by a selection on every member.
+- **A total adds like with like.** A group that exposes a total takes a measure concept that carries the sign. A group whose measure is an unsigned amount, over a population whose document types carry opposite business signs, has no total member and admits no unpartitioned realization: every member selects exactly one document type, and the sign of each type's amount is declared, not assumed. A metric contract that realizes a member of such a group without that type selection is refused at realization. A signed concept and an unsigned amount with a type selection are different meanings; an active concept is never re-signed in place.
+- **Observed, holding at P, and result concepts are different.** An observed amount is fixed when its record is made, and may be summed by period. A concept whose value depends on the evaluation point P is a result concept; it may be the measure of a group only as the declared result of a residual group (DEC-3926bf: gross and binary versus residual kept apart). A stock read at P takes only an amount whose declared basis says it holds at P, shown by stamped effective facts the canonical contract carries and selected by a governed `as_of` rule (DEC-c4c742). An observation-time snapshot of a P-dependent value answers no P other than its observation, and is refused as a measure.
+- **A count needs a key that tells records apart.** The registry's identity-bearing set and the canonical contract's grain key are checked together. Each grain key is bound, stably and one to one, to the entity's governed identity: an identity-bearing concept, or a technical key proved one to one with it. Otherwise the entity and its contract are corrected together. An identity set made only of a reference to an owning or reporting entity does not tell records apart and is refused for an entity a group counts. A change to a live contract's grain key is proved first on a restore: object identity, deduplication, Lineage and successor handling.
+- **A part is carried before it is grounded.** Every part a group version names (on the grain, by a step, as a context, or in an event input) is selected by its own pinned canonical contract version when the group is opened, and the fit is checked again at realization.
+
 ## Chapter boundaries
 
 This chapter has defined the fifteen grammar artifacts, the common envelope and header used by contract-family instances, the family-specific bodies of the six active families, the Business Concept Registry that supersedes the three vocabulary primitives and the Canonical Mapping supporting schema (DEC-02f5a9), and the versioning, governance, and lifecycle rules that apply across the grammar. It has deferred:
@@ -487,6 +505,7 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 - FND-ERR-002: Observation Contract governed source versus Reader Flavor runtime copy (Errata)
 - FND-ERR-003: N:1 Metric Contract to Canonical Contract cardinality (Errata)
 - FND-ERR-004: N:1 Source Object to Canonical Object cardinality (Errata)
+- FND-ERR-011: Metric groups lack the grounding additions; an unmapped code is stored as empty (Errata)
 - DEC-0e3c64: Observation Contract introduction (Decisions)
 - DEC-136a23: Reader Observation Schema and Canonical Mapping (Decisions)
 - DEC-1edaaa: Observation Contract as first-class family (Decisions)
@@ -494,6 +513,7 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 - DEC-97bb94: N:1 Source Object to Canonical Object (Decisions)
 - DEC-d72560: Business Field and Canonical Field split (Decisions)
 - DEC-02f5a9: Business Concept Registry — vocabulary identity model, supersedes the BF/BO/CF primitives (Decisions)
+- DEC-c7762c: Concept grounding of metric groups: the grounding additions (Decisions)
 - Business Concept Registry: the adopted vocabulary identity model (docs/implementation/business-concept-registry.md)
 - The Invariants: The Invariants
 - The Object Model: The Object Model
