@@ -17,7 +17,8 @@ opened: 2026-11-22
 The Contract Grammar, as amended, says: a version of an MCF Metric Contract reaches `active` only
 when it is Demoed, and each version is Demoed on its own; a change to a metric is a new version
 of the same metric contract, and the prior version moves to `superseded`; a metric is its Metric
-Directory Member, and its formula, grain and bindings may change from one version to the next;
+Directory Member, and a version may change its formula and bindings only within the member's
+grounded parts, a change of the grain or a grounded part needing a new member version;
 when a new version enters `active`, the platform moves each tenant using the contract to it by a
 recorded act at the moment of the notice, and each evaluation names the version it applies; a
 change of meaning sends a critical notice, any other change that alters values sends a plain

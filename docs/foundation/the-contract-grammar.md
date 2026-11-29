@@ -374,10 +374,12 @@ formula expresses that definition. *Calculation:* the mechanical checks pass; th
 that is proven. The certification panel runs at every certification. It flags and never blocks.
 
 **Demoed.** The demo plane is the area inside the platform database, apart from every tenant,
-where the platform evaluates a metric on the data of a demo world, which keeps its own expected
-values. A version reaches `active` only when it is Demoed: its value, evaluated on the demo
-plane, agrees with the demo world's expected value. A later change of the demo world does not
-undo it. Each version is Demoed on its own; being Demoed at one
+where the platform evaluates a metric on the data of a demo world. Expected values come only
+from a locked reference stored in the platform; the demo world supplies none (DEC-e99811). A
+version reaches `active` only when it is Demoed: its value, evaluated on the demo plane, agrees
+with the expected value of its locked reference. A later change of the demo world does not
+undo it. A proof that is no longer current blocks a new activation but never undoes Demoed
+(the owner's ruling of 2026-11-23, DECISIONS on barecount-devhub branch claude/operator-review-content). Each version is Demoed on its own; being Demoed at one
 version says nothing of another. Being Demoed concerns the metric, not a tenant and not a
 tenant's source: no tenant's values are read for it, and a change of a tenant's source asks for
 no new evaluation on the demo plane. The record of the agreement is preserved and names the
@@ -409,9 +411,10 @@ narrow path and meaning-bearing change requires supersession (DEC-26b6e2, DEC-fb
 A governed intent/directory family — not a contract family, and never realized metric
 authority. A Member owns its intent state (`planned` | `blocked` + reason) and its versioned
 spec; realized state is DERIVED from the MCF substrate through the realization relation, never
-cached (DEC-b5c7ff). A metric is its Member: its name and intent. The entry remains when its metric is retired. Its formula, grain and
-bindings belong to the versions of the MCF Metric Contract that realizes it and may change from
-one version to the next. Directory identity is load-bearing for lifecycle acts: governed
+cached (DEC-b5c7ff). A metric is its Member: its name and intent. The entry remains when its metric is retired. Its formula and
+bindings belong to the versions of the MCF Metric Contract that realizes it. A version may change
+its formula and bindings only within the member's grounded parts; changing the grain or a
+grounded part needs a new member version (DEC-6187a8). Directory identity is load-bearing for lifecycle acts: governed
 reintake requires the member identity tuple (DEC-21ca17 records the operative proof).
 
 #### Grammar commitment: concept grounding of metric groups

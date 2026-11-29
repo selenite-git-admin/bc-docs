@@ -234,7 +234,7 @@ The same discipline applies to MCF. Without it, MCF will re-create the contamina
 
 ### 4.2 MC structural identity tuple
 
-A metric's identity is its Metric Directory Member, its name and intent (The Contract Grammar). The tuple below describes a version; its parts may change from one version to the next:
+A metric's identity is its Metric Directory Member, its name and intent (The Contract Grammar). The tuple below describes a version; a version may change its formula and bindings only within the member's grounded parts, and changing the grain or a grounded part needs a new member version (DEC-6187a8):
 
 ```
 MC identity = (
