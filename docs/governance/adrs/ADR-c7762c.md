@@ -2,8 +2,8 @@
 uid: DEC-c7762c
 title: "Concept grounding of metric groups: the grounding additions (amends DEC-6187a8 and DEC-61850f)"
 description: "Second amendment of the concept-grounding grammar commitment: eight grounding additions (pinned measure context, canonical governed values carried forward, pre-write refusal of an unmapped code at canonical evaluation, one population, a total adds like with like, observed vs holding-at-P vs result concepts, a counting key that individuates, a part carried before it is grounded), with FND-ERR-011; allowed values become typed rows. No invariant is added."
-status: proposed
-date: 2026-11-29T13:33:36.549Z
+status: decided
+date: 2026-11-29T13:49:40.000Z
 project: bc-docs
 domain: metrics
 subdomain: foundation/contract-grammar
