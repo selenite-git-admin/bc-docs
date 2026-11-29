@@ -155,6 +155,46 @@ sales, and service properties alike; entities are not function-owned.
   keeps the AI's synonym check **bounded** — it tests a proposed term against a
   few hundred governed words, never against the full concept space.
 
+### 5.1 Governed values, their sign and their source (DEC-c7762c, FND-ERR-011)
+
+Enforcement detail of the grammar's grounding additions (The Contract Grammar, Metric Directory
+Member family, "Grounding additions").
+
+- **Governed values are canonical.** A governed value of a code concept names a business
+  meaning in the registry's own words; it is never a source system's literal. The binding maps
+  a source literal to a governed value at the canonical boundary; the registry holds no
+  literal. Allowed values are typed rows of the concept version, each with a code and a label,
+  not a JSON list (DEC-c7762c amends DEC-61850f's storage; its D6.1 requirement becomes a
+  deferred check that a new `status` or `strategic_filter` version has value rows or a master
+  source).
+- **Spelling.** Every value a concept version introduces has a code matching
+  `^[a-z][a-z0-9]*(_[a-z0-9]+)*$`. The pattern checks spelling only: the panel or the operator
+  reviews each value's meaning, and each binding's code lookup is checked against the values.
+- **Carry-forward.** A code that appears on the immediately preceding version of the same
+  concept is carried forward by the successor unchanged, as an immutable reference to the
+  earlier value row, keeping its sign, whether or not the code matches the pattern. A row that
+  repeats a predecessor code without that reference, or with a changed sign, is refused. Only a
+  code that is not on the preceding version enters without a reference, and it must match the
+  pattern. A carried value whose predecessor row has no sign may declare its sign once, from
+  unknown to -1 or +1; changing a declared sign is refused and needs a governed successor
+  meaning.
+- **No silent rename.** A produced code changes only where its meaning is wrong, by one
+  coordinated, reviewed change: a new concept version, successor observation and canonical
+  contract versions that produce the new code, and a governed historical selection rule that
+  maps the old code to the new for periods recorded under the old contract versions.
+- **The declared sign.** The business sign of a document type is declared on its value rows
+  (`value_sign`, -1 or +1), and each amount concept version is marked signed or unsigned
+  magnitude, so the mixed-sign check of the grammar's "A total adds like with like" is derived,
+  not assumed. An active concept is never re-signed in place.
+- **The value source.** A code concept takes its values from its own value rows, or from the
+  active rows of a master (the currency master `master.dim_currency`, the country master
+  `master.dim_country`). A master gains a row only by its own governed act; a deactivated row
+  never breaks a pinned selection.
+- **The measure's context.** The context of a `sum` measure, its currency or unit concept, is
+  on the measure's own entity, or on the entity that entity depends on, reached by one declared
+  step along the measure entity's identity-bearing reference to it. No other step reaches a
+  context. A missing parent, or a parent with no valid currency or unit, refuses the sum.
+
 ## 6. The two failure modes the registry governs
 
 The registry exists to make two distinct failures **structurally impossible**:
@@ -204,6 +244,22 @@ measures over — `quantity_on_hand` is grained at `Inventory Position`, not
 vaguely at `Material`. In MCF, grain therefore becomes a **typed reference to a
 registry entity**, not a free-text parameter — MCF cannot declare an
 incoherent grain.
+
+**One population, and a key that tells records apart (DEC-c7762c, FND-ERR-011).** Enforcement
+detail of the grammar's grounding additions:
+
+- **The grain is one population.** A grain is the population of its entity as the registry
+  defines it. A canonical contract for an entity admits only records of that entity's
+  population, and the entity's governed values name only kinds within it. A value that names
+  the records of another entity is a registry defect, fixed by a concept act; it is never
+  compensated by a selection on every member.
+- **Identity and grain key are checked together.** Each grain key of the entity's canonical
+  contract is bound, stably and one to one, to the entity's governed identity (§4): an
+  identity-bearing concept, or a technical key proved one to one with it. Otherwise the entity
+  and its contract are corrected together. An identity set made only of a reference to an
+  owning or reporting entity does not tell records apart and is refused for an entity a group
+  counts. A change to a live contract's grain key is proved first on a restore: object
+  identity, deduplication, Lineage and successor handling.
 
 ## 9. The role of standards
 
