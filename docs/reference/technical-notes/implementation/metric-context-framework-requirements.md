@@ -286,7 +286,7 @@ where `operator ∈ {=, !=, <, <=, >, >=, IN, NOT_IN, LIKE, IS_NULL, IS_NOT_NULL
 
 The canonicalization rule for identity: sort filter clauses by `(business_concept_id, operator, hash(value))`; concatenate; hash. Two `filter_set`s with the same clauses in different orders hash to the same identity tuple component.
 
-### 4.6 Every change is a new version of the same MC
+### 4.6 Every change within the member's grounded parts is a new version of the same MC
 
 Analogue of BCF's identity-bearing vs. descriptive distinction:
 
