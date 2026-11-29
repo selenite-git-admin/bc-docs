@@ -142,7 +142,7 @@ A tenant sees nothing until the metric is certified.
 |---|---|---|---|
 | **superseded** | Replaced by a newer certified version of the same metric; preserved and readable, out of use. Values already produced stay as they were and are never rewritten | state is `superseded` | The new version of the same metric becoming certified (not built) |
 | **retired** | A certified metric taken out of use; the whole metric is archived, its versions and values kept | parent `archived_at` is set, and the version's state field was `active` | The governed retire act (see the gap below) |
-| **abandoned** | Dropped without ever being certified: a draft, or a version in review; and, once 0029 is applied, a version whose certification was rejected | parent `archived_at` is set, and the version was draft or in review (for a rejected version: also a row in `mcf.rejected_version_retirement`, once 0029 is applied) | The governed abandon act; the rejected exit of 0029 |
+| **abandoned** | Dropped without ever being certified: a draft, or a version in review; and a version whose certification was rejected | parent `archived_at` is set, and the version was draft or in review (for a rejected version: also a row in `mcf.rejected_version_retirement`) | The governed abandon act; the rejected exit of 0029 |
 | archived | **Not a spoken status.** It is the field, `archived_at` on `mcf.metric_contract`, that both retired and abandoned set | (the field) | (the acts above) |
 
 - **"Abandoned (need this?)" Yes.** A draft or a version in review can only move forward in the state machine, and the version table has no abandoned state: the governed abandon act archives the parent. Without this word, every dropped draft would be called retired or archived, which is the mixing the operator wants to end. It is the word that keeps mistakes out of "retired".
@@ -286,7 +286,7 @@ So "a Kaveri-proven metric" means: a metric that is **done for Kaveri**, through
 | 12 | **"Retired" for legitimate withdrawals only.** Today every act that archives a metric is written for a mistake or a rejection. Deciding that a certified metric found wrong is withdrawn and abandoned, never retired, and changing the retire act's purpose and record to match, is a design act | The operator decides; Architect designs; Platform and Metric Controllers build |
 | 13 | **Registered before drafted is not fully enforced:** the direct-submission intake accepts a proposal with no directory entry | Platform Controller |
 | 14 | **Certification blocked has no way out.** The exit is listed and refused in the database | Architect with the Metric Controller |
-| 15 | **bc-db migration 0029** (the exit for a version whose certification was rejected) is on `main` and not applied; "abandoned" covers rejected versions only once it is | DB Controller, on the operator's grant |
+| 15 | **bc-db migration 0029** (the exit for a version whose certification was rejected) is applied to the live database (ledger event 37, 2026-10-01); "abandoned" covers rejected versions | DB Controller, on the operator's grant |
 
 ## 9. Sources read in this unit
 
