@@ -1,7 +1,7 @@
 ---
 uid: DEC-53dc2d
 title: "The rule register: rule sentences in ADR Rules sections, machine fields beside them, one shared package adopted per repository"
-description: "The owner's Q9 ruling of 2026-11-30 (register design unit U0): a rule's sentence lives in its ADR's Rules section, its machine fields in one RULES file beside the ADR; six enforcement locations; state derived from a refusal test, never authored; DevHub displays and never authors; one shared package adopted per repository at its own pace. Amends DEC-5b760c, DEC-f4a6b9 and DEC-623f8f. Proposed."
+description: "The owner's Q9 ruling of 2026-11-30 (register design unit U0): a rule's sentence lives in its ADR's Rules section, its machine fields in one RULES file beside the ADR; six enforcement locations; state derived from a refusal test, never authored; DevHub displays and never authors; one shared package adopted per repository at its own pace. Amends DEC-5b760c, DEC-f4a6b9 and DEC-623f8f."
 status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs

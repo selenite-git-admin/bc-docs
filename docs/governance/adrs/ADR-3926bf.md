@@ -13,7 +13,7 @@ related_adrs: [DEC-c48b0f, DEC-fa7c63, DEC-93be49, DEC-92f709, DEC-b36e15]
 
 # Kaveri Wave-1 invoice-chain unblock (re-scoped; JE-line premise withdrawn)
 
-> **Amendment (decided 2026-11-30).** DEC-47c3fb amends D1 and Amendment 2: the reconciliation observation and its join are declared in the source mapping, not in the invoice canonical contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends D1 and Amendment 2: the reconciliation observation and its join are declared in the Source-Canonical Contract Map, not in the invoice canonical contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Re-scope note
 
