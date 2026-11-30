@@ -12,6 +12,8 @@ focus: code-integrity
 
 # Engineering rule catalogue and responsibility registry (one job, one owner)
 
+> **Pending amendment (proposed 2026-11-30).** DEC-53dc2d amends the ladder: report, advisory, baseline, gate; a rung per rule and location; the checker-integrity class fails from day one. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+
 ## Context
 
 The operator's goal (2026-09-27) is for BareCount to be a calculator-grade platform. The DevHub scan (barecount-devhub #76) showed the gap.

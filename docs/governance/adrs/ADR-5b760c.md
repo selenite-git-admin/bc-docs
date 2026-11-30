@@ -12,6 +12,8 @@ focus: governance
 
 # QA enforcement consolidates into per-repo CI; DevHub is the sole NC authority; bc-qa repo retires and archives
 
+> **Pending amendment (proposed 2026-11-30).** DEC-53dc2d amends disposition (1): the rung per rule and location is carried by the shared rule package and applied by each repository at the pin its own reviewed change sets. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+
 ## Context
 
 No rationale recorded.

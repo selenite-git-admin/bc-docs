@@ -13,6 +13,8 @@ migrated_from: legacy v2 archive
 
 # ADR Hygiene Policy — closure process for the 351-ADR registry
 
+> **Pending amendment (proposed 2026-11-30).** DEC-53dc2d amends: ADRs that state rules carry a `## Rules` section, checked against their rules files. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+
 ## Context
 
 As of 2026-04-22 audit: 253 decided / 41 implemented (6:1 closure debt), 17 supersession pair issues, 7 stuck-proposed > 30 days, 37 D-code collisions. Root cause is absence of a closure process, not bad authoring. Policy formalizes mechanics that automated tools (adr-audit.js, post-merge hooks) can enforce.
