@@ -97,11 +97,11 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 
 > **DEC-02f5a9.** The Business Concept Registry superseded the Business Object / Business Field / Canonical Field vocabulary model and eliminated the Canonical Mapping identity layer. The source mapping is not an identity mapping. The four evaluation boundaries and their once-only semantics are unchanged.
 
-**Inputs.** One or more Source Objects of the types the Canonical Contract references. A canonical evaluation act may read N Source Objects (FND-ERR-004, DEC-97bb94); the N:1 cardinality supersedes Foundation's earlier linear framing.
+**Inputs.** One or more Source Objects admitted under the observation contract versions that the pinned source mapping version names. The Canonical Contract names no observation or source contract; the source mapping determines which Source Objects are eligible (DEC-47c3fb, FND-ERR-013). A canonical evaluation act may read N Source Objects (FND-ERR-004; DEC-97bb94's N:1 cardinality stands); the N:1 cardinality supersedes Foundation's earlier linear framing.
 
 **Outputs.** One Canonical Object version per evaluation act, together with its Evidence and Lineage. The Canonical Object records the Canonical Contract version and the source mapping version applied. Canonical Objects are kept in one table per entity; a correcting row names the row it replaces (DEC-afedb9).
 
-**Once-only guarantee.** A canonical evaluation act produces exactly one Canonical Object version. Subsequent evaluations of the same Source Objects under the same Canonical Contract produce new Canonical Object versions, not replacements of the prior version. Multiple Canonical Object versions coexist.
+**Once-only guarantee.** A canonical evaluation act produces exactly one Canonical Object version. Subsequent evaluations of the same Source Objects under the same Canonical Contract version and source mapping version produce new Canonical Object versions, not replacements of the prior version. Multiple Canonical Object versions coexist.
 
 **Refusal before any write (DEC-c7762c, FND-ERR-011, FND-ERR-012).** Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not among the allowed values the pinned Canonical Contract version declares, refuses the whole run. The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. The population is whole or absent: a successor observation contract that maps the code lets a new run write everything.
 
@@ -111,9 +111,10 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 - A prior Canonical Object version is re-evaluated under a newer Canonical Contract version.
 - A canonical evaluation reads the Business Concept Registry (DEC-5b01b8).
 
-**Past periods after a correction (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, every past period is evaluated again from the kept Source Objects under the corrected version. This is a new recorded act with its own Evidence and Lineage, and its rows replace the earlier rows by reference; the earlier rows and their Evidence are unchanged. It is not the act the disallowed behavior above forbids: its input is Source Objects, not a prior Canonical Object version, and it is never presented as the original evaluation (Invariant V).
 - A canonical evaluation act omits Lineage to its input Source Objects.
 - A read of Source Objects triggers canonical evaluation.
+
+**Past periods after a correction (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, every past period is evaluated again from the kept Source Objects under the corrected version. This is a new recorded act with its own Evidence and Lineage, and its rows replace the earlier rows by reference; the earlier rows and their Evidence are unchanged. It is not the act the third disallowed behavior above forbids: its input is Source Objects, not a prior Canonical Object version, and it is never presented as the original evaluation (Invariant V).
 
 **Governing source.** Foundation; the Canonical Contract and source mapping sections of The Contract Grammar; DEC-47c3fb; FND-ERR-013.
 
@@ -123,7 +124,7 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 
 **Contract governance.** The Metric Contract governs the boundary. The Metric Contract declares its bindings to pinned concept versions and entity versions (never a Canonical Contract version; DEC-1002c9), the formula, the grain alignment, the temporal gate, the thresholds, and the unit semantics. The Canonical Contract version a run reads is the one the metric's proof names, and the run records it in Lineage (DEC-afedb9, FND-ERR-013).
 
-**Inputs.** One or more Canonical Object versions from the Canonical Contracts referenced by the Metric Contract. Where a governed secondary metric chain is declared, the boundary may also read one or more upstream Metric Snapshot versions explicitly referenced by that chain. A metric evaluation act may read N Canonical Object versions across N Canonical Contracts (FND-ERR-003, DEC-29c324).
+**Inputs.** One or more Canonical Object versions of the entities whose concepts the Metric Contract binds, produced under the Canonical Contract version its proof names (DEC-afedb9 rule 8). The Metric Contract names no Canonical Contract version (FND-ERR-013). Where a governed secondary metric chain is declared, the boundary may also read one or more input Metric Snapshot versions explicitly referenced by that chain. A metric evaluation act may read N Canonical Object versions across N Canonical Contracts (FND-ERR-003, DEC-29c324).
 
 **Outputs.** One Metric Snapshot per evaluation act, together with its Evidence and Lineage. The snapshot records the Metric Contract version, the specific Canonical Object versions referenced, and the resolved numeric value.
 
