@@ -15,7 +15,7 @@ amends:
 
 # Multi-currency semantics are observed, never converted: currency at the OC, per-currency and source-booked local-currency aggregation, and a fail-closed currency gate
 
-> **Pending amendment (proposed 2026-11-30).** DEC-47c3fb amends D1 and D2: the currency-master observation legs, their joins and the cross-check inputs live in the source mapping; the canonical contract projects meaning fields only. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends D1 and D2: the currency-master observation legs, their joins and the cross-check inputs live in the source mapping; the canonical contract projects meaning fields only. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Context
 

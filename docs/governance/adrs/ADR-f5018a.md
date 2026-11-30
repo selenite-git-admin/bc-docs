@@ -20,7 +20,7 @@ migrated_from: legacy v2 archive
 
 # Canonical Contract Split — universal form vs tenant-scoped mapping binding
 
-> **Pending amendment (proposed 2026-11-30).** DEC-47c3fb amends the scope: the mapping is per source type, not per tenant. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends the scope: the mapping is per source type, not per tenant. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Context
 

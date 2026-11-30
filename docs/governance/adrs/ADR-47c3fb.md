@@ -2,13 +2,14 @@
 uid: DEC-47c3fb
 title: "One universal canonical contract per entity, meaning only; one source mapping per source type (supersedes DEC-97bb94 on decision)"
 description: "The owner's D1 and D2 rulings of 2026-11-30: a canonical contract holds meaning only, one per entity, one active version; everything per-source lives in a source mapping of a source type; metric directory groups pin entity and concept versions only. With FND-ERR-012 and FND-ERR-013. Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: contracts
 subdomain: foundation/contract-grammar
 focus: canonical contract meaning-only and source mapping per source type
 amends: DEC-3785f8, DEC-7a8cbc, DEC-a57eb8, DEC-093e56, DEC-3926bf, DEC-6e951e, DEC-f5018a, DEC-02f5a9, DEC-6187a8, DEC-c7762c
+supersedes: DEC-97bb94
 related_adrs: [DEC-1b32a9, DEC-17112b, DEC-79b62f, DEC-5b01b8, DEC-afedb9, DEC-b7d985]
 ---
 

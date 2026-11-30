@@ -13,7 +13,7 @@ migrated_from: legacy v2 archive
 
 # ADR Hygiene Policy — closure process for the 351-ADR registry
 
-> **Pending amendment (proposed 2026-11-30).** DEC-53dc2d amends: ADRs that state rules carry a `## Rules` section, checked against their rules files. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+> **Amendment (decided 2026-11-30).** DEC-53dc2d amends: ADRs that state rules carry a `## Rules` section, checked against their rules files. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Context
 

@@ -2,7 +2,7 @@
 uid: DEC-5b01b8
 title: "The Business Concept Registry is a dictionary for authoring only; no evaluation reads it"
 description: "The owner's core ruling of 2026-11-30: the registry serves authoring only; every fact a run uses is copied into the pinned observation, canonical or metric contract at authoring and versioned with it; no evaluation, scheduled run or proof reads concept_registry. Settles C-01 (Q2). Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: contracts

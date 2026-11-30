@@ -2,7 +2,7 @@
 uid: DEC-afedb9
 title: "Corrections, history, one active version and proof for canonical and metric contracts"
 description: "The owner's rulings Q3, Q4, Q5, Q7 and Q8 of 2026-11-30: one table per kind with replacement rows and re-evaluation of past periods as a new act; a proof names its versions and serving equals proven; one active version and a handing-over state; the demo world plane as the only plane; derived metrics. Settles C-02, C-03, C-04, C-05 and C-15. Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: contracts
