@@ -382,7 +382,7 @@ Every contract family instance is identified by `contract_id` plus `version`. Th
 | Version coexistence | Multiple versions may coexist. Authoritative objects remain bound to the version under which they were produced. |
 | Semantic versioning | `MAJOR` indicates incompatible change, `MINOR` backward-compatible addition, `PATCH` backward-compatible correction. |
 | Tenants move by a recorded act | When a new version enters `active` (for a metric, the version of the metric contract that supersedes the old one), the platform moves each tenant using the contract to it by a recorded act at the moment of the notice, with no consent step. Each evaluation names the version it applies. |
-| Notice by kind of change | A change of meaning sends each tenant using the contract a critical notice. Any other change that alters values sends a plain notice. A wording-only change sends no notice and appears only in the release notes. |
+| Notice of a value change (DEC-56d140, FND-ERR-016) | Any change that alters a metric value sends each allowed recipient of each tenant using the metric a critical notice, and the changed metric is marked until each recipient acknowledges it. A change that alters no value, such as a wording-only change with a proof of equal values, sends no notice and appears only in the release notes. |
 
 Contract version changes do not alter previously produced Canonical Objects, Metric Snapshots, or Action Objects. This is Invariant III applied to contract-governed evaluation.
 
