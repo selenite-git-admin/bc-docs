@@ -130,6 +130,8 @@ Common grain patterns:
 | Master data (vendor, customer, material) | `entity_identifier` | One CO per master record (no period) |
 | Balance (GL balance, AR aging) | `company_code + account_code + fiscal_period` | Balance by account by period |
 
+*Open: the grain key binding details, including whether these period-level patterns stay canonical grains or move to metric aggregation, are held for the owner (DEC-b53011, point 6; FND-ERR-014).*
+
 **Governing source.** Canonical Evaluation; The Contract Grammar.
 
 ## Resolution Rules
