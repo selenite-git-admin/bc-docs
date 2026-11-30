@@ -201,7 +201,7 @@ The body may declare `semantic_preconditions[]` (DEC-8849c8) with the same entry
 
 **Governs.** The canonical evaluation boundary (The Evaluation Boundaries). Each Canonical Object emission applies one Canonical Contract version together with one source mapping version of the source type the Source Objects come from.
 
-**Cardinality.** One Canonical Object evaluation may consume N Source Objects (FND-ERR-004). The Source Objects reach the Canonical Contract through the source mapping, which names the observation contract versions and their joins; the Canonical Contract itself names no source contract (DEC-47c3fb supersedes DEC-97bb94's body list; the N:1 cardinality stands).
+**Cardinality.** One Canonical Object evaluation may consume N Source Objects (FND-ERR-004). The Source Objects reach the Canonical Contract through the source mapping, which names the observation contract versions and their joins; the Canonical Contract itself names no source contract (DEC-47c3fb supersedes DEC-97bb94's body list on decision; the N:1 cardinality stands).
 
 **Referenced by.** Metric Contracts for canonical inputs, by the concepts and entities they bind, never by a pinned Canonical Contract version (DEC-47c3fb). Under DEC-02f5a9, field-level binding is to Business Concepts directly; the Canonical Mapping identity layer is superseded.
 
@@ -220,7 +220,7 @@ The body may declare `semantic_preconditions[]` (DEC-8849c8) with the same entry
 
 **Purpose.** A source mapping holds everything per-source that canonical evaluation reads for one entity from one source type (DEC-47c3fb). It is versioned and immutable on publish, like a contract version.
 
-**Contents.** The observation contract versions it reads and which one is primary; the joins between them, keyed on their source fields; the source fields each selected concept comes from; the code translations, declared in the observation contract versions it names; the per-source raw-signal cases (DEC-3785f8 Decision 3, as amended); the legal-entity derivation inputs; and the source-named posting-date and currency cross-check inputs.
+**Contents.** The observation contract versions it reads and which one is primary; the joins between them, keyed on their source fields; the source fields each selected concept comes from; the per-source raw-signal cases (DEC-3785f8 Decision 3, as amended); the legal-entity derivation inputs; and the source-named posting-date and currency cross-check inputs. The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
 
 **Scope.** One declared source type, never a tenant. A tenant selects a source mapping through its registered source; while there is no tenant, the demo world plane pins the source mapping version it read (DEC-afedb9).
 
@@ -238,9 +238,9 @@ Above the canonical boundary (metric contracts, the metric directory, the Busine
 
 ### Metric Contract
 
-**Purpose.** A Metric Contract declares a numeric assertion over one or more Canonical Object versions: referenced Canonical Contracts, formula, grain, temporal gate, thresholds, and unit semantics.
+**Purpose.** A Metric Contract declares a numeric assertion over one or more Canonical Object versions: the concepts and entities it binds, formula, grain, temporal gate, thresholds, and unit semantics.
 
-**Body elements.** The body declares the formula expression, referenced Canonical Contract versions through `metric_binding`, grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. Under DEC-02f5a9, Metric Contract inputs reference Business Concepts and the grain is a typed reference to a Registry entity.
+**Body elements.** The body declares the formula expression, its bindings to pinned concept versions and entity versions (never a Canonical Contract version; DEC-1002c9, FND-ERR-013), grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. Under DEC-02f5a9, Metric Contract inputs reference Business Concepts and the grain is a typed reference to a Registry entity.
 
 **Governs.** The metric evaluation boundary (The Evaluation Boundaries). Each Metric Snapshot emission applies one Metric Contract at the boundary.
 

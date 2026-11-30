@@ -1,6 +1,6 @@
 ---
 uid: DEC-47c3fb
-title: "One universal canonical contract per entity, meaning only; one source mapping per source type (supersedes DEC-97bb94)"
+title: "One universal canonical contract per entity, meaning only; one source mapping per source type (supersedes DEC-97bb94 on decision)"
 description: "The owner's D1 and D2 rulings of 2026-11-30: a canonical contract holds meaning only, one per entity, one active version; everything per-source lives in a source mapping of a source type; metric directory groups pin entity and concept versions only. With FND-ERR-012 and FND-ERR-013. Proposed."
 status: proposed
 date: 2026-11-30T05:28:00.000Z
@@ -8,18 +8,19 @@ project: bc-docs
 domain: contracts
 subdomain: foundation/contract-grammar
 focus: canonical contract meaning-only and source mapping per source type
-supersedes: DEC-97bb94
 amends: DEC-3785f8, DEC-7a8cbc, DEC-a57eb8, DEC-093e56, DEC-3926bf, DEC-6e951e, DEC-f5018a, DEC-02f5a9, DEC-6187a8, DEC-c7762c
 related_adrs: [DEC-1b32a9, DEC-17112b, DEC-79b62f, DEC-5b01b8, DEC-afedb9, DEC-b7d985]
 ---
 
 # One universal canonical contract per entity, meaning only; one source mapping per source type
 
+> **Supersedes DEC-97bb94 on decision.** The `supersedes: DEC-97bb94` / `superseded_by: DEC-47c3fb` pair is set in the commit that moves this record to `decided`, so a proposed record never supersedes an in-force one (DEC-623f8f rule 1 is met in that commit). Until then DEC-97bb94 is in force.
+
 *Recorded in DevHub as D698. Part of the rulebook package of 2026-11-30 (with DEC-5b01b8, DEC-afedb9, DEC-b7d985, DEC-53dc2d and DEC-69bde7, and Foundation errata FND-ERR-012 and FND-ERR-013). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entries "Rules study, D1 ruled" and "Rules study, D2 to D5 ruled as recommended". The evidence is in the studies of the same day in `artifacts/chief/` on that branch: `source-agnostic-study-2026-11-30.md` (S1 to S8), `rule-contradictions-study-2026-11-30.md` (R01 to R33) and `rules-merged-list-2026-11-30.md` (C-09, K-02, K-03, K-04).*
 
 ## Context
 
-The docs say a canonical contract is source-agnostic (DEC-1b32a9, DEC-f5018a, DEC-17112b). The code does the opposite: every non-archived canonical contract version carries its source legs in its body (`observation_references`, `join_semantics` keyed on source field names, raw-signal derivation inputs naming source fields). The source-agnostic study counted 23 non-archived versions, all with `observation_references` (S1, live `bc_platform_dev`, 2026-11-30). DEC-3785f8 Decision 3 and DEC-02f5a9 §2 accept per-source content inside the canonical contract body. So today a new observation contract version, or a second source, makes a new canonical contract version: Customer Invoice 4.0.0 and 5.1.0 differ only in `observation_references` and `join_semantics` (study S1, Q2 answer).
+The docs say a canonical contract is source-agnostic (DEC-1b32a9, DEC-f5018a, DEC-17112b). The code does the opposite: every non-archived canonical contract version carries its source legs in its body (`observation_references`, `join_semantics` keyed on source field names, raw-signal derivation inputs naming source fields). Live `bc_platform_dev` on 2026-11-30 holds 25 canonical contract versions, 23 of them on non-archived contracts, and all 25 carry `observation_references` (source-agnostic study S1, re-read live). DEC-3785f8 Decision 3 and DEC-02f5a9 §2 accept per-source content inside the canonical contract body. So today a new observation contract version, or a second source, makes a new canonical contract version: the bodies of Customer Invoice (`cc-das36`) 4.0.0 and 5.1.0 differ only in `observation_references` and `join_semantics`; their other 10 body keys are equal (live query, 2026-11-30).
 
 That is safe for a declaration that binds concepts, and unsafe for one that pins a canonical contract version. The grammar's grounding text (DEC-6187a8 Decision 4, DEC-c7762c additions 1 and 8) requires metric groups to pin canonical contract versions, which makes the directory source-dependent (study S2). B2 revision 1 followed that text and was caught only by reading (study section 4).
 
@@ -33,7 +34,7 @@ The owner ruled on 2026-11-30: "B can not be an option at all. metric versions a
    - the observation contract versions it reads, and which one is primary;
    - the joins between them, keyed on their source fields;
    - the source fields each selected concept comes from;
-   - the code translations, which are declared in the observation contract versions the mapping names (each observation contract's `code_lookup` value map; DEC-5b01b8);
+   - the code translations, by reference: The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions. (DEC-5b01b8);
    - the per-source raw-signal cases (DEC-3785f8 Decision 3);
    - the legal-entity derivation inputs (today read by the scope check from the canonical contract body);
    - the source-named posting-date and currency cross-check inputs (DEC-6e951e D2).
@@ -56,7 +57,7 @@ The owner ruled on 2026-11-30: "B can not be an option at all. metric versions a
 
 - **R1.** A canonical contract version names no observation contract, source contract, source field, join or code translation; those belong to the source mapping of a source type.
 - **R2.** There is exactly one canonical contract per entity.
-- **R3.** A source mapping carries every per-source input canonical evaluation reads: observation contract versions, joins, source fields, code translations by reference to its observation contract versions, raw-signal cases, legal-entity derivation inputs and source-named cross-check inputs.
+- **R3.** A source mapping carries every per-source input canonical evaluation reads: observation contract versions, joins, source fields, raw-signal cases, legal-entity derivation inputs and source-named cross-check inputs. The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
 - **R4.** A source mapping is scoped to one declared source type and never names a tenant.
 - **R5.** Above the canonical boundary, no declaration references a source-bound object by foreign key, column, routine body or JSON value; only listed evidence rows may.
 - **R6.** A metric directory group version, member version, step, measure context or event input pins entity versions and concept versions only, never a canonical contract version or a Canonical Object version set.
@@ -69,7 +70,7 @@ The rules files (`docs/governance/rules/RULES-47c3fb.json`) are not written by t
 
 | ADR | Status | What changes | What stays |
 |---|---|---|---|
-| DEC-97bb94 | implemented → superseded | Its body list ("canonical contract body must declare `source_dependencies[]`, `join_context`, `canonical_mapping[]`") moves out of the canonical contract into the source mapping. | N Source Objects may feed one Canonical Object (the N:1 cardinality of FND-ERR-004); the join happens at canonical evaluation, never in a Reader. |
+| DEC-97bb94 | implemented; superseded on decision | Its body list ("canonical contract body must declare `source_dependencies[]`, `join_context`, `canonical_mapping[]`") moves out of the canonical contract into the source mapping. | N Source Objects may feed one Canonical Object (the N:1 cardinality of FND-ERR-004); the join happens at canonical evaluation, never in a Reader. |
 | DEC-3785f8 | implemented; Decision 3 amended | Decision 3: "the CC declares that source's cases explicitly" becomes "the source mapping of that source type declares its cases". Decision 2 (a): a raw-signal input must be observed by an observation contract version the source mapping names, not "an active observation-v2 leg of this CC's chain". The portability test now also forbids a new canonical contract version. | Decisions 1, 2 (b) and (c) and 4: value normalization is canonical evaluation; raw signals never appear in field selection or metric contracts. |
 | DEC-7a8cbc | decided; amended | Realization (c) clauses (ii), (v) and (vi): the `resolve_source_entity_binding` derivation, its raw input on "the CC's single PRIMARY observation leg" and the leg checks live in the source mapping. Clause (i) stays on the canonical contract (the reference concept it selects). Decision 5's parity: activation checks the source mapping's pinned primary observation contract version. | The identity carrier, the as-of rule, the refusals and the tests. |
 | DEC-a57eb8 | decided; amended | Decision 1, "Where the declaration lives": which source fields realize the identity-bearing concepts is declared by the source mapping (through its observation contract versions); which concepts are identity-bearing is carried by the canonical contract version as its identifying key (DEC-5b01b8), not read from the registry at evaluation. | The doctrine: the complete source key is identity; the reporting period is a dimension; fail closed both ways. |

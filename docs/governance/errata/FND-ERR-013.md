@@ -3,9 +3,9 @@ id: FND-ERR-013
 title: "Foundation still places per-source content in the canonical contract, names a 'Canonical Mapping' and a 'Business Object' at the canonical boundary, and does not say what a correction does to history, what a proof binds, or what one active version means"
 status: closed
 authority: authoritative
-affected: The Contract Grammar (Canonical Contract family; Supporting schema Canonical Mapping, superseded note; Versioning and immutability on publish; Lifecycle, legacy envelope; MCF Metric Contract family, "Demoed"; Grounding additions, "Governed values are canonical, and a produced code is never silently renamed"); The Evaluation Boundaries (Boundary inventory, Canonical row; Canonical evaluation boundary, Contract governance, Outputs and Disallowed behaviors; Metric evaluation boundary, Disallowed behaviors); The Invariants (Invariant V)
+affected: The Contract Grammar (Canonical Contract family; Metric Contract family, Purpose and Body elements; Supporting schema Canonical Mapping, superseded note; Versioning and immutability on publish; Lifecycle, legacy envelope; MCF Metric Contract family, "Demoed"; Grounding additions, "Governed values are canonical, and a produced code is never silently renamed"); The Evaluation Boundaries (Boundary inventory, Canonical row; Canonical evaluation boundary, Contract governance, Outputs and Disallowed behaviors; Metric evaluation boundary, Contract governance and Disallowed behaviors); The Invariants (Invariant V)
 temporary_governance:
-  - DEC-47c3fb (proposed; supersedes DEC-97bb94; amends DEC-3785f8, DEC-7a8cbc, DEC-a57eb8, DEC-093e56, DEC-3926bf, DEC-6e951e, DEC-f5018a, DEC-02f5a9, DEC-6187a8, DEC-c7762c)
+  - DEC-47c3fb (proposed; supersedes DEC-97bb94 on decision; amends DEC-3785f8, DEC-7a8cbc, DEC-a57eb8, DEC-093e56, DEC-3926bf, DEC-6e951e, DEC-f5018a, DEC-02f5a9, DEC-6187a8, DEC-c7762c)
   - DEC-afedb9 (proposed)
 target_resolution: applied; the-contract-grammar.md, the-evaluation-boundaries.md and the-invariants.md are updated in the same landing as DEC-47c3fb and DEC-afedb9
 opened: 2026-11-30
@@ -27,6 +27,7 @@ Line numbers are at bc-docs main `146e4fb`.
 | The Evaluation Boundaries, Canonical evaluation boundary, Outputs (line 97) | "The Canonical Object records the Canonical Contract version and Canonical Mapping version applied" | it records the canonical contract version and the source mapping version applied |
 | The Evaluation Boundaries, Canonical evaluation boundary, Disallowed behaviors (line 106); The Invariants, Invariant V (lines 140-145) | a prior Canonical Object version is not re-evaluated under a newer canonical contract version; a backfill is not the original act | kept, and the lawful act is named beside it: after a correction, past periods are evaluated again from the kept Source Objects as a new recorded act whose rows replace the earlier rows (DEC-afedb9) |
 | The Evaluation Boundaries, Metric evaluation boundary, Disallowed behaviors (line 126); The Contract Grammar line 481, last part | a period with a standing refusal and "no Canonical Object under the pinned contract version" | "the pinned contract version" is the canonical contract version the metric's proof names (DEC-afedb9 rule 8); no metric contract pins one in its declaration |
+| The Contract Grammar, Metric Contract, Purpose and Body elements (lines 212 and 214); The Evaluation Boundaries, Metric evaluation boundary, Contract governance (line 116) | the Metric Contract declares "referenced Canonical Contract versions through `metric_binding`" | the Metric Contract binds pinned concept and entity versions, never a Canonical Contract version (DEC-1002c9; live `mcf.metric_variable_binding`); the Canonical Contract version a run used is named by its proof and recorded in Lineage (DEC-afedb9) |
 | The Contract Grammar, Canonical Contract (lines 193-208) | the canonical contract declares "resolution rules across multiple Source Objects"; "One Canonical Contract may reference N Source Contracts" (DEC-97bb94) | meaning only; one per entity; one active version; the N Source Objects reach it through the source mapping; per-source content in a canonical contract version is disallowed |
 | The Contract Grammar, Canonical Mapping superseded note (line 248) | field-resolution content "survives within the Observation and Canonical Contract bodies" | per-source resolution is in the observation contracts and the source mapping; meaning-level resolution stays in the canonical contract (DEC-02f5a9 §2 as amended) |
 | The Contract Grammar, Grounding additions, governed values (line 480) | a produced code changes only by "a new concept version, successor observation and canonical contract versions" plus a governed historical selection rule | a new concept version, a successor observation contract version and a source mapping version; the canonical contract version follows only where the code's meaning in it was wrong; history follows the correction rule of DEC-afedb9 |
@@ -36,7 +37,7 @@ Line numbers are at bc-docs main `146e4fb`.
 
 ## Implementation behavior
 
-All 23 non-archived canonical contract versions carry `observation_references` (source-agnostic study S1, live 2026-11-30). Canonical Object tables are per canonical contract version and the reader takes the newest (contradictions study R04). Two canonical contracts have two `active` versions each (S8, R05). The demo plane pins Customer Invoice 5.1.0 and 5.0.0 while the tenant plane serves 4.0.0 (R07). A composite metric is refused on the demo plane (R26). The refusal Evidence store exists on the tenant plane only (R12).
+All 25 canonical contract versions (23 on non-archived contracts) carry `observation_references` (live query, 2026-11-30). Canonical Object tables are per canonical contract version and the reader takes the newest (contradictions study R04). Two canonical contracts (`cc-das36`, `cc-x13pb`) have two `active` versions each (live query; S8, R05). The demo world labels pin `cc-das36` 5.1.0, 5.0.0 or 4.0.0, and 5.0.0 and 5.1.0 are not active (live query; R07). A composite metric is refused on the demo plane (R26). The refusal Evidence store exists on the tenant plane only (R12).
 
 ## Temporary governance
 
@@ -48,7 +49,7 @@ Closed. The same landing amends `the-contract-grammar.md`, `the-evaluation-bound
 
 ## References
 
-- DEC-47c3fb, DEC-afedb9, DEC-5b01b8, DEC-b7d985, DEC-97bb94, DEC-02f5a9, DEC-1b32a9, DEC-f5018a, DEC-3f6b1b, DEC-e99811, DEC-79b62f
+- DEC-47c3fb, DEC-afedb9, DEC-5b01b8, DEC-b7d985, DEC-1002c9, DEC-97bb94, DEC-02f5a9, DEC-1b32a9, DEC-f5018a, DEC-3f6b1b, DEC-e99811, DEC-79b62f
 - FND-ERR-004 (N:1 Source Objects to a Canonical Object: kept); FND-ERR-012
 - barecount-devhub `artifacts/chief/source-agnostic-study-2026-11-30.md`, `rule-contradictions-study-2026-11-30.md`, `rules-merged-list-2026-11-30.md` (C-02 to C-05, C-07, C-09, C-15), on branch `claude/operator-review-content`
 - Owner rulings: `artifacts/operator-review/DECISIONS-workflow-review.md` at `770acd24`, entries "Rules study, D1 ruled" and "The 10 rule decisions", Q3, Q4, Q5, Q7, Q8

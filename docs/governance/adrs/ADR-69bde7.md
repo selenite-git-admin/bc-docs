@@ -17,7 +17,7 @@ related_adrs: [DEC-53dc2d, DEC-ebf0b4, DEC-081931, DEC-b7d985]
 
 ## Context
 
-The lessons study of 2026-11-30 found 13 recurring lessons from live-risk incidents held only by memory files, CLAUDE.md, or a host-only hook that is neither versioned nor tested (for example the pkill refusal). No ADR hosts the sentences of these rules.
+The lessons study of 2026-11-30 found recurring lessons from live-risk incidents held only by memory files, CLAUDE.md, or a host-only hook that is neither versioned nor tested (for example the pkill refusal). No ADR hosts the sentences of these rules.
 
 ## Decision
 

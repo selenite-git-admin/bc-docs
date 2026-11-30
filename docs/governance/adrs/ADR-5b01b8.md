@@ -30,12 +30,14 @@ A run that reads the registry at its head gives a metric a meaning that no revie
 
 2. **Every fact a run uses is copied into the pinned observation, canonical or metric contract at authoring and versioned with it.**
    - The **canonical contract version** carries its entity and entity version, its identifying key (the identity-bearing concepts with their kind, reference role and target entity, and the concept versions), the concept versions it selects with their fields, the allowed values of its code concepts and their signs, and the legal-entity key form.
-   - The **observation contract version** carries the source-code translation (its `code_lookup` value map onto the governed values).
+   - The **observation contract version** carries the source-code translation (its `code_lookup` value map onto the governed values). The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
    - The **metric contract version** names its inputs by pinned concept and entity versions, and carries the governed values and the typing (representation term, data type, unit) of the concept versions its bindings and filters pin.
 
 3. **No run reads `concept_registry`.** A registry change reaches a run only through a new, reviewed and proven observation, canonical or metric contract version. Authoring, activation checks, panels, certification and the read API may read the registry.
 
 4. **Which concept version governs a Canonical Object (Q2, C-01).** The concept versions are the ones the canonical contract version carries. A metric contract version binds concept versions; its proof names the canonical contract version it read (DEC-afedb9); a canonical contract version that carries a different concept version than a metric binds is a new canonical contract version, which goes live only after the metric is proven on it (DEC-afedb9). No evaluation compares against the registry head.
+
+   > **OPEN (owner).** This wording is held until the owner answers. Q2 says a concept successor reaches a run only through a new canonical contract version; Q3 says a canonical contract version changes only to fix a mistake. The two are in tension for a concept successor that is not a mistake, for example a new governed value. DEC-afedb9 rule 4 carries the same note.
 
 5. **The value check at canonical evaluation reads the canonical contract.** A value is checked against the allowed values the pinned canonical contract version declares, not against the registry (amends DEC-c7762c addition 3; FND-ERR-012).
 
@@ -45,7 +47,7 @@ A run that reads the registry at its head gives a metric a meaning that no revie
 
 - **R1.** No evaluation, scheduled run or proof reads a `concept_registry` table or function; it reads only the pinned observation, canonical and metric contract versions.
 - **R2.** A canonical contract version carries its entity version, its identifying key, the concept versions it selects, the allowed values of its code concepts with their signs, and its fields.
-- **R3.** An observation contract version carries the translation of each source code it maps into a code concept.
+- **R3.** An observation contract version carries the translation of each source code it maps into a code concept. The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
 - **R4.** A metric contract version names its inputs by pinned concept and entity versions and carries the governed values and typing of every concept version it pins.
 - **R5.** Canonical evaluation checks a value against the allowed values its pinned canonical contract version declares.
 

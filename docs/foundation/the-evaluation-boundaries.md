@@ -121,7 +121,7 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 
 **Purpose.** The metric evaluation boundary produces a Metric Snapshot from one or more Canonical Object versions. It computes a numeric assertion over canonical state.
 
-**Contract governance.** The Metric Contract governs the boundary. The Metric Contract declares the referenced Canonical Contracts (through `metric_binding`), the formula, the grain alignment with the referenced contracts, the temporal gate, the thresholds, and the unit semantics.
+**Contract governance.** The Metric Contract governs the boundary. The Metric Contract declares its bindings to pinned concept versions and entity versions (never a Canonical Contract version; DEC-1002c9), the formula, the grain alignment, the temporal gate, the thresholds, and the unit semantics. The Canonical Contract version a run reads is the one the metric's proof names, and the run records it in Lineage (DEC-afedb9, FND-ERR-013).
 
 **Inputs.** One or more Canonical Object versions from the Canonical Contracts referenced by the Metric Contract. Where a governed secondary metric chain is declared, the boundary may also read one or more upstream Metric Snapshot versions explicitly referenced by that chain. A metric evaluation act may read N Canonical Object versions across N Canonical Contracts (FND-ERR-003, DEC-29c324).
 

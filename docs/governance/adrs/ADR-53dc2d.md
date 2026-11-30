@@ -18,7 +18,7 @@ related_adrs: [DEC-b7d74b, DEC-a7f3d2, DEC-e0a8ca, DEC-69bde7, DEC-b7d985]
 
 ## Context
 
-The ADR rule extraction of 2026-11-30 read 156 rule-bearing ADRs and found 64 with no working check; DEC-a7f3d2 names fourteen machine-checkable invariants and has no checker. bc-qa failed because it ran outside the push path, applied one central configuration, and had a check that could not fail (DEC-5b760c). The owner ruled D3 ("make rules enforceable through ADRs") and then Q9, the register's form.
+The ADR rule extraction of 2026-11-30 found many rule-bearing ADRs with no working check. DEC-a7f3d2 defines 14 machine-checkable invariants (its own description) and its checker is in the archived bc-qa repository. bc-qa failed because it ran outside the push path, applied one central configuration, and had a check that could not fail (DEC-5b760c). The owner ruled D3 ("make rules enforceable through ADRs") and then Q9, the register's form.
 
 ## Decision
 
