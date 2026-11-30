@@ -20,6 +20,8 @@ migrated_from: legacy v2 archive
 
 # Canonical Contract Split — universal form vs tenant-scoped mapping binding
 
+> **Pending amendment (proposed 2026-11-30).** DEC-47c3fb amends the scope: the mapping is per source type, not per tenant. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+
 ## Context
 
 Foundation Data Object Model (Component Ref 100): COs are domain-scoped, do not reference raw source systems. Patent: canonical objects are universal business vocabulary. D026's bundled body violates this by embedding source_dependencies and canonical_mapping (source-specific) inside the canonical contract (should be universal). Scenario planning (SES-6bb15f) confirmed: different tenants need different mappings to the same CO form.

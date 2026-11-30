@@ -60,6 +60,16 @@ business concept identified as `entity.property`. Duplication and merging
 become **structurally impossible**, not detected. The trust promise becomes a
 property of the registry's structure — not of standards-conformance.
 
+**A dictionary for authoring only (DEC-5b01b8).** The registry serves authoring,
+by people and the AI panel. No evaluation, scheduled run or proof reads it. Every
+fact a run uses is copied at authoring into the pinned contract version and
+versioned with it (observation, canonical or metric contract): the canonical contract carries its entity, its identifying key,
+its allowed values and their signs, and its fields; the observation contract
+carries the source-code translation; the metric contract names its inputs and
+carries the governed values and typing of the concept versions it pins. A registry
+change reaches a run only through a new, reviewed and proven observation, canonical or metric contract version (The
+Contract Grammar, Vocabulary section).
+
 ## 2. The core model
 
 Three constructs:
@@ -179,9 +189,10 @@ Member family, "Grounding additions").
   unknown to -1 or +1; changing a declared sign is refused and needs a governed successor
   meaning.
 - **No silent rename.** A produced code changes only where its meaning is wrong, by one
-  coordinated, reviewed change: a new concept version, successor observation and canonical
-  contract versions that produce the new code, and a governed historical selection rule that
-  maps the old code to the new for periods recorded under the old contract versions.
+  coordinated, reviewed change: a new concept version, a successor observation contract version
+  and a source mapping version that produce the new code, and a successor canonical contract
+  version only where the code's meaning in the current one is wrong. Past periods follow the
+  correction rule of The Contract Grammar (Versioning, "Corrections and history"; FND-ERR-013).
 - **The declared sign.** The business sign of a document type is declared on its value rows
   (`value_sign`, -1 or +1), and each amount concept version is marked signed or unsigned
   magnitude, so the mixed-sign check of the grammar's "A total adds like with like" is derived,

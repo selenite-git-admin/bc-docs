@@ -2,7 +2,8 @@
 uid: DEC-97bb94
 title: "Canonical Object resolves N Source Objects — multi-source canonical evaluation"
 description: "A single Canonical Object can resolve from multiple Source Objects. Canonical evaluation is multi-source by design."
-status: implemented
+status: superseded
+superseded_by: DEC-47c3fb
 subdomain: canonical-evaluation
 focus: multi-source-resolution
 date: 2026-03-01
@@ -19,6 +20,8 @@ migrated_from: legacy v2 archive
 
 
 # Canonical Object resolves N Source Objects — multi-source canonical evaluation
+
+> **SUPERSEDED by DEC-47c3fb (proposed 2026-11-30; the pair is set in the landing, which merges only under the owner's recorded grant).** The canonical contract no longer declares `source_dependencies[]`, `join_context` or `canonical_mapping[]`: those live in the source mapping of a source type. The N:1 cardinality (N Source Objects to one Canonical Object, FND-ERR-004) stands.
 
 ## Context
 

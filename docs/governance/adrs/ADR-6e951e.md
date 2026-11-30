@@ -15,6 +15,8 @@ amends:
 
 # Multi-currency semantics are observed, never converted: currency at the OC, per-currency and source-booked local-currency aggregation, and a fail-closed currency gate
 
+> **Pending amendment (proposed 2026-11-30).** DEC-47c3fb amends D1 and D2: the currency-master observation legs, their joins and the cross-check inputs live in the source mapping; the canonical contract projects meaning fields only. This ADR's own text governs until the amending record is decided (DEC-b7d985).
+
 ## Context
 
 The packet shows currency dropped at observation and gates that do not refuse. Decided doctrine already resolves the core fork. DEC-7bccf6 forbids platform FX, so option A as framed is out. DEC-f4b2b0 already provides per-currency (B) and source-booked local-currency aggregation. Neither is effective, because the OC never observes currency and the runtime and lifecycle gates are not fail-closed. Observing the currency and the source-booked amounts, projecting them in the CC, declaring each metric's policy, and making the runtime, lifecycle and read-model gates refuse closes the hole without inferring any FX. It validates directly against the source's own per-currency and company-currency figures.
