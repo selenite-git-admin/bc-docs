@@ -190,8 +190,9 @@ Member family, "Grounding additions").
   meaning.
 - **No silent rename.** A produced code changes only where its meaning is wrong, by one
   coordinated, reviewed change: a new concept version, a successor observation contract version
-  and a source mapping version that produce the new code, and a successor canonical contract
-  version only where the code's meaning in the current one is wrong. Past periods follow the
+  and a source mapping version that produce the new code, and, for each canonical contract that
+  carries the concept, a successor canonical contract version that adopts the new concept
+  version (DEC-afedb9 rule 4). Past periods follow the
   correction rule of The Contract Grammar (Versioning, "Corrections and history"; FND-ERR-013).
 - **The declared sign.** The business sign of a document type is declared on its value rows
   (`value_sign`, -1 or +1), and each amount concept version is marked signed or unsigned
