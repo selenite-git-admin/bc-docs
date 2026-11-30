@@ -36,16 +36,18 @@ related_adrs: [DEC-69bde7, DEC-b7d985, DEC-cb9d4f, DEC-5b760c, DEC-f4a6b9, DEC-5
 4. **Draft in DevHub, lock in the platform** (replaces DEC-53dc2d item 5).
    - Rules and terms are drafted, discussed and agreed in DevHub. A draft does not bind the platform.
    - An agreed set is locked into the platform rulebook by one governed act through `POST /api/rulebook/acts`. The act cites the deciding ADR of each rule and the owner's recorded grant, which quotes the fingerprint of the set.
+   - Before each act, a check independent of the caller confirms the grant on the bc-exchange desk by its grant id and text hash. After each act, the auditor reads the rulebook and compares it with the granted set. The route's checks of the text hash, the manifest quote and the act kind do not prove that the desk recorded the grant. The owner, 2026-11-30, after auditor round 2: "(c+) now, (a) later". Today the auditor makes the independent check, as a procedure. The desk signature, verified by the route, is built before any second person or unattended agent holds the operator role (TSK-ca792b).
    - After a lock, DevHub shows the locked version read-only. A change starts as a new draft based on it.
    - No DevHub screen or tool writes the platform rulebook.
 5. **The export and the shared package** (replaces DEC-53dc2d item 6).
-   - The rule list for CI is a published export, `docs/governance/rules/rulebook-export.json`: for each current version, the uid, code, version number, version id, status, title and content digest, plus the platform's manifest of the set.
+   - The rule list for CI is a published export, `docs/governance/rules/rulebook-export.json`: for each current version, the uid, code, version number, version id, status, title, content digest and enforcement rows (location, check target, proving test), plus the platform's manifest of the set.
    - The export is generated read-only from the platform through `bc_rulebook_reader` and committed by a reviewed bc-docs pull request. It is never authored.
    - The shared package `@barecount/rule-register` is generated from the export.
    - A GitHub runner never reads the platform database.
 6. **The ADR audit checks citations** (amends DEC-623f8f's Rules-section line, as DEC-53dc2d set it). `scripts/docs-control/audit_adrs.py` gains a citation check. It fails when an ADR cites a uid that is not in the export, cites a withdrawn version as in force, or shows a title that differs from the export. It fails at once on an empty or unparsable export (DEC-53dc2d item 7). `RULES-<6hex>.json` files are not written.
+   - A second check, the enforcer-target check, fails when an enforcement row of the export names a target absent at origin/main of its repository (RL-64). A none-yet entry whose task is closed is flagged by DevHub's rule gaps check, because a GitHub runner reads neither the platform database nor DevHub.
 7. **What stays of DEC-53dc2d.** Items 3 (six enforcement locations), 4 (state derived from refusal tests, never authored), 7 (each repository adopts at its own pace), 8 (contradicted rules are not loaded) and 9 (publishing) stand. Rules R2 to R5 stand.
-8. **The platform never consults the rulebook to decide.** The platform cites rule uids in its Evidence. No evaluation, run, proof or governed act reads the rulebook to choose what to do.
+8. **The platform never consults the rulebook to decide.** The platform cites rule uids in its Evidence. No evaluation, run, proof or governed act reads the rulebook to choose what to do. In the bc-core platform runtime, only the rulebook write route reads the rulebook tables. The read-only DevHub mirror and the published export (Decision 5) may read them through `bc_rulebook_reader`; they decide nothing.
 9. **The Glossary is the entry point for status words** (amends DEC-c897cd).
    - The Glossary, locked in the platform rulebook (`rulebook.term`, `rulebook.term_version`, `rulebook.term_version_usage`), is the entry point for status words. A new status word enters the Glossary first.
    - `docs/reference/vocabulary.md` stays the authority for each status word until that word is locked in the Glossary. After that, the page is a reference that points to the Glossary.
@@ -61,13 +63,13 @@ related_adrs: [DEC-69bde7, DEC-b7d985, DEC-cb9d4f, DEC-5b760c, DEC-f4a6b9, DEC-5
 
 ## Rules
 
-- **R1.** Each platform rule has exactly one copy of its text, in the platform rulebook; an ADR cites the rule by uid, and the ADR audit refuses a citation that the published export does not hold.
-- **R2.** The platform cites rule uids in its Evidence and never consults the rulebook to decide what to do.
-- **R3.** A platform rule or term is locked only by the governed rulebook act, which cites the deciding ADR and the owner's recorded grant; no DevHub screen or tool writes the platform rulebook.
-- **R4.** Chain status reads ready, out of date, blocked or not checked; a colour is never the stored or written verdict.
+- **R1 (RL-128, RUL-1aad88).** Each platform rule has exactly one copy of its text, in the platform rulebook. An ADR cites a rule by its uid, and the ADR audit refuses a citation that the published rulebook export does not hold.
+- **R2 (RL-129, RUL-5135a8).** The platform cites rule uids in its evidence and never reads the rulebook to decide what to do. In the bc-core platform runtime, only the rulebook write route reads the rulebook tables. The read-only DevHub mirror and the published rulebook export may read them through `bc_rulebook_reader`.
+- **R3 (RL-130, RUL-138d4e).** A platform rule or Glossary term is locked only by the governed rulebook act. The act cites its deciding ADR and the owner's grant, recorded on the bc-exchange desk. No DevHub screen or tool writes the platform rulebook. Before each act, a check independent of the caller confirms the grant on the desk by its grant id and text hash. After each act, the auditor reads the rulebook and compares it with the granted set.
+- **R4 (RL-131, RUL-3123e8).** Chain status reads ready, out of date, blocked or not checked. A colour is never the stored or written verdict, and not checked is never read as ready.
 - **R5 (RL-61, RUL-6a041f).** Foundation states the lifecycle states, the six contract kinds and the object counts in sections generated from the live state machine and schema. bc-docs CI fails when a generated section differs from its source.
 
-R1 to R4 have no DevHub rule draft yet. If this record is decided before the first load, R1 and R2 join the first load (proposal section 6, point 3); R3 and R4 are drafted for the owner's review.
+R1 to R4 are drafted in DevHub as RL-128 to RL-131 (the owner's ruling on the ADR package questions, item 4, 2026-11-30) and cited here in their round-3 text (barecount-devhub `artifacts/chief/rulebook-auditor-review-2026-11-30/round3-rules.json`). If this record is decided before the first load, they join the first load (proposal section 6, point 3).
 
 ## What changes in each ADR this record amends
 

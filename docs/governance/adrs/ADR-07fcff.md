@@ -32,7 +32,7 @@ Six agreed rules state how a governed write is made safe. Each has a partial pre
 2. **Platform routes refuse unknown tenant keys.** Every platform route that takes a tenant key looks the key up in `tenant.tenants` and refuses an unknown key. A stored tenant key carries a foreign key to `tenant.tenants`.
 3. **State rules live in the database.** A state rule on a governed table is enforced in the database: a trigger or a CHECK in a bc-db migration. Where the rule can live only in bc-core, a CI gate lists every route that writes the table, and the gate fails when a writer lacks the guard.
 4. **A read-then-write runs in one locked transaction.** A governed write that depends on a read checks and writes in one transaction, under a row lock or a database constraint. Each such write has a two-session race test.
-5. **Dry runs are read-only; governed writes are idempotent.** Every dry run executes inside a read-only transaction. Every governed write is idempotent on an act id, so a retry after an error returns the recorded act.
+5. **Dry runs are read-only; governed writes are idempotent.** Every dry run runs with no write capability: its whole call graph shares one read-only transaction or uses a credential that cannot write. Every governed write is idempotent on an act id bound to its action and its request. A retry returns only a committed final receipt. A retry after a refusal that was not final checks the changed data again (RL-56, as revised after auditor round 1 on gen-7a32b2).
 6. **Panels refuse an unchanged candidate after a semantic park.** The Business Concept Registry panel and the metric authoring panel refuse to run a candidate again after a semantic park, unless the bytes of the candidate changed. The check compares a content hash of the candidate with the last parked run.
 
 ## Rules
@@ -41,7 +41,7 @@ Six agreed rules state how a governed write is made safe. Each has a partial pre
 - **R2 (RL-50, RUL-598ce4).** Every platform route that takes a tenant key looks the key up in `tenant.tenants` and refuses an unknown key.
 - **R3 (RL-54, RUL-2a0a41).** A state rule on a governed table is enforced in the database. Where the rule can live only in bc-core, a CI gate lists every route that writes the table, and the gate fails when a writer lacks the guard.
 - **R4 (RL-55, RUL-397cbb).** A governed write that depends on a read checks and writes in one transaction, under a row lock or a database constraint. Each such write has a two-session race test.
-- **R5 (RL-56, RUL-78c5f2).** Every dry run executes inside a read-only transaction. Every governed write is idempotent on an act id, so a retry after an error returns the recorded act.
+- **R5 (RL-56, RUL-78c5f2).** Every dry run runs with no write capability: its whole call graph shares one read-only transaction or uses a credential that cannot write. Every governed write is idempotent on an act id bound to its action and its request. A retry returns only a committed final receipt. A retry after a refusal that was not final checks the changed data again.
 - **R6 (RL-60, RUL-c0d132).** The Business Concept Registry panel and the metric authoring panel refuse to run a candidate again after a semantic park, unless the bytes of the candidate changed.
 
 ## Consequences
