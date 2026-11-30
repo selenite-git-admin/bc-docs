@@ -146,7 +146,7 @@ Each Canonical Evaluator invocation executes a fixed sequence at the canonical e
 | 3 | The Evaluator gathers the inputs (Source Objects for tier 1, input Canonical Objects for tier 2) for the resolved grain identity and admissible input interval | Canonical Contract; Source-Canonical Contract Map |
 | 4 | The Evaluator applies `field_selection[]`, `resolution_rules[]` and the translation to canonical fields to produce a resolved payload | Canonical Contract |
 | 5 | The Evaluator verifies the resolved payload against `resolved_schema` and applies `semantic_rules[]` | Canonical Contract |
-| 6 | The Evaluator emits one Canonical Object together with Evidence and per-object Lineage referencing the consumed Source Objects and applied governed versions | Object Model (The Object Model); Invariant VI |
+| 6 | The Evaluator emits one Canonical Object together with Evidence and per-object Lineage referencing the consumed Source Objects (tier 1) or input Canonical Object versions (tier 2) and the applied governed versions | Object Model (The Object Model); Invariant VI |
 | 7 | The Evaluator writes the tenant-scoped Canonical Evaluation Run with applied governed versions, input references, evaluation outcome, and proof references | DEC-771baf; DEC-f02230; Data Model and Schema |
 
 Three consequences follow from this sequence.
@@ -162,7 +162,7 @@ Canonical evaluation emits proof at the same boundary act that produces the Cano
 | Proof artifact | Scope at canonical evaluation | Purpose |
 |---|---|---|
 | Evidence | Per evaluation act and per rule outcome | Records validation outcome, boundary context, applied versions, and disposition |
-| Lineage | Per emitted Canonical Object | Records direct references from the Canonical Object to the consumed Source Objects, the applied Canonical Contract version, and the applied Source-Canonical Contract Map version (tier 1) or the input Canonical Object versions (tier 2) |
+| Lineage | Per emitted Canonical Object | Records direct references from the Canonical Object to the consumed Source Objects (tier 1), the applied Canonical Contract version, and the applied Source-Canonical Contract Map version (tier 1) or the input Canonical Object versions (tier 2) |
 
 Run-level operational references may exist for diagnostics or reporting, but they do not replace per-object Lineage for emitted Canonical Objects.
 

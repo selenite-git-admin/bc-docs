@@ -222,7 +222,7 @@ The version carries every registry fact a run uses (see the Vocabulary section, 
 
 **Referenced by.** Metric Contracts for canonical inputs, by the concepts and entities they bind, never by a pinned Canonical Contract version (DEC-47c3fb). Under DEC-02f5a9, field-level binding is to Business Concepts directly; the Canonical Mapping identity layer is superseded.
 
-**Changes.** A new Canonical Contract version only fixes a mistake in the current one or adopts a newer concept version. A source change is a new observation contract version and, where the wiring changes, a new Source-Canonical Contract Map version, never a new Canonical Contract version. A new meaning is a new entity or a new concept. Both cases go through the correction path: past periods are evaluated again from the kept Source Objects, every active metric that reads it is proven again before it goes live, and the old version serves meanwhile (DEC-afedb9, DEC-5b01b8).
+**Changes.** A new Canonical Contract version only fixes a mistake in the current one or adopts a newer concept version. A source change is a new observation contract version and, where the wiring changes, a new Source-Canonical Contract Map version, never a new Canonical Contract version. A new meaning is a new entity or a new concept. Both cases go through the correction path: past periods are evaluated again from the kept Source Objects (for a derived contract, from the current input Canonical Objects, and the correction cascades to every derived contract that reads it; DEC-69b802), every active metric that reads it is proven again before it goes live, and the old version serves meanwhile (DEC-afedb9, DEC-5b01b8).
 
 **Disallowed behaviors.**
 - A Canonical Contract body includes runtime configuration, schedule-specific parameters, or tenant-specific values.
@@ -391,11 +391,11 @@ Contract version changes do not alter previously produced Canonical Objects, Met
 | Rule | Effect |
 |---|---|
 | One table per kind | Canonical Objects are kept in one table per entity, Metric Snapshots in one table per metric. No table is made per contract version. |
-| Each row names its producer | Every row records the Canonical Contract or metric contract version that produced it; a Canonical Object also records the Source-Canonical Contract Map version. |
+| Each row names its producer | Every row records the Canonical Contract or metric contract version that produced it; a tier 1 Canonical Object also records the Source-Canonical Contract Map version, and a tier 2 (derived) Canonical Object the input Canonical Object versions it read (DEC-69b802). |
 | A correction adds rows | A correcting row names the row it replaces and the reason. No row is updated or deleted. Replaced rows stay queryable as history. |
 | One answer per period | Every read returns, per period, the latest row that no later row replaces. |
 | A new Canonical Contract version only fixes a mistake or adopts a newer concept version | A source change is a new observation contract version and, where the wiring changes, a new Source-Canonical Contract Map version; a new meaning is a new entity or concept. Both cases are a correction: past periods are evaluated again (next row), every active metric that reads it is proven again before it goes live, and the old version serves meanwhile. |
-| Past periods are evaluated again after a correction | After a Canonical Contract correction, every past period is evaluated from the kept Source Objects under the corrected version, as a new recorded act with its own Evidence and Lineage. Its rows replace the earlier rows; the earlier rows and their Evidence are unchanged. This is not the replay Invariant V forbids: it reads Source Objects, not prior Canonical Objects, and it is a new act, never presented as the original one. |
+| Past periods are evaluated again after a correction | After a Canonical Contract correction, every past period is evaluated from the kept Source Objects under the corrected version, as a new recorded act with its own Evidence and Lineage. Its rows replace the earlier rows; the earlier rows and their Evidence are unchanged. This is not the replay Invariant V forbids: it reads Source Objects, not prior Canonical Objects, and it is a new act, never presented as the original one. For a tier 2 (derived) Canonical Contract, past periods are evaluated again from the current input Canonical Objects (per period, the latest rows no later row replaces), in the order of the derived graph and after the inputs' own re-evaluation, both after its own correction and after a correction of any input it reads directly or through others; that act reads other entities' Canonical Objects, never a prior version of its own, so it is not a replay either (DEC-69b802). |
 
 ## Three-level governance
 
@@ -473,8 +473,11 @@ of the expected values, and the engine build.
 version, the Canonical Contract version it read and the Source-Canonical Contract Map version. A metric is
 evaluated only on the Canonical Contract version its proof names, and refuses otherwise: what
 serves is what was proven. A Canonical Contract correction goes live only after every active
-metric that reads it is proven again on the corrected version; the old version serves until
-then. A new source needs only its own Source-Canonical Contract Map proof; its metrics are not proven again,
+metric that reads the corrected entity, or a derived entity that reads it directly or through
+others, is proven again; the old versions serve until then. A proof of a metric that reads a
+derived entity names the derived Canonical Contract version and, for every input entity in its
+graph, the Canonical Contract version read and, for each tier 1 input, the Source-Canonical
+Contract Map version (DEC-69b802). A new source needs only its own Source-Canonical Contract Map proof; its metrics are not proven again,
 because a metric is proven once per meaning.
 
 **Derived metrics (DEC-afedb9).** A derived metric references its input metrics and never
