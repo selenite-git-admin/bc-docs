@@ -17,7 +17,7 @@ governing_adrs:
   - DEC-c4c742 (defines the governed selection artifact reserved under Invariant IV)
   - DEC-6187a8 (concept grounding of metric groups; the two directory disallowed behaviors under Invariants I and IV)
   - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V)
-  - DEC-69b802 (derived canonical contracts; their re-evaluation after a correction distinguished from replay — proposed)
+  - DEC-69b802 (derived canonical contracts; their re-evaluation after a correction distinguished from replay)
 errata_referenced:
   - FND-ERR-004
   - FND-ERR-010
@@ -55,7 +55,7 @@ The six invariants described below are the minimal set. Removing any one removes
 
 ## Invariant I. Meaning is evaluated once
 
-**Statement.** Business meaning is produced exactly once per Canonical Object version, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects.
+**Statement.** Business meaning is produced exactly once per Canonical Object version, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects or, for a derived (tier 2) Canonical Contract, to the Canonical Objects of other entities (DEC-69b802).
 
 **Behavior.** Canonical evaluation reads Source Objects (or, for a derived Canonical Contract, the Canonical Objects of other entities; DEC-69b802), applies the contract, resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the produced Canonical Object is immutable (Invariant III). No other operation produces, modifies, or reinterprets meaning. Reads, queries, and consumer access do not trigger evaluation.
 

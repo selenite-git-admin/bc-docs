@@ -1,8 +1,8 @@
 ---
 uid: DEC-cb9d4f
 title: "Rulebook vocabulary: Source-Canonical Contract Map, Metric Directory and Metric Catalog, six contract kinds, Business Field and Canonical Field retired"
-description: "The owner's vocabulary rulings of 2026-11-30: the Source-Canonical Contract Map replaces 'source mapping'; the Metric Directory holds definitions and is reference only (RL-102), the Metric Catalog holds the executable metric contract versions; there are six contract kinds; Business Field and Canonical Field are retired for business concept. Records that RL-104 is DEC-5b01b8 R1. Amends the wording of DEC-47c3fb, DEC-5b01b8 and DEC-afedb9. With FND-ERR-015. Proposed."
-status: proposed
+description: "The owner's vocabulary rulings of 2026-11-30: the Source-Canonical Contract Map replaces 'source mapping'; the Metric Directory holds definitions and is reference only (RL-102), the Metric Catalog holds the executable metric contract versions; there are six contract kinds; Business Field and Canonical Field are retired for business concept. Records that RL-104 is DEC-5b01b8 R1. Amends the wording of DEC-47c3fb, DEC-5b01b8 and DEC-afedb9. With FND-ERR-015."
+status: decided
 date: 2026-11-30T12:00:00.000Z
 project: bc-docs
 domain: contracts
@@ -51,7 +51,7 @@ The rules files are not written by this landing (register unit U1, DEC-53dc2d). 
 | DEC-5b01b8 | decided; wording | "source mapping" reads "Source-Canonical Contract Map" (R3). | Every rule. |
 | DEC-afedb9 | decided; wording | "source mapping" reads "Source-Canonical Contract Map" (rules R5 and R7 and their text). | Every rule. |
 
-The wording is changed in place in those three records, with a notice under each title naming this record; a rename changes no rule. Until this record is decided, the old word and the new name denote the same object.
+The wording is changed in place in those three records, with a notice under each title naming this record; a rename changes no rule.
 
 ## Foundation
 

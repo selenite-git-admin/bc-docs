@@ -16,7 +16,7 @@ governing_adrs:
   - DEC-9d1f4b (D327 Shared dimension normalization in field_selection)
   - DEC-9361cd (D302 cc_field_mapping; one BF to many CFs with filters; canonical uniqueness)
   - DEC-35b34b (D335 Aggregation authority; metric formulas own aggregation across Canonical Objects; its R2, documentary rules, is reversed by DEC-49ea38)
-  - DEC-49ea38 (canonical resolution rules bind at canonical evaluation; metric formulas aggregate across Canonical Objects — proposed)
+  - DEC-49ea38 (canonical resolution rules bind at canonical evaluation; metric formulas aggregate across Canonical Objects)
 governing_sops:
   - legacy-v2/docs/sops/cc-creation-sop.md
 errata_referenced: []
@@ -358,7 +358,7 @@ Removing a field is blocked while any active MC references it. Changing grain re
 
 | Drift item | Form |
 |---|---|
-| Canonical resolution rules are not yet applied | DEC-49ea38 (proposed) reverses DEC-35b34b R2: the CC's `resolution_rules[]` bind at canonical evaluation. The served resolver still reduces through `join_semantics[].reduce` keyed on source fields and does not read `resolution_rules[]` (bc-core `ccv2-canonical-resolver.service.ts` at `3dcca0de`); every live rule is `assert_equal` (129 rules on 25 versions, read 2026-11-30). The split unit brings the resolver to the rules. Until then, a reduction written as a join `reduce` is drift, not design |
+| Canonical resolution rules are not yet applied | DEC-49ea38 reverses DEC-35b34b R2: the CC's `resolution_rules[]` bind at canonical evaluation. The served resolver still reduces through `join_semantics[].reduce` keyed on source fields and does not read `resolution_rules[]` (bc-core `ccv2-canonical-resolver.service.ts` at `3dcca0de`); every live rule is `assert_equal` (129 rules on 25 versions, read 2026-11-30). The split unit brings the resolver to the rules. Until then, a reduction written as a join `reduce` is drift, not design |
 | Semantic coherence check is a warning, not a block | Gate check 13 surfaces semantic mismatches as warnings. A CC with a check 13 warning activates and produces COs; the warning is recorded for review by MC Chain Integrity. A future enhancement may promote check 13 to a block per ADR queue |
 | AI-assisted resolution rule heuristic accuracy | The semantic-role heuristic is good for the common cases but mis-classifies the long tail. The actor reviews and overrides; the chapter does not assume the heuristic is correct |
 | Tier 2 readiness gate completeness | Tier 2 CCs require `readiness_gate.strategy`, but the `dependencies[]` array may be incomplete in the as-built data; some Tier 2 CCs declare implicit dependencies via convention (cc_name pattern matching) rather than explicit declaration. The convention is being deprecated; explicit dependencies are required |
@@ -374,7 +374,7 @@ Removing a field is blocked while any active MC references it. Changing grain re
 | DEC-9d1f4b | Establishes shared dimension normalization; the CC uses shared names in `field_selection`, `resolved_schema`, `grain`, and `resolution_rules` |
 | DEC-9361cd | Establishes `cc_field_mapping` as one BF to many CFs with optional filters; canonical uniqueness invariant |
 | DEC-35b34b | Establishes that metric formulas own aggregation across COs (R1, R3 stand); its R2 (`resolution_rule_code` documentary) is reversed by DEC-49ea38 |
-| DEC-49ea38 | Canonical resolution rules bind at canonical evaluation over concepts and replace join `reduce`; no metric meaning in canonical resolution (proposed) |
+| DEC-49ea38 | Canonical resolution rules bind at canonical evaluation over concepts and replace join `reduce`; no metric meaning in canonical resolution |
 
 **Governing source.** Decisions: ADR Registry.
 

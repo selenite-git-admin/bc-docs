@@ -5,7 +5,7 @@ status: closed
 authority: authoritative
 affected: The Contract Grammar (Artifact classification, the taxonomy paragraph and the Business Concept Registry and Metric Directory Member rows; Metric Directory Member family; every use of "source mapping"); The Evaluation Boundaries (every use of "source mapping"); docs/implementation/business-concept-registry.md (one use of "source mapping")
 temporary_governance:
-  - DEC-cb9d4f (proposed; amends the wording of DEC-47c3fb, DEC-5b01b8 and DEC-afedb9)
+  - DEC-cb9d4f (decided 2026-11-30, grant 717; amends the wording of DEC-47c3fb, DEC-5b01b8 and DEC-afedb9)
 target_resolution: applied; the-contract-grammar.md, the-evaluation-boundaries.md and business-concept-registry.md are updated in the same landing as DEC-cb9d4f
 opened: 2026-11-30
 ---

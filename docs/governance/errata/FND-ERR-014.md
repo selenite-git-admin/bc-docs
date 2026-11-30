@@ -5,9 +5,9 @@ status: closed
 authority: authoritative
 affected: The Invariants (Invariant I, Behavior; "A correction is not a replay"); The Contract Grammar (MCF Metric Contract family, "What a proof binds"; Observation Contract, Body elements and Referenced by; Canonical Contract, Purpose, Body elements, Governs, Cardinality, Changes and Disallowed behaviors; "The source mapping of a source type", rewritten as "The Source-Canonical Contract Map"; Supporting schema Canonical Mapping, superseded note; Versioning, Corrections and history, the change row and the rows "Each row names its producer" and "Past periods are evaluated again after a correction"); The Evaluation Boundaries (Boundary inventory, Canonical row; Boundary-independent rules, a named rule added; Canonical evaluation boundary, Contract governance, Inputs, Outputs, Disallowed behaviors and "Past periods after a correction"); Canonical Evaluation (operating chapter: Scope, Evaluator, Canonical Contract application, the Canonical Mapping application section, Resolution rules at runtime, Evaluation sequence, Lineage, Run, Chapter boundaries); Contract Chain Assembly (operating chapter: Assembly Summary rows 3 and 4, Observation Contract interactions, Canonical Contract, Vocabulary Transition, Chain Cardinality, Chain Integrity rows "Vocabulary partition" and "Certification reachability")
 temporary_governance:
-  - DEC-b53011 (proposed; amends DEC-47c3fb, DEC-02f5a9, DEC-f5018a, DEC-5b01b8)
-  - DEC-49ea38 (proposed; amends DEC-35b34b)
-  - DEC-69b802 (proposed; amends DEC-0d5b39, and DEC-afedb9 for tier 2)
+  - DEC-b53011 (decided 2026-11-30, grant 717; amends DEC-47c3fb, DEC-02f5a9, DEC-f5018a, DEC-5b01b8)
+  - DEC-49ea38 (decided 2026-11-30, grant 717; amends DEC-35b34b)
+  - DEC-69b802 (decided 2026-11-30, grant 717; amends DEC-0d5b39, and DEC-afedb9 for tier 2)
 target_resolution: applied; the-contract-grammar.md, the-evaluation-boundaries.md, the-invariants.md, docs/operating-model/canonical-evaluation.md and docs/operating-model/contract-chain-assembly.md are updated in the same landing as DEC-b53011, DEC-49ea38 and DEC-69b802
 opened: 2026-11-30
 ---

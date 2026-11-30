@@ -17,10 +17,10 @@ governing_adrs:
   - DEC-47c3fb (One universal canonical contract per entity, meaning only; one Source-Canonical Contract Map per source type)
   - DEC-5b01b8 (The Business Concept Registry is a dictionary for authoring only)
   - DEC-afedb9 (Corrections, history, one active version and proof)
-  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only — proposed)
-  - DEC-49ea38 (Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects; the boundary rule — proposed)
-  - DEC-69b802 (Derived canonical contracts exist by design — proposed)
-  - DEC-cb9d4f (Rulebook vocabulary — proposed)
+  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only)
+  - DEC-49ea38 (Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects; the boundary rule)
+  - DEC-69b802 (Derived canonical contracts exist by design)
+  - DEC-cb9d4f (Rulebook vocabulary)
 errata_referenced:
   - FND-ERR-003
   - FND-ERR-004
@@ -118,20 +118,20 @@ A count, a filter or a ratio that defines a metric is never a canonical resoluti
 
 **Outputs.** One Canonical Object version per evaluation act, together with its Evidence and Lineage. A tier 1 Canonical Object records the Canonical Contract version and the Source-Canonical Contract Map version applied; a tier 2 (derived) Canonical Object records the Canonical Contract version and the input Canonical Object versions it read, and no Source-Canonical Contract Map version (DEC-69b802). Canonical Objects are kept in one table per entity; a correcting row names the row it replaces (DEC-afedb9).
 
-**Once-only guarantee.** A canonical evaluation act produces exactly one Canonical Object version. Subsequent evaluations of the same Source Objects under the same Canonical Contract version and Source-Canonical Contract Map version produce new Canonical Object versions, not replacements of the prior version. Multiple Canonical Object versions coexist.
+**Once-only guarantee.** A canonical evaluation act produces exactly one Canonical Object version. Subsequent evaluations of the same inputs (for tier 1, the same Source Objects under the same Canonical Contract version and Source-Canonical Contract Map version; for tier 2, the same input Canonical Object versions under the same Canonical Contract version; DEC-69b802) produce new Canonical Object versions, not replacements of the prior version. Multiple Canonical Object versions coexist.
 
 **Refusal before any write (DEC-c7762c, FND-ERR-011, FND-ERR-012).** Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not among the allowed values the pinned Canonical Contract version declares, refuses the whole run. The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. The population is whole or absent: a successor observation contract that maps the code lets a new run write everything.
 
 **Disallowed behaviors.**
 - A Canonical Object is produced outside this boundary.
 - A canonical evaluation run writes a Canonical Object while an admitted record of the run carries a code its governed set does not hold (DEC-c7762c).
-- A prior Canonical Object version is re-evaluated under a newer Canonical Contract version.
+- A prior Canonical Object version is re-evaluated under a newer Canonical Contract version. A derived (tier 2) act reads the current Canonical Objects of other entities as its inputs, never a prior version of its own Canonical Objects (DEC-69b802).
 - A canonical evaluation reads the Business Concept Registry (DEC-5b01b8).
 - A canonical evaluation reduces several inputs to one value by anything other than the Canonical Contract's resolution rules, such as a reduction keyed on a source field (DEC-49ea38).
 - A canonical resolution rule carries a metric's count, filter or ratio (DEC-49ea38).
 
-- A canonical evaluation act omits Lineage to its input Source Objects.
-- A read of Source Objects triggers canonical evaluation.
+- A canonical evaluation act omits Lineage to its input Source Objects (tier 1) or its input Canonical Object versions (tier 2).
+- A read of Source Objects or Canonical Objects triggers canonical evaluation.
 
 **Past periods after a correction (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, every past period is evaluated again from the kept Source Objects under the corrected version. This is a new recorded act with its own Evidence and Lineage, and its rows replace the earlier rows by reference; the earlier rows and their Evidence are unchanged. It is not the act the third disallowed behavior above forbids: its input is Source Objects, not a prior Canonical Object version, and it is never presented as the original evaluation (Invariant V). For a tier 2 (derived) Canonical Contract, past periods are evaluated again from the current input Canonical Objects (per period, the latest rows no later row replaces), in the order of the derived graph and after the inputs' own re-evaluation, both after its own correction and after a correction of any input it reads directly or through others; that act reads other entities' Canonical Objects, never a prior version of its own, so it is not a replay either (DEC-69b802).
 
@@ -236,10 +236,10 @@ This chapter has defined the four evaluation boundaries, the contract families t
 - FND-ERR-012: Groups pin canonical contract versions; values are checked against the registry (Errata)
 - FND-ERR-013: The canonical contract, its Source-Canonical Contract Map, corrections and proof (Errata)
 - DEC-c7762c: Concept grounding of metric groups: the grounding additions (Decisions)
-- DEC-b53011: The canonical contract is the evaluation map in concept terms (Decisions, proposed)
-- DEC-49ea38: Canonical resolution binds at canonical evaluation; the boundary rule (Decisions, proposed)
-- DEC-69b802: Derived canonical contracts exist by design (Decisions, proposed)
-- DEC-cb9d4f: Rulebook vocabulary (Decisions, proposed)
+- DEC-b53011: The canonical contract is the evaluation map in concept terms (Decisions)
+- DEC-49ea38: Canonical resolution binds at canonical evaluation; the boundary rule (Decisions)
+- DEC-69b802: Derived canonical contracts exist by design (Decisions)
+- DEC-cb9d4f: Rulebook vocabulary (Decisions)
 - FND-ERR-014: The canonical contract as the evaluation map; resolution rules bind; derived canonical contracts (Errata)
 - FND-ERR-015: Foundation's vocabulary (Errata)
 - The Invariants: The Invariants (Invariants I, II, V, VI referenced here)

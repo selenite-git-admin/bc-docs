@@ -22,10 +22,10 @@ governing_adrs:
   - DEC-47c3fb (One universal canonical contract per entity, meaning only; one Source-Canonical Contract Map per source type; the platform-version record of FND-ERR-012 and FND-ERR-013)
   - DEC-5b01b8 (The Business Concept Registry is a dictionary for authoring only)
   - DEC-afedb9 (Corrections, history, one active version and proof)
-  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only — proposed)
-  - DEC-49ea38 (Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects — proposed)
-  - DEC-69b802 (Derived canonical contracts exist by design — proposed)
-  - DEC-cb9d4f (Rulebook vocabulary: Source-Canonical Contract Map, Metric Directory and Metric Catalog, six contract kinds — proposed)
+  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only)
+  - DEC-49ea38 (Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects)
+  - DEC-69b802 (Derived canonical contracts exist by design)
+  - DEC-cb9d4f (Rulebook vocabulary: Source-Canonical Contract Map, Metric Directory and Metric Catalog, six contract kinds)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-002
@@ -634,10 +634,10 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 - DEC-47c3fb: One universal canonical contract per entity, meaning only; one Source-Canonical Contract Map per source type (Decisions)
 - DEC-5b01b8: The Business Concept Registry is a dictionary for authoring only (Decisions)
 - DEC-afedb9: Corrections, history, one active version and proof (Decisions)
-- DEC-b53011: The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only (Decisions, proposed)
-- DEC-49ea38: Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects (Decisions, proposed)
-- DEC-69b802: Derived canonical contracts exist by design (Decisions, proposed)
-- DEC-cb9d4f: Rulebook vocabulary (Decisions, proposed)
+- DEC-b53011: The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only (Decisions)
+- DEC-49ea38: Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects (Decisions)
+- DEC-69b802: Derived canonical contracts exist by design (Decisions)
+- DEC-cb9d4f: Rulebook vocabulary (Decisions)
 - Business Concept Registry: the adopted vocabulary identity model (docs/implementation/business-concept-registry.md)
 - The Invariants: The Invariants
 - The Object Model: The Object Model

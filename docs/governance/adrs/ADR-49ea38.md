@@ -1,8 +1,8 @@
 ---
 uid: DEC-49ea38
 title: "Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects"
-description: "The owner's ruling of 2026-11-30: DEC-35b34b is reversed precisely. Its R1 and R3 stand for metric aggregation across Canonical Objects; its R2 is reversed: a canonical contract's resolution rules bind at canonical evaluation, over concepts, and replace join reduce. Metric meaning is forbidden in canonical resolution. Names the boundary rule: canonical resolution and metric aggregation are different acts. Amends DEC-35b34b. With FND-ERR-014. Proposed."
-status: proposed
+description: "The owner's ruling of 2026-11-30: DEC-35b34b is reversed precisely. Its R1 and R3 stand for metric aggregation across Canonical Objects; its R2 is reversed: a canonical contract's resolution rules bind at canonical evaluation, over concepts, and replace join reduce. Metric meaning is forbidden in canonical resolution. Names the boundary rule: canonical resolution and metric aggregation are different acts. Amends DEC-35b34b. With FND-ERR-014."
+status: decided
 date: 2026-11-30T12:00:00.000Z
 project: bc-docs
 domain: contracts
@@ -63,7 +63,7 @@ The rules files are not written by this landing (register unit U1, DEC-53dc2d).
 | D335-R6 | Stands, for metric formulas |
 | Option A's rejection reason ("grain is a metric-engine concern") | Withdrawn: the grain is the Canonical Object's identity |
 
-DEC-35b34b carries a short notice under its title pointing here. Its own text governs until this record is decided (DEC-b7d985).
+DEC-35b34b carries a short notice under its title pointing here. This record is decided (grant 717, 2026-11-30) and governs the parts it amends.
 
 ## Consequences
 

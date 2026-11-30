@@ -15,7 +15,7 @@ supersedes:
 
 # The Reader Model and the Runtime Ecosystem
 
-> **Amendment (proposed 2026-11-30).** DEC-69b802 amends Decision 8, the bullet "Secondary Canonical Objects (CO←CO) are excluded by design": derived canonical contracts exist by design (the owner's ruling of 2026-11-30), pinned by entity and concept version, with no Source-Canonical Contract Map, over an acyclic graph. Until DEC-69b802 is decided, this record's text governs (DEC-b7d985).
+> **Amendment (decided 2026-11-30).** DEC-69b802 amends Decision 8, the bullet "Secondary Canonical Objects (CO←CO) are excluded by design": derived canonical contracts exist by design (the owner's ruling of 2026-11-30), pinned by entity and concept version, with no Source-Canonical Contract Map, over an acyclic graph. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Supersession / retention lineage matrix (GOV-1 — valid status mechanics)
 

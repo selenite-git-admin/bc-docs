@@ -22,7 +22,7 @@ migrated_from: legacy v2 archive
 
 > **Amendment (decided 2026-11-30).** DEC-47c3fb amends the scope: the mapping is per source type, not per tenant. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
-> **Amendment (proposed 2026-11-30).** DEC-b53011 amends the mapping binding's contents: it keeps only the wiring (which observation contract versions supply which concepts, with roles); `join_context[]` and the per-field source resolution of `canonical_mapping[]` belong to the observation contract. Until DEC-b53011 is decided, the amendment above governs (DEC-b7d985).
+> **Amendment (decided 2026-11-30).** DEC-b53011 amends the mapping binding's contents: it keeps only the wiring (which observation contract versions supply which concepts, with roles); `join_context[]` and the per-field source resolution of `canonical_mapping[]` belong to the observation contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Context
 

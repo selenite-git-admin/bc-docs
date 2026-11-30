@@ -16,9 +16,9 @@ governing_adrs:
   - DEC-d72560 (D301 Canonical Field as 3rd Contract Primitive)
   - DEC-490520 (PII classification at Source Field, propagated through chain)
   - DEC-47c3fb (One universal canonical contract per entity; one Source-Canonical Contract Map per source type)
-  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only — proposed)
-  - DEC-49ea38 (Canonical resolution binds at canonical evaluation — proposed)
-  - DEC-69b802 (Derived canonical contracts exist by design — proposed)
+  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only)
+  - DEC-49ea38 (Canonical resolution binds at canonical evaluation)
+  - DEC-69b802 (Derived canonical contracts exist by design)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-003
@@ -294,6 +294,6 @@ The chain is complete only when every link's outputs are reachable from the next
 - Sources and the Catalog: Sources and the Catalog
 - Admission and Observation: Admission and Observation
 - Canonical Evaluation: Canonical Evaluation
-- DEC-b53011, DEC-49ea38, DEC-69b802 (Decisions, proposed); FND-ERR-014 (Errata)
+- DEC-b53011, DEC-49ea38, DEC-69b802 (Decisions); FND-ERR-014 (Errata)
 - Metric Evaluation: Metric Evaluation
 - Action Evaluation: Action Evaluation
