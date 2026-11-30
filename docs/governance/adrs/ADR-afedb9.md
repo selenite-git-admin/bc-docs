@@ -1,7 +1,7 @@
 ---
 uid: DEC-afedb9
 title: "Corrections, history, one active version and proof for canonical and metric contracts"
-description: "The owner's rulings Q3, Q4, Q5, Q7 and Q8 of 2026-11-30: one table per kind with replacement rows and re-evaluation of past periods as a new act; a proof names its versions and serving equals proven; one active version and a handing-over state; the demo world plane as the only plane; derived metrics. Settles C-02, C-03, C-04, C-05 and C-15. Proposed."
+description: "The owner's rulings Q3, Q4, Q5, Q7 and Q8 of 2026-11-30: one table per kind with replacement rows and re-evaluation of past periods as a new act; a proof names its versions and serving equals proven; one active version and a handing-over state; the demo world plane as the only plane; derived metrics. Settles C-02, C-03, C-04, C-05 and C-15."
 status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
@@ -13,6 +13,8 @@ related_adrs: [DEC-47c3fb, DEC-5b01b8, DEC-6187a8, DEC-c4c742, DEC-a57eb8, DEC-0
 ---
 
 # Corrections, history, one active version and proof for canonical and metric contracts
+
+> **Amendment (decided 2026-11-30).** DEC-cb9d4f renames the "source mapping" the Source-Canonical Contract Map; this text uses the new name, and no rule changes. DEC-69b802 amends Q3 points 2, 4, 5 and 6, Q4 points 7 and 9, and rules R6 and R7 for a derived (tier 2) canonical contract: its Canonical Object records the input Canonical Object versions it read and no Source-Canonical Contract Map version; after a correction of it or of any input, its past periods are evaluated again from the current input Canonical Objects; and a proof of a metric that reads it names every canonical contract version in its graph and each tier 1 Source-Canonical Contract Map version. Everything here stays as written for tier 1. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 *Recorded in DevHub as D700. Part of the rulebook package of 2026-11-30, with FND-ERR-013. The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`, and commit `95ac3a67` for "Q3 wording widened"), entries "The 10 rule decisions, Q3 agreed", "Q3 wording widened", "Q4 agreed", "Q5 agreed", "Q7 agreed" and "Q8 agreed: derived metrics, revised". The contradictions they settle are C-02, C-03, C-04, C-05 and C-15 in `artifacts/chief/rules-merged-list-2026-11-30.md` on that branch.*
 
@@ -26,25 +28,25 @@ related_adrs: [DEC-47c3fb, DEC-5b01b8, DEC-6187a8, DEC-c4c742, DEC-a57eb8, DEC-0
 
 The owner on Q3: "Canonical contract version changes only when a mistake/error needs fixing … it will create 2 sets of metric snapshots? IMO we have only one legit table."
 
-The owner widened the Q3 wording later the same day (entry "Q3 wording widened", commit `95ac3a67` on that branch): "A canonical contract gets a new version only to fix a mistake or to adopt a newer concept version; never for a source change (that goes in the source mapping) and never for a new meaning (that is a new entity or concept). Both cases go through the same correction path: past periods evaluated again from the kept Source Objects, metrics proven again before it goes live, the old version serving meanwhile."
+The owner widened the Q3 wording later the same day (entry "Q3 wording widened", commit `95ac3a67` on that branch): "A canonical contract gets a new version only to fix a mistake or to adopt a newer concept version; never for a source change (that goes in the Source-Canonical Contract Map) and never for a new meaning (that is a new entity or concept). Both cases go through the same correction path: past periods evaluated again from the kept Source Objects, metrics proven again before it goes live, the old version serving meanwhile."
 
 ## Decision
 
 ### Q3. One table per kind, corrections by replacement, and past periods evaluated again
 
 1. **One table per kind.** Canonical Objects are kept in one table per entity; Metric Snapshots in one table per metric. No table is made per contract version.
-2. **Each row records the canonical or metric contract version that produced it** (and, for a Canonical Object, the source mapping version, DEC-47c3fb).
+2. **Each row records the canonical or metric contract version that produced it** (and, for a Canonical Object, the Source-Canonical Contract Map version, DEC-47c3fb).
 3. **A correction adds rows; it never edits or deletes.** A correcting row points to the row it replaces and records the reason. Every read returns one answer per period: the latest row that no later row replaces. Replaced rows stay queryable as history (Invariant III).
-4. **A new canonical contract version only fixes a mistake or adopts a newer concept version** (DEC-5b01b8 Decision 4). It is never made for a source change, which goes in the source mapping (DEC-47c3fb), and never for a new meaning, which is a new entity or a new concept. Both cases are a correction and go through the same correction path: past periods are evaluated again from the kept Source Objects (rule 5), every active metric that reads it is proven again before it goes live (rule 9), and the old version serves meanwhile.
+4. **A new canonical contract version only fixes a mistake or adopts a newer concept version** (DEC-5b01b8 Decision 4). It is never made for a source change, which goes in the Source-Canonical Contract Map (DEC-47c3fb), and never for a new meaning, which is a new entity or a new concept. Both cases are a correction and go through the same correction path: past periods are evaluated again from the kept Source Objects (rule 5), every active metric that reads it is proven again before it goes live (rule 9), and the old version serves meanwhile.
 5. **After a canonical contract correction (either case of rule 4), past periods are evaluated again.** All past periods are evaluated from the kept Source Objects under the corrected version, as a new recorded act with its own Evidence and Lineage. Its rows replace the earlier rows by rule 3.
 6. **This is not the replay Invariant V forbids.** The forbidden acts are: re-evaluating a prior Canonical Object version (its input is the earlier Canonical Object); reproducing an identical object to reassert history; reconstructing past state for audit; treating a backfill as the original act. The act of rule 5 reads Source Objects, not Canonical Objects; it produces new rows with new identity, its own Evidence and a recorded reason; the earlier rows and their Evidence stay unchanged and remain what audit reads for what happened then. It is a new evaluation, never presented as the original one.
 
 ### Q4. A proof names what it proved, and serving equals proven
 
-7. **A proof names exactly what it proved:** the metric contract version, the canonical contract version it read and the source mapping version.
+7. **A proof names exactly what it proved:** the metric contract version, the canonical contract version it read and the Source-Canonical Contract Map version.
 8. **A metric is evaluated only on the canonical contract version its proof names,** and refuses otherwise.
 9. **A canonical contract correction goes live only after every active metric that reads it is proven again on the corrected version.** The old version serves until then.
-10. **A new source needs only its own source mapping proof.** Its metrics are not proven again: a metric is proven once per meaning.
+10. **A new source needs only its own Source-Canonical Contract Map proof.** Its metrics are not proven again: a metric is proven once per meaning.
 
 ### Q5. One active version, and a handing-over state
 
@@ -75,10 +77,10 @@ The owner widened the Q3 wording later the same day (entry "Q3 wording widened",
 - **R4.** Every read returns, per period, the latest row that no later row replaces.
 - **R5.** A new canonical contract version is made only to fix a mistake in the current version or to adopt a newer concept version, never for a source change or a new meaning; either case is a correction under R6 and R9.
 - **R6.** After a canonical contract correction, every past period is evaluated again from the kept Source Objects as a new recorded act with its own Evidence, and the earlier rows stay unchanged.
-- **R7.** A proof names the metric contract version, the canonical contract version and the source mapping version it proved.
+- **R7.** A proof names the metric contract version, the canonical contract version and the Source-Canonical Contract Map version it proved.
 - **R8.** A metric evaluation refuses when the canonical contract version it would read is not the one its proof names.
 - **R9.** A canonical contract version cannot become active while an active metric that reads it has no proof on it.
-- **R10.** Adding a source needs only that source mapping's proof; no metric is proven again.
+- **R10.** Adding a source needs only that Source-Canonical Contract Map's proof; no metric is proven again.
 - **R11.** A version in the handing-over state is not active and is selected by no new run.
 - **R12.** At most one version of a canonical contract is active, and at most one is handing over.
 - **R13.** At most one metric contract version is active per directory member.
@@ -96,7 +98,7 @@ The rules files are not written by this landing (register unit U1, DEC-53dc2d).
 
 | ADR | What changes | What stays |
 |---|---|---|
-| DEC-3f6b1b | A plane pins the canonical contract version and the source mapping version its proof read; the proof gate of rule 9 governs which version serves, so the proof and serving no longer diverge. | Plane-scoped resolution on the demo plane. |
+| DEC-3f6b1b | A plane pins the canonical contract version and the Source-Canonical Contract Map version its proof read; the proof gate of rule 9 governs which version serves, so the proof and serving no longer diverge. | Plane-scoped resolution on the demo plane. |
 | DEC-b36e15 | Its tie rule ("two non-superseded versions resolve to the highest semver") no longer applies: two active versions of one canonical contract are refused (rule 12). | Pool readiness binds to the declaration. |
 | DEC-e99811 | A derived metric's own value is checked against the locked reference (rule 21). | The locked reference is the only expected-value source. |
 

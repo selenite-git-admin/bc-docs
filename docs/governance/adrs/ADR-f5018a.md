@@ -22,6 +22,8 @@ migrated_from: legacy v2 archive
 
 > **Amendment (decided 2026-11-30).** DEC-47c3fb amends the scope: the mapping is per source type, not per tenant. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-11-30).** DEC-b53011 amends the mapping binding's contents: it keeps only the wiring (which observation contract versions supply which concepts, with roles); `join_context[]` and the per-field source resolution of `canonical_mapping[]` belong to the observation contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Foundation Data Object Model (Component Ref 100): COs are domain-scoped, do not reference raw source systems. Patent: canonical objects are universal business vocabulary. D026's bundled body violates this by embedding source_dependencies and canonical_mapping (source-specific) inside the canonical contract (should be universal). Scenario planning (SES-6bb15f) confirmed: different tenants need different mappings to the same CO form.

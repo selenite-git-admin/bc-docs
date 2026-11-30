@@ -16,11 +16,13 @@ governing_adrs:
   - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
   - DEC-c4c742 (defines the governed selection artifact reserved under Invariant IV)
   - DEC-6187a8 (concept grounding of metric groups; the two directory disallowed behaviors under Invariants I and IV)
-  - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V — proposed)
+  - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V)
+  - DEC-69b802 (derived canonical contracts; their re-evaluation after a correction distinguished from replay)
 errata_referenced:
   - FND-ERR-004
   - FND-ERR-010
   - FND-ERR-013
+  - FND-ERR-014
 v2_sources:
   - system/foundation/principles/execution-model.md §9
 word_target: 3500
@@ -53,9 +55,9 @@ The six invariants described below are the minimal set. Removing any one removes
 
 ## Invariant I. Meaning is evaluated once
 
-**Statement.** Business meaning is produced exactly once per Canonical Object version, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects.
+**Statement.** Business meaning is produced exactly once per Canonical Object version, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects or, for a derived (tier 2) Canonical Contract, to the Canonical Objects of other entities (DEC-69b802).
 
-**Behavior.** Canonical evaluation reads Source Objects, applies the contract, resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the produced Canonical Object is immutable (Invariant III). No other operation produces, modifies, or reinterprets meaning. Reads, queries, and consumer access do not trigger evaluation.
+**Behavior.** Canonical evaluation reads Source Objects (or, for a derived Canonical Contract, the Canonical Objects of other entities; DEC-69b802), applies the contract, resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the produced Canonical Object is immutable (Invariant III). No other operation produces, modifies, or reinterprets meaning. Reads, queries, and consumer access do not trigger evaluation.
 
 **Consequence.** A Canonical Object version always expresses what it meant when produced. Changes in contract definition, participant consumption patterns, or platform version do not alter its meaning. Disputes about meaning are resolved by reading preserved state, not by reconstructing prior interpretation.
 
@@ -146,7 +148,7 @@ Reference handling is constrained as follows.
 - Reconstructing historical state for audit by running evaluations against preserved copies of inputs.
 - Treating a backfill of prior periods as equivalent to the original evaluation act.
 
-**A correction is not a replay (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, past periods are evaluated again from the kept Source Objects under the corrected version. This is permitted, and it is not one of the acts above: its input is Source Objects, not prior Canonical Object versions; it produces new rows with their own identity, Evidence and Lineage and a recorded reason; the rows it replaces stay unchanged, with their Evidence, as the record of what was evaluated then; and it is never presented as the original evaluation act. Audit of the past still reads preserved state.
+**A correction is not a replay (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, past periods are evaluated again from the kept Source Objects under the corrected version. This is permitted, and it is not one of the acts above: its input is Source Objects, not prior Canonical Object versions; it produces new rows with their own identity, Evidence and Lineage and a recorded reason; the rows it replaces stay unchanged, with their Evidence, as the record of what was evaluated then; and it is never presented as the original evaluation act. For a tier 2 (derived) Canonical Contract, past periods are evaluated again from the current input Canonical Objects (per period, the latest rows no later row replaces), in the order of the derived graph and after the inputs' own re-evaluation, both after its own correction and after a correction of any input it reads directly or through others; that act reads other entities' Canonical Objects, never a prior version of its own, so it is not a replay either (DEC-69b802). Audit of the past still reads preserved state.
 
 **Governing source.** Foundation (metric evaluation discipline; platform guarantees); DEC-afedb9.
 

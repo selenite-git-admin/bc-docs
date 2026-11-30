@@ -12,7 +12,7 @@ focus: plane-scoped-resolution
 
 # Plane-scoped canonical-contract version resolution: a demo/platform-plane proof resolves its CC version on the plane, without a global activation
 
-> **Amendment (decided 2026-11-30).** DEC-afedb9 amends: a plane pins the canonical contract version and the source mapping version its proof read, and serving equals proven. The amending record governs the parts it amends; the rest of this ADR's text stands.
+> **Amendment (decided 2026-11-30).** DEC-afedb9 amends: a plane pins the canonical contract version and the Source-Canonical Contract Map version its proof read, and serving equals proven. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Context
 

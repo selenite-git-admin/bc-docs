@@ -15,6 +15,8 @@ supersedes:
 
 # The Reader Model and the Runtime Ecosystem
 
+> **Amendment (decided 2026-11-30).** DEC-69b802 amends Decision 8, the bullet "Secondary Canonical Objects (CO←CO) are excluded by design": derived canonical contracts exist by design (the owner's ruling of 2026-11-30), pinned by entity and concept version, with no Source-Canonical Contract Map, over an acyclic graph. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Supersession / retention lineage matrix (GOV-1 — valid status mechanics)
 
 Status/frontmatter operate on **whole** decisions, never clauses. This ADR therefore uses whole-supersede where the predecessor is fully replaced, and an **in-body governed amendment** (the `DEC-ecd55c` in-part-amendment pattern) where the predecessor stays authoritative.

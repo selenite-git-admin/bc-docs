@@ -13,7 +13,9 @@ supersedes: DEC-a17d0f
 
 # Business Concept Registry: vocabulary identity model and greenfield rebuild
 
-> **Amendment (decided 2026-11-30).** DEC-47c3fb amends §2 (per-source field resolution lives in the observation contracts and the source mapping, never in the canonical contract); DEC-5b01b8 amends §1 (contracts copy the registry facts they use; no evaluation reads the registry). The amending record governs the parts it amends; the rest of this ADR's text stands.
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends §2 (per-source field resolution lives in the observation contracts and the Source-Canonical Contract Map, never in the canonical contract); DEC-5b01b8 amends §1 (contracts copy the registry facts they use; no evaluation reads the registry). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
+> **Amendment (decided 2026-11-30).** DEC-b53011 amends §2 again: per-source field resolution (source fields, joins within one source, code translations) is in the observation contracts; the Source-Canonical Contract Map is the wiring only; reduction over grain and semantic rules stay in the canonical contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
 ## Context
 

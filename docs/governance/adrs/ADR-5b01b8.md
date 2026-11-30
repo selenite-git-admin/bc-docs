@@ -1,7 +1,7 @@
 ---
 uid: DEC-5b01b8
 title: "The Business Concept Registry is a dictionary for authoring only; no evaluation reads it"
-description: "The owner's core ruling of 2026-11-30: the registry serves authoring only; every fact a run uses is copied into the pinned observation, canonical or metric contract at authoring and versioned with it; no evaluation, scheduled run or proof reads concept_registry. Settles C-01 (Q2). Proposed."
+description: "The owner's core ruling of 2026-11-30: the registry serves authoring only; every fact a run uses is copied into the pinned observation, canonical or metric contract at authoring and versioned with it; no evaluation, scheduled run or proof reads concept_registry. Settles C-01 (Q2)."
 status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
@@ -13,6 +13,8 @@ related_adrs: [DEC-47c3fb, DEC-afedb9, DEC-b01ed4, DEC-9d27a9, DEC-1002c9]
 ---
 
 # The Business Concept Registry is a dictionary for authoring only; no evaluation reads it
+
+> **Amendment (decided 2026-11-30).** DEC-cb9d4f renames the "source mapping" the Source-Canonical Contract Map; this text uses the new name, and no rule changes. Rule R1 is the rule register's RL-104, "The concept registry is never read at run time". DEC-b53011 restates R3's split: the observation contract declares the code translation, and the Source-Canonical Contract Map names those observation contract versions.
 
 *Recorded in DevHub as D699. Part of the rulebook package of 2026-11-30. The owner's ruling is in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entry "CORE: the Business Concept Registry is a dictionary only, never runtime", and entry "The 10 rule decisions, Q1 yes" (Q2 settled by this rule). The evidence is `artifacts/chief/registry-runtime-reads-sweep-2026-11-30.md` on that branch.*
 
@@ -30,7 +32,7 @@ A run that reads the registry at its head gives a metric a meaning that no revie
 
 2. **Every fact a run uses is copied into the pinned observation, canonical or metric contract at authoring and versioned with it.**
    - The **canonical contract version** carries its entity and entity version, its identifying key (the identity-bearing concepts with their kind, reference role and target entity, and the concept versions), the concept versions it selects with their fields, the allowed values of its code concepts and their signs, and the legal-entity key form.
-   - The **observation contract version** carries the source-code translation (its `code_lookup` value map onto the governed values). The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
+   - The **observation contract version** carries the source-code translation (its `code_lookup` value map onto the governed values). The observation contract, which belongs to one source, declares the code translation; the Source-Canonical Contract Map names those observation contract versions.
    - The **metric contract version** names its inputs by pinned concept and entity versions, and carries the governed values and the typing (representation term, data type, unit) of the concept versions its bindings and filters pin.
 
 3. **No run reads `concept_registry`.** A registry change reaches a run only through a new, reviewed and proven observation, canonical or metric contract version. Authoring, activation checks, panels, certification and the read API may read the registry.
@@ -45,7 +47,7 @@ A run that reads the registry at its head gives a metric a meaning that no revie
 
 - **R1.** No evaluation, scheduled run or proof reads a `concept_registry` table or function; it reads only the pinned observation, canonical and metric contract versions.
 - **R2.** A canonical contract version carries its entity version, its identifying key, the concept versions it selects, the allowed values of its code concepts with their signs, and its fields.
-- **R3.** An observation contract version carries the translation of each source code it maps into a code concept. The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
+- **R3.** An observation contract version carries the translation of each source code it maps into a code concept. The observation contract, which belongs to one source, declares the code translation; the Source-Canonical Contract Map names those observation contract versions.
 - **R4.** A metric contract version names its inputs by pinned concept and entity versions and carries the governed values and typing of every concept version it pins.
 - **R5.** Canonical evaluation checks a value against the allowed values its pinned canonical contract version declares.
 

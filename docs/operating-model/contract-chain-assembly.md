@@ -15,10 +15,15 @@ governing_adrs:
   - DEC-762336 (Contract Chain Reconciliation)
   - DEC-d72560 (D301 Canonical Field as 3rd Contract Primitive)
   - DEC-490520 (PII classification at Source Field, propagated through chain)
+  - DEC-47c3fb (One universal canonical contract per entity; one Source-Canonical Contract Map per source type)
+  - DEC-b53011 (The canonical contract is the evaluation map in concept terms; the Source-Canonical Contract Map is wiring only)
+  - DEC-49ea38 (Canonical resolution binds at canonical evaluation)
+  - DEC-69b802 (Derived canonical contracts exist by design)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-003
   - FND-ERR-004
+  - FND-ERR-014
 diagrams:
   - DG-binding-chain
 v2_sources: []
@@ -47,8 +52,8 @@ The platform recognizes six active contract families in the contract chain. Each
 |---|---|---|---|---|---|
 | 1 | Source Contract | Source Catalog entries; Business Vocabulary | Declare observable Source Fields and select Business Fields | Business Field codes scoped to a Business Object | Admission Contract; Observation Contract |
 | 2 | Admission Contract | Source Contract version | Declare structural and quality validation rules | Validation rules keyed to Business Field codes | Observation Contract; admission boundary |
-| 3 | Observation Contract | Source Contract; Admission Contract; Business Object | Map Source Field paths to Business Field codes, declare the optional `source_filter` row selection, and direct the Reader | Field-mapping + row-selection declaration for Source Object payload admission | Canonical Contract; admission boundary |
-| 4 | Canonical Contract | Business Object code; Canonical Fields; Canonical Mapping | Declare Canonical Object shape and bind Business Fields to Canonical Fields | Canonical Field codes selected by `field_selection` | Metric Contract; canonical evaluation boundary |
+| 3 | Observation Contract | Source Contract; Admission Contract; Entity | Read the source tables of one source, join them on source fields, translate each source field and code into a Business Concept, declare the optional `source_filter` row selection, and direct the Reader | Source Object payload keyed by Business Concepts | Source-Canonical Contract Map; admission boundary |
+| 4 | Canonical Contract, with the Source-Canonical Contract Map of each source type | Entity; Business Concepts; for tier 1, the observation contract versions the map names; for tier 2, other entities' Canonical Objects | Declare the evaluation map in concept terms: selection, grain, resolution rules, translation to canonical fields, resolved schema, semantic rules, readiness. The map only wires which observation contract versions supply which concepts | Canonical Object payload keyed by canonical fields | Metric Contract; canonical evaluation boundary |
 | 5 | Metric Contract | One or more Canonical Contract versions; Canonical Field codes | Bind formula variables to Canonical Field codes and declare grain, temporal gate, and thresholds | Metric value with classification on the emitted Metric Snapshot | Intervention Contract; metric evaluation boundary |
 | 6 | Intervention Contract | Metric Contract version | Declare action triggers and outcome resolution against Metric Snapshots | Action Object emission terms | Action evaluation boundary |
 
@@ -129,34 +134,39 @@ Explicit reference means **native version pairs**: an Observation Contract pins 
 - If a required Business Field for canonical evaluation is missing from the mapping declaration, chain integrity marks the Observation Contract incomplete.
 - If a Source Field path fails Source Catalog resolution at runtime, admission rejects the affected records and Evidence records the failure.
 
-**Interactions.** The Observation Contract is consumed at the admission boundary alongside the Admission Contract. It supplies the Business Field identifiers that the Canonical Contract later reads through Canonical Mapping.
+**Interactions.** The Observation Contract is consumed at the admission boundary alongside the Admission Contract. It supplies Source Objects keyed by Business Concepts; a Source-Canonical Contract Map names its version as a supplier of concepts to a Canonical Contract (DEC-b53011). Joins between source tables are declared here, within one source.
 
 **Governing source.** The Contract Grammar; Admission and Observation; DEC-0e3c64; DEC-490520; FND-ERR-001.
 
 ## Canonical Contract
 
-**Purpose.** A Canonical Contract declares the Canonical Object shape produced at the canonical evaluation boundary.
+**Purpose.** A Canonical Contract is the evaluation map of one entity, in concept terms: it declares how the inputs of one Canonical Object become that object (DEC-b53011, FND-ERR-014).
 
-**Scope.** A Canonical Contract covers one Business Object's canonical representation. It selects Canonical Fields through `field_selection`, declares grain through Canonical Field roles, and references the Canonical Mapping version that translates Business Fields to Canonical Fields.
+**Scope.** One Canonical Contract per entity, the same for every source and tenant (DEC-47c3fb). It declares the concept selection (`field_selection`), the grain (the Canonical Object's identity, and so how N inputs compose into one Canonical Object), the resolution rules that reduce several inputs to one value per concept, the translation to canonical fields, the resolved schema, the semantic rules and the readiness meaning of the temporal gate. It names no source contract, observation contract, source table, source field, join key or code translation.
 
-**Behavior.** A Canonical Contract version is registered with a contract code, Business Object code, selected Canonical Field codes, and Canonical Mapping reference. The canonical evaluation boundary reads one or more Source Objects, applies the pinned Canonical Mapping version, and emits a Canonical Object whose payload is keyed by Canonical Field codes.
+**The Source-Canonical Contract Map.** For each source type that feeds a tier 1 Canonical Contract there is one Source-Canonical Contract Map, written with both ends (for example "Odoo 19 EE → Customer Invoice"). It is the wiring only: which observation contract versions supply which concepts, in which input role, plus any source preference. It declares no meaning, source field, join or reduction, and it never names a tenant (DEC-47c3fb, DEC-b53011). The Canonical Mapping as a Business Field to Canonical Field identity mapping is superseded (DEC-02f5a9); the map restores only its wiring role (canonical contract SOP, CM-INV-001).
+
+**Behavior.** At a tier 1 evaluation, the canonical evaluation boundary applies one Canonical Contract version and one Source-Canonical Contract Map version. It reads the Source Objects admitted under the observation contract versions the map names, composes them by the grain over concepts, reduces them by the resolution rules (DEC-49ea38), translates them to canonical fields, and emits a Canonical Object that records both versions. A tier 2 (derived) Canonical Contract reads other entities' Canonical Objects, pinned by entity and concept version, has no map, and sits in an acyclic graph (DEC-69b802).
 
 **Constraints.**
 
-- A Canonical Contract references one Business Object.
-- The selected fields must be Canonical Fields, not Business Fields.
-- The Canonical Mapping reference must cover every Canonical Field in `field_selection`.
-- A Canonical Object can derive from N Source Objects under DEC-97bb94 and FND-ERR-004. A strict 1:1 source-to-canonical assertion is incorrect.
+- A Canonical Contract names one entity, and there is one Canonical Contract per entity.
+- A Canonical Contract names no source artifact; Source Objects of different observation contracts meet only at its grain, never by a join on source fields.
+- Every reduction of several inputs to one value is a resolution rule over concepts; a reduction keyed on a source field, or a metric's count, filter or ratio, is not admitted (DEC-49ea38).
+- Every concept the Canonical Contract requires is supplied by an observation contract version the Source-Canonical Contract Map names.
+- A Canonical Object can derive from N Source Objects under FND-ERR-004. A strict 1:1 source-to-canonical assertion is incorrect.
 
 **Failure modes.**
 
-- If `field_selection` includes an uncertified Canonical Field, registration is rejected.
-- If Canonical Mapping does not cover a selected Canonical Field, publication is rejected.
-- If runtime canonical evaluation cannot resolve a Canonical Field source binding, the boundary emits Evidence recording the failure and does not emit a Canonical Object for that failed act.
+- If a required concept is not supplied through the Source-Canonical Contract Map, chain integrity records the chain as incomplete for that source type; other source types are unaffected.
+- If inputs composed into one Canonical Object disagree on an `assert_equal` concept, the boundary emits Evidence recording the failure and does not emit a Canonical Object for that act.
+- If runtime canonical evaluation cannot resolve a required concept, the boundary emits Evidence recording the failure and does not emit a Canonical Object for that failed act.
 
-**Interactions.** The Canonical Contract is consumed at the canonical evaluation boundary. It carries Canonical Field identifiers that Metric Contracts bind formula variables to. The Canonical Mapping is independently versioned; the Canonical Contract pins one Canonical Mapping version.
+**Interactions.** The Canonical Contract is consumed at the canonical evaluation boundary. Metric Contracts bind the concepts and entities it carries, never a Canonical Contract version (DEC-47c3fb). The Source-Canonical Contract Map is versioned on its own; a source change is a new observation contract version and, where the wiring changes, a new map version, never a new Canonical Contract version.
 
-**Governing source.** The Contract Grammar; Canonical Evaluation; DEC-97bb94; DEC-d72560; FND-ERR-004.
+**Drift.** The served canonical contract versions still carry `observation_references` and `join_semantics` in their bodies, and the resolver reduces through `join_semantics[].reduce` rather than `resolution_rules[]` (FND-ERR-014). The batch D split unit brings them to this section.
+
+**Governing source.** The Contract Grammar; Canonical Evaluation; DEC-47c3fb; DEC-b53011; DEC-49ea38; DEC-69b802; FND-ERR-004; FND-ERR-014.
 
 ## Metric Contract
 
@@ -211,22 +221,21 @@ Explicit reference means **native version pairs**: an Observation Contract pins 
 
 ## Vocabulary Transition
 
-The chain operates with two vocabularies. Source-side assembly uses Business Field codes. Canonical-side assembly uses Canonical Field codes. The transition happens at the Canonical Contract through Canonical Mapping.
+The chain has one vocabulary boundary, and it sits at the Observation Contract: source fields and source codes are translated into Business Concepts there, at admission. Everything after it speaks in concepts (DEC-02f5a9, DEC-b53011).
 
 | Chain position | Identifier carried forward |
 |---|---|
-| Source Contract output | Business Field codes scoped to a Business Object |
-| Admission Contract output | Validation rules keyed by Business Field code |
-| Observation Contract output | Mapping declaration that places Business Field codes on Source Object payload |
-| Canonical Contract output | Canonical Field codes on Canonical Object payload |
+| Source Contract output | Source fields of one source table or endpoint |
+| Admission Contract output | Validation rules keyed by source field |
+| Observation Contract output | Source Object payload keyed by Business Concepts |
+| Source-Canonical Contract Map | Which observation contract versions supply which concepts, in which input role |
+| Canonical Contract output | Canonical fields on the Canonical Object payload, translated from concepts |
 | Metric Contract output | Metric value and classification on Metric Snapshot payload |
 | Intervention Contract output | Action Object emission and outcome-resolution terms |
 
-The Business Field to Canonical Field transition is the chain's vocabulary boundary. Canonical Mapping records the per-Business-Object translation. A Canonical Contract version pins a specific Canonical Mapping version, and canonical evaluation applies that mapping deterministically.
+Source Contract, Admission Contract and Observation Contract name source fields. The Observation Contract is the only family that names both source fields and concepts. The Source-Canonical Contract Map names observation contract versions and concepts. The Canonical Contract names concepts and canonical fields only. Metric Contract and Intervention Contract name concepts, entities and canonical fields, never a source artifact.
 
-The two-vocabulary model has three assembly rules. Source Contract, Admission Contract, and Observation Contract reference Business Field codes. Metric Contract and Intervention Contract reference Canonical Field codes. Canonical Contract is the only active contract family that names both vocabularies.
-
-**Governing source.** Business Vocabulary; The Contract Grammar; DEC-d72560.
+**Governing source.** Business Vocabulary; The Contract Grammar; DEC-02f5a9; DEC-47c3fb; DEC-b53011.
 
 ## Chain Cardinality
 
@@ -234,7 +243,7 @@ The chain is not a strict one-to-one path from Source Field to Action Object. Tw
 
 | Rule | Statement | Authority |
 |---|---|---|
-| Multi-source canonical evaluation | A Canonical Object can derive from N Source Objects, where N is greater than or equal to 1. One canonical evaluation act can read multiple Source Objects from one or more Source Contracts. | DEC-97bb94; FND-ERR-004 |
+| Multi-source canonical evaluation | A Canonical Object can derive from N Source Objects, where N is greater than or equal to 1. One canonical evaluation act can read Source Objects of the several observation contract versions that the Source-Canonical Contract Map names; the grain composes them. A tier 2 (derived) act reads other entities' Canonical Objects. | DEC-97bb94; FND-ERR-004; DEC-b53011; DEC-69b802 |
 | Multi-canonical metric binding | A Metric Snapshot can derive from N Canonical Objects across N Canonical Contracts, where N is greater than or equal to 1. One Metric Contract `metric_binding` can reference multiple Canonical Contract versions. | DEC-29c324; FND-ERR-003 |
 
 Both rules supersede earlier linear framings recorded in Foundation. The Errata Ledger entries name the supersession explicitly.
@@ -260,9 +269,9 @@ The chain is complete only when every link's outputs are reachable from the next
 |---|---|
 | Forward composition | A later link's input set is a subset of prior links' output sets. No later link supplies input to an earlier link. |
 | Versioned references | Every reference between links identifies a version. Resolution of `latest` or `current` is not admitted. |
-| Vocabulary partition | Source Contract, Admission Contract, and Observation Contract reference Business Fields. Metric Contract and Intervention Contract reference Canonical Fields. Canonical Contract names both. |
+| Vocabulary partition | Source Contract, Admission Contract and Observation Contract name source fields; the Observation Contract alone also names Business Concepts. The Source-Canonical Contract Map names observation contract versions and concepts. The Canonical Contract, Metric Contract and Intervention Contract name concepts, entities and canonical fields only, never a source artifact (DEC-47c3fb, DEC-b53011). |
 | Cardinality conformance | Multi-source canonical evaluation and multi-canonical metric binding are admissible under FND-ERR-004 and FND-ERR-003. Strict 1:1 assertions are rejected. |
-| Certification reachability | Every Business Field, Business Object, and Canonical Field referenced through the chain is certified. |
+| Certification reachability | Every Business Concept and entity referenced through the chain is certified (legacy rows: Business Field, Business Object and Canonical Field, until the greenfield cutover). |
 | Provenance preservation | PII classification declared at Source Field level propagates through the chain under DEC-490520. No link silently drops the classification. |
 
 **Failure modes.**
@@ -285,5 +294,6 @@ The chain is complete only when every link's outputs are reachable from the next
 - Sources and the Catalog: Sources and the Catalog
 - Admission and Observation: Admission and Observation
 - Canonical Evaluation: Canonical Evaluation
+- DEC-b53011, DEC-49ea38, DEC-69b802 (Decisions); FND-ERR-014 (Errata)
 - Metric Evaluation: Metric Evaluation
 - Action Evaluation: Action Evaluation

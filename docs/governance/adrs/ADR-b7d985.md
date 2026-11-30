@@ -1,7 +1,7 @@
 ---
 uid: DEC-b7d985
 title: "An owner ruling binds once it is written into the rulebook"
-description: "The owner's Q1 ruling of 2026-11-30: an owner ruling binds builders once it is written into the rulebook (Foundation, a decided ADR, an adopted or closed erratum at bc-docs main); until then the in-force text governs and any departure is recorded as a Foundation-gate override. Adds the precedence row to the authority model. Proposed."
+description: "The owner's Q1 ruling of 2026-11-30: an owner ruling binds builders once it is written into the rulebook (Foundation, a decided ADR, an adopted or closed erratum at bc-docs main); until then the in-force text governs and any departure is recorded as a Foundation-gate override. Adds the precedence row to the authority model."
 status: decided
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs

@@ -13,7 +13,7 @@ governing_adrs:
   - DEC-623f8f (D370 ADR hygiene policy)
   - DEC-633b2a (D334 UID vs D-code identifiers)
   - DEC-ebf0b4 (D268 session discipline and change records)
-  - DEC-b7d985 (an owner ruling binds once it is written into the rulebook — proposed)
+  - DEC-b7d985 (an owner ruling binds once it is written into the rulebook)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-002

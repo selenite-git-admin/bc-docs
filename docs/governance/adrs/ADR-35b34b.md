@@ -28,6 +28,8 @@ migrated_from: legacy v2 archive
 
 # Aggregation Authority — Metric Formulas Own Aggregation
 
+> **Amendment (decided 2026-11-30).** DEC-49ea38 reverses D335-R2: a canonical contract's resolution rules bind at canonical evaluation, over concepts, and replace `join_semantics[].reduce`; CR-QG-CC-010 is retired. D335-R5 is restated (`assert_equal` is checked at canonical evaluation). D335-R1, R3, R4 and R6 stand for metric aggregation across Canonical Objects. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 ### Discovery
