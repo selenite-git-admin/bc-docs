@@ -190,7 +190,7 @@ Member family, "Grounding additions").
   meaning.
 - **No silent rename.** A produced code changes only where its meaning is wrong, by one
   coordinated, reviewed change: a new concept version, a successor observation contract version
-  and a source mapping version that produce the new code, and, for each canonical contract that
+  and a Source-Canonical Contract Map version that produce the new code, and, for each canonical contract that
   carries the concept, a successor canonical contract version that adopts the new concept
   version (DEC-afedb9 rule 4). Past periods follow the
   correction rule of The Contract Grammar (Versioning, "Corrections and history"; FND-ERR-013).

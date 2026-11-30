@@ -16,7 +16,7 @@ governing_adrs:
   - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
   - DEC-c4c742 (defines the governed selection artifact reserved under Invariant IV)
   - DEC-6187a8 (concept grounding of metric groups; the two directory disallowed behaviors under Invariants I and IV)
-  - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V — proposed)
+  - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V)
 errata_referenced:
   - FND-ERR-004
   - FND-ERR-010

@@ -15,7 +15,8 @@ governing_adrs:
   - DEC-d72560 (D301 CC translates BF vocabulary to CF vocabulary via cc_field_mapping)
   - DEC-9d1f4b (D327 Shared dimension normalization in field_selection)
   - DEC-9361cd (D302 cc_field_mapping; one BF to many CFs with filters; canonical uniqueness)
-  - DEC-35b34b (D335 Aggregation authority; metric formulas own aggregation; cc_field_mapping rules become documentary)
+  - DEC-35b34b (D335 Aggregation authority; metric formulas own aggregation across Canonical Objects; its R2, documentary rules, is reversed by DEC-49ea38)
+  - DEC-49ea38 (canonical resolution rules bind at canonical evaluation; metric formulas aggregate across Canonical Objects — proposed)
 governing_sops:
   - legacy-v2/docs/sops/cc-creation-sop.md
 errata_referenced: []
@@ -142,7 +143,7 @@ When multiple SOs contribute to the same CO grain (two observations of the same 
 | `latest` | Temporal fields | Use the most recent document date |
 | `earliest` | First-occurrence fields | Use the earliest creation date |
 | `assert_equal` | Dimension and identity fields | All SOs must agree on company code |
-| `prefer_source` | One source is authoritative | Take the value from the first SO in admission order |
+| `prefer_source` | One input is authoritative | Take the value from the input in the declared input role (for example primary), which the Source-Canonical Contract Map assigns; the CC names the role, never a source (DEC-b53011) |
 
 The default rule per semantic role is heuristic and reviewed by the actor:
 
@@ -156,7 +157,7 @@ The default rule per semantic role is heuristic and reviewed by the actor:
 
 The heuristic covers the common cases. Domain judgment overrides where needed.
 
-Per DEC-35b34b, the cc_field_mapping `resolution_rule_code` becomes documentary at the runtime layer; the metric formula owns the authoritative aggregation. The CC's resolution rules remain the contract's declared intent for the canonical evaluation step that produces the CO; the metric engine reconciles aggregation at metric evaluation. The chapter records both layers because both are operative: CC resolution is the canonical evaluation discipline; metric formula aggregation is the metric evaluation discipline.
+Resolution rules bind at canonical evaluation (DEC-49ea38, which reverses DEC-35b34b R2). They reduce the inputs that the grain composes into one CO, over concepts, and they replace `join_semantics[].reduce`. Aggregation across COs (for example a count of accounts or a ratio over a period) is the metric formula's (DEC-35b34b R1 and R3 stand). A resolution rule never carries a metric's count, filter or ratio: the `count_where_not_null` and filtered mappings on `cc_field_mapping` were that error. Canonical resolution and metric aggregation are different acts at different boundaries; neither carries the other's meaning (The Evaluation Boundaries).
 
 **Governing source.** Canonical Evaluation; Metric Evaluation; The Contract Grammar.
 
@@ -355,7 +356,7 @@ Removing a field is blocked while any active MC references it. Changing grain re
 
 | Drift item | Form |
 |---|---|
-| `cc_field_mapping` resolution rules are documentary | Per DEC-35b34b, the metric engine no longer honors `resolution_rule_code` at runtime; metric formulas own aggregation. The CC still declares the rules as the canonical-evaluation discipline, but the rules' authority at metric evaluation is the formula, not the CC. Operators reading the CC must understand the two-layer aggregation model |
+| Canonical resolution rules are not yet applied | DEC-49ea38 (proposed) reverses DEC-35b34b R2: the CC's `resolution_rules[]` bind at canonical evaluation. The served resolver still reduces through `join_semantics[].reduce` keyed on source fields and does not read `resolution_rules[]` (bc-core `ccv2-canonical-resolver.service.ts` at `3dcca0de`); every live rule is `assert_equal` (129 rules on 25 versions, read 2026-11-30). The split unit brings the resolver to the rules. Until then, a reduction written as a join `reduce` is drift, not design |
 | Semantic coherence check is a warning, not a block | Gate check 13 surfaces semantic mismatches as warnings. A CC with a check 13 warning activates and produces COs; the warning is recorded for review by MC Chain Integrity. A future enhancement may promote check 13 to a block per ADR queue |
 | AI-assisted resolution rule heuristic accuracy | The semantic-role heuristic is good for the common cases but mis-classifies the long tail. The actor reviews and overrides; the chapter does not assume the heuristic is correct |
 | Tier 2 readiness gate completeness | Tier 2 CCs require `readiness_gate.strategy`, but the `dependencies[]` array may be incomplete in the as-built data; some Tier 2 CCs declare implicit dependencies via convention (cc_name pattern matching) rather than explicit declaration. The convention is being deprecated; explicit dependencies are required |
@@ -370,7 +371,8 @@ Removing a field is blocked while any active MC references it. Changing grain re
 | DEC-d72560 | Establishes CC as the translator between BF (source) and CF (metric) vocabularies; the `cc_field_mapping` is the platform's record of the translation |
 | DEC-9d1f4b | Establishes shared dimension normalization; the CC uses shared names in `field_selection`, `resolved_schema`, `grain`, and `resolution_rules` |
 | DEC-9361cd | Establishes `cc_field_mapping` as one BF to many CFs with optional filters; canonical uniqueness invariant |
-| DEC-35b34b | Establishes that metric formulas own aggregation; `cc_field_mapping.resolution_rule_code` becomes documentary at the runtime layer |
+| DEC-35b34b | Establishes that metric formulas own aggregation across COs (R1, R3 stand); its R2 (`resolution_rule_code` documentary) is reversed by DEC-49ea38 |
+| DEC-49ea38 | Canonical resolution rules bind at canonical evaluation over concepts and replace join `reduce`; no metric meaning in canonical resolution (proposed) |
 
 **Governing source.** Decisions: ADR Registry.
 
