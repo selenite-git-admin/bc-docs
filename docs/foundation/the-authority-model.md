@@ -13,6 +13,7 @@ governing_adrs:
   - DEC-623f8f (D370 ADR hygiene policy)
   - DEC-633b2a (D334 UID vs D-code identifiers)
   - DEC-ebf0b4 (D268 session discipline and change records)
+  - DEC-b7d985 (an owner ruling binds once it is written into the rulebook — proposed)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-002
@@ -190,6 +191,7 @@ No lower-level artifact silently overrides a higher-level artifact.
 | ADR supersedes prior ADR | Requires supersession-pair update in the same change |
 | Later chapter contradicts earlier chapter | Not permitted without an intervening higher-level governing record |
 | Platform code or behavior conflicts with ADR | Requires either a new ADR that reverses or supersedes the earlier ADR, or a code correction in line with the ADR |
+| An owner ruling conflicts with in-force text | The ruling binds builders once it is written into the rulebook: Foundation, a decided ADR, or an adopted or closed erratum at bc-docs main. Until then the in-force text governs, and a change that departs from it carries a Foundation-gate override (DEC-79b62f item 5) naming the ruling and the text. A recorded grant authorizes only the act it names (DEC-b7d985) |
 
 Silent override is itself a governance defect. Intent does not change that classification.
 

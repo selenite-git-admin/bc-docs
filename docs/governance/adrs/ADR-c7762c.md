@@ -14,6 +14,8 @@ related_adrs: [DEC-b01ed4, DEC-3926bf, DEC-c4c742, DEC-1918d0, DEC-79b62f]
 
 # Concept grounding of metric groups: the grounding additions
 
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends additions 1, 2 and 8 (FND-ERR-012, FND-ERR-013); DEC-5b01b8 amends addition 3's value check (checked against the pinned canonical contract version, never the registry). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 *Recorded in DevHub as D697. The second amendment of the grammar commitment adopted by DEC-6187a8. The full rule text, its evidence, the design per unit and the dispositions are in the batch D design package, barecount-devhub `artifacts/chief/batch-D-design-package-2026-11-29.md`, revision 4.1 at `0a14a90b` (sections 3.2, 3.3, 10 and 11).*
 
 ## Context

@@ -1,0 +1,40 @@
+---
+uid: DEC-69bde7
+title: "Working rules in the rule register"
+description: "The owner's Q10 ruling of 2026-11-30: working rules (how builders, controllers and the auditor work) go in the rule register under this ADR, with the same fields and ladder as platform rules, enforced by versioned hooks, DevHub and the desk; an unversioned host hook never counts as enforced. Proposed."
+status: decided
+date: 2026-11-30T05:28:00.000Z
+project: bc-docs
+domain: governance
+subdomain: governance/rule-register
+focus: working rules
+related_adrs: [DEC-53dc2d, DEC-ebf0b4, DEC-081931, DEC-b7d985]
+---
+
+# Working rules in the rule register
+
+*Recorded in DevHub as D703. Part of the rulebook package of 2026-11-30. The owner's ruling is in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entry "The 10 rule decisions, Q10 agreed: working rules in the register". The candidate rules are RL-64 to RL-101 of `artifacts/chief/rules-merged-list-2026-11-30.md` on that branch; it settles C-11.*
+
+## Context
+
+The lessons study of 2026-11-30 found recurring lessons from live-risk incidents held only by memory files, CLAUDE.md, or a host-only hook that is neither versioned nor tested (for example the pkill refusal). No ADR hosts the sentences of these rules.
+
+## Decision
+
+1. **Working rules go in the register** under this ADR, with the same fields, locations, derived state and ladder as platform rules (DEC-53dc2d).
+2. **They are enforced by versioned hooks, DevHub and the desk** (bc-exchange). Their `runtime` targets name a file in a repository.
+3. **The Mac-only hooks move into the barecount-devhub repository with tests,** and are installed from committed bytes.
+4. **An unversioned host hook never counts as enforced.**
+5. **A memory lesson enforced by a rule is archived,** pointing at the rule id.
+6. **Each working rule enters this ADR's `## Rules` section by its own amendment,** with its enforcer, or as `missing` with an owner and a task. This record states the frame and the rules above; it loads none of RL-66 to RL-101 yet.
+
+## Rules
+
+- **R1.** A working rule counts as enforced only through a hook, DevHub route or desk check whose file is versioned in a repository and has a refusal test in that repository's CI.
+- **R2.** A memory file whose lesson is enforced by a register rule is archived and names the rule id.
+
+The rules files are not written by this landing (register unit U1, DEC-53dc2d).
+
+## Boundary
+
+This record authorizes no hook change, DevHub change or desk change. Its status change needs the owner's recorded grant.

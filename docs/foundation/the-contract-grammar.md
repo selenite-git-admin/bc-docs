@@ -19,6 +19,9 @@ governing_adrs:
   - DEC-02f5a9 (Business Concept Registry — supersedes the BF/BO/CF vocabulary model)
   - DEC-6187a8 (Concept grounding of metric groups — the named grammar commitment of the Metric Directory Member family; the platform-version record of that change)
   - DEC-c7762c (Concept grounding of metric groups: the grounding additions — the second amendment of that commitment; the platform-version record of that change)
+  - DEC-47c3fb (One universal canonical contract per entity, meaning only; one source mapping per source type — proposed; the platform-version record of FND-ERR-012 and FND-ERR-013)
+  - DEC-5b01b8 (The Business Concept Registry is a dictionary for authoring only — proposed)
+  - DEC-afedb9 (Corrections, history, one active version and proof — proposed)
 errata_referenced:
   - FND-ERR-001
   - FND-ERR-002
@@ -26,6 +29,8 @@ errata_referenced:
   - FND-ERR-004
   - FND-ERR-010
   - FND-ERR-011
+  - FND-ERR-012
+  - FND-ERR-013
 v2_sources:
   - system/foundation/contract-schemas/index.md
   - system/foundation/contract-schemas/common-header.md
@@ -190,28 +195,52 @@ The body may declare `semantic_preconditions[]` (DEC-8849c8) with the same entry
 
 ### Canonical Contract
 
-**Purpose.** A Canonical Contract declares the canonical form of one Entity (formerly Business Object; DEC-02f5a9): its grain, field selection, resolution rules across multiple Source Objects, resolved output schema, semantic rules, and temporal gate.
+**Purpose.** A Canonical Contract declares the canonical form of one Entity (DEC-02f5a9): its meaning only. There is one Canonical Contract per entity, the same for every source and every tenant, and one of its versions is active at a time (DEC-47c3fb, FND-ERR-013).
 
-**Body elements.** The body declares eight required keys: `business_object_code`, `evaluation_tier`, `grain[]`, `field_selection[]`, `resolution_rules[]`, `resolved_schema`, `semantic_rules[]`, and `temporal_gate`. Under DEC-02f5a9 the `business_object_code` key names an Entity and `field_selection[]` references Business Concepts; the schema-level key naming is settled at the greenfield cutover.
+**Body elements.** The body declares eight required keys: `business_object_code`, `evaluation_tier`, `grain[]`, `field_selection[]`, `resolution_rules[]`, `resolved_schema`, `semantic_rules[]`, and `temporal_gate`. Under DEC-02f5a9 the `business_object_code` key names an Entity and `field_selection[]` references Business Concepts; the schema-level key naming is settled at the greenfield cutover. The meaning keys name entities, concepts and canonical fields only. The grain key is bound to the entity's identity-bearing concepts. The version carries every registry fact a run uses (see the Vocabulary section, "The registry is a dictionary for authoring").
 
-**Governs.** The canonical evaluation boundary (The Evaluation Boundaries). Each Canonical Object emission applies one Canonical Contract at the boundary.
+**Governs.** The canonical evaluation boundary (The Evaluation Boundaries). Each Canonical Object emission applies one Canonical Contract version together with one source mapping version of the source type the Source Objects come from.
 
-**Cardinality.** One Canonical Contract may reference N Source Contracts. One Canonical Object evaluation may consume N Source Objects. FND-ERR-004 and DEC-97bb94 supersede the earlier linear framing.
+**Cardinality.** One Canonical Object evaluation may consume N Source Objects (FND-ERR-004). The Source Objects reach the Canonical Contract through the source mapping, which names the observation contract versions and their joins; the Canonical Contract itself names no source contract (DEC-47c3fb supersedes DEC-97bb94's body list on decision; the N:1 cardinality stands).
 
-**Referenced by.** Metric Contracts for canonical inputs. Under DEC-02f5a9, field-level binding is to Business Concepts directly; the Canonical Mapping identity layer is superseded.
+**Referenced by.** Metric Contracts for canonical inputs, by the concepts and entities they bind, never by a pinned Canonical Contract version (DEC-47c3fb). Under DEC-02f5a9, field-level binding is to Business Concepts directly; the Canonical Mapping identity layer is superseded.
+
+**Changes.** A new Canonical Contract version only fixes a mistake in the current one or adopts a newer concept version. A source change is a new source mapping version, never a new Canonical Contract version. A new meaning is a new entity or a new concept. Both cases go through the correction path: past periods are evaluated again from the kept Source Objects, every active metric that reads it is proven again before it goes live, and the old version serves meanwhile (DEC-afedb9, DEC-5b01b8).
 
 **Disallowed behaviors.**
 - A Canonical Contract body includes runtime configuration, schedule-specific parameters, or tenant-specific values.
+- A Canonical Contract version names an observation contract, source contract, source table, source field, join or code translation (DEC-47c3fb).
+- A second Canonical Contract is created for an entity that already has one.
 - A Canonical Contract is applied to admit Source Objects.
 - A Canonical Contract is modified to retroactively alter a previously produced Canonical Object version.
 
-**Governing source.** Foundation; DEC-97bb94 and FND-ERR-004; D244 and D245.
+**Governing source.** Foundation; DEC-47c3fb and FND-ERR-013; FND-ERR-004; D244 and D245.
+
+### The source mapping of a source type
+
+**Purpose.** A source mapping holds everything per-source that canonical evaluation reads for one entity from one source type (DEC-47c3fb). It is versioned and immutable on publish, like a contract version.
+
+**Contents.** The observation contract versions it reads and which one is primary; the joins between them, keyed on their source fields; the source fields each selected concept comes from; the per-source raw-signal cases (DEC-3785f8 Decision 3, as amended); the legal-entity derivation inputs; and the source-named posting-date and currency cross-check inputs. The observation contract, which belongs to one source, declares the code translation; the source mapping names those observation contract versions.
+
+**Scope.** One declared source type, never a tenant. A tenant selects a source mapping through its registered source; while there is no tenant, the demo world plane pins the source mapping version it read (DEC-afedb9).
+
+**Disallowed behaviors.**
+- A source mapping declares meaning: a concept, an allowed value, a sign, a grain or a semantic rule.
+- A source mapping names a tenant.
+
+**Classification.** The source mapping replaces, for its purpose, the superseded Canonical Mapping supporting schema; it is not an identity mapping. Its place in the taxonomy table and its storage are settled by the split's own design unit; this chapter's artifact count is unchanged until then.
+
+**Governing source.** DEC-47c3fb; FND-ERR-013.
+
+### Source agnosticism above the canonical boundary
+
+Above the canonical boundary (metric contracts, the metric directory, the Business Concept Registry, intervention contracts), no declaration references a source-bound object: a source system, source contract, admission contract, observation contract, source mapping, Reader, Flavor, connection, source table or field name, or source code literal. Only evidence rows that record what an act read may name them. Declarations above the boundary pin entity versions and concept versions; they never pin a Canonical Contract version. Adding a source type, a source mapping or an observation contract version writes no new version of a metric contract, directory group, directory member, concept or Canonical Contract (DEC-47c3fb, FND-ERR-012). This is Invariants I and IV applied at the canonical boundary, not a further invariant.
 
 ### Metric Contract
 
-**Purpose.** A Metric Contract declares a numeric assertion over one or more Canonical Object versions: referenced Canonical Contracts, formula, grain, temporal gate, thresholds, and unit semantics.
+**Purpose.** A Metric Contract declares a numeric assertion over one or more Canonical Object versions: the concepts and entities it binds, formula, grain, temporal gate, thresholds, and unit semantics.
 
-**Body elements.** The body declares the formula expression, referenced Canonical Contract versions through `metric_binding`, grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. Under DEC-02f5a9, Metric Contract inputs reference Business Concepts and the grain is a typed reference to a Registry entity.
+**Body elements.** The body declares the formula expression, its bindings to pinned concept versions and entity versions (never a Canonical Contract version; DEC-1002c9, FND-ERR-013), grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. Under DEC-02f5a9, Metric Contract inputs reference Business Concepts and the grain is a typed reference to a Registry entity.
 
 **Governs.** The metric evaluation boundary (The Evaluation Boundaries). Each Metric Snapshot emission applies one Metric Contract at the boundary.
 
@@ -245,7 +274,7 @@ The body may declare `semantic_preconditions[]` (DEC-8849c8) with the same entry
 
 ## Supporting schema: Canonical Mapping
 
-> **Superseded — DEC-02f5a9.** Canonical Mapping as a Business-Field-to-Canonical-Field *identity* mapping is eliminated by the Business Concept Registry: with one Business Concept there is no source-side / canonical-side identity to bind. Field-resolution content (type coercion, unit conversion, reduction over grain, temporal interpretation) survives within the Observation and Canonical Contract bodies. The description below applies until the greenfield cutover (DEC-02f5a9 §6); new authoring does not create Canonical Mappings.
+> **Superseded — DEC-02f5a9.** Canonical Mapping as a Business-Field-to-Canonical-Field *identity* mapping is eliminated by the Business Concept Registry: with one Business Concept there is no source-side / canonical-side identity to bind. Field-resolution content survives where it is real: per-source resolution (source fields, joins, code translations, per-source cases) in the Observation Contracts and the source mapping of a source type; meaning-level resolution (reduction over grain, semantic rules) in the Canonical Contract (DEC-02f5a9 §2 as amended by DEC-47c3fb, FND-ERR-013). The description below applies until the greenfield cutover (DEC-02f5a9 §6); new authoring does not create Canonical Mappings.
 
 Canonical Mapping is a governed and versioned supporting schema. It is not a contract family, but it is part of the grammar because it binds field vocabularies across contract families.
 
@@ -276,6 +305,20 @@ DEC-02f5a9 (Business Concept Registry) supersedes the earlier three-primitive vo
 Concept identity is exactly `entity.property` — two levels, unique by construction (`UNIQUE(entity_id, property_id)`); family is classification, not identity. Standards are evidence and candidate source, never identity authority. Contracts reference Business Concepts by identity. The Registry is versioned and governed; it is not a contract-family instance and does not use the contract envelope.
 
 The earlier primitives and the Canonical Mapping identity layer are superseded. They persist physically until the greenfield cutover (DEC-02f5a9 §6); new authoring is against the Registry. The full model is `business-concept-registry.md`; DEC-02f5a9 is the governing decision.
+
+### The registry is a dictionary for authoring (DEC-5b01b8)
+
+> **The Business Concept Registry is a dictionary for authoring only; no evaluation reads it; every fact a run uses is carried by the pinned contract (observation, canonical, metric).**
+
+People and the AI panel read the registry to author and review contracts. At authoring, each observation, canonical and metric contract version copies the registry facts it uses and is versioned with them:
+
+| Contract kind | What its version carries |
+|---|---|
+| Observation Contract | the translation of each source code it maps into a code concept (its `code_lookup` value map onto governed values) |
+| Canonical Contract | its entity and entity version; its identifying key (the identity-bearing concepts with their kind, reference role and target entity); the concept versions it selects and their fields; the allowed values of its code concepts and their signs; the legal-entity key form |
+| Metric Contract | its inputs, by pinned concept and entity versions; the governed values and the typing (representation term, data type, unit) of the concept versions its bindings and filters pin |
+
+No evaluation, scheduled run or proof reads the registry. A registry change reaches a run only through a new, reviewed and proven observation, canonical or metric contract version. This is a named grammar rule, not a seventh invariant: it applies Invariant IV (a reference names its version; no head-version semantics) to concept versions, and the boundary rule that a boundary act reads only the declared state of the earlier layer and the governed artifacts permitted for that boundary (The Evaluation Boundaries).
 
 ## Provisional family: AI Contract
 
@@ -317,6 +360,17 @@ Every contract family instance is identified by `contract_id` plus `version`. Th
 | Notice by kind of change | A change of meaning sends each tenant using the contract a critical notice. Any other change that alters values sends a plain notice. A wording-only change sends no notice and appears only in the release notes. |
 
 Contract version changes do not alter previously produced Canonical Objects, Metric Snapshots, or Action Objects. This is Invariant III applied to contract-governed evaluation.
+
+### Corrections and history (DEC-afedb9, FND-ERR-013)
+
+| Rule | Effect |
+|---|---|
+| One table per kind | Canonical Objects are kept in one table per entity, Metric Snapshots in one table per metric. No table is made per contract version. |
+| Each row names its producer | Every row records the Canonical Contract or metric contract version that produced it; a Canonical Object also records the source mapping version. |
+| A correction adds rows | A correcting row names the row it replaces and the reason. No row is updated or deleted. Replaced rows stay queryable as history. |
+| One answer per period | Every read returns, per period, the latest row that no later row replaces. |
+| A new Canonical Contract version only fixes a mistake or adopts a newer concept version | A source change is a new source mapping version; a new meaning is a new entity or concept. Both cases are a correction: past periods are evaluated again (next row), every active metric that reads it is proven again before it goes live, and the old version serves meanwhile. |
+| Past periods are evaluated again after a correction | After a Canonical Contract correction, every past period is evaluated from the kept Source Objects under the corrected version, as a new recorded act with its own Evidence and Lineage. Its rows replace the earlier rows; the earlier rows and their Evidence are unchanged. This is not the replay Invariant V forbids: it reads Source Objects, not prior Canonical Objects, and it is a new act, never presented as the original one. |
 
 ## Three-level governance
 
@@ -360,6 +414,8 @@ Legacy terms such as `deprecated` and `retired` do not apply at the version leve
 
 When a new version enters `active`, the prior version moves to `superseded`, and the new version records its predecessor in `lineage[]` through an appropriate relation such as `derives_from` or `extends`. Prior authoritative objects produced under the superseded version remain valid and readable as preserved state.
 
+**One active version, and handing over (DEC-afedb9).** Exactly one version of a Canonical Contract is `active` at a time. Between the successor's activation and the end of its hand-over window, the prior version is in a distinct state, handing over, which is not active: it only finishes runs already started, and no new run selects it. At most one version of a Canonical Contract is handing over at a time; a further correction waits until the hand-over ends. At the end of the window the version is retired automatically, by a recorded act. The database enforces one active and at most one handing over. The state's name in the substrate is set by its migration. The platform holds these few structural rules (one active, at most one handing over, append-only with replacement, serve only what is proven) rather than a rule per scenario; scenarios are tests of them.
+
 Family-level retirement occurs only through a governance act recorded as an ADR. D069 retired the Extraction Contract family. Family-level provisional status indicates a declared but not yet operational family, as with the AI Contract.
 
 ### MCF Metric Contract family
@@ -388,6 +444,25 @@ no new evaluation on the demo plane. The record of the agreement is preserved an
 match, the metric version, the demo world's version, a fingerprint of the inputs, a fingerprint
 of the expected values, and the engine build.
 
+**What a proof binds (DEC-afedb9).** A proof names exactly what it proved: the metric contract
+version, the Canonical Contract version it read and the source mapping version. A metric is
+evaluated only on the Canonical Contract version its proof names, and refuses otherwise: what
+serves is what was proven. A Canonical Contract correction goes live only after every active
+metric that reads it is proven again on the corrected version; the old version serves until
+then. A new source needs only its own source mapping proof; its metrics are not proven again,
+because a metric is proven once per meaning.
+
+**Derived metrics (DEC-afedb9).** A derived metric references its input metrics and never
+re-computes them (Invariant I). It becomes `active` when every input it pins is proven and
+`active` on those exact versions, and its own value matches its locked reference from the same
+source. A correction of an input cascades: every derived metric that pins it is checked again
+before the correction goes live.
+
+**The planes (DEC-afedb9).** With no tenants, the demo world plane is the only plane, and a
+platform with no tenants is a valid served state. Removing a tenant removes only its tenant
+databases and tenant rows, never a demo world, its locked reference or the source it reads.
+Every plane on which canonical evaluation runs has a durable home for refusal Evidence.
+
 **The end of the platform side.** `active` is the end of the platform side: no state stands between `active` and a tenant's use. A metric's life on the
 platform side ends at `active`; each tenant's own life with the metric begins there and is held
 on the tenant side. A certified metric is taken out of use by retiring it, which archives the
@@ -398,7 +473,8 @@ to a metric within its member's grounded parts is a new metric contract, joined 
 replaces by a supersession edge (DEC-6187a8); a change of the grain or a grounded part needs a
 new member version; a different measure is a new metric. When the successor's version enters
 `active`, the prior version moves to `superseded`, where it is preserved and readable and out
-of use.
+of use. At most one metric contract version is `active` per directory member, across all the
+metric contracts that realize it (DEC-afedb9).
 
 ### Business Concept Registry family
 
@@ -460,11 +536,13 @@ sections 3.2 to 3.9).
   version. Members do not pin it; the metric contract's output context pins one set version.
   Currency and unit partitions belong to the measure, not to breakdowns.
 - **One step and the event input.** A step pins the grain's reference concept version, its
-  target entity version, its target concept version and the exact target Canonical Object
-  version set; it never adds rows, refuses several targets, and puts a record with no target in
-  a declared `unmatched` partition. A residual group's event input is a separately pinned
-  event-grain canonical input; its starting amount and its result are two different concepts,
-  and a swap is refused. Each evaluation records in Lineage the versions it resolved.
+  target entity version and its target concept version, never a Canonical Contract version or
+  a Canonical Object version set (FND-ERR-012); it never adds rows, refuses several targets, and
+  puts a record with no target in a declared `unmatched` partition. A residual group's event
+  input is a separately pinned event-grain input, pinned by its entity and concept versions; its
+  starting amount and its result are two different concepts, and a swap is refused. Each
+  evaluation records in Lineage the Canonical Contract versions and Canonical Object versions it
+  resolved.
 - **Currency and unit.** A monetary `sum` is partitioned by its currency context or pinned to
   one currency; a sum across currencies, or a record with no valid currency, is refused.
 - **Role checks.** Every semantic reference is a foreign key with its role-specific check.
@@ -476,14 +554,14 @@ enforcement detail of the measure's context, governed values, one population and
 key is in the Business Concept Registry chapter (`docs/implementation/business-concept-registry.md`,
 sections 5 and 8).
 
-- **The measure's context is a pinned part.** The context of a `sum` measure, its currency or unit concept, is a semantic reference of the group version, pinned by concept version like every other part. It is on the measure's own entity, or on the entity that entity depends on, reached by one declared step along the measure entity's identity-bearing reference to it. The step pins the parent's exact canonical contract version set, and each evaluation records in Lineage the parent Canonical Object versions it resolved. A missing parent, or a parent with no valid currency or unit, refuses the sum; it is never an `unmatched` partition. No other step reaches a context.
-- **Governed values are canonical, and a produced code is never silently renamed.** A governed value of a code concept names a business meaning in the registry's own words; it is never a source system's literal. The binding maps a source literal to a governed value at the canonical boundary; the registry holds no literal. Every value a concept version introduces has a code matching `^[a-z][a-z0-9]*(_[a-z0-9]+)*$` and a label. The pattern checks spelling only: the panel or the operator reviews each value's meaning, and each binding's code lookup is checked against the values. A code an earlier version of the same concept holds is carried forward by the successor unchanged, as an immutable reference to the earlier value. A produced code changes only by one coordinated, reviewed change: a new concept version, successor observation and canonical contract versions that produce the new code, and a governed historical selection rule that maps the old code to the new for periods recorded under the old contract versions.
-- **A value outside its governed set is refused at canonical evaluation, before any object is written.** A code concept takes only its governed values: its value rows, or the active rows of its master. Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not a governed value or an active master row, refuses the whole run. The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. A metric evaluation never reports a period as a complete population while an admitted record in scope has a standing refusal and no Canonical Object under the pinned contract version: it refuses that period. A member selection of an inactive or absent value is refused. A master gains a row only by its own governed act; a deactivated row never breaks a pinned selection.
+- **The measure's context is a pinned part.** The context of a `sum` measure, its currency or unit concept, is a semantic reference of the group version, pinned by concept version like every other part. It is on the measure's own entity, or on the entity that entity depends on, reached by one declared step along the measure entity's identity-bearing reference to it. The step pins the parent's entity and concept versions, never a canonical contract version (FND-ERR-012), and each evaluation records in Lineage the parent Canonical Object versions it resolved. A missing parent, or a parent with no valid currency or unit, refuses the sum; it is never an `unmatched` partition. No other step reaches a context.
+- **Governed values are canonical, and a produced code is never silently renamed.** A governed value of a code concept names a business meaning in the registry's own words; it is never a source system's literal. The binding maps a source literal to a governed value at the canonical boundary; the registry holds no literal. Every value a concept version introduces has a code matching `^[a-z][a-z0-9]*(_[a-z0-9]+)*$` and a label. The pattern checks spelling only: the panel or the operator reviews each value's meaning, and each binding's code lookup is checked against the values. A code an earlier version of the same concept holds is carried forward by the successor unchanged, as an immutable reference to the earlier value. A produced code changes only by one coordinated, reviewed change: a new concept version, a successor observation contract version and a source mapping version that produce the new code, and, for each canonical contract that carries the concept, a successor canonical contract version that adopts the new concept version (DEC-afedb9 rule 4, FND-ERR-013). Past periods then follow the correction rule (Versioning, "Corrections and history"): they are evaluated again from the kept Source Objects, and no code is renamed in a kept row.
+- **A value outside its governed set is refused at canonical evaluation, before any object is written.** A code concept takes only its governed values: its value rows, or the active rows of its master. Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not among the allowed values the pinned canonical contract version declares (its value rows, or the master rows it pins), refuses the whole run. The check reads the canonical contract version, never the registry (DEC-5b01b8, FND-ERR-012). The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. A metric evaluation never reports a period as a complete population while an admitted record in scope has a standing refusal and no Canonical Object under the canonical contract version its proof names: it refuses that period (FND-ERR-013). A member selection of an inactive or absent value is refused. A master gains a row only by its own governed act; a deactivated row never breaks a pinned selection.
 - **The grain is one population.** A group's grain is the population of its entity as the registry defines it. The empty selection (the total member) means every record of that population and nothing else. A canonical contract for an entity admits only records of that entity's population, and the entity's governed values name only kinds within it. A value that names the records of another entity is a registry defect, fixed by a concept act; it is never compensated by a selection on every member.
 - **A total adds like with like.** A group that exposes a total takes a measure concept that carries the sign. A group whose measure is an unsigned amount, over a population whose document types carry opposite business signs, has no total member and admits no unpartitioned realization: every member selects exactly one document type, and the sign of each type's amount is declared, not assumed. A metric contract that realizes a member of such a group without that type selection is refused at realization. A signed concept and an unsigned amount with a type selection are different meanings; an active concept is never re-signed in place.
 - **Observed, holding at P, and result concepts are different.** An observed amount is fixed when its record is made, and may be summed by period. A concept whose value depends on the evaluation point P is a result concept; it may be the measure of a group only as the declared result of a residual group (DEC-3926bf: gross and binary versus residual kept apart). A stock read at P takes only an amount whose declared basis says it holds at P, shown by stamped effective facts the canonical contract carries and selected by a governed `as_of` rule (DEC-c4c742). An observation-time snapshot of a P-dependent value answers no P other than its observation, and is refused as a measure.
 - **A count needs a key that tells records apart.** The registry's identity-bearing set and the canonical contract's grain key are checked together. Each grain key is bound, stably and one to one, to the entity's governed identity: an identity-bearing concept, or a technical key proved one to one with it. Otherwise the entity and its contract are corrected together. An identity set made only of a reference to an owning or reporting entity does not tell records apart and is refused for an entity a group counts. A change to a live contract's grain key is proved first on a restore: object identity, deduplication, Lineage and successor handling.
-- **A part is carried before it is grounded.** Every part a group version names (on the grain, by a step, as a context, or in an event input) is selected by its own pinned canonical contract version when the group is opened, and the fit is checked again at realization.
+- **A part is carried before it is grounded.** Every part a group version names (on the grain, by a step, as a context, or in an event input) must be carried by a canonical contract version and its source mapping before a member is realized. The fit is checked at realization against the source mapping the member is realized and proven against, and the result is recorded as evidence of that act. A gap in another source mapping is reported as a diagnostic for that mapping and refuses nothing (FND-ERR-012).
 
 ## Chapter boundaries
 
@@ -506,6 +584,8 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 - FND-ERR-003: N:1 Metric Contract to Canonical Contract cardinality (Errata)
 - FND-ERR-004: N:1 Source Object to Canonical Object cardinality (Errata)
 - FND-ERR-011: Metric groups lack the grounding additions; an unmapped code is stored as empty (Errata)
+- FND-ERR-012: Groups pin canonical contract versions; values are checked against the registry (Errata)
+- FND-ERR-013: The canonical contract, its source mapping, corrections and proof (Errata)
 - DEC-0e3c64: Observation Contract introduction (Decisions)
 - DEC-136a23: Reader Observation Schema and Canonical Mapping (Decisions)
 - DEC-1edaaa: Observation Contract as first-class family (Decisions)
@@ -514,6 +594,9 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 - DEC-d72560: Business Field and Canonical Field split (Decisions)
 - DEC-02f5a9: Business Concept Registry — vocabulary identity model, supersedes the BF/BO/CF primitives (Decisions)
 - DEC-c7762c: Concept grounding of metric groups: the grounding additions (Decisions)
+- DEC-47c3fb: One universal canonical contract per entity, meaning only; one source mapping per source type (Decisions, proposed)
+- DEC-5b01b8: The Business Concept Registry is a dictionary for authoring only (Decisions, proposed)
+- DEC-afedb9: Corrections, history, one active version and proof (Decisions, proposed)
 - Business Concept Registry: the adopted vocabulary identity model (docs/implementation/business-concept-registry.md)
 - The Invariants: The Invariants
 - The Object Model: The Object Model

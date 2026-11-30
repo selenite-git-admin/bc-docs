@@ -12,6 +12,8 @@ focus: identity
 
 # Binding-realized issuer identity: a source-key component on the pinned primary leg may realize an identity-bearing issuer reference whose canonical value is the binding-resolved legal-entity code (amends DEC-a57eb8)
 
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends realization (c) clauses (ii), (v) and (vi) and Decision 5: the binding derivation and its primary-leg input live in the source mapping. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 > **Decided 2026-09-26.** Accepted with boundary by the independent auditor in `RESPONSE-Codex-gen-e90cd0-04-accepted-with-boundary-2026-09-26.md` (bc-external-audit commit `991a49b738b31e68dd0132d49d4202b22f84efb8`, raw SHA-256 `e3a8188e78cc2bc2d2a0ded1f92318bdd68ba9e8e7fdfa921714970a17ff7858`), gen-e90cd0. Boundary: primary-admission semantics only (no latest-by or whole-history guarantee); the canonical-v2 description correction stays a separately governed, sequenced change; no live change is granted by this decision.
 
 ## Rationale (summary)

@@ -12,6 +12,8 @@ focus: plane separation (platform vs tenant) for metric directory pool-readiness
 
 # Platform-plane pool-readiness binds to the authoritative canonical-contract declaration, not the tenant-provisioned 'active' state
 
+> **Amendment (decided 2026-11-30).** DEC-afedb9 amends: its tie rule between two non-superseded versions no longer applies, because two active versions of one canonical contract are refused. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 See decision text below.

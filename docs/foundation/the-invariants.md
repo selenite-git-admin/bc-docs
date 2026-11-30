@@ -16,9 +16,11 @@ governing_adrs:
   - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
   - DEC-c4c742 (defines the governed selection artifact reserved under Invariant IV)
   - DEC-6187a8 (concept grounding of metric groups; the two directory disallowed behaviors under Invariants I and IV)
+  - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V — proposed)
 errata_referenced:
   - FND-ERR-004
   - FND-ERR-010
+  - FND-ERR-013
 v2_sources:
   - system/foundation/principles/execution-model.md §9
 word_target: 3500
@@ -144,7 +146,9 @@ Reference handling is constrained as follows.
 - Reconstructing historical state for audit by running evaluations against preserved copies of inputs.
 - Treating a backfill of prior periods as equivalent to the original evaluation act.
 
-**Governing source.** Foundation (metric evaluation discipline; platform guarantees).
+**A correction is not a replay (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, past periods are evaluated again from the kept Source Objects under the corrected version. This is permitted, and it is not one of the acts above: its input is Source Objects, not prior Canonical Object versions; it produces new rows with their own identity, Evidence and Lineage and a recorded reason; the rows it replaces stay unchanged, with their Evidence, as the record of what was evaluated then; and it is never presented as the original evaluation act. Audit of the past still reads preserved state.
+
+**Governing source.** Foundation (metric evaluation discipline; platform guarantees); DEC-afedb9.
 
 ## Invariant VI. Evidence is emitted, not inferred
 

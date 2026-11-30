@@ -13,6 +13,8 @@ related_adrs: [DEC-c48b0f, DEC-fa7c63, DEC-93be49, DEC-92f709, DEC-b36e15]
 
 # Kaveri Wave-1 invoice-chain unblock (re-scoped; JE-line premise withdrawn)
 
+> **Amendment (decided 2026-11-30).** DEC-47c3fb amends D1 and Amendment 2: the reconciliation observation and its join are declared in the source mapping, not in the invoice canonical contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Re-scope note
 
 The original DEC-3926bf (extend the account.move.LINE / journal_entry_line observation+canonical projection A+C to carry the sub-ledger surface) was WRONG-TARGETED and is WITHDRAWN. Independent grain verification (Architect + Chief, mcf.metric_contract.grain_entity_id on bc_platform_dev, convergent) shows all 20 blocked Wave-1 AP/AR metrics are INVOICE-grained — 11 AP on Supplier Invoice (4471cb17), 9 AR on Customer Invoice (e3963e45) — NONE on journal_entry_line (07cef8c4). Only the DSO/DPO base measures (receivable_control_balance / payable_control_balance / receivable_billed_amount) are JE-line-grained, and those already work. So extending the JE-line projection unblocks none of these metrics; they read the invoice canonical. This ADR is re-scoped to the real repair at the invoice chains. (Platform corrected design: artifacts/platform/kaveri-subledger-admission-completeness/CORRECTED-DESIGN-invoice-chains-2026-10-14.md @adaa45d, sha256 304836a7. The grain-miss lesson is banked: a Foundation gate on an admission/projection fix must verify the metrics' grain_entity_id / which canonical chain they read, not just the admitted-facts surface.)
