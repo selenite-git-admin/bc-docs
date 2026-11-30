@@ -103,7 +103,7 @@ The envelope applies to the six active contract families and to the provisional 
 
 ## Common header
 
-The common header is shared by the six active contract families and by the provisional AI Contract. It contains sixteen direct keys. Each key is required. Tenant customization does not modify header fields. Tenant-specific variation is expressed through a separate Contract Binding record (the Three-level governance section).
+The common header is shared by the six active contract families and by the provisional AI Contract. It contains sixteen direct keys. Each key is required. Tenant customization does not modify header fields. A tenant selects contracts through a separate Contract Binding record, and that record never varies what a contract means (the Three-level governance section; FND-ERR-016).
 
 | Key | Type | Purpose |
 |---|---|---|
@@ -393,7 +393,7 @@ Contract version changes do not alter previously produced Canonical Objects, Met
 | One table per kind | Canonical Objects are kept in one table per entity, Metric Snapshots in one table per metric. No table is made per contract version. |
 | Each row names its producer | Every row records the Canonical Contract or metric contract version that produced it; a tier 1 Canonical Object also records the Source-Canonical Contract Map version, and a tier 2 (derived) Canonical Object the input Canonical Object versions it read (DEC-69b802). |
 | A correction adds rows | A correcting row names the row it replaces and the reason. No row is updated or deleted. Replaced rows stay queryable as history. |
-| One answer per period | Every read returns, per period, the latest row that no later row replaces. |
+| One answer per key | A canonical read returns, per business identity and period, the one row that no other row replaces. A metric read returns, per complete declared snapshot key (the period, the legal entity and every further dimension the metric contract declares), the one snapshot that no other snapshot replaces (DEC-fea2a6, FND-ERR-016). |
 | A new Canonical Contract version only fixes a mistake or adopts a newer concept version | A source change is a new observation contract version and, where the wiring changes, a new Source-Canonical Contract Map version; a new meaning is a new entity or concept. Both cases are a correction: past periods are evaluated again (next row), every active metric that reads it is proven again before it goes live, and the old version serves meanwhile. |
 | Past periods are evaluated again after a correction | After a Canonical Contract correction, every past period is evaluated from the kept Source Objects under the corrected version, as a new recorded act with its own Evidence and Lineage. Its rows replace the earlier rows; the earlier rows and their Evidence are unchanged. This is not the replay Invariant V forbids: it reads Source Objects, not prior Canonical Objects, and it is a new act, never presented as the original one. For a tier 2 (derived) Canonical Contract, past periods are evaluated again from the current input Canonical Objects (per period, the latest rows no later row replaces), in the order of the derived graph and after the inputs' own re-evaluation, both after its own correction and after a correction of any input it reads directly or through others; that act reads other entities' Canonical Objects, never a prior version of its own, so it is not a replay either (DEC-69b802). |
 
@@ -405,9 +405,9 @@ Contract grammar is governed at three operationally distinct levels. A lower lev
 |---|---|---|---|
 | Master Shape | Meta-schema per family | Shape of the family: keys, types, governance tags, and validation rules | Platform-locked. Changes require an ADR. |
 | Platform Instance | Contract version | A specific governed contract in the family | Platform-locked once `active`. Changes produce new versions. |
-| Tenant Override | Contract Binding | Tenant-scoped extensions to a specific contract version | Tenant-scoped. Cannot remove platform-declared fields or modify platform-declared rules. |
+| Tenant selection | Contract Binding | Which contracts a tenant uses, through its registered source | Tenant-scoped. Selects only; holds no override and never varies meaning. No tenant override exists until an ADR defines an allowed override shape (DEC-3d5070, FND-ERR-016). |
 
-This three-level model is recorded in D233. Tenant customization occurs only at the Contract Binding layer. Contracts themselves are platform-governed artifacts (D164).
+This three-level model is recorded in D233. A tenant's only choice is its selection at the Contract Binding layer; no tenant record changes what a contract means (DEC-3d5070 R5). Contracts themselves are platform-governed artifacts (D164).
 
 ![Binding Chain · field resolution path from a Source Table through the active contract families to a Metric Snapshot. The Observation Contract acts as a double bridge: it directs the Reader against the Source Contract and maps to Business Fields consumed by the Canonical Contract.](/docs/assets/diagrams/DG-binding-chain.svg)
 
