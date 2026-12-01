@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate a text-free export from a local snapshot produced by the platform reader.
 
-Snapshot production happens separately. This script uses only local files.
+Produce the snapshot with rulebook_snapshot.py, then pass it to --from-snapshot.
+This script uses only local files.
 """
 from __future__ import annotations
 
