@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ADR hygiene audit (DEC-623f8f / D370).
 
-Enforces the two commit-gating rules of the ADR Hygiene Policy over
+Enforces the ADR Hygiene Policy and rulebook citation checks over
 docs/governance/adrs/:
 
   1. Supersession pair rule — an ADR with `supersedes: DEC-xxx` requires the
@@ -9,10 +9,12 @@ docs/governance/adrs/:
      Unflipped pairs are reported as supersessionIssues.
   2. Stuck-proposed rule — an ADR left in `status: proposed` for more than
      STALE_PROPOSED_DAYS days.
+  3. Rulebook citations — cited rule UIDs must exist in the published export,
+     and withdrawn rules must be identified as such (DEC-24e06e).
 
 Advisory (non-failing) checks: classification coverage (subdomain + focus) and
 missing/duplicate uids. Pure diagnostic — writes a report and prints a summary.
-Exit code is non-zero when supersessionIssues exist, so it can gate CI.
+Supersession and rule citation issues cause exit 1.
 
 Replaces the never-migrated `scripts/adr-audit.js` referenced in CLAUDE.md;
 matches the Python docs-control toolchain (v3->v4 refactor).
@@ -26,8 +28,11 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from rulebook_export import ExportError, load_export, rule_citation_issues
+
 ROOT = Path(__file__).resolve().parents[2]
 ADR_DIR = ROOT / "docs" / "governance" / "adrs"
+RULEBOOK_EXPORT_PATH = ROOT / "docs" / "governance" / "rules" / "rulebook-export.json"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "adr-hygiene.md"
 STALE_PROPOSED_DAYS = 30
 
@@ -87,7 +92,9 @@ def parse_date(value: str | None):
 def main() -> int:
     ap = argparse.ArgumentParser(description="ADR hygiene audit (D370).")
     ap.add_argument("--strict", action="store_true",
-                    help="also fail (exit 1) on stuck-proposed ADRs, not just supersession issues")
+                    help="also fail (exit 1) on stuck-proposed ADRs")
+    ap.add_argument("--rulebook-export", type=Path, default=RULEBOOK_EXPORT_PATH,
+                    help="path to the published rulebook export")
     args = ap.parse_args()
 
     if not ADR_DIR.is_dir():
@@ -98,10 +105,13 @@ def main() -> int:
     adrs: list[dict] = []
     by_uid: dict[str, dict] = {}
     dup_uids: list[str] = []
+    adr_files: dict[str, str] = {}
 
     quarantined = 0
     for path in sorted(ADR_DIR.glob("ADR-*.md")):
-        fm = parse_frontmatter(path.read_text(encoding="utf-8", errors="replace"))
+        text = path.read_text(encoding="utf-8", errors="replace")
+        adr_files[path.name] = text
+        fm = parse_frontmatter(text)
         rec = {"file": path.name, **fm}
         adrs.append(rec)
         uid = fm.get("uid")
@@ -139,6 +149,11 @@ def main() -> int:
                     f"superseded but MISSING superseded_by (SHOULD be set)"
                 )
 
+    try:
+        citation_issues = rule_citation_issues(adr_files, load_export(args.rulebook_export))
+    except ExportError as exc:
+        citation_issues = [str(exc)]
+
     stuck_proposed: list[str] = []
     for rec in adrs:
         if str(rec.get("status", "")).lower() != "proposed":
@@ -169,6 +184,11 @@ def main() -> int:
     lines.append(f"## supersessionIssues ({len(supersession_issues)}) — MUST be 0")
     lines.extend(f"- {s}" for s in supersession_issues) or lines.append("- (none)")
     lines.append("")
+    lines.append(f"## ruleCitationIssues ({len(citation_issues)}) — MUST be 0")
+    lines.extend(f"- {issue}" for issue in citation_issues)
+    if not citation_issues:
+        lines.append("- (none)")
+    lines.append("")
     lines.append(f"## stuck 'proposed' (> {STALE_PROPOSED_DAYS}d) ({len(stuck_proposed)})")
     lines.extend(f"- {s}" for s in stuck_proposed) or lines.append("- (none)")
     lines.append("")
@@ -185,6 +205,9 @@ def main() -> int:
           + ("" if not supersession_issues else ""))
     for s in supersession_issues:
         print(f"    x {s}")
+    print(f"  ruleCitationIssues: {len(citation_issues)}")
+    for issue in citation_issues:
+        print(f"    x {issue}")
     print(f"  stuck-proposed (>{STALE_PROPOSED_DAYS}d): {len(stuck_proposed)}")
     for s in stuck_proposed:
         print(f"    ! {s}")
@@ -194,7 +217,7 @@ def main() -> int:
         print(f"  WARNING duplicate uids: {sorted(set(dup_uids))}")
     print(f"  report: {REPORT_PATH.relative_to(ROOT)}")
 
-    if supersession_issues:
+    if supersession_issues or citation_issues:
         return 1
     if args.strict and stuck_proposed:
         return 1
