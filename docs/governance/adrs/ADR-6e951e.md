@@ -17,6 +17,8 @@ amends:
 
 > **Amendment (decided 2026-11-30).** DEC-47c3fb amends D1 and D2: the currency-master observation legs, their joins and the cross-check inputs live in the Source-Canonical Contract Map; the canonical contract projects meaning fields only. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: Each chain-status verdict named green, amber or red reads ready, out of date or blocked. What stays: The currency semantics and the fail-closed gate. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 The packet shows currency dropped at observation and gates that do not refuse. Decided doctrine already resolves the core fork. DEC-7bccf6 forbids platform FX, so option A as framed is out. DEC-f4b2b0 already provides per-currency (B) and source-booked local-currency aggregation. Neither is effective, because the OC never observes currency and the runtime and lifecycle gates are not fail-closed. Observing the currency and the source-booked amounts, projecting them in the CC, declaring each metric's policy, and making the runtime, lifecycle and read-model gates refuse closes the hole without inferring any FX. It validates directly against the source's own per-currency and company-currency figures.

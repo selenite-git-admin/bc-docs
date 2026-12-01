@@ -12,6 +12,8 @@ focus: schema
 
 # Measurement semantics for amount and quantity Business Concepts — currency is row-data, vocabulary declares the dependency
 
+> **Amendment (decided 2026-12-01).** DEC-3d8726 amends this ADR: Rule 4 option (b), "declare governed conversion into `mcv.aggregation_currency_code` via the Currency Exchange Rate substrate", is withdrawn. What stays: Rules 1 to 3; rule 4 options (a) and (c); the mixed-currency refusal at metric evaluation. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 The currency-mixed-sums pitfall is GAP-CONFIRMED on pilot1 (TSK-e2a32b) and every future amount metric inherits whatever this decision says — deciding before further amount-metric authoring is the cheapest point of intervention. The three-layer split (vocabulary declares the dependency, binding resolves it, engine enforces it) is the only shape that satisfies Invariant I (meaning evaluated once at its boundary): currency denomination is observed per row, the dependency between an amount and its denomination field is vocabulary-stable across sources, and refusal/conversion is evaluation-time behavior. Mirrors two locked precedents: DEC-61850f (role-conditional mandatory metadata at admission) and DEC-a6258b (grammar decision now, schema DBCP deferred). Quantities get the same treatment because the three-way-match metrics (billed vs ordered vs received quantities) are the next family exposed to silent unit mixing.

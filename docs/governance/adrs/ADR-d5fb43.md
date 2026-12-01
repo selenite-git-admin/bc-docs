@@ -14,6 +14,8 @@ migrated_from: legacy v2 archive
 
 # D256: Contract Version Format — Semver, Release Notes, Tenant Notifications
 
+> **Amendment (decided 2026-12-01).** DEC-56d140 amends this ADR: Its amendment of 2026-11-22 restates the grammar's notice rule ("a change of meaning sends a critical notice; any other change that alters values sends a plain notice"). It reads: any change that alters a metric value sends a critical notice; a change that alters no value sends none. What stays: Semantic version numbers do not set the notice; tenants move by a recorded act at the moment of the notice; release notes. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Contract versions are tracked in three places, none consistent:

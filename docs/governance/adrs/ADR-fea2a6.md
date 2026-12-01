@@ -2,7 +2,7 @@
 uid: DEC-fea2a6
 title: "Proofs and pins: pins are governed records, a proof evaluates from Canonical Objects, proof artifacts name their exact subject, an input correction leaves derived metrics out of date"
 description: "The owner-agreed rules of 2026-11-30 on proofs and pins: proof pins and plane pins are governed insert-only records, never code constants, and a plane's choice is held in one record (RL-32, with RL-26 merged); the Demoed proof of a metric evaluates from Canonical Objects through the metric contract's concept bindings, and a derived metric reads its pinned inputs' snapshots (RL-34); every certificate, attestation, proof, pin and digest names its subject by uid and version in typed columns (RL-35); an input metric correction goes live and the derived metrics pinning the old input are out of date and keep running (RL-33, the amber pattern); a read returns one row per business identity and period and one snapshot per declared snapshot key (RL-24). Amends DEC-afedb9 Q8 (R19, R20) and R4. Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: metrics
@@ -58,7 +58,7 @@ DEC-afedb9 (decided) rules what a proof names (R7), that a metric evaluation ref
 |---|---|---|---|
 | DEC-afedb9 | decided | Q8 point 22 and R20 are replaced by Decision 6: an input correction goes live, and the derived metrics that pin the old input are out of date and keep running. R19 and Q8 point 21 are checked at activation only. Q3 point 3 and R4 read as Decision 7: one row per business identity and period, one snapshot per complete declared snapshot key. | Q3 to Q7 otherwise; R18 (a derived metric reads its inputs' snapshots); R1 to R3 and R5 to R17. |
 
-DEC-afedb9 receives a short notice under its title in the landing that makes this record decided. Until then DEC-afedb9 governs as written.
+DEC-afedb9 carries a short notice under its title pointing here. This record is decided (grant 721, 2026-12-01) and governs the parts it amends.
 
 ## Consequences
 

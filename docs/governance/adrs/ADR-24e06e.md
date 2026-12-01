@@ -2,7 +2,7 @@
 uid: DEC-24e06e
 title: "The platform rulebook holds rules and terms: ADRs cite RUL uids, the Glossary is the entry point for status words, chain status reads ready, out of date, blocked or not checked"
 description: "The owner's rulings of 2026-11-30: platform rules are held in the platform rulebook schema and ADRs cite them by RUL uid, checked against a published export (amends DEC-53dc2d items 1, 2, 5 and 6, its rules R1 and R6, and DEC-623f8f's Rules-section line); rules are drafted in DevHub and locked in the platform by one governed act; the Glossary, locked in the rulebook, is the entry point for status words (amends DEC-c897cd); chain status reads ready, out of date, blocked or not checked, never a colour (amends the ADRs that name green, amber or red as a chain-status verdict); Foundation counts and states are generated, not typed (RL-61). Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: governance
@@ -84,7 +84,7 @@ R1 to R4 are drafted in DevHub as RL-128 to RL-131 (the owner's ruling on the AD
 | DEC-b01ed4 | decided | "Green" and "red" as a chain-status verdict read "ready" and "blocked", in the title and the text. | The shared evaluability decision. |
 | DEC-e1241a | implemented | "241 green chain statuses go red" reads "241 ready chain statuses go blocked". | Every decision. |
 
-Each amended ADR receives a short notice under its title in the landing that makes this record decided. Historical text is not rewritten; the notice states how to read it.
+Each amended ADR carries a short notice under its title pointing here. Historical text is not rewritten; the notice states how to read it. This record is decided (grant 721, 2026-12-01) and governs the parts it amends.
 
 ## Foundation
 

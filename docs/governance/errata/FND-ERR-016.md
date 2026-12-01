@@ -1,13 +1,13 @@
 ---
 id: FND-ERR-016
 title: "Foundation sends a plain notice for a change that alters values without a change of meaning, lets a tenant record vary a contract, and returns one row per period"
-status: open
+status: closed
 authority: authoritative
 affected: The Contract Grammar (Common header, the tenant-variation sentence; Versioning and immutability on publish, the rows "Notice by kind of change" and "One answer per period"; Three-level governance, the Tenant Override row and the tenant-customization sentence); coordinated: docs/reference/vocabulary.md (entry "value-affecting change"), DEC-d5fb43 (amendment of 2026-11-22)
 temporary_governance:
-  - DEC-56d140 (proposed; the owner's ruling of 2026-11-30, RL-125)
-  - DEC-3d5070 (proposed; the owner's ruling of 2026-11-30, RL-48)
-  - DEC-fea2a6 (proposed; the auditor's round-1 finding on RL-24, under the owner's Q3 ruling)
+  - DEC-56d140 (decided 2026-12-01, grant 721; the owner's ruling of 2026-11-30, RL-125)
+  - DEC-3d5070 (decided 2026-12-01, grant 721; the owner's ruling of 2026-11-30, RL-48)
+  - DEC-fea2a6 (decided 2026-12-01, grant 721; the auditor's round-1 finding on RL-24, under the owner's Q3 ruling)
 target_resolution: applied; the-contract-grammar.md is updated in the same landing as DEC-56d140, DEC-3d5070 and DEC-fea2a6, and this erratum closes when all three are decided
 opened: 2026-11-30
 ---
@@ -46,7 +46,7 @@ Until DEC-56d140, DEC-3d5070 and DEC-fea2a6 are decided, the grammar text at bc-
 
 ## Resolution state
 
-Open. The same landing replaces the five statements in `the-contract-grammar.md`. The erratum closes when DEC-56d140, DEC-3d5070 and DEC-fea2a6 are decided.
+Closed. The same landing replaces the five statements in `the-contract-grammar.md`, and DEC-56d140, DEC-3d5070 and DEC-fea2a6 are decided (grant 721, 2026-12-01).
 
 ## References
 

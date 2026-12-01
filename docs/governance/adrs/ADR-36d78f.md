@@ -18,6 +18,8 @@ migrated_from: legacy v2 archive
 
 # Reader Observation Schema — selective observation with standard field naming
 
+> **Amendment (decided 2026-12-01).** DEC-e9b646 amends this ADR: §5 "Source Contract scope narrowed" is withdrawn; the source contract holds the full source schema (DEC-28741f). What stays: Selective observation and standard field naming in the observation contract. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 ## D069: Observation Schema & Contract Architecture (FINAL CLARIFICATION)

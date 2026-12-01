@@ -14,6 +14,8 @@ related_adrs: [DEC-b7d74b, DEC-a7f3d2, DEC-e0a8ca, DEC-69bde7, DEC-b7d985]
 
 # The rule register: rule sentences in ADR Rules sections, machine fields beside them, one shared package adopted per repository
 
+> **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: Items 1, 2, 5 and 6 are replaced by Decisions 1 to 5. R1 reads as this record's R1. R6 reads: no DevHub route or tool writes the platform rulebook, a rung or a baseline. What stays: Items 3, 4, 7, 8 and 9; R2 to R5. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 *Recorded in DevHub as D702. Part of the rulebook package of 2026-11-30. The owner's ruling is in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entry "The 10 rule decisions, Q9 agreed: the register's form", with D3 in "Rules study, D2 to D5 ruled as recommended". The design is `artifacts/chief/rule-register-design-2026-11-30.md` on that branch (unit U0, sections 3 to 6); it settles C-12, C-13 and C-14 of `rules-merged-list-2026-11-30.md`.*
 
 ## Context

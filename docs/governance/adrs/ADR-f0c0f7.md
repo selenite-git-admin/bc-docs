@@ -24,6 +24,8 @@ migrated_from: legacy v2 archive
 
 # No Hardcoded Enums — All Dropdowns Must Be API-Driven
 
+> **Amendment (decided 2026-12-01).** DEC-e9b646 amends this ADR: The rule covers code, screens and configuration in every repository, not frontend dropdowns only; internal mechanism codes may stay CHECK lists. What stays: The master data API as the source of lists; the escape comment for UI-only values. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 ADR-388129 (D236) established that domain taxonomy is platform master data and that "all consumers read from the API instead of local copies." The P10 Master Data module provides `GET /masters/*` endpoints backed by the `master` schema (8+ reference tables).

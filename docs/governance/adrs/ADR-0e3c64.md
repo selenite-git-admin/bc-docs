@@ -22,6 +22,8 @@ migrated_from: legacy v2 archive
 
 # Contract Chain Clarification — Observation Contract is Canonical-Chain (Mapping Binding), not Source-Chain
 
+> **Amendment (decided 2026-12-01).** DEC-e9b646 amends this ADR: "Source Contract: expected schema of projected fields" reads: the full source schema (DEC-28741f). What stays: The observation contract as part of the canonical chain. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Foundation spec: meaning resolution happens ONLY at the Canonical Evaluation Boundary. The field map (source_field → business_field) IS meaning resolution wiring. Contract Registry spec (D044, D054) defines the Mapping Binding as a first-class Canonical Chain entity. The observation_field_map belongs there, not with the Source Chain. DB tables stay — only UI presentation and conceptual grouping changes.

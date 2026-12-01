@@ -2,7 +2,7 @@
 uid: DEC-07fcff
 title: "Governed writes: state rules in the database, locked read-then-write, read-only dry runs, idempotent acts, known tenant keys"
 description: "The owner-agreed rules of 2026-11-30 on governed writes: the unit, data type and representation term of a business concept never change in place (RL-28); platform routes refuse unknown tenant keys (RL-50); state rules on governed tables are enforced in the database (RL-54); a read-then-write runs in one locked transaction (RL-55); dry runs are read-only and governed writes are idempotent (RL-56); panels refuse an unchanged candidate after a semantic park (RL-60). Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: database

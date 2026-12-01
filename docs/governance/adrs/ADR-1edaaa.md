@@ -15,6 +15,8 @@ migrated_from: legacy v2 archive
 
 # One Observation Contract Per System Per Reader + Source Entity Provenance on Field Map
 
+> **Amendment (decided 2026-12-01).** DEC-e9b646 amends this ADR: "One observation contract per system per Reader" reads: per source and Reader flavor (Decision 4). What stays: Source entity provenance on the field map. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 One flavor per table leaks source implementation details to the Reader level. The Reader is business-object-centric — it doesn't care that SAP stores AR data in BSID+BKPF. Same field name across tables in the same system means the same thing (no conflict). The source_entity column captures which table is authoritative (original vs copy/reference).

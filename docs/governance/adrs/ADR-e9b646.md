@@ -2,7 +2,7 @@
 uid: DEC-e9b646
 title: "Read runs are defined by the Reader and the Connection; one observation coupling; business value lists come from master lists"
 description: "The owner's rulings of 2026-11-30: the definition of a read run comes only from the Reader (defaults) and the Connection (tenant values), never from a contract, a code constant, a setting or an environment variable (RL-123, with RL-106 merged); an observation contract is coupled to a Reader only through runtime.reader_observation_binding (RL-46); a list of business values comes only from its governed master, while internal mechanism codes may stay CHECK lists (RL-124). Records RL-43 under DEC-28741f and amends the source contract scope lines of DEC-36d78f, DEC-90faff and DEC-0e3c64. Amends DEC-cafc1b, DEC-136a23, DEC-1edaaa and DEC-f0c0f7. Proposed."
-status: proposed
+status: decided
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: readers
@@ -71,7 +71,7 @@ RL-43 (RUL-585be6) is not restated: its decision is DEC-28741f, and Decision 5 m
 | DEC-90faff | implemented | Step 5 "Create Source Contract (Business-Scoped Projection)" reads: reference the platform source contract (DEC-28741f). | The top-down creation order. |
 | DEC-0e3c64 | implemented | "Source Contract: expected schema of projected fields" reads: the full source schema (DEC-28741f). | The observation contract as part of the canonical chain. |
 
-Each amended ADR receives a short notice under its title in the landing that makes this record decided.
+Each amended ADR carries a short notice under its title pointing here. This record is decided (grant 721, 2026-12-01) and governs the parts it amends.
 
 ## Foundation
 

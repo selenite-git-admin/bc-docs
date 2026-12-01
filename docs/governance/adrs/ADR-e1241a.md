@@ -12,6 +12,8 @@ focus: schema
 
 # Source catalog artefacts carry identity; derivability verifies but never substitutes
 
+> **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: "241 green chain statuses go red" reads "241 ready chain statuses go blocked". What stays: Every decision. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Measured on 2026-08-06 against bc_platform_dev: all three `source_version` rows carry verification_status='unverified' and there is no artefact identity anywhere — no hash, no extraction record, no module-set declaration. A contract can name a version but nothing ties that version to a verifiable thing.

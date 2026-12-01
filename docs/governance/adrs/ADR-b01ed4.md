@@ -14,6 +14,8 @@ amends:
 
 # The deterministic gate must predict evaluation: green means the spec assembles against the active grain CC, and every closed-set value is canonical at observation, in filters and at runtime
 
+> **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: "Green" and "red" as a chain-status verdict read "ready" and "blocked", in the title and the text. What stays: The shared evaluability decision. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 The hard gate currently approximates evaluability with BCF-existence checks and never compares literals with closed value sets. So it reports green for metrics that refuse at spec assembly, and for metrics that silently match nothing and return a confident 0. Making the evaluator's own spec assembly the single evaluability predicate, and enforcing closed-set conformance where meaning enters (observation) and where it is consumed (metric literals), closes the class by rule instead of by instance.
