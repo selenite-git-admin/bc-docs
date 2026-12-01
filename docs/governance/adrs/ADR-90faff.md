@@ -18,6 +18,8 @@ migrated_from: legacy v2 archive
 
 # Canonical-Driven Reader Creation Flow — Top-Down Assembly of the BareCount Machine
 
+> **Amendment (decided 2026-12-01).** DEC-e9b646 amends this ADR: Step 5 "Create Source Contract (Business-Scoped Projection)" reads: reference the platform source contract (DEC-28741f). What stays: The top-down creation order. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Foundation spec (LOCKED) is explicit:

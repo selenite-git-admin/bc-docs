@@ -15,6 +15,8 @@ migrated_from: legacy v2 archive
 
 > **Amendment (decided 2026-11-30).** DEC-53dc2d amends: ADRs that state rules carry a `## Rules` section, checked against their rules files. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: The line DEC-53dc2d added ("ADRs that state rules carry a `## Rules` section, and the audit checks it against the rules files") reads: the audit checks each cited rule uid against the published rulebook export. What stays: The eight hygiene rules. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 As of 2026-04-22 audit: 253 decided / 41 implemented (6:1 closure debt), 17 supersession pair issues, 7 stuck-proposed > 30 days, 37 D-code collisions. Root cause is absence of a closure process, not bad authoring. Policy formalizes mechanics that automated tools (adr-audit.js, post-merge hooks) can enforce.

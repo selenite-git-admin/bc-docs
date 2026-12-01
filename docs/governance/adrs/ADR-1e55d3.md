@@ -12,6 +12,8 @@ focus: post-activation-audit
 
 # Post-Activation Integrity Audit — CAS regression_audit build-out, BCF-subject lens, invariant-tagged findings, SSOT split with mcv_chain_status
 
+> **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: "per-active-MCV green/amber/red" reads ready, out of date, blocked. What stays: The audit design. The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Research showed the decision surface already exists: DEC-1fa08f decided a regression_audit mode ("re-check active metrics after substrate changes") with signed evidence and role isolation, but it was never built — while D481 shipped a lighter live traffic-light (mcv_chain_status) covering part of the same ground. Filing a third surface would fragment the SSOT. Extending CAS reuses shipped substrate (chain_audit_evidence table + chain_auditor_readonly role), inherits the rigor a post-activation audit of record needs (signed, deterministic, hash-anchored — which mcv_chain_status was never built to carry), and closes verified real gaps: BCF has zero post-activation auditing, and a producible withdraw-path defect can strand an active CC on an archived concept invisibly. Invariant-tagging the finding registry (operator addition) gives ISO-style traceability from every finding to the Foundation invariant it defends; the advisory + auto-spawn-task response respects Invariant III (no auto-remediation/historical rewrite) and avoids gate deadlock.

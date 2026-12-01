@@ -131,7 +131,7 @@ The record is the version row, `mcf.metric_contract_version`, field `governance_
 
 - **"Awaiting certification (need this?)" Yes. The enforced transitions need it**, for three reasons. (1) An approved version cannot become certified directly: the database allows only `approved` to `audit_pending`, and `audit_pending` to `active`; the direct door was closed on 2026-07-15. (2) It is where a certified version returns when its certificate is withdrawn (`active` to `audit_pending`). (3) It is where the defect versions of section 3a go. Folding it into "approved" would change the enforced state machine and would mix "reviewed, not yet sent for certification" with "certificate withdrawn". Not proposed.
 - **Blocked has no way out today.** The database lists the exit from `audit_blocked` and then refuses it. bc-db migration 0029 is **not** that exit: 0029 is the recorded exit for a version awaiting certification **whose certification was rejected**, which otherwise waits forever and holds its name. 0029 is on bc-db `main` and was not applied to the live database when read on 2026-10-01. No version was blocked on that date. The way out of blocked is an open design item (section 8).
-- **The chain verdict is a separate question.** `mcf.mcv_chain_status.verdict_code` is green, amber or red. It says whether the contracts a metric depends on line up. It says nothing about values, it is not a certificate, and it gates nothing. Say "chain verdict green", never "ready" or "chain complete".
+- **Chain status is a separate question.** It reads ready, out of date, blocked or not checked (DEC-24e06e Decision 10). The stored `mcf.mcv_chain_status.verdict_code` still holds green, amber or red until its migration (TSK-5d616e); read them as ready, out of date and blocked. Chain status says whether the contracts a metric depends on line up. It says nothing about values, and it is not a certificate. It gates certification: a new certification needs chain status ready; out of date still runs on its pins but takes no new certification; blocked is not certified (RL-19, RL-33, RL-44). Say "chain status ready", never "ready" alone, "chain verdict green" or "chain complete".
 - **"Active" is not a second status.** Nobody reports "active metrics"; they report certified metrics, read from the certified line.
 
 A tenant sees nothing until the metric is certified.
@@ -215,8 +215,8 @@ Until the records for "subscribed" and "visible" exist, a tenant-facing screen d
 | onboarded, bound, set up, enrolled (a metric to a tenant) | Several words for one fact | "enabled for (tenant)" |
 | admitted | Three different acts: source rows admitted at the admission boundary; a proposal approved by the admission panel; a version certified | Name the act: "source rows admitted", "proposal approved by the admission panel", "certified" |
 | published | A candidate's status, and the old name for marking a version active without certification | "certified" for a metric; "published" only for a candidate in the reservoir |
-| ready, platform ready, runtime-ready | Each bundled several facts into one word with no record behind it | Name the fact: "certified", "chain verdict green", "enabled for (tenant)", "reporting" |
-| complete, chain complete | The chain record has a verdict, not a completion | "chain verdict green" |
+| ready (alone), platform ready, runtime-ready | Each bundled several facts into one word with no record behind it | Name the fact: "certified", "chain status ready", "enabled for (tenant)", "reporting" |
+| complete, chain complete | The chain record has a status, not a completion | "chain status ready" |
 | proven (for one metric) | Has meant "went green once" | "done for (tenant)" as defined in section 5; "proven" is kept for the route |
 | seeded | Not a status in any record | "seed" |
 | archived (of a metric) | It is a field that both retired and abandoned set; "tenant archived" is approved (slice 3) | "retired" or "abandoned" |
@@ -241,7 +241,7 @@ Two words, for two different things.
 
 **Proven, for the route.** The way metrics are produced is proven when, in the operator's four conditions: (a) it used the mandated route alone; (b) it repeats from a clean start by the written procedure alone, in a session that did not build it; (c) each stage and each handoff has its own tests that can go red, kept and re-run; (d) a second, different case passes with no change to any stage.
 
-So "a Kaveri-proven metric" means: a metric that is **done for Kaveri**, through a route that is **proven**. One metric going green does not prove the route, and a proven route does not make any one metric done.
+So "a Kaveri-proven metric" means: a metric that is **done for Kaveri**, through a route that is **proven**. One metric passing once does not prove the route, and a proven route does not make any one metric done.
 
 **No record holds "done" today.** Until one does, "done" is written only together with its five reads and their date. Section 8 names this as the first thing to build.
 
@@ -649,7 +649,7 @@ Each verdict is said with its panel, for example "registry panel: approved for d
 | `REJECT` / `REJECT_DEFECT` | **rejected, with a defect code.** Two spellings of one result (S5.6 defect 1) |
 | `PASS`, `REJECT`, `REVOKE` (certification decision) | **certification passed, rejected, or revoked**; the decision rests on the mechanical checks and the version being Demoed, not on the panel's flags |
 
-**"Verdict" is never said alone.** Six records use a field called `verdict_code`, each with different values. These include the chain verdict (green, amber, red), self-verification (pass, fail) and publication eligibility. Say "panel verdict", "chain verdict" and so on.
+**"Verdict" is never said alone.** Six records use a field called `verdict_code`, each with different values. These include the chain status (ready, out of date, blocked, not checked; stored as green, amber and red until TSK-5d616e), self-verification (pass, fail) and publication eligibility. Say "panel verdict", "chain status" and so on.
 
 ### S5.3 The operator's answers (2026-10-02)
 
@@ -733,7 +733,7 @@ Section 5 of this page is the definition of "done", for one metric on one tenant
 |---|---|---|
 | **plane** | A separated area in which one kind of data is evaluated and kept. **Never said alone.** Two uses are approved: the **tenant plane**, a tenant's own database; and the **demo plane**, the tables of schema `demo` inside the platform database, shaped like a tenant's, where metrics are evaluated on demonstration data (ADR DEC-89db41). | Ruling F2 |
 | **package** | A named set of metrics offered to tenants. A tenant subscribes to a package; a package holds many metrics; a metric may be in more than one package (ruling T1). **No record holds a package of metrics today.** How a package names its metrics is ruling T6. | Rulings T1 and F2 |
-| **value-affecting change** | A change that is able to move a number already reported, or one that would be reported, for a tenant. It reaches every tenant using the changed thing when the platform moves the tenant by a recorded act at the moment of the notice, with no consent step; it sends a plain notice, or a critical notice when it changes meaning (The Contract Grammar, Versioning and immutability on publish). A change whose effect is uncertain is treated as value-affecting; a change that cannot move a number is not (ruling T3). **No record classifies a change today,** and who classifies it is ruling T16. | Rulings T3 and F2 |
+| **value-affecting change** | A change that is able to move a number already reported, or one that would be reported, for a tenant. It reaches every tenant using the changed thing when the platform moves the tenant by a recorded act at the moment of the notice, with no consent step; it sends a critical notice to each allowed recipient of the tenant (The Contract Grammar, Versioning and immutability on publish; DEC-56d140, FND-ERR-016). A change whose effect is uncertain is treated as value-affecting; a change that cannot move a number is not (ruling T3). **No record classifies a change today,** and who classifies it is ruling T16. | Rulings T3 and F2 |
 | **platform side** | A metric's life held by the platform, from registration to `active`; one life per metric. | The Contract Grammar, MCF Metric Contract family |
 | **tenant side** | Each tenant's own life with a certified metric, from available to reporting; one per tenant per metric. | The Contract Grammar, MCF Metric Contract family |
 
