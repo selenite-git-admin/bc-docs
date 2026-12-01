@@ -37,12 +37,12 @@ Six agreed rules state how a governed write is made safe. Each has a partial pre
 
 ## Rules
 
-- **R1 (RL-28, RUL-988b4a).** The unit, data type and representation term of a business concept are never edited in place. A change to any of them is recorded as a new record, and the earlier record stays unchanged.
-- **R2 (RL-50, RUL-598ce4).** Every platform route that takes a tenant key looks the key up in `tenant.tenants` and refuses an unknown key.
-- **R3 (RL-54, RUL-2a0a41).** A state rule on a governed table is enforced in the database. Where the rule can live only in bc-core, a CI gate lists every route that writes the table, and the gate fails when a writer lacks the guard.
+- **R1 (RL-28, RUL-988b4a).** The unit, data type and representation term of a business concept are never edited in place. A change to any of them is recorded as a new business concept, with a new concept id, and the earlier business concept stays unchanged.
+- **R2 (RL-50, RUL-598ce4).** Every platform route that takes a tenant key looks the key up in tenant.tenants and refuses an unknown key.
+- **R3 (RL-54, RUL-2a0a41).** A state rule on a governed table is enforced in the database. Where the rule can live only in bc-core, a CI gate lists every route that writes the table. The gate fails when a writer lacks the guard.
 - **R4 (RL-55, RUL-397cbb).** A governed write that depends on a read checks and writes in one transaction, under a row lock or a database constraint. Each such write has a two-session race test.
 - **R5 (RL-56, RUL-78c5f2).** Every dry run runs with no write capability: its whole call graph shares one read-only transaction or uses a credential that cannot write. Every governed write is idempotent on an act id bound to its action and its request. A retry returns only a committed final receipt. A retry after a refusal that was not final checks the changed data again.
-- **R6 (RL-60, RUL-c0d132).** The Business Concept Registry panel and the metric authoring panel refuse to run a candidate again after a semantic park, unless the bytes of the candidate changed.
+- **R6 (RL-60, RUL-c0d132).** The Business Concept Registry panel and the metric authoring panel refuse to run a candidate again after a semantic park, unless the candidate's bytes changed.
 
 ## Consequences
 

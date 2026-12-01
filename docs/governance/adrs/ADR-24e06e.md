@@ -63,9 +63,9 @@ related_adrs: [DEC-69bde7, DEC-b7d985, DEC-cb9d4f, DEC-5b760c, DEC-f4a6b9, DEC-5
 
 ## Rules
 
-- **R1 (RL-128, RUL-1aad88).** Each platform rule has exactly one copy of its text, in the platform rulebook. An ADR cites a rule by its uid, and the ADR audit refuses a citation that the published rulebook export does not hold.
+- **R1 (RL-128, RUL-1aad88).** Each platform rule has exactly one authoritative copy of its text, in the platform rulebook. An ADR cites a rule by its uid, and the ADR audit refuses a citation that the published rulebook export does not hold.
 - **R2 (RL-129, RUL-5135a8).** The platform cites rule uids in its evidence and never reads the rulebook to decide what to do. In the bc-core platform runtime, only the rulebook write route reads the rulebook tables. The read-only DevHub mirror and the published rulebook export may read them through `bc_rulebook_reader`.
-- **R3 (RL-130, RUL-138d4e).** A platform rule or Glossary term is locked only by the governed rulebook act. The act cites its deciding ADR and the owner's grant, recorded on the bc-exchange desk. No DevHub screen or tool writes the platform rulebook. Before each act, a check independent of the caller confirms the grant on the desk by its grant id and text hash. After each act, the auditor reads the rulebook and compares it with the granted set.
+- **R3 (RL-130, RUL-138d4e).** A platform rule or Glossary term is locked only by the governed rulebook act. The act cites its deciding ADR and the owner's grant, recorded on the bc-exchange desk. No DevHub screen or tool writes the platform rulebook. Before each act, a check independent of the caller confirms the grant on the desk by its grant id and text hash. After each act, the auditor reads the rulebook and compares it with the granted set. The route's checks of the text hash, the manifest quote and the act kind do not prove that the desk recorded the grant.
 - **R4 (RL-131, RUL-3123e8).** Chain status reads ready, out of date, blocked or not checked. A colour is never the stored or written verdict, and not checked is never read as ready.
 - **R5 (RL-61, RUL-6a041f).** Foundation states the lifecycle states, the six contract kinds and the object counts in sections generated from the live state machine and schema. bc-docs CI fails when a generated section differs from its source.
 
