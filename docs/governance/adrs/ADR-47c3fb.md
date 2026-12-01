@@ -17,6 +17,8 @@ related_adrs: [DEC-1b32a9, DEC-17112b, DEC-79b62f, DEC-5b01b8, DEC-afedb9, DEC-b
 
 > **Amendments (decided 2026-11-30).** DEC-b53011 amends Decisions 1, 2 and 4 and rules R1 and R3: the canonical contract is the evaluation map in concept terms, and the Source-Canonical Contract Map carries the wiring only; joins, source fields and code translations are the observation contract's. DEC-cb9d4f renames the "Source-Canonical Contract Map" the Source-Canonical Contract Map; this text uses the new name. The amending records govern the parts they amend; the rest of this ADR's text stands.
 
+> **Amendment (proposed 2026-12-01).** DEC-485cd0 amends Decision 5 for metric contract versions only: once the split lands, a metric contract version pins canonical contract versions and fields. Decision 6 and R6 (the Directory pins entity and concept versions only), R7 read through the pin (RL-04 version 2) and R8 stay. DEC-485cd0 is proposed: until it is decided under the owner's own grant, this ADR's text stands as written (FND-ERR-017, temporary governance).
+
 *Recorded in DevHub as D698. Part of the rulebook package of 2026-11-30 (with DEC-5b01b8, DEC-afedb9, DEC-b7d985, DEC-53dc2d and DEC-69bde7, and Foundation errata FND-ERR-012 and FND-ERR-013). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entries "Rules study, D1 ruled" and "Rules study, D2 to D5 ruled as recommended". The evidence is in the studies of the same day in `artifacts/chief/` on that branch: `source-agnostic-study-2026-11-30.md` (S1 to S8), `rule-contradictions-study-2026-11-30.md` (R01 to R33) and `rules-merged-list-2026-11-30.md` (C-09, K-02, K-03, K-04).*
 
 ## Context

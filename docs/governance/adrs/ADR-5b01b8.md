@@ -16,6 +16,8 @@ related_adrs: [DEC-47c3fb, DEC-afedb9, DEC-b01ed4, DEC-9d27a9, DEC-1002c9]
 
 > **Amendment (decided 2026-11-30).** DEC-cb9d4f renames the "source mapping" the Source-Canonical Contract Map; this text uses the new name, and no rule changes. Rule R1 is the rule register's RL-104, "The concept registry is never read at run time". DEC-b53011 restates R3's split: the observation contract declares the code translation, and the Source-Canonical Contract Map names those observation contract versions.
 
+> **Amendment (proposed 2026-12-01).** DEC-485cd0 amends Decision 2 (third bullet), Decision 4 and R4: a metric contract version names its inputs by pinned canonical contract version and field and carries the typing copied from each pinned field; realization checks the concept versions against the Directory definition (RL-18 version 2). DEC-485cd0 is proposed: until it is decided under the owner's own grant, this ADR's text stands as written (FND-ERR-017, temporary governance).
+
 *Recorded in DevHub as D699. Part of the rulebook package of 2026-11-30. The owner's ruling is in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entry "CORE: the Business Concept Registry is a dictionary only, never runtime", and entry "The 10 rule decisions, Q1 yes" (Q2 settled by this rule). The evidence is `artifacts/chief/registry-runtime-reads-sweep-2026-11-30.md` on that branch.*
 
 ## Context

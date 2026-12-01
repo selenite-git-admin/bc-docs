@@ -12,6 +12,8 @@ focus: framework-establishment
 
 # Foundational Metric Context Framework (MCF) — sibling of BCF for metric meaning and metric-context packages
 
+> **Amendment (proposed 2026-12-01).** DEC-485cd0 amends the five-class classification (binding authority is the metric contract version's pins, canonical contract version and field, in the MCF substrate) and Decision 8 (the Business Concept Registry reaches MCF through the canonical contract version that a metric contract version pins, at authoring; MCF binds to no concept directly). DEC-485cd0 is proposed: until it is decided under the owner's own grant, this ADR's text stands as written (FND-ERR-017, temporary governance).
+
 ## Rationale
 
 Post-D418 the platform is greenfield with respect to metric authoring. BF/BO/CF/CM substrate is physically gone; the legacy SQL contract.metric_contract corpus is 778/780 archived; formula text storage is 100% legacy and 134 distinct shapes. Substrate consumers (engine, chain status, fiscal calendar, MLS, readiness) survive and are reusable. MCF establishes the framework-grade authoring discipline that BCF established for vocabulary (DEC-149ab2 / D411). Without this foundational ADR, every subsequent MCF gate (M2-M20 per build plan 40a9adc) lacks the authority anchor that justifies its substrate / service / UI commitments.
