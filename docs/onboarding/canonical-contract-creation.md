@@ -286,7 +286,7 @@ Each entity has exactly one canonical contract, which means one named line of ve
 4. Refuse a second line of versions for the same entity.
 5. Confirm that each source type reaches the line through its own Source-Canonical Contract Map.
 
-Canonical contract validation refuses the second line and returns the refusal to the actor. Metric evaluation refuses a run over a second line and writes a refusal evidence row.
+The reviewer holds the refusal of a second line of versions. The automatic checks that the rule names, at canonical contract validation and at metric evaluation, are pending. The Quality Gates check for another active canonical contract on the same business object stays in force.
 
 **Governing source.** RUL-7549b0 (one canonical contract per entity).
 

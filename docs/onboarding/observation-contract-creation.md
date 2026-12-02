@@ -228,11 +228,11 @@ A canonical value that an active observation contract translates into is never r
 4. Author a new canonical contract version that adopts the new concept version.
 5. Submit the new versions together as one reviewed set.
 6. Activate the set together.
-7. Expect canonical contract activation to refuse an incomplete set.
+7. Refuse an incomplete set at review before activation.
 8. Evaluate the past periods again under the new versions.
 9. Keep the earlier results unchanged.
 
-Activation refuses a set that leaves out any of these versions. The pinned-value activation check runs on the canonical contract version and returns the refusal to the actor.
+The reviewer refuses a set that leaves out any of these versions. The automatic activation check for an incomplete set is pending. Today the reviewer holds this control.
 
 **Governing source.** RUL-06fd5a (change of a translated canonical value); RUL-40d601 (pinned canonical values).
 
