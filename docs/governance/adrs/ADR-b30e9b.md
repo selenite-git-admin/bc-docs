@@ -20,16 +20,20 @@ The sweep of 119 active rules (168 enforcement rows) found the rulebook already 
 
 **Principle (the owner's ruling).** "At runtime, no rule inspects a result to accept, refuse or alter it. Correctness comes only from the inputs (declared, pinned, admitted) and a deterministic evaluator. Results are compared only at proof, once per metric version, as a test of the mechanism, never as a gate on a live run."
 
-**Provenance.** The owner ruled in chat to the Chief on 2026-12-02, about 03:27Z (the Chief read the time with `date -u`). The wording is the Chief's proposed wording, adopted as proposed. The owner's recorded grant is not yet posted. This record stays `proposed`; decided status needs that grant, which rides in the one rule-amend desk request.
+**Provenance.** The owner ruled in chat to the Chief on 2026-12-02, about 03:27Z (the Chief read the time with `date -u`). The wording is the Chief's proposed wording, adopted as proposed. The owner ruled again in chat, 2026-12-02 03:32Z (read with `date -u`), on the two questions that the sweep raised: the contract grammar thresholds and the wider admission actions. Both rulings follow the recommendations and are recorded below. The owner's recorded grant is not yet posted. This record stays `proposed`; decided status needs that grant, which rides in the one rule-amend desk request.
 
 **The five moves (all as proposed in the sweep note, barecount-devhub `artifacts/chief/p1-tracker/OWNER-POINT-INPUT-NOT-OUTPUT-SWEEP-2026-12-02.md`).**
 1. RL-110 row 2 (RUL-b88e53): the determinism check runs at proof only, once per metric version. The rule text no longer says "run refused, at the determinism check".
 2. RL-125 (RUL-018cff): whether a version changes a value is recorded once, at proof, on the version. At runtime the tenant move checks only that the notice exists.
 3. RL-33 value half (RUL-3f51aa): activation reads the recorded proof that the value matches the locked reference. It does not compute or compare a value at runtime (already ruled as E4).
-4. Admission contract data-quality rules (`field_rules[]` and `record_rules[]`): report only. A rule has no refusing action.
+4. Admission contract rules: `field_rules[]`, `record_rules[]`, `outcome_thresholds` (the batch hold on a failure percentage) and `validation_policy` (warn, quarantine or block on values) are report only. None has a refusing action. `structural_validation` (unknown or missing field quarantine) stays: it checks a record against the declared shape, which is the input mechanism.
 5. `onThresholdCrossing` in bc-core `src/boundary/boundary-ticket.service.ts`: report only. It raises a ticket and refuses nothing. It has no caller today.
 
-**What stays.** Input-side refusals stay: a source value with no translation (RL-12, RL-13, RL-14), a pin that the proof does not name (RL-30), a total across legal entities with different currencies (RL-41), a period whose canonical run was refused (RL-63). They check declared inputs and recorded outcomes, not a computed value. Chain status marks stay marks (RL-19).
+**What stays.** `structural_validation` stays (move 4). The Metric Contract `thresholds` and the Intervention Contract threshold or comparison conditions in the contract grammar stay (see Consequences). Input-side refusals stay: a source value with no translation (RL-12, RL-13, RL-14), a pin that the proof does not name (RL-30), a total across legal entities with different currencies (RL-41), a period whose canonical run was refused (RL-63). They check declared inputs and recorded outcomes, not a computed value. Chain status marks stay marks (RL-19).
+
+## Consequences
+
+A threshold never accepts, refuses or alters the metric's value; it is how the next object (the Action Object) is evaluated, with the Metric Snapshot as its pinned input.
 
 ## Foundation gate (DEC-79b62f)
 
