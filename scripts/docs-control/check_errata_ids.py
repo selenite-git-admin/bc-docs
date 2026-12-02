@@ -48,6 +48,9 @@ def base_ids(base):
 def main():
     problems = []
     ids = head_ids()
+    if not ids:
+        print(f'check_errata_ids: no errata file under {ERRATA_DIR}; a check that scans nothing fails (RL-65)', file=sys.stderr)
+        return 2
     for key, names in ids.items():
         if key is None:
             problems.append(f'errata without an id in frontmatter: {names}')

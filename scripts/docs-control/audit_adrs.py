@@ -101,6 +101,10 @@ def main() -> int:
         print(f"ADR dir not found: {ADR_DIR}", file=sys.stderr)
         return 2
 
+    if not any(ADR_DIR.glob("ADR-*.md")):
+        print(f"no ADR-*.md under {ADR_DIR}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
+        return 2
+
     now = datetime.now(timezone.utc)
     adrs: list[dict] = []
     by_uid: dict[str, dict] = {}

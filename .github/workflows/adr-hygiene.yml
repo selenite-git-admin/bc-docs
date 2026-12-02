@@ -26,6 +26,8 @@ jobs:
           python-version: '3.12'
       - name: Rulebook export and snapshot tests (RL-128; local fakes only, no database)
         run: python -m unittest discover -s scripts/docs-control -p 'test_rulebook_*.py'
+      - name: Zero-scan guards (RL-65; each docs-control check fails when it scans nothing)
+        run: python -m unittest discover -s scripts/docs-control -p 'test_zero_scan_*.py'
       - name: ADR supersession-pair audit (merge-blocking on supersessionIssues)
         run: python scripts/docs-control/audit_adrs.py
       - name: Frontmatter vocabulary audit (merge-blocking on offenders outside the shrink-only baseline; DEC-e0a8ca)
