@@ -30,12 +30,12 @@ const OUT = resolve(ROOT, 'docs', 'reference', 'lifecycle-map.md');
 const DB = 'bc_platform_dev';
 
 function psql(query) {
-  return execFileSync('docker', ['exec', 'bc-postgres', 'psql', '-U', 'barecount', '-d', DB, '-t', '-A', '-F', '', '-c', query], { encoding: 'utf8' })
-    .split(/\r?\n/).filter((l) => l.length > 0).map((l) => l.split(''));
+  return execFileSync('docker', ['exec', 'bc-postgres', 'psql', '-U', 'barecount', '-d', DB, '-t', '-A', '-F', '\x01', '-c', query], { encoding: 'utf8' })
+    .split(/\r?\n/).filter((l) => l.length > 0).map((l) => l.split('\x01'));
 }
 function fnDef(schema, name) {
   return psql(`SELECT pg_get_functiondef(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='${schema}' AND p.proname='${name}'`)
-    .map((r) => r.join('')).join('\n');
+    .map((r) => r.join('\x01')).join('\n');
 }
 /** CHECK constraints on a column — the substrate's state vocabulary. */
 function checksFor(schema, table, columnLike) {
