@@ -170,11 +170,13 @@ The AC version 1.0.0 carries the `barecount/admission/v1` envelope with a body t
 | `source_contract_version_id` | The active SC version this AC governs |
 | `rulebook_version` | The DQC rulebook version this AC honors (baseline `v1`) |
 | `structural_validation` | Object with `expected_field_count`, `unknown_field_policy` (`warn` or `quarantine`), `missing_field_policy` (`warn` or `quarantine`) |
-| `field_rules[]` | Array of field-level DQC rules, each with `rule_id`, `category`, `type`, `severity`, `action`, `description` |
+| `field_rules[]` | Array of field-level DQC rules, each with `rule_id`, `category`, `type`, `severity`, `action` (`warn` or `log`, a report), `description` |
 | `record_rules[]` | Array of record-level DQC rules with the same structure |
 | `outcome_thresholds` | Object with `warn_pct_limit`, `quarantine_pct_limit`, `action_on_exceed` (e.g., `hold_batch`) |
 | `validation_policy` | One of `warn`, `quarantine`, `block` |
 | `max_observation_age` | ISO 8601 duration (e.g., `P30D`) |
+
+A field rule or a record rule reports only. It flags a record in the admission report. It never refuses, quarantines or alters a record, because no rule inspects a result at runtime (DEC-b30e9b, proposed). The meta-schema `admission-v1` still lists `quarantine` as a value of `action`. The meta-schema change is pending.
 
 The AC body is the bronze-layer DQC declaration; the master shape is locked at DEC-ca4c1e. Rules are scoped with three prefixes (D247 in the v2 SOP shorthand for the scope-prefix rule):
 
@@ -249,7 +251,7 @@ The procedure enforces six gates at the API surface.
 | Meta-schema validation | `POST /api/contracts/{id}/versions` | The `contract_json` envelope conforms to the registered `barecount/{family}/v1` meta-schema |
 | Structural completeness | `POST /api/contracts/{id}/versions` | All required header keys (16) and body keys (7 for SC, 8 for AC) are present with valid values; partial envelopes are rejected (D253 in the v2 SOP shorthand) |
 | SC dependency | `POST /api/contracts` (AC only) | The AC's identity creation requires an active SC for the same source object (D288 in the v2 SOP shorthand for the contract-creation framework) |
-| DQC rule validity | `POST /api/contracts/{id}/versions` (AC only) | `field_rules[]` and `record_rules[]` conform to the eight DQC categories; rule identifiers honor the `GL-*`, `PL-*`, `TN-*` scope prefixes (DEC-ca4c1e for AC master shape; D247 for the scope-prefix rule) |
+| DQC rule validity | `POST /api/contracts/{id}/versions` (AC only) | `field_rules[]` and `record_rules[]` conform to the eight DQC categories; rule identifiers honor the `GL-*`, `PL-*`, `TN-*` scope prefixes (DEC-ca4c1e for AC master shape; D247 for the scope-prefix rule). A field rule or a record rule reports only; the gate that refuses the value `quarantine` is pending |
 | Governance state machine | `POST /api/contracts/{id}/versions/{version}/activate` | Transitions are `draft` to `review` to `approved` to `active`; `active` to `superseded` on a new active version; backwards transitions are rejected |
 
 A row that lands in any of the contract tables without passing the corresponding gates is in the table but is not the platform's authoritative content. The audit substrate flags it for review.
@@ -272,7 +274,7 @@ A source contract declares the full available schema of its source entity. An ob
 
 | Chapter | Consumes from this chapter | Does not consume |
 |---|---|---|
-| Observation Contract Creation | Active SC and AC pairs (for `source_references[]`); SC field declarations (for `field_mappings[].source_field` validation) | The AC's DQC rules; OC defers DQC enforcement to AC at runtime |
+| Observation Contract Creation | Active SC and AC pairs (for `source_references[]`); SC field declarations (for `field_mappings[].source_field` validation) | The AC's DQC rules; OC defers DQC reporting to AC at runtime |
 | Canonical Contract Creation | Nothing directly; CC operates on BO composition, not on SC or AC | |
 | Metric Contract Creation | Nothing directly; MC operates on CC bindings | |
 | Reader Creation | Active SC (for `runtime.reader_binding.source_contract_id`) | The AC; the Reader binds the OC at the Flavor level, not the AC directly |
