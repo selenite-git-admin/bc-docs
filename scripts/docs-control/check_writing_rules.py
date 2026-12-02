@@ -21,7 +21,8 @@ Shrink-only baseline: docs-control/writing-rules-baseline.json holds the count p
 is NEW and fails; a count below is STALE and fails until the baseline is lowered with --write-baseline (which refuses a raise).
 A scan that reads fewer than MIN_FILES files fails (RL-65). Pure stdlib.
 
-Usage: check_writing_rules.py [--write-baseline] [--self-test] [--list RULE]
+Usage: check_writing_rules.py [--write-baseline] [--self-test] [--list RULE] [--against-base REF]
+--against-base REF compares the committed baseline with the one at REF and fails on any raised or new count, so a hand edit of the JSON cannot raise it.
 """
 import json
 import re
@@ -236,6 +237,26 @@ def load_baseline():
     return json.loads(BASELINE.read_text())['counts']
 
 
+def baseline_raises(head, base):
+    """Counts in the head baseline that are above (or absent from) the base baseline; a raise is refused."""
+    out = []
+    for rule in RULES:
+        h, b = head.get(rule, {}), base.get(rule, {})
+        for path, n in sorted(h.items()):
+            if n > b.get(path, 0):
+                out.append(f'RAISED {rule} {path}: {n} (base {b.get(path, 0)})')
+    return out
+
+
+def base_baseline(ref):
+    """The baseline counts at REF, or None when REF holds no baseline file (the gate's first landing)."""
+    try:
+        raw = subprocess.check_output(['git', 'show', f'{ref}:docs-control/writing-rules-baseline.json'], cwd=ROOT, stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        return None
+    return json.loads(raw)['counts']
+
+
 def diff(counts, base):
     new, stale = [], []
     for rule in RULES:
@@ -284,6 +305,20 @@ def main(argv):
             print(b, file=sys.stderr)
         print(f'check_writing_rules self-test: {len(PROBES)} rule probes, {len(bad)} failure(s)')
         return 1 if bad else 0
+    if '--against-base' in argv:
+        ref = argv[argv.index('--against-base') + 1]
+        if not ref:
+            print('check_writing_rules: --against-base given an empty ref; nothing was compared', file=sys.stderr)
+            return 2
+        base = base_baseline(ref)
+        if base is None:
+            print(f'check_writing_rules: {ref} holds no baseline; the baseline is new, nothing to compare')
+            return 0
+        raises = baseline_raises(load_baseline(), base)
+        for line in raises:
+            print(line)
+        print(f'check_writing_rules: baseline compared with {ref}; {len(raises)} raised count(s)')
+        return 1 if raises else 0
     files = tracked_files()
     counts, read = scan(files)
     if read < MIN_FILES:

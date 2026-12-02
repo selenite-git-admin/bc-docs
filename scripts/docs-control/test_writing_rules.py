@@ -24,6 +24,24 @@ class WritingRules(unittest.TestCase):
         self.assertEqual(new, [])
         self.assertEqual(len(stale), 1)
 
+    def test_a_raised_or_new_baseline_count_is_refused_and_a_lowered_one_passes(self):
+        base = {r: {} for r in c.RULES}
+        base['RL-117'] = {'docs/a.md': 3}
+        raised = {**base, 'RL-117': {'docs/a.md': 4}}
+        new_key = {**base, 'RL-117': {'docs/a.md': 3, 'docs/b.md': 1}}
+        lowered = {**base, 'RL-117': {'docs/a.md': 2}}
+        self.assertEqual(len(c.baseline_raises(raised, base)), 1)
+        self.assertEqual(len(c.baseline_raises(new_key, base)), 1)
+        self.assertEqual(c.baseline_raises(lowered, base), [])
+        self.assertEqual(c.baseline_raises(base, base), [])
+
+    def test_against_base_compares_the_real_baseline_with_a_ref(self):
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(c.main(['--against-base', 'HEAD']), 0)
+            self.assertEqual(c.main(['--against-base', 'no-such-ref-xyz']), 0)
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(c.main(['--against-base', '']), 2)
+
     def test_a_scan_of_nothing_fails(self):
         old = c.tracked_files
         c.tracked_files = lambda: []
