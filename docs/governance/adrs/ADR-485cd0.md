@@ -2,7 +2,7 @@
 uid: DEC-485cd0
 title: "A metric contract version pins its canonical contract versions and fields; it reads no business concept"
 description: "The owner's rulings of 2026-12-01: a metric contract version names each input, filter, dimension and its grain by a pinned canonical contract version and that version's field, and carries no business concept or entity; the identity of a metric contract version and every reference it makes are built from canonical contract versions and their fields; a contract exists only as its versions; a new canonical contract version reaches a metric only through a new, proven metric contract version that realizes the same Metric Directory definition; the three existing Customer Invoice Count metric contract versions stay history. Supersedes DEC-1002c9, carrying forward its anti-co_bindings clause. With FND-ERR-017."
-status: proposed
+status: decided
 date: 2026-12-01T16:35:22.366Z
 project: bc-docs
 domain: metrics
@@ -16,6 +16,8 @@ related_adrs: [DEC-79b62f, DEC-c48b0f, DEC-69b802, DEC-24e06e, DEC-9d27a9, DEC-6
 # A metric contract version pins its canonical contract versions and fields; it reads no business concept
 
 *Recorded in DevHub as D715 by the Chief (unit SES-b8164e), 2026-12-01, status proposed. Decided status needs the owner's own recorded grant. The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`): commit `80fda8cc`, entry "A metric contract reads no business concept: five rulings"; commit `6dc895fa`, entry "D1 corrected: identity includes the canonical contract version", which replaces that entry's D1; commit `ebd01272`, the D1 consequence confirmed; and commit `101dd388`, entry "A contract exists only as its versions". The evidence is `artifacts/chief/metric-contract-concepts-study-2026-12-01/STUDY.md` (barecount-devhub pull request 474, branch `claude/metric-contract-concepts-study`). Grounded at bc-core main `ad11b0fa`, bc-db main `cbf54261`, bc-docs main `ec6481e8`.*
+
+**Decided.** The owner decided this record from proposed to decided in his own grant on the bc-exchange desk: desk request 772, grant id `2026-12-02T05-47-18-174Z-cd04913f`, text sha256 `cd04913ff972cd183ec73a728510147db5c378b4791615e59a53b8705c7fcfb7`, at bc-docs main `fc671458c8e3b706d45e4b7195e274113a7ea0ae`. The same grant approves applying the replacement texts of FND-ERR-017 to `the-evaluation-boundaries.md` and `the-contract-grammar.md` in this landing, and closing FND-ERR-017. The ten statements are replaced as the erratum words them, with one exception noted in the erratum's resolution state: the second occurrence of statement 5's old clause (the registry table row, not listed in the erratum) is not changed here.
 
 *Wording. The owner: "There is no 'canonical contract' or any 'contract'. They come into existence only when v1 is born." This record therefore speaks only of contract versions (source, admission, observation, canonical, metric, intervention) and of Source-Canonical Contract Map versions. Quotations of other records keep their own words. Where the schema has a parent row above its versions, the open points at the end say what the principle means for it: the owner ruled the canonical parent row on 2026-12-02 (point 2); the metric contract parent is not ruled (point 1).*
 
@@ -82,7 +84,7 @@ Each amended ADR carries a short notice under its title pointing here; DEC-1002c
 
 ## Foundation
 
-FND-ERR-017 (draft in the same package) names the Foundation statements this record corrects, in `the-evaluation-boundaries.md` (Metric evaluation boundary) and `the-contract-grammar.md` (the Canonical Contract section, "Referenced by" and "Changes"; Source agnosticism above the canonical boundary; the Metric Contract section; the registry table; What a proof binds). No invariant is added: this is Invariants II and IV applied to the metric evaluation boundary. Line 312 of `the-contract-grammar.md` ("Metric Contracts reference Canonical Fields only and are not directly coupled to the mapping layer") already agrees and is unchanged.
+FND-ERR-017 (closed by the landing that records this record decided) names the Foundation statements this record corrected, in `the-evaluation-boundaries.md` (Metric evaluation boundary) and `the-contract-grammar.md` (the Canonical Contract section, "Referenced by" and "Changes"; Source agnosticism above the canonical boundary; the Metric Contract section; the registry table; What a proof binds). No invariant is added: this is Invariants II and IV applied to the metric evaluation boundary. Line 312 of `the-contract-grammar.md` ("Metric Contracts reference Canonical Fields only and are not directly coupled to the mapping layer") already agrees and is unchanged.
 
 The operator file's hard rule "Metric Contracts declare semantic inputs and must onboard a second source through binding (C) without MC edits" (CLAUDE.md; echoed in DEC-93be49 and DEC-6b35e0) stays true: a field of a meaning-only canonical contract version is a semantic input, and a second source is a Source-Canonical Contract Map version. Its wording should say so, as its own change.
 
@@ -109,4 +111,4 @@ The owner's principle (decisions `101dd388`): a contract exists only as its vers
 
 ## Boundary
 
-This record authorizes no schema change, migration, code change, rulebook act, retirement or live apply. The pin storage and its guards are a bc-db migration under the owner's database yes; the rule versions are loaded by a rulebook act under its own grant; decided status needs the owner's recorded grant.
+This record authorizes no schema change, migration, code change, rulebook act, retirement or live apply. The pin storage and its guards are a bc-db migration under the owner's database yes; the rule versions are loaded by a rulebook act under its own grant; it was decided under desk request 772 (see Decided above).

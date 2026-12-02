@@ -12,7 +12,7 @@ focus: framework-establishment
 
 # Foundational Metric Context Framework (MCF) — sibling of BCF for metric meaning and metric-context packages
 
-> **Amendment (proposed 2026-12-01).** DEC-485cd0 amends the five-class classification (binding authority is the metric contract version's pins, canonical contract version and field, in the MCF substrate) and Decision 8 (the Business Concept Registry reaches MCF through the canonical contract version that a metric contract version pins, at authoring; MCF binds to no concept directly). DEC-485cd0 is proposed: until it is decided under the owner's own grant, this ADR's text stands as written (FND-ERR-017, temporary governance).
+> **Amendment (decided 2026-12-02).** DEC-485cd0 amends the five-class classification (binding authority is the metric contract version's pins, canonical contract version and field, in the MCF substrate) and Decision 8 (the Business Concept Registry reaches MCF through the canonical contract version that a metric contract version pins, at authoring; MCF binds to no concept directly). DEC-485cd0 was decided on 2026-12-02 (desk request 772) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-017, closed).
 
 ## Rationale
 

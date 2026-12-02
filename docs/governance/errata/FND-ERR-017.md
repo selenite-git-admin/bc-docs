@@ -1,12 +1,12 @@
 ---
 id: FND-ERR-017
 title: "Foundation has a metric contract version bind concepts and never pin a canonical contract version: a metric contract version pins canonical contract versions and fields, and names no business concept"
-status: open
+status: closed
 authority: authoritative
 affected: The Evaluation Boundaries (Metric evaluation boundary, "Contract governance" and "Inputs"); The Contract Grammar (the Canonical Contract section, "Referenced by" and "Changes"; Source agnosticism above the canonical boundary; the Metric Contract section, "Purpose" and "Body elements"; the registry table, row "Metric Contract"; Lifecycle, "What a proof binds")
 temporary_governance:
-  - DEC-485cd0 (proposed; supersedes DEC-1002c9; amends DEC-c3e57f, DEC-47c3fb, DEC-5b01b8, DEC-afedb9; the owner's ruling of 2026-12-01, D1 to D5, with D1 as corrected and its consequence confirmed the same day, and his principle that a contract exists only as its versions)
-target_resolution: applied; the-evaluation-boundaries.md and the-contract-grammar.md take the replacement texts below in the landing that records DEC-485cd0 decided under the owner's own grant, and this erratum closes then
+  - DEC-485cd0 (decided 2026-12-02, grant 772; supersedes DEC-1002c9; amends DEC-c3e57f, DEC-47c3fb, DEC-5b01b8, DEC-afedb9; the owner's ruling of 2026-12-01, D1 to D5, with D1 as corrected and its consequence confirmed the same day, and his principle that a contract exists only as its versions)
+target_resolution: applied; the-evaluation-boundaries.md and the-contract-grammar.md take the replacement texts below in the landing that records DEC-485cd0 decided under the owner's own grant (desk request 772), and this erratum closes then
 opened: 2026-12-01
 ---
 
@@ -47,7 +47,7 @@ Until DEC-485cd0 is decided, the Foundation text as it stands at bc-docs main an
 
 ## Resolution state
 
-Open. The landing that records DEC-485cd0 decided replaces the ten statements above in `the-evaluation-boundaries.md` and `the-contract-grammar.md`, and this erratum closes when DEC-485cd0 is decided. The pin storage (bc-db, batch D U7), the bc-core changes (U5, U6, U8) and the `mcf-hash-v4` ADR are later units, each its own act.
+Closed. DEC-485cd0 was decided under desk request 772 (grant `2026-12-02T05-47-18-174Z-cd04913f`), and the same landing replaces the ten statements above in `the-evaluation-boundaries.md` and `the-contract-grammar.md` with the replacement texts. One residual: statement 5's clause ("every active metric that reads it is proven again before it goes live") also appears in the registry table row "A new Canonical Contract version only fixes a mistake" of `the-contract-grammar.md`; the erratum did not list that occurrence and this landing leaves it as written, for a later correction. The pin storage (bc-db, batch D U7), the bc-core changes (U5, U6, U8) and the `mcf-hash-v4` ADR are separate work, as stated before.
 
 ## References
 
