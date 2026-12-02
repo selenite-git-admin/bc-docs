@@ -1,0 +1,47 @@
+---
+uid: DEC-b30e9b
+title: "At runtime no rule inspects a result; correctness comes from inputs and results are compared only at proof"
+description: "The owner's ruling of 2026-12-02: no rule inspects a result at runtime; correctness comes from declared, pinned, admitted inputs and a deterministic evaluator; results are compared only at proof, once per metric version."
+status: proposed
+date: 2026-12-02T03:28:37.465Z
+project: bc-docs
+domain: metrics
+subdomain: runtime-correctness
+focus: inputs not results: no result gate on a live run, results compared only at proof
+---
+
+# At runtime no rule inspects a result; correctness comes from inputs and results are compared only at proof
+
+## Context
+
+The sweep of 119 active rules (168 enforcement rows) found the rulebook already close to the principle: three rows carry result-side wording and none is enforced today, and two mechanisms outside the rulebook inspect results. Ruling the principle now keeps the next rule from adding a result gate, and keeps correctness a property of declared, pinned inputs and a deterministic evaluator.
+
+## Decision
+
+**Principle (the owner's ruling).** "At runtime, no rule inspects a result to accept, refuse or alter it. Correctness comes only from the inputs (declared, pinned, admitted) and a deterministic evaluator. Results are compared only at proof, once per metric version, as a test of the mechanism, never as a gate on a live run."
+
+**Provenance.** The owner ruled in chat to the Chief on 2026-12-02, about 03:27Z (the Chief read the time with `date -u`). The wording is the Chief's proposed wording, adopted as proposed. The owner ruled again in chat, 2026-12-02 03:32Z (read with `date -u`), on the two questions that the sweep raised: the contract grammar thresholds and the wider admission actions. Both rulings follow the recommendations and are recorded below. The owner's recorded grant is not yet posted. This record stays `proposed`; decided status needs that grant, which rides in the one rule-amend desk request.
+
+**The five moves (all as proposed in the sweep note, barecount-devhub `artifacts/chief/p1-tracker/OWNER-POINT-INPUT-NOT-OUTPUT-SWEEP-2026-12-02.md`).**
+1. RL-110 row 2 (RUL-b88e53): the determinism check runs at proof only, once per metric version. The rule text no longer says "run refused, at the determinism check".
+2. RL-125 (RUL-018cff): whether a version changes a value is recorded once, at proof, on the version. At runtime the tenant move checks only that the notice exists.
+3. RL-33 value half (RUL-3f51aa): activation reads the recorded proof that the value matches the locked reference. It does not compute or compare a value at runtime (already ruled as E4).
+4. Admission contract rules: `field_rules[]`, `record_rules[]`, `outcome_thresholds` (the batch hold on a failure percentage) and `validation_policy` (warn, quarantine or block on values) are report only. None has a refusing action. `structural_validation` (unknown or missing field quarantine) stays: it checks a record against the declared shape, which is the input mechanism.
+5. `onThresholdCrossing` in bc-core `src/boundary/boundary-ticket.service.ts`: report only. It raises a ticket and refuses nothing. It has no caller today.
+
+**What stays.** `structural_validation` stays (move 4). The Metric Contract `thresholds` and the Intervention Contract threshold or comparison conditions in the contract grammar stay (see Consequences). Input-side refusals stay: a source value with no translation (RL-12, RL-13, RL-14), a pin that the proof does not name (RL-30), a total across legal entities with different currencies (RL-41), a period whose canonical run was refused (RL-63). They check declared inputs and recorded outcomes, not a computed value. Chain status marks stay marks (RL-19).
+
+## Consequences
+
+A threshold never accepts, refuses or alters the metric's value; it is how the next object (the Action Object) is evaluated, with the Metric Snapshot as its pinned input.
+
+## Foundation gate (DEC-79b62f)
+
+1. **Why this location.** B, contract semantics: what a rule may inspect and when.
+2. **Why not an upper layer.** Foundation already says no other operation reinterprets meaning (Invariant I) and that evidence is not an operational input (Invariant VI). Neither names a result gate on a live run. A sharpening erratum is proposed separately (FND-ERR-018, draft only, not filed).
+3. **Why not a lower layer.** A code-only removal of each result check would leave the next rule free to add one.
+4. **Design act or execution act (DEC-c48b0f).** Design act. The rule amendments, the chapter change and the code removals are its execution.
+
+## Boundary
+
+This record authorizes no rule amendment, database change, code change or serve move. Rule amendments go through the one rule-amend desk request.
