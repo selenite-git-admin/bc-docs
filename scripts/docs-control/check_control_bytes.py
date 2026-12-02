@@ -33,7 +33,11 @@ def scan(paths):
 
 
 def main():
-    offenders = scan(tracked_files())
+    files = tracked_files()
+    if not files:
+        print('check_control_bytes: scanned zero tracked files; a scan of nothing fails (RL-65)', file=sys.stderr)
+        return 2
+    offenders = scan(files)
     for path, off, byte, n in offenders:
         print(f'C0 control byte 0x{byte:02x} at offset {off} ({n} in file): {path}')
     print(f'check_control_bytes: {len(offenders)} offending file(s)')

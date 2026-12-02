@@ -178,6 +178,9 @@ def main() -> int:
         return 2
 
     offenders, per_kind, exempt = scan()
+    if sum(per_kind.values()) == 0:
+        print(f"no markdown file of a known kind under {DOCS}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
+        return 2
     if args.write_baseline:
         BASELINE_PATH.write_text(json.dumps(
             {"note": "shrink-only baseline for audit_frontmatter.py; entries may only be removed",
