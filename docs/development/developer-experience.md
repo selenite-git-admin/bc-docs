@@ -163,6 +163,19 @@ The profile is the platform's account isolation. Per CLAUDE.md, the discipline i
 
 **Governing source.** CLAUDE.md (AWS section); Infrastructure (deploy coordinates).
 
+## Scripts That Run Many Acts
+
+A script that runs many acts checks the expiry of its token before each act and stops cleanly.
+
+1. Read the token's own expiry before each act.
+2. Stop cleanly when the expiry has passed.
+3. Refuse a script that runs many acts without this check.
+4. Leave the refusal in the review record.
+
+The step names no interval, because a token lifetime can change. A read on 2026-12-02 at about 03:56Z (date -u) found that a Cognito ID token lasted 3600 seconds. The CodeArtifact token lasts 12 hours.
+
+**Governing source.** RUL-19ea30 (a script that runs many acts checks its token before each act).
+
 ## Database Change Protocol
 
 Per CLAUDE.md (Database Change Protocol section), no database change runs without explicit user approval. The protocol overrides every permission mode the harness can be in; even in `Bypass permissions` mode the agent does not execute a database change without approval.

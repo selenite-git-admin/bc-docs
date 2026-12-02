@@ -154,6 +154,33 @@ The eight ADR hygiene rules (ADR DEC-623f8f, `decided`) require the supersession
 
 **Governing source.** DEC-41e4bc (decision points 3 to 10 and Phases); DEC-ebf0b4; DEC-623f8f; `barecount-devhub/src/mcp-server.js` (the MCP close gate) and `src/routes/projects.js` (the REST close path); `.github/workflows/adr-hygiene.yml` in bc-docs.
 
+## Controller Review Steps
+
+Two controller practices have a named reviewer step. Each leaves a review record.
+
+### Design review: a change of premise
+
+A change of premise goes to the owner as its own question.
+
+1. Identify a design that changes what a contract carries, or another premise of the platform.
+2. Measure the cost per metric across the whole planned metric set first.
+3. Send the owner the change of premise as its own question, with the measured cost.
+4. Refuse a design that is built without that question.
+5. Leave the refusal in the review record.
+
+The owner sets the method of measuring when the question arises.
+
+**Governing source.** RUL-181afe (a change of premise goes to the owner).
+
+### Memory: a lesson that becomes a rule
+
+1. Archive the memory file of a lesson that becomes a register rule.
+2. Name the rule id in the archive note.
+
+The Rules page in DevHub does not yet list the memory files that cite an enforced rule. That listing is pending.
+
+**Governing source.** RUL-ad0640 (a lesson that becomes a register rule leaves memory).
+
 ## The Escalation Ladder
 
 ADR DEC-41e4bc, decision point 2: escalation runs worker, then its controller, then the area's owner, then the Chief, then the operator (authority only); an unmapped area goes to the Chief. In plain words: a worker that cannot proceed raises to the controller that spawned it. That controller raises to the controller that owns the area if the blocker is in another area. That owner raises to the Chief if two controllers disagree or the blocker is cross-cutting. The Chief raises to the operator only when authority is needed: a grant, a database approval, a merge, a live act, or a decision no document settles. The operator is not an escalation for work; the operator is the source of authority. Every escalation that reaches the operator arrives as a plain decision with a recommendation. When the Chief's session is silent, the Architect stands in on the Chief's operator-facing duties under DEC-6f7615. The ladder itself does not change, and nothing the Chief decides is decided by the deputy.

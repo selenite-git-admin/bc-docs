@@ -206,6 +206,25 @@ Metric onboarding acts never go to the auditor (operator grant ead781aa).
 
 **Governing source.** RUL-78ff6c (metric onboarding acts never go to the auditor).
 
+### Plan review
+
+A behaviour-changing repair answers the Foundation-gate questions in the saved plan before any code.
+
+1. Read the saved plan of the repair before the code is reviewed.
+2. Confirm that the plan states why the repair belongs at its location, A to F.
+3. Confirm that the plan states why the repair does not belong at an upper layer.
+4. Confirm that the plan states why the repair does not belong at a lower layer.
+5. Confirm that the plan says whether the repair is a design act or an execution act.
+6. For a repair at location B, C or E, confirm that the plan also answers one more question.
+7. Read that question as follows: which source-bound objects does the repair reference from above the canonical boundary?
+8. Refuse a plan that lets a declaration above the canonical boundary reference a source-bound object, except a listed evidence row.
+9. Stop the repair and present the violation when the plan would violate Foundation.
+10. Leave the refusal in the saved plan.
+
+The basis of the added question is DEC-47c3fb R5: above the canonical boundary, no declaration references a source-bound object by foreign key, column, routine body or JSON value. Only listed evidence rows may. The other questions are decided in DEC-79b62f.
+
+**Governing source.** RUL-93d941 (the Foundation-gate questions in the saved plan).
+
 ## Constraints
 
 | Constraint | Form |
