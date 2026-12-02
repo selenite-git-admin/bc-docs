@@ -35,6 +35,44 @@ class ZeroScanGuards(unittest.TestCase):
         self.assertEqual(rc, 2)
         self.assertIn('zero tracked files', err)
 
+    def _control_bytes_in_repo(self, setup):
+        with tempfile.TemporaryDirectory() as d:
+            subprocess.run(['git', 'init', '-q', d], check=True)
+            setup(Path(d))
+            old = os.getcwd()
+            os.chdir(d)
+            try:
+                return run_quiet(check_control_bytes.main)
+            finally:
+                os.chdir(old)
+
+    def _track(self, root, name, data):
+        (root / name).write_bytes(data)
+        subprocess.run(['git', '-C', str(root), 'add', name], check=True)
+
+    def test_control_bytes_only_binary_paths(self):
+        def setup(root):
+            self._track(root, 'a.png', b'\x00\x01')
+            self._track(root, 'b.pdf', b'%PDF')
+        rc, err = self._control_bytes_in_repo(setup)
+        self.assertEqual(rc, 2)
+        self.assertIn('none is an eligible readable text file', err)
+
+    def test_control_bytes_only_unreadable_paths(self):
+        def setup(root):
+            self._track(root, 'gone.md', b'text')
+            (root / 'gone.md').unlink()
+        rc, err = self._control_bytes_in_repo(setup)
+        self.assertEqual(rc, 2)
+        self.assertIn('none is an eligible readable text file', err)
+
+    def test_control_bytes_one_readable_text_file_passes(self):
+        def setup(root):
+            self._track(root, 'a.png', b'\x00')
+            self._track(root, 'ok.md', b'plain text\n')
+        rc, _ = self._control_bytes_in_repo(setup)
+        self.assertEqual(rc, 0)
+
     def test_errata_zero_files(self):
         with tempfile.TemporaryDirectory() as d:
             old = os.getcwd()

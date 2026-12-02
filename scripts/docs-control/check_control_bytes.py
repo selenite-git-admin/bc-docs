@@ -17,8 +17,10 @@ def tracked_files():
     return [p for p in out.decode('utf-8', 'surrogateescape').split('\0') if p]
 
 
-def scan(paths):
+def scan_counted(paths):
+    """Returns (offenders, eligible): eligible counts the non-binary files that were actually read."""
     offenders = []
+    eligible = 0
     for path in paths:
         if path.rsplit('.', 1)[-1].lower() in BINARY_EXT:
             continue
@@ -26,10 +28,15 @@ def scan(paths):
             data = open(path, 'rb').read()
         except OSError:
             continue
+        eligible += 1
         m = C0.search(data)
         if m:
             offenders.append((path, m.start(), data[m.start()], len(C0.findall(data))))
-    return offenders
+    return offenders, eligible
+
+
+def scan(paths):
+    return scan_counted(paths)[0]
 
 
 def main():
@@ -37,7 +44,10 @@ def main():
     if not files:
         print('check_control_bytes: scanned zero tracked files; a scan of nothing fails (RL-65)', file=sys.stderr)
         return 2
-    offenders = scan(files)
+    offenders, eligible = scan_counted(files)
+    if eligible == 0:
+        print(f'check_control_bytes: {len(files)} tracked path(s) but none is an eligible readable text file; a scan that inspects no bytes fails (RL-65)', file=sys.stderr)
+        return 2
     for path, off, byte, n in offenders:
         print(f'C0 control byte 0x{byte:02x} at offset {off} ({n} in file): {path}')
     print(f'check_control_bytes: {len(offenders)} offending file(s)')
