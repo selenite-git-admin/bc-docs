@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -28,3 +30,9 @@ jobs:
         run: python scripts/docs-control/audit_adrs.py
       - name: Frontmatter vocabulary audit (merge-blocking on offenders outside the shrink-only baseline; DEC-e0a8ca)
         run: python scripts/docs-control/audit_frontmatter.py
+      - name: Control-byte scan (RL-80; strict, no baseline)
+        run: python scripts/docs-control/check_control_bytes.py
+      - name: Errata id uniqueness and added-id check (RL-74; merge-blocking)
+        env:
+          BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: python scripts/docs-control/check_errata_ids.py

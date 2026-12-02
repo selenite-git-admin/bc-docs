@@ -132,7 +132,7 @@ push('LIVE means all three legs: `active` + `is_current` + parent `mc.archived_a
   'MCV under an archived parent is a retire/abandon audit relic (Invariant III), NEVER live. Every population,',
   'liveness, or duplicate claim over mcf MUST go through this view. Definition, read live from the substrate:', '');
 const viewDef = psql('bc_platform_dev', `SELECT pg_get_viewdef('mcf.mcv_live'::regclass, true)`)
-  .map((r) => r.join('')).join('\n');
+  .map((r) => r.join('\x01')).join('\n');
 push('```sql', `CREATE VIEW mcf.mcv_live AS`, String(viewDef).trimEnd(), '```', '');
 push('The ONLY sanctioned way to claim eligibility counts. These mirror the c9 arms verbatim, over LIVE MCVs:', '');
 push('```sql',
