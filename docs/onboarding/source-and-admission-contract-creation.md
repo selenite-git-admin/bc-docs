@@ -170,13 +170,13 @@ The AC version 1.0.0 carries the `barecount/admission/v1` envelope with a body t
 | `source_contract_version_id` | The active SC version this AC governs |
 | `rulebook_version` | The DQC rulebook version this AC honors (baseline `v1`) |
 | `structural_validation` | Object with `expected_field_count`, `unknown_field_policy` (`warn` or `quarantine`), `missing_field_policy` (`warn` or `quarantine`) |
-| `field_rules[]` | Array of field-level DQC rules, each with `rule_id`, `category`, `type`, `severity`, `action` (`warn` or `log`, a report), `description` |
+| `field_rules[]` | Array of field-level DQC rules, each with `rule_id`, `category`, `type`, `severity`, `action`, `description` |
 | `record_rules[]` | Array of record-level DQC rules with the same structure |
 | `outcome_thresholds` | Object with `warn_pct_limit`, `quarantine_pct_limit`, `action_on_exceed` (e.g., `hold_batch`); reports only |
 | `validation_policy` | One of `warn`, `quarantine`, `block`; reports only |
 | `max_observation_age` | ISO 8601 duration (e.g., `P30D`) |
 
-A field rule, a record rule, `outcome_thresholds` and `validation_policy` report only. Each flags a record or a batch in the admission report. None refuses, quarantines, holds or alters a record or a batch, because no rule inspects a result at runtime (DEC-b30e9b, proposed). `structural_validation` stays: it checks a record against the declared shape, which is the input mechanism. The meta-schema `admission-v1` still lists `quarantine` as an `action` value, `block` and `quarantine` as `validation_policy` values, and `hold_batch` and `reject_batch` as `action_on_exceed` values. The meta-schema change is pending.
+A rule that checks the declared shape of a record may still quarantine: the declared type of a field (GL-003) and the uniqueness of a primary key (GL-007). The type is part of the declared shape, and a record's key is its identity. Every other field rule and record rule, `outcome_thresholds` and `validation_policy` report only. Each flags a record or a batch in the admission report. None refuses, quarantines, holds or alters a record or a batch, because no rule inspects a result at runtime (DEC-b30e9b, proposed). `structural_validation` stays: it checks a record against the declared shape, which is the input mechanism. The meta-schema `admission-v1` still lists `quarantine` as an `action` value for every rule, `block` and `quarantine` as `validation_policy` values, and `hold_batch` and `reject_batch` as `action_on_exceed` values. The change that limits `quarantine` to shape rules is pending.
 
 The AC body is the bronze-layer DQC declaration; the master shape is locked at DEC-ca4c1e. Rules are scoped with three prefixes (D247 in the v2 SOP shorthand for the scope-prefix rule):
 
@@ -251,7 +251,7 @@ The procedure enforces six gates at the API surface.
 | Meta-schema validation | `POST /api/contracts/{id}/versions` | The `contract_json` envelope conforms to the registered `barecount/{family}/v1` meta-schema |
 | Structural completeness | `POST /api/contracts/{id}/versions` | All required header keys (16) and body keys (7 for SC, 8 for AC) are present with valid values; partial envelopes are rejected (D253 in the v2 SOP shorthand) |
 | SC dependency | `POST /api/contracts` (AC only) | The AC's identity creation requires an active SC for the same source object (D288 in the v2 SOP shorthand for the contract-creation framework) |
-| DQC rule validity | `POST /api/contracts/{id}/versions` (AC only) | `field_rules[]` and `record_rules[]` conform to the eight DQC categories; rule identifiers honor the `GL-*`, `PL-*`, `TN-*` scope prefixes (DEC-ca4c1e for AC master shape; D247 for the scope-prefix rule). A field rule, a record rule, `outcome_thresholds` and `validation_policy` report only; the gate that refuses the refusing values is pending |
+| DQC rule validity | `POST /api/contracts/{id}/versions` (AC only) | `field_rules[]` and `record_rules[]` conform to the eight DQC categories; rule identifiers honor the `GL-*`, `PL-*`, `TN-*` scope prefixes (DEC-ca4c1e for AC master shape; D247 for the scope-prefix rule). A shape rule (GL-003, GL-007) may quarantine; every other field rule and record rule, `outcome_thresholds` and `validation_policy` report only; the gate that limits the refusing values is pending |
 | Governance state machine | `POST /api/contracts/{id}/versions/{version}/activate` | Transitions are `draft` to `review` to `approved` to `active`; `active` to `superseded` on a new active version; backwards transitions are rejected |
 
 A row that lands in any of the contract tables without passing the corresponding gates is in the table but is not the platform's authoritative content. The audit substrate flags it for review.
