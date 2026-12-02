@@ -190,6 +190,26 @@ The pattern set evolves with each founder cold-read. New patterns are extracted 
 
 **Governing source.** `bc-docs/scripts/reference/aws-rewrite-checklist.md`; DEC-3395bc.
 
+## Writing Review
+
+Every text that enters bc-docs, a rule or a brief passes the writing review before it is agreed or merged. The reviewer applies each check below. The reviewer refuses text that fails a check and records the refusal in the review record. The forbidden roots in the voice table above are checked by the same review.
+
+| Check | Rule | Reviewer step |
+|---|---|---|
+| Contract, not contract version | RUL-8732c2 | Name the contract kind without the word version, unless the sentence is about one particular version. Apply the same to a concept and a concept version. |
+| Name the contract kind | RUL-aef96e | Name the kind: source, admission, observation, canonical, metric or intervention contract. Accept the bare word contract only where the sentence applies to every kind. |
+| Start with the subject | RUL-3be17f | Start each sentence with the thing it is about. Remove openers such as "In order to". |
+| One idea per sentence | RUL-4f482f | Limit a descriptive sentence to 25 words and a procedure step to 20 words. Split a chain of clauses joined by semicolons. |
+| Active voice | RUL-9b06ca | Name the actor and use the active voice. Use the passive voice only for a refusal or a state whose actor the previous sentence names. |
+| No contractions or personal pronouns | RUL-f77784 | Remove contractions and the words you, we and I from reference text. A procedure step uses the imperative. |
+| Platform vocabulary | RUL-2060cc | Use the platform verbs. Accept a forbidden word only as a literal code identifier or a quotation. |
+| Status word with a record | RUL-650b74 | Accept a status word only where a named record and field make it true. |
+| Count read at the moment | RUL-570652 | Accept a count only as a dated evidence read that names its record. Remove a remembered or unqualified count. |
+| State word with its subject | RUL-3d0d67 | Say each state word with its subject, for example "metric available". Name the tenant when the word concerns one tenant. |
+| New status word in the Glossary | RUL-27abe7 | Check that the Glossary holds each status word, with its record and field, in the change that first uses it. |
+
+**Governing source.** RUL-8732c2; RUL-aef96e; RUL-3be17f; RUL-4f482f; RUL-9b06ca; RUL-f77784; RUL-2060cc; RUL-650b74; RUL-570652; RUL-3d0d67; RUL-27abe7.
+
 ## Constraints
 
 | Constraint | Form |

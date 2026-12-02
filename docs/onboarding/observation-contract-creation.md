@@ -218,6 +218,24 @@ A version that fails any check stays in `draft`; the actor revises and resubmits
 
 **Governing source.** The Contract Grammar; Quality Gates and Chain Integrity.
 
+## Change a Canonical Value That an Observation Contract Translates Into
+
+A canonical value that an active observation contract translates into is never renamed or removed on its own. The change is one reviewed set of new versions.
+
+1. Author a new concept version that carries the changed canonical value.
+2. Author a new observation contract version that translates into the changed value.
+3. Author a new Source-Canonical Contract Map version for the same change.
+4. Author a new canonical contract version that adopts the new concept version.
+5. Submit the new versions together as one reviewed set.
+6. Activate the set together.
+7. Expect canonical contract activation to refuse an incomplete set.
+8. Evaluate the past periods again under the new versions.
+9. Keep the earlier results unchanged.
+
+Activation refuses a set that leaves out any of these versions. The pinned-value activation check runs on the canonical contract version and returns the refusal to the actor.
+
+**Governing source.** RUL-06fd5a (change of a translated canonical value); RUL-40d601 (pinned canonical values).
+
 ## Multi-OC Architecture per BO
 
 A BO often spans multiple source tables. A single OC binds fields from one source table, or from a joined set declared by `join_semantics[]`. Fields in additional tables require additional OCs for the same BO. The chapter records three reasons:

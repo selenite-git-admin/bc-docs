@@ -256,6 +256,18 @@ A row that lands in any of the contract tables without passing the corresponding
 
 **Governing source.** The Contract Grammar; Quality Gates and Chain Integrity.
 
+## Review: A Source Contract Declares the Full Schema
+
+A source contract declares the full available schema of its source entity. An observation contract selects, from that schema, the fields that one Reader flavor observes.
+
+1. Read the source entity that the source contract version describes.
+2. Confirm that the version declares the full available schema of that entity.
+3. Refuse a version that declares a projected field set.
+4. Leave the field selection to the observation contract of the Reader flavor.
+5. Record the refusal in the review record.
+
+**Governing source.** RUL-585be6 (full source schema in the source contract).
+
 ## Boundary with Other Onboarding Chapters
 
 | Chapter | Consumes from this chapter | Does not consume |

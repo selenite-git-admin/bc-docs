@@ -276,6 +276,20 @@ A version that fails any structural check stays in `draft`. A check 13 warning s
 
 **Governing source.** The Contract Grammar; Quality Gates and Chain Integrity.
 
+## Review: One Line of Versions per Entity
+
+Each entity has exactly one canonical contract, which means one named line of versions. The parent row is the name of the line. It holds no meaning. Fields, grain and concepts are on the versions. A canonical contract exists only as its versions.
+
+1. Read the entity that the new canonical contract version records.
+2. Confirm that the version records its entity in `grain_entity_version_id`.
+3. Confirm that no other line of versions records the same entity.
+4. Refuse a second line of versions for the same entity.
+5. Confirm that each source type reaches the line through its own Source-Canonical Contract Map.
+
+Canonical contract validation refuses the second line and returns the refusal to the actor. Metric evaluation refuses a run over a second line and writes a refusal evidence row.
+
+**Governing source.** RUL-7549b0 (one canonical contract per entity).
+
 ## Canonical Mapping: Wiring OC to CC
 
 The CC defines the CO shape. The Canonical Mapping (CM) defines which sources feed it. Without a CM, the canonical evaluator cannot resolve Source Objects into Canonical Objects.

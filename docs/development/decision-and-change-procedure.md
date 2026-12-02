@@ -165,6 +165,47 @@ The gate consumes the L-node verdict; it does not author the verdict. The verdic
 
 **Governing source.** DEC-804874 (L-Node Verification with Semantic Family Classification); CLAUDE.md (Session Protocol step six).
 
+## Review Steps
+
+Three reviews hold rules that no tool checks alone. Each review leaves a review record. The reviewer refuses a text, a change or a rule that fails a step and records the refusal.
+
+### Rule review
+
+1. Read the last sentence of the platform rule.
+2. Confirm that it has the form: When breached: consequence, at where, leaving record.
+3. Confirm that the consequence is act refused, run refused, change refused, flagged, reported or reviewer refuses.
+4. Refuse to move a platform rule to agreed without that sentence.
+
+**Governing source.** RUL-c15b89 (every platform rule states its breach consequence).
+
+### Landing review
+
+1. Check that the session added exact paths to the commit, by name.
+2. Refuse a landing that used `git add -A`, `git add .` or `git add --all`.
+3. Check that the session read the added set with `git diff --cached --stat` before the commit.
+4. Check that the session read the commit with `git show --stat` after it.
+5. Check that code, data, ADRs, CI checks and evidence cite each rule by its uid, RUL-xxxxxx.
+6. Accept a version id in place of the uid when the exact text matters.
+7. Refuse a citation that uses the rule code RL-nn as a key. The rule code is a label for people and screens.
+8. Trace each GET route and read-model service that the change adds or touches.
+9. Follow its imports through helpers, other services and indirect imports.
+10. Refuse the change when any path reaches the canonical resolver or a metric evaluation service.
+
+Reading a progression object, a Source-Canonical Contract Map, a canonical contract or a metric contract never starts an evaluation. The bc-core architecture check holds the direct one-hop import. Steps 8 to 10 hold the indirect paths (owner ruling of 2026-12-02).
+
+**Governing source.** RUL-a30144 (exact paths); RUL-68dadb (cite by uid); RUL-a8301e (a read never starts an evaluation).
+
+### Register review
+
+1. List each rule on a metric onboarding act: authoring, certifying, admitting, binding or evaluating a metric contract, or the source reads it needs.
+2. Read the enforcement location of each row of the rule.
+3. Confirm that the location is `database` or `runtime`.
+4. Refuse a row at the location `auditor`.
+
+Metric onboarding acts never go to the auditor (operator grant ead781aa).
+
+**Governing source.** RUL-78ff6c (metric onboarding acts never go to the auditor).
+
 ## Constraints
 
 | Constraint | Form |
