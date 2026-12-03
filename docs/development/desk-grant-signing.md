@@ -400,6 +400,10 @@ Each step names its undo, how the auditor checks it and how the owner checks it.
 
 No database change: the design stores the signature in the desk's files and pins keys in code. DevHub's database gains no table or column.
 
+### Owner decisions (2026-12-03)
+
+The owner agreed every recommendation above in chat on 2026-12-03: payload v2; the mode-600 key file in `bcauditor`; FileVault on; no backup of the private key; the pinned legacy manifest for old grants; rotation every twelve months, with the owner alone able to declare a compromise; `tailscale serve` of the read paths only; the desk account split when the auditor moves to its own box; seven days log-only before enforcement. Still open: the ceremony date and the ceremony grant wording (item 7), the deploy grants (item 11) and the ADR itself (item 1). These are chat decisions; they become authority when recorded through the desk and the ADR.
+
 ## Proposed decision (for the ADR)
 
 The ADR has no uid and no D-number yet. The allocator assigns both when the ADR gets its record.
