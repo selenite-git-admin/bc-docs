@@ -2,7 +2,7 @@
 uid: DEC-103acb
 title: "Tenant onboarding mandatory-field policy + completeness gate (block activation until identity is complete)"
 description: "Tenant onboarding mandatory-field policy + completeness gate (block activation until identity is complete)"
-status: decided
+status: in_progress
 date: 2026-07-08T02:43:34.793Z
 project: bc-core
 domain: tenant
@@ -53,3 +53,5 @@ RELATIONSHIP. Enables DEC-f6527b/D502 (currency) + DEC-9c430b/D503 (tax) by guar
 - Existing `'*'` rows are legacy history: never rewritten, never read by resolution.
 
 **Source side.** D624 is this ADR's source-side sibling. Its source-onboarding completeness predicate never confers tenant `active`; this ADR's Phase C gate remains the tenant activation path.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Governed legal-entity + fiscal-calendar writers (100b5924, src/registry/legal-entity/). Left: Mandatory-field policy and activation completeness gate not located as enforced.*

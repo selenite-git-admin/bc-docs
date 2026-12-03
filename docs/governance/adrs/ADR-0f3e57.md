@@ -2,7 +2,7 @@
 uid: DEC-0f3e57
 title: "MCF Secondary Metrics — metric-over-metric-snapshot DAG (Component D)"
 description: "Implement MCF secondary metrics (a Metric Contract that reads upstream Metric Snapshots, forming an acyclic DAG) to unblock ratio-of-metric classes (DSO, turnover, CEI, overdue%, collection-efficiency)"
-status: decided
+status: implemented
 date: 2026-06-30T01:43:00.850Z
 project: bc-core
 domain: metrics
@@ -54,3 +54,5 @@ No reference/cross-entity dependency (those need the unbuilt reference→CO stam
 ## Open operator decisions
 
 (a) Snapshot-selection-rule vocabulary (the closed enum of per-input temporal-alignment rules) — must align with the existing temporal-gate shapes. (b) Whether the secondary metric's own temporal gate is `period_aggregate` always, or inherits/derives from inputs. (c) Substrate: extend `mcf.metric_variable_binding` with a nullable upstream-metric FK + selection-rule columns vs a dedicated `mcf.metric_secondary_input` table — a gate-specific DBCP. (d) PE-MC numbering for the new acyclicity + alignment checks.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core ce92cb3d first secondary metric live; composite-metric-evaluation.service.ts; mcf.mcv_closure_dependency.*

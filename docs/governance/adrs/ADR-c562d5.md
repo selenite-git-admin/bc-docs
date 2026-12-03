@@ -2,7 +2,7 @@
 uid: DEC-c562d5
 title: "Canonical bc-portal design: Dashboard and Workspace, with the Rooth canvas as its metric view"
 description: "Of three incomplete bc-portal iterations, Dashboard/Workspace (surfaces/) is canonical; the Rooth canvas stays as its metric view; the Feb 2026 card-library generation is retired"
-status: decided
+status: implemented
 date: 2026-09-30T10:28:47.692Z
 project: bc-portal
 domain: bc-portal
@@ -44,3 +44,5 @@ The operator chose "Dashboard and Workspace" on 2026-09-30 (about 10:35Z, in cha
 3. **The first iteration is retired.** The card-library dashboards from February 2026 are retired formally: `components/{card-library,widgets,kpi,kpis,kpi-visuals,cards,charts,dashboards,interventions}` (58 files, which no live surface imports) and their only dependant, `utils/kpiSimulationEngine.ts`. They move to the dated archive folder under `apps/web/src/_archived/` in a separate reviewed change.
 4. **Supersedes DEC-7e76b9 (D360),** "a single Beyond surface, no dashboard". It also supersedes **DEC-6cdceb (D361)**, the three-surface split `/beyond`, `/settings/workspace` and `/settings/data-infra`. In its place is the two-family shell: Dashboard (reading, with the canvas as the metric view) and Workspace (setup, including data). D361's category logic still holds: reading and provenance on the dashboard side, forms and tables in Workspace, with no standalone canonical-data, evidence or lineage browsers.
 5. **Unchanged.** DEC-2cf250 (D362, the visual language) is not affected. The display rule holds on every page: only governed tenant values are shown as real, and anything else is removed or labelled.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-portal apps/web/src/surfaces with SURFACE_MAP.md, DashboardEntry.tsx; old components archived under _archived.*

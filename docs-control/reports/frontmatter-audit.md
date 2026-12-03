@@ -1,7 +1,7 @@
 # Frontmatter vocabulary audit (TSK-d3dd83)
 
-Files by kind: {'adr': 620, 'archive': 6, 'chapter': 153, 'docket': 94, 'erratum': 16, 'evidence': 290, 'generated': 26}; exempt: 13
-Offenders: 744; not in baseline: 0; baseline entries now clean: 0
+Files by kind: {'adr': 685, 'archive': 6, 'chapter': 184, 'docket': 94, 'erratum': 37, 'evidence': 293, 'generated': 26}; exempt: 13
+Offenders: 714; not in baseline: 0; baseline entries now clean: 0
 
 ## Offenders not in the baseline (MUST be 0)
 - (none)
@@ -11,10 +11,10 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 
 ## All offenders by kind
 ### adr (273)
-- governance/adrs/ADR-0001.md: [adr] authority must be absent on an ADR (found 'retired')
-- governance/adrs/ADR-0002.md: [adr] authority must be absent on an ADR (found 'retired')
-- governance/adrs/ADR-0003.md: [adr] authority must be absent on an ADR (found 'retired')
-- governance/adrs/ADR-0004.md: [adr] authority must be absent on an ADR (found 'retired')
+- governance/adrs/ADR-000001.md: [adr] authority must be absent on an ADR (found 'retired')
+- governance/adrs/ADR-000002.md: [adr] authority must be absent on an ADR (found 'retired')
+- governance/adrs/ADR-000003.md: [adr] authority must be absent on an ADR (found 'retired')
+- governance/adrs/ADR-000004.md: [adr] authority must be absent on an ADR (found 'retired')
 - governance/adrs/ADR-005ea7.md: [adr] authority must be absent on an ADR (found 'authoritative')
 - governance/adrs/ADR-00bba0.md: [adr] authority must be absent on an ADR (found 'authoritative')
 - governance/adrs/ADR-010bf9.md: [adr] authority must be absent on an ADR (found 'authoritative')
@@ -76,7 +76,7 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - governance/adrs/ADR-324d9e.md: [adr] authority must be absent on an ADR (found 'evolving')
 - governance/adrs/ADR-339c97.md: [adr] authority must be absent on an ADR (found 'authoritative')
 - governance/adrs/ADR-351108.md: [adr] authority must be absent on an ADR (found 'retired')
-- governance/adrs/ADR-3562a5.md: [adr] status 'accepted' not in ['decided', 'implemented', 'proposed', 'reversed', 'superseded']
+- governance/adrs/ADR-3562a5.md: [adr] status 'accepted' not in ['cancelled', 'decided', 'implemented', 'in_progress', 'proposed', 'reversed', 'superseded']
 - governance/adrs/ADR-35b34b.md: [adr] authority must be absent on an ADR (found 'authoritative')
 - governance/adrs/ADR-365f51.md: [adr] authority must be absent on an ADR (found 'authoritative')
 - governance/adrs/ADR-36d78f.md: [adr] authority must be absent on an ADR (found 'authoritative')
@@ -290,40 +290,33 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - archive/onboarding/metric-contract-creation.md: [archive] status 'drafting' not in ['retired']
 - archive/onboarding/metric-registration.md: [archive] status 'drafting' not in ['retired']
 - archive/onboarding/metric-seed-catalog-management.md: [archive] status 'drafting' not in ['retired']
-### chapter (56)
-- development/lessons-platform-readiness-umbrella.md: [chapter] authority 'informative' not in ['authoritative', 'evidentiary', 'generated', 'reference']
+### chapter (48)
 - implementation/business-concept-registry.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/demo-estate-max-coverage-rescope.md: [chapter] authority 'derived' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/demo-estate-metric-coverage.md: [chapter] authority 'derived' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/demo-estate-module-coverage.md: [chapter] authority 'derived' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/demo-estate-program-status.md: [chapter] authority 'derived' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/demo-estate-simulator-requirements.md: [chapter] authority 'derived' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- implementation/demo-estate-max-coverage-rescope.md: [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- implementation/demo-estate-metric-coverage.md: [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- implementation/demo-estate-module-coverage.md: [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- implementation/demo-estate-program-status.md: [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- implementation/demo-estate-simulator-requirements.md: [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - implementation/platform-db-foundation-requirements.md: [chapter] status 'implemented' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - implementation/platform-readiness-evidence-2026-09-19.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'evidence' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - implementation/platform-readiness-program.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'closed' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/source-variability-and-field-provenance.md: [chapter] authority 'derived' not in ['authoritative', 'evidentiary', 'generated', 'reference']
-- implementation/structural-integrity-packages/SI-B-1-doctrine-without-adr.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft-for-review' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- implementation/structural-integrity-packages/SI-D-1-doc-number-reconciliation.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft-for-review' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- implementation/structural-integrity-packages/SI-B-1-doctrine-without-adr.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
+- implementation/structural-integrity-packages/SI-D-1-doc-number-reconciliation.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - implementation/structural-integrity-packages/doc-integrity-register.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'living' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - implementation/structural-integrity-program.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - implementation/tenant-readiness-program.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
-- operating-model/finance-core-vocabulary-manifest.md: [chapter] authority 'draft-authoritative' not in ['authoritative', 'evidentiary', 'generated', 'reference']
-- operating-model/gl-vocabulary-enrichment-design.md: [chapter] authority 'draft-authoritative' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - operating-model/mcf-legacy-bridge.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
-- operating-model/metric-directory.md: [chapter] authority 'draft-authoritative' not in ['authoritative', 'evidentiary', 'generated', 'reference']
-- operating-model/metric-lifecycle.md: [chapter] authority 'descriptive' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'None' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- operating-model/metric-lifecycle.md: [chapter] status 'None' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - operations/evaluation-evidence-dbcp-application.md: [chapter] status 'authoritative' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - operations/mac-auditor-operations.md: [chapter] status 'active' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - operations/runtime-operations.md: [chapter] status 'active' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - operations/runtime-runbook.md: [chapter] status 'active' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- overview/audited-metrics-differentiator.md: [chapter] authority 'informative' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - overview/platform-db-foundation.md: [chapter] status 'implemented' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - overview/platform-readiness.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'closed' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- overview/structural-differentiators.md: [chapter] authority 'informative' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - reference/mfg-in-world-known-limitations.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'active' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/bcf-backbone-breadth-and-batch-doctrine.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/bcf-mcf-evidence-boundary-operator-decisions-d1-d11.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'decided' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/bcf-mcf-panel-workbench-alignment-note.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- reference/technical-notes/implementation/bcf-mcf-panel-workbench-alignment-note.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - reference/technical-notes/implementation/business-concept-registry-b10-implementation-design.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/business-concept-registry-b10-publication-lifecycle-design.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/business-concept-registry-f1-forward-design.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
@@ -332,21 +325,20 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - reference/technical-notes/implementation/business-concept-registry-f4-s1-characteristic-seed-list.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/business-concept-registry-f4-v2-vocabulary-expansion-design.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/business-concept-registry-vocabulary-evidence-framework.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted — amended 2026-06-19 (see §11 and §11.6)' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/business-context-framework-b6-design-survey.md: [chapter] authority 'informative' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/business-context-framework-b6-track2-survey.md: [chapter] authority 'informative' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/business-context-framework-bc-seed-operational-state.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- reference/technical-notes/implementation/business-context-framework-bc-seed-operational-state.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - reference/technical-notes/implementation/business-context-framework-c5-high-risk-operator-confirm-extension-design.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'accepted' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/business-context-framework-helper-script-trust-catalog.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/business-context-framework-requirements.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- reference/technical-notes/implementation/business-context-framework-helper-script-trust-catalog.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
+- reference/technical-notes/implementation/business-context-framework-requirements.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - reference/technical-notes/implementation/core-chain-golden-path.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'active' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/finance-package-v0-gold-universe.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'active' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/mcf-re-entry-index.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/metric-context-framework-candidate-reservoir-and-authority-classification.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
-- reference/technical-notes/implementation/metric-context-framework-gap-survey.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'draft' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- reference/technical-notes/implementation/mcf-re-entry-index.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
+- reference/technical-notes/implementation/metric-context-framework-candidate-reservoir-and-authority-classification.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
+- reference/technical-notes/implementation/metric-context-framework-gap-survey.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']
 - reference/technical-notes/implementation/metric-context-framework-m12-first-real-run-disposition.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'implemented' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/metric-context-framework-m12-panel-framework-calibration-followup.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'proposed' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/metric-context-framework-requirements-sketch.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'proposed' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 - reference/technical-notes/implementation/metric-context-framework-requirements.md: [chapter] authority 'None' not in ['authoritative', 'evidentiary', 'generated', 'reference']; [chapter] status 'proposed' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
+- reference/vocabulary.md: [chapter] status 'approved' not in ['drafting', 'locked', 'retired', 'reviewing', 'superseded']
 ### docket (94)
 - reference/source-systems/_template/catalog.md: [docket] authority must be 'reference' (found 'None')
 - reference/source-systems/_template/contracts.md: [docket] authority must be 'reference' (found 'None')
@@ -442,7 +434,7 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - reference/source-systems/zoho-books/onboarding-log.md: [docket] authority must be 'reference' (found 'None')
 - reference/source-systems/zoho-crm.md: [docket] authority must be 'reference' (found 'None'); [docket] docket must carry authority_role: projection (DEC-8570d4)
 - reference/source-systems/zoho-people.md: [docket] authority must be 'reference' (found 'None'); [docket] docket must carry authority_role: projection (DEC-8570d4)
-### evidence (290)
+### evidence (292)
 - evidence/audits/implementation/bcf-characteristic-scope-audit-2026-06-23.md: [evidence] authority must be 'evidentiary' (found 'implementation-audit'); [evidence] status 'held' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/audits/implementation/devhub-decision-registration-integrity-audit-2026-06-22.md: [evidence] authority must be 'evidentiary' (found 'reference'); [evidence] status 'None' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/audits/implementation/foundation-contract-governance-audit-2026-06-07.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'draft' not in ['drafting', 'locked', 'retired', 'superseded']
@@ -522,6 +514,7 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - evidence/dbcp/implementation/d445-cas-v0-evidence-substrate-dbcp.md: [evidence] authority must be 'evidentiary' (found 'DEC-1fa08f (D445)'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/d446-cee-v0-plan-substrate-dbcp.md: [evidence] authority must be 'evidentiary' (found 'DEC-739e23 / D446'); [evidence] status 'applied' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/d461-canonical-reduction-derived-field-dbcp-2026-06-27.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'draft' not in ['drafting', 'locked', 'retired', 'superseded']
+- evidence/dbcp/implementation/dir004-feasibility-history-dbcp-2026-10-01.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/local-only-operating-model-dbcp.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/mcf-editorial-rebind-evidence-handling-dbcp-2026-06-08.md: [evidence] authority must be 'evidentiary' (found 'None')
 - evidence/dbcp/implementation/mcf-gate0-seed-reservoir-dbcp.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'implemented' not in ['drafting', 'locked', 'retired', 'superseded']
@@ -553,6 +546,7 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - evidence/dbcp/implementation/metric-context-framework-m9-fixture-substrate-dbcp.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'draft' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/metric-context-framework-secondary-metric-dag-substrate-dbcp-2026-06-30.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/metric-context-framework-service-ification-dbcp.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
+- evidence/dbcp/implementation/metric-output-declaration-dbcp-2026-09-30.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/platform-role-catalog-dbcp.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/pr-g2-first-service-surface-m12-authz.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/dbcp/implementation/retire-rejected-exit-dbcp-2026-09-30.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'proposed' not in ['drafting', 'locked', 'retired', 'superseded']
@@ -733,30 +727,6 @@ Offenders: 744; not in baseline: 0; baseline entries now clean: 0
 - evidence/work-records/operations/role-bootstrap-evidence/2026-05-31-super-admin-bootstrap.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'committed_post_execution_evidence' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/work-records/operations/role-grant-evidence/2026-05-31-pr-g1-5-first-mcf-author-grant.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'committed_post_execution_evidence' not in ['drafting', 'locked', 'retired', 'superseded']
 - governance/plans/PLAN-Codex-bc-external-audit-shutdown-cleanup-2026-08-01.md: [evidence] no frontmatter block
-### generated (26)
-- reference/code-index/config.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/code-index/module.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/code-index/script.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/code-index/service.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/admin.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/contract.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/envelope.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/evidence.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/execution.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/fact.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/infrastructure.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/master.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/metric.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/operations.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/organization.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/pricing.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/progression.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/runtime.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/source.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/support.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/tenant.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/tenant_dim.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/test_bench.md: [generated] authority must be 'generated' (found 'source-derived')
-- reference/data-dictionary/users.md: [generated] authority must be 'generated' (found 'source-derived')
+### generated (2)
 - reference/enforcement-surface-map.md: [generated] no frontmatter block
 - reference/lifecycle-map.md: [generated] no frontmatter block

@@ -2,7 +2,7 @@
 uid: DEC-0b5a4c
 title: "Source schema admission: direct, manifest-bound extract admission replaces the seed store — Mongo bc_seed retires as forage; no Postgres seed store (Amendment 1 governs)"
 description: "Amendment 1 (2026-08-05) governs: source schemas admit directly (extract manifest → Source Registration); source.seed_source_table and seed_store_authority were created and dropped unloaded; operations.seed_load_log is now extract_manifest_log; Mongo bc_seed is forage with per-collection disposition (promote / archive / discard), never a served store. Original points 1–3 (Postgres seed store, SAP migration into it) are superseded/withdrawn."
-status: decided
+status: implemented
 date: 2026-08-05T01:59:54.169Z
 project: bc-core
 domain: sources
@@ -53,3 +53,5 @@ The original decision conflated three senses of "seed" that the debate separated
 **New homes:** `reference.*` schema for pure reference corpora (ifrs_taxonomy, xbrl_gaap, iso_20022, likely bo_crosswalk; `bcf.oagis_seed` is reference-class under a seed name — disposition study decides move vs grandfather). No `admission_queue.*` for source (the metric side already has its queue in `mcf.seed_metric` + intake, grandfathered; catalog_status/verification_status already stage gradual admission on the registered side).
 
 Point 3 of the original decision (SAP migrates into the Postgres seed store) is WITHDRAWN; point 4's meaning survives via the amended D269 form. Points 1–2 are superseded by direct admission.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Seed-store substrate (bc-core d4cc10ee) then retired by Amendment 1 (fcd0c5cd): no source.seed_source_table live, no seed-store surface in src; Odoo catalog admitted to source.* tables via extract-ad….*

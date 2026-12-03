@@ -2,7 +2,7 @@
 uid: DEC-011ed2
 title: "Catalog admission architecture: thin orchestrator + per-source adapters + shared ingest (no global monolith)"
 description: "Catalog admission = generic orchestrator delegating to registered per-source child adapters; a shared ingest built once; global extract contract; governed per-source field-mapping data. Extends D557, complements D562."
-status: decided
+status: implemented
 date: 2026-08-09T04:43:38.973Z
 project: bc-core
 domain: sources
@@ -31,3 +31,5 @@ RULES:
 - Extract-consumption (verify -> write catalog -> guards) is built once and shared; it is not rebuilt per adapter.
 
 This EXTENDS DEC-3078ce (D557) catalog-onboarding (the admit/verify/approve lifecycle is unchanged) and provides the STRUCTURAL MECHANISM for DEC-88870a (D562) — D562 is the admission-scope POLICY (only real source objects; non-tables are contamination); this ADR is HOW that policy is enforced without a global monolith.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core 49ed53c4 per-source catalog adapter seam (Odoo adapter); bc-demo c97a495d global extract contract; ed6b8b86 shared whitelist.*

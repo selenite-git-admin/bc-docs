@@ -2,7 +2,7 @@
 uid: DEC-bf7842
 title: "DevHub is dev/ops coordination; bc-core owns the metric-authoring domain (generation, pre-spend validation, enforcement)"
 description: "DevHub is dev/ops coordination; bc-core owns the metric-authoring domain (generation, pre-spend validation, enforcement)"
-status: decided
+status: in_progress
 date: 2026-07-07T16:13:00.592Z
 project: bc-core
 domain: metric-runtime
@@ -25,3 +25,5 @@ DECISION. (1) DevHub's role is dev/ops COORDINATION only — sessions, tasks, pl
 MIGRATION ORDER (incremental, each unit independently safe; no big-bang). Phase 1 — PREFLIGHT: add a governed pre-spend endpoint POST /api/mcf/authoring/validate-envelope that composes bc-core's existing pure validators (D441 + C-FX structural checks + AST grammar + temporal-gate kernel + binding-snapshot + identity-collision + filter-translation); repoint devhub_metric_preflight and metric-drive's preflight step to call it; delete the duplicated rules from devhub metric-preflight.js. This kills the drift and is the highest-value first step. Phase 2 — GENERATOR: envelope generation becomes a bc-core capability (grammar-owned in core); the devhub generator becomes a thin caller or is removed. Phase 3 — DRIVE: devhub metric-drive becomes a pure sequencer over bc-core endpoints, holding no domain reconciliation logic.
 
 CONSEQUENCES. One source of validation truth (no drift). DevHub preflight/drive become thin clients; a bc-core outage fails them closed rather than silently applying stale local rules. Enforcement lives at its boundary (Foundation-aligned: no lower-layer or duplicated compensation). No DB schema change (validation is stateless/read-only). Supersedes the framing in PLN-457cd0 Decision #8 that placed a standing pre-spend validator in DevHub as "Layer 2" — the pre-spend validator is a bc-core endpoint; DevHub only calls it.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — validate-envelope preflight in bc-core (0e5cd34c, f70db72c). Left: Envelope generator still in barecount-devhub .claude/tools/mcf-author-family/author-family.mjs; later phases of migration not done.*

@@ -2,7 +2,7 @@
 uid: DEC-67a7df
 title: "Contract TESTING lifecycle stage with a governed delete disposition"
 description: "Contracts gain a lifecycle stage (testing|governed); test/proof artifacts are deletable-from-testing, governed contracts stay archive/immutable."
-status: decided
+status: in_progress
 date: 2026-08-14T03:34:38.061Z
 project: bc-core
 domain: contracts
@@ -33,3 +33,5 @@ Scope: the lifecycle_stage column + evidence log + delete guard are uniform acro
 Foundation gate: repair location B (contract semantics — the stage is a declaration on the contract) primary + D (evaluation-boundary enforcement — guard/promotion/birth). Design act (declaring the stage + the one-way rule + delete-from-testing rule) named before the guard (net-vs-fix passes). Invariants: III (governed immutable, testing discardable, stage immutable once governed), I (stage set once at the authoring boundary), VI (delete emits evidence before permitting the delete).
 
 Delivery is a separate governed DBCP (additive column + CHECK + governed→testing immutability trigger + contract_expunge_log + delete guard + backfill existing→governed), clone-rehearsed and operator-apply-authorized (migration-57-equivalent), followed by the code (authoring birth-stage, promotion, guard interaction, tests) through the normal package → Codex head-pinned PR → operator merge flow.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core code: expungeTestingContract controller/service, D572 writer (8dae98d8), docker/redesign migration 58 phases A-C. Left: Live platform has no lifecycle_stage column and bc-db has no migration for it (docker/redesign is frozen): the testing/governed stage is not in the database.*

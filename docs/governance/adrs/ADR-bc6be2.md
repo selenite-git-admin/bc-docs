@@ -2,7 +2,7 @@
 uid: DEC-bc6be2
 title: "Finance Package v0 — advance the date-derivation unlock; sanction date_offset OC transform for the date-diff family"
 description: "Advance DEC-a7fe72: bring the date-derivation unlock forward; sanction a date_offset OC-grammar transform to observe due date = baseline (ZFBDT) + terms (ZBD1T), unblocking the date-diff family (average_days_to_collect). The D401 as_of packet (open-item aging/DSO) remains a separate later effort."
-status: decided
+status: implemented
 date: 2026-06-27T13:34:59.026Z
 project: platform
 domain: metrics
@@ -27,3 +27,5 @@ AMENDS DEC-a7fe72 (does NOT supersede — Locks 1/2/4/5 + the roadmap-wide-execu
 SANCTIONED MECHANISM: a date_offset transform in the OBSERVATION field-map grammar (observation boundary) so an OC observes due date = base_date_field + offset_field (unit=days). This is NOT A-layer/SDG compensation (Foundation Invariant I): the source genuinely emits ZFBDT + ZBD1T; due date is a real derivation produced once at the observation boundary from admitted primitives. OC transforms are currently declaration-level (no runtime evaluator; runtime application of ALL OC transforms is Bar-2-deferred), so this unblocks the PE-MC-11/D431 declaration gate; runtime computation lands with Bar-2.
 
 SCOPE: (1) add date_offset to the observation grammar enum + transform_params {base_field, offset_field, offset_unit}; (2) OC version on the Customer Invoice cleared-item (BSAD) surface declaring due_date via date_offset; (3) CC cc__customer_invoice_arpi_slice v6.0.0 additive (live = v5.0.0 active, 9 fields, no due_date) adding due_date; (4) re-run PE-MC on the parked Avg Days draft MCV 3de1770a -> activate. COORDINATE with in-flight TSK-ca5dd3 (F1-B1 invoice-slice widening, WIP) on the same Customer Invoice OC/CC chain. Repair-location B (grammar) + A (observation declaration).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Sequencing stands; mechanism corrected by DEC-7d2f8c (status implemented, 1-hop derived CC fields).*

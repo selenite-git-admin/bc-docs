@@ -2,7 +2,7 @@
 uid: DEC-beef5c
 title: "Record-identity doctrine: three-class rulebook for BC identity_role + additive-first-declaration (amends DEC-02f5a9)"
 description: ""
-status: decided
+status: implemented
 date: 2026-07-04
 project: bc-core
 domain: contracts
@@ -60,3 +60,5 @@ Three pre-action questions: (1) location B because identity_role is a vocabulary
 3. No CRM action. Wave-D packets carry the rulebook; ITSM is all Class 1, so the identityRole split that caused the parks cannot recur there.
 
 Amends (does not supersede) DEC-02f5a9. References the finance identity substrate (45 identity-bearing BCs, Credit Status precedent) and the D469/D471 finding that PE-MC-2/7 walk reference-KIND BCs with no identity_role filter (so identityRole is vocabulary truth, not an MCF-eligibility lever).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: concept_registry.business_concept.identity_role live; later amended by DEC-a57eb8.*

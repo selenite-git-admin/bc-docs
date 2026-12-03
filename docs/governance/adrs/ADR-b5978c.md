@@ -2,7 +2,7 @@
 uid: DEC-b5978c
 title: "Certification panel fitness is a declared multi-run standard; a moderator overrules a refutation only by citing the answer"
 description: "Panel-2 calibration fitness is computed over a pre-declared N=5 calibration set with an asymmetric predicate; a moderator VERIFIED over a refutation requires a cited, grounded answer enforced in derivePanelOutcome; structured attribution; bounded transport retry (incomplete is not a verdict); deterministic rules replace panel judgement for grain/temporal/closure/misbound; manifest record; registration stays the operator's act. Interim: new certifications pause until D2 lands."
-status: decided
+status: implemented
 date: 2026-10-03T08:43:30.853Z
 project: bc-core
 domain: metrics
@@ -127,3 +127,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 A panel outcome of PANEL_REJECTED is a flag; it never refuses a certification. The interim pause of new certifications does not govern.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — audit-panel-rules.ts derivePanelOutcome, audit-panel-calibration-manifest/service for the N=5 calibration set.*

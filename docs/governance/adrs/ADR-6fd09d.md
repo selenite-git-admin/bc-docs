@@ -2,7 +2,7 @@
 uid: DEC-6fd09d
 title: "Evaluation-context inputs: metric variables that take governed fiscal-calendar facts (calendar_context), and fiscal-period rolling windows"
 description: "A general calendar_context variable kind (first code window_days = calendar days of the metric's declared window) and a rolling_window in fiscal-period units, both resolved by the evaluation boundary from the governed calendar and recorded in evidence; realizes DEC-fa7c63 D-6 without literals."
-status: decided
+status: implemented
 governing_task: TSK-b1e89a
 related_adrs: [DEC-fa7c63, DEC-83fda0, DEC-ada203, DEC-c48b0f]
 date: 2026-09-28T05:52:35.848Z
@@ -35,3 +35,5 @@ DEC-fa7c63 (D631, decided, N = 3) requires DSO = ar_balance / billed(W) × days(
 - **Status:** decided.
 - **Authority:** the operator's direct grant to Codex for serve move 4 (thread gen-4379a8), which ends "I accept ADR DEC-6fd09d as decided." Codex preserved it as `OPERATOR-GRANT-Codex-gen-4379a8-serve-move-4-2026-09-28.txt` (raw SHA-256 `6e95ff97096072ddd7d36ae87ab32293b133c21f3d7995ef8aa56b2bf78f039e`) with its `OPERATOR-AUTH` record in bc-external-audit.
 - **Realized:** bc-core#863 (merge `09d087f5`; D-1 to D-4) and bc-db 0024 (merge `84e61336`, migration SHA-256 `9882fab4…`; D-5). Both were applied and served live on 2026-09-28 by serve move 4 (0024 applied; :3100 on `09d087f5`).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live mcf.metric_variable_binding.calendar_context_code; composite-metric-evaluation.service.ts resolves calendar_context bindings and refuses without a fiscal-period window.*

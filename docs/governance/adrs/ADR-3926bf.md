@@ -2,7 +2,7 @@
 uid: DEC-3926bf
 title: "Kaveri Wave-1 invoice-chain unblock: clearing_date as_of derivation on the invoice canonicals (Option A) + AR canonical activation + Supplier/Customer master-BO prerequisite (re-scoped; JE-line sub-ledger premise withdrawn)"
 description: "Re-scoped from the wrong-targeted JE-line sub-ledger projection to the invoice-chain repair the 20 invoice-grained Wave-1 AP/AR metrics actually need: a derived full-settlement clearing_date on the invoice canonicals (Option A) for the 12 as_of metrics, the AR customer_invoice canonical activation (sequences first), and a Supplier/Customer master-BO prerequisite for the 2 partner-keyed metrics. MCs unchanged."
-status: decided
+status: in_progress
 date: 2026-10-14T09:50:44.785Z
 project: bc-core
 domain: contracts
@@ -80,3 +80,5 @@ Decided (re-scoped; merged bc-docs #185 + #186). Amended by Amendment 1 below (2
 **Foundation gate (DEC-79b62f).** Repair A+B+C: the meaning (residual) is a contract/semantic declaration (B: the amount_residual concept) + residual-as-of-P derivation at the canonical (C) over admitted dated application events (A). Not lower (an evaluator cannot reconstruct residual-as-of-P without the dated applied amounts admitted — the forbidden infer/snapshot). DESIGN act: a meaning DECLARATION change (gross→residual) + a new concept + an admission-leg extension; D-4 honored (governed, not silent). Inv-I: residual meaning evaluated once at C.
 
 **Unchanged by Amendment 2.** Amendment 1 (fixture re-provision mechanism), D1 Option A (for the binary-open non-aging members), D3 (AR activation + multi-CC), D4 (master-BO).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — aggregate_as_of (Amendment 2) built: bc-core 9c266975; demo.co_customer_invoice/co_supplier_invoice live. Left: Kaveri AR activation and master-BO prerequisite parked with the Demoed drive; amended by DEC-6187a8/DEC-47c3fb.*

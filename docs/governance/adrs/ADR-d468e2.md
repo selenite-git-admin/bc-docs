@@ -2,7 +2,7 @@
 uid: DEC-d468e2
 title: "Reference BCs deferred until Reference BC End-to-End DBCP"
 description: "Defer all kind=reference BC authoring; SUBSTRATE_READY_BUT_MCF_UNSPECIFIED; gated on a single coupled BCF+MCF reference DBCP."
-status: decided
+status: reversed
 date: 2026-06-06T07:48:14.625Z
 project: bc-core
 domain: metrics
@@ -39,3 +39,5 @@ INTERIM OPERATING POLICY: continue BCF value / entity / characteristic coverage 
 A read-only 5-area study (BCF substrate, BCF authoring path, MCF docs, MCF code, planning docs) found the substrate fully built but the governed authoring chain value-only and MCF consumption both unspecified (Q23 open, no DBCP) and unimplemented (no 'reference' role_kind; L-V1i/PE-MC-4 reject snapshot-less reference bindings; PE-MC-2 does not traverse target_entity_id). Authoring a reference BC now — only possible via raw F3 — would create an orphan no metric can consume, outside the governed chain, violating the "mint references on demand for a real consumer" discipline. BCF authoring and MCF consumption are coupled and must be decided together in one DBCP before any code or authoring. Aligns with the standing planning-doc rule "Do NOT introduce reference BCs without the Wave 3 architecture decision first."
 
 > Provenance: on 2026-08-23 (DevHub SES-a1d30b, TSK-3c6e02) leaked tool-call markup was removed from the tail of this file and from its registry row; the Rationale section was restored verbatim from the parameters that had leaked — nothing was re-authored.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): reversed — Re-verified at origin/main: Deferral lifted: 145 kind='reference' business concepts live; reference stamping/grouping built (DEC-7f2e73, DEC-2c2849, reference_dimension CHECK live).*

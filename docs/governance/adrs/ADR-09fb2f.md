@@ -2,7 +2,7 @@
 uid: DEC-09fb2f
 title: "Tenant evidence-chain immutability + runtime identity separation (platform prerequisite)"
 description: "Make the tenant evidence chain genuinely append-only at the DB boundary for every tenant + provisioning path, under a non-superuser runtime identity that cannot bypass the guard; gates any feature relying on Evidence/Lineage as authoritative immutable proof."
-status: decided
+status: implemented
 date: 2026-08-17T03:13:51.009Z
 project: bc-core
 domain: tenants
@@ -25,3 +25,5 @@ The Foundation mandates that Evidence Objects and Lineage Objects are immutable,
 The operator moved DEC-09fb2f from `proposed` to `decided` on the accepted D575 W6 design in gen-bdb784. The decision is scoped to **G1 for development**: the designated tenant pool authenticates directly as the non-superuser tenant runtime role, and the owner variable is absent from the served process. The MLS-24 development row must disclose R-1 (the served process still has the platform superuser credential) and R-2 (its AWS and OS user can retrieve owner material). **G2 is a tracked production-readiness item**, not a prerequisite for this development proof. G1 does not assert capability absence from the served process or that any currently served build has passed the proof.
 
 The accepted design is `RESPONSE-Codex-gen-bdb784-07-successor-6-accepted-with-boundary-2026-09-26.md` (bc-external-audit commit `623cc21015bf433111b4784a7a5e40d36bdec353`, raw SHA-256 `9d8463751d61d56d547979b50381f7cbbf406532c77d74503a2f3412cd08019e`). The direct status decision is recorded in `OPERATOR-DISPOSITION-Codex-gen-bdb784-D575-ADR-decided-2026-09-26.md` (bc-external-audit commit `3b3a26664a33f301547e832ca94f86c5f4003930`, raw SHA-256 `0c2fbe8464333dda468fd9977df879f3e15d73a6471c5331eab6a70226898673`). The earlier G1 and probe directions remain in `OPERATOR-DISPOSITION-Codex-gen-bdb784-D575-2026-09-26.md` (raw SHA-256 `843b64538e4467e3806c579ca99811351278ca5ae9ed63d3da0db21b67b612fd`). This status transition decides the scoped architecture; it does not mark DEC-09fb2f `implemented`, qualify MLS-24 on current evidence, accept a PR, or authorize a database or served-process change. Implementation and every live unit retain their own independent review, clearance and exact operator grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core 887b614f guarded tenant transaction seam + shrink-only gate; 915682e4 e6b.lineage.v2 in snapshot transaction; bc-db 0022_platform_served_login grants for bc_platfo….*

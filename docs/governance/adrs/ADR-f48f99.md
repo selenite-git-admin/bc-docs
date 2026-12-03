@@ -2,7 +2,7 @@
 uid: DEC-f48f99
 title: "D418 Historical FK Sink Classification"
 description: "Classify operations.bo_enrichment_log and operations.bo_verification_log as historical FK sinks; out of scope for D418 §2 archival; surfaces a Gate 5 dependency for physical disposition of contract.business_object."
-status: decided
+status: implemented
 date: 2026-05-25T05:18:55.419Z
 project: bc-core
 domain: contracts
@@ -76,3 +76,5 @@ Physical disposition (`DROP TABLE contract.business_object`) under a future Gate
 - ADR DEC-6c57e2 (D417 — Legacy Vocabulary Stack Quarantine)
 - DDL: `bc-core/docker/redesign/02-platform-tables/07-operations.sql:71-121`
 - Caller sites: `bc-core/src/registry/bo-enrichment.repository.ts`, `bc-core/src/registry/bo-verification.repository.ts`
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — operations.bo_enrichment_log / bo_verification_log retained live; bc-core 5 commits.*

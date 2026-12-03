@@ -2,7 +2,7 @@
 uid: DEC-6c57e2
 title: "Legacy Vocabulary Stack Quarantine — BF/BO/CF/CM physically retained, semantically non-authoritative"
 description: "Operationalizes the quarantine of the legacy BF/BO/CF/Canonical Mapping stack after the BCF backend + UI MVPs. Physically retained for operational continuity only; semantically non-authoritative. Hard prohibition on all reads of quarantined surfaces by BCF/MCF authoring — including for \"weak inspiration\". Carves out bc-seed, Source/Admission/Observation Contracts, source-reality evidence, and KPI catalog as intent. End condition pins the trigger for a future physical-disposition DBCP. No deletion, no migration, no bridge in this ADR."
-status: decided
+status: implemented
 date: 2026-05-25T01:41:05.908Z
 project: bc-docs
 domain: contracts
@@ -168,3 +168,5 @@ This ADR explicitly does not:
 - **Stands alongside DEC-65dc86 / D416** (BCF forward / BF/BO legacy compatibility). D416 set direction; this ADR locks the operational rule. Does not supersede D416 — different abstraction levels. D416's status remains `decided`.
 - **Does not supersede any ADR.** No prior ADR is reversed, superseded, or amended by this decision.
 - **Aligns with DEC-26b6e2 / D415** (Immutable Characteristic Atoms). The atom discipline DEC-26b6e2 imposes on Characteristics is the same discipline this ADR imposes on the quarantine boundary — meaning is locked at the boundary, not reconstructable from contaminated sources.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — contract.business_field/business_object/alias/field/relation tables no longer exist in live DB (quarantine overtaken by physical removal).*

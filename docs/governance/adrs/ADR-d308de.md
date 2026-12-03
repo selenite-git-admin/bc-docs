@@ -2,7 +2,7 @@
 uid: DEC-d308de
 title: "Re-scale Profile #1 (mfg-in) to a Tier-1 auto-component supplier at target-buyer scale, with an OEM-concentrated customer master"
 description: "Profile #1 moves from a ~₹6 Cr SME job-shop to a ~₹3,000 Cr Tier-1 auto-component group; customer master becomes OEM-concentrated, which is both the realism fix and what keeps document volume tractable."
-status: decided
+status: implemented
 date: 2026-08-04T07:25:13.591Z
 project: bc-synth
 domain: sources
@@ -134,3 +134,5 @@ All structural work from the inventory/MRP increment is scale-independent and is
 ### 6. Bajaj Auto is the customer reference, not the archetype
 
 Bajaj Auto (~₹40,000 Cr) is an OEM and a live demo prospect. The pilot world models **a Tier-1 supplier to such an OEM** — the books a supplier would recognise — not the OEM itself. A ₹40,000 Cr OEM's ratios must not be borrowed for a ₹3,000 Cr supplier.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Scale and OEM-concentrated customer master applied in bc-demo pilots/master_gen.py (DEC-d308de refs). Now under _archive/pilots; the Kaveri auto-components-in Foundry world carries the idea forward.*

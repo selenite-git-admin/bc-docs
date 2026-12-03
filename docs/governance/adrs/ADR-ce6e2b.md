@@ -2,7 +2,7 @@
 uid: DEC-ce6e2b
 title: "Section rename: The Runtime → The Operating Model"
 description: "Rename second top-level section to better describe its 17-chapter scope (operating spec, not pure execution)."
-status: decided
+status: implemented
 date: 2026-04-25T13:27:39.975Z
 project: bc-docs
 domain: docs
@@ -19,3 +19,5 @@ focus: section-naming
 ## Decision
 
 The second top-level section of bc-docs-v3 is renamed from "The Runtime" to "The Operating Model". The section folder moves from `docs/runtime/` to `docs/operating-model/`. The section opener title becomes "The Operating Model: Overview". Cross-references in chapter prose are updated to "the Operating Model" or "The Operating Model" as the new canonical name. Frontmatter `section:` fields and bc-admin sync-docs SECTION_LABELS are updated accordingly. The contract-execution-runtime scope clarification (HANDOFF decision 16) is preserved by the section opener; the rename does not broaden the section's authoritative scope.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — docs/operating-model/ exists, no docs/runtime/, and bc-admin docs-manifest SECTION_LABELS has operating-model.*

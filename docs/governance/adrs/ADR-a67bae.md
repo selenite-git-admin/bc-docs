@@ -2,7 +2,7 @@
 uid: DEC-a67bae
 title: "Locked lane taxonomy — L1–L10 boundaries, not-a-lane register, retirement list (amends D581)"
 description: "Locks the D581 onboarding lanes to strict one-lane-per-surface boundaries, registers what is not-a-lane and what is retired; no audit runway (certification is an L6 capability, not a lane)."
-status: decided
+status: in_progress
 date: 2026-08-24T05:41:42.464Z
 project: platform
 domain: sources
@@ -54,3 +54,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 In item 2, 'panel-2 certifies the frozen package before activation' reads 'the certification panel reviews the frozen package and flags; no version reaches active unless it is Demoed'.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — L1-L10 lane set locked; certification-not-a-lane recorded; used as ownership axis in the readiness SSOT. Left: Item 4 retirement list not executed: controllers metric-catalog, metric-catalog/definitions, metric-reference still in bc-core src; legacy metric.metric_definition and metric_audit.* schemas still li….*

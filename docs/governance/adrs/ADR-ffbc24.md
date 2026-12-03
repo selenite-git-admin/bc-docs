@@ -2,7 +2,7 @@
 uid: DEC-ffbc24
 title: "Legal Entity is a system/runtime evaluation axis — no contract declares an LE axis; universal admission-context CO stamp on the opaque legal_entity_id (D9 successor; amends DEC-7a8cbc, realizes DEC-4aa1ff §D5)"
 description: "LE is a system/runtime axis on the opaque legal_entity_id; LE-bearing is a version-pinned governed entity_version classification; universal admission-context stamp; DEC-4aa1ff §D9 successor; no fiscal '*' fallback (DEC-ea4523); sequenced behind the G3 admission/Layer-A fix."
-status: decided
+status: in_progress
 date: 2026-10-21T09:27:13.957Z
 decided_at: 2026-10-21
 decided_grant: 2026-10-21T11-23-38-693Z-b472437a
@@ -94,3 +94,5 @@ Invariants: **I** meaning once (per-LE partition; consolidation separate declare
 
 ## Scope boundaries
 IN: the system-only invariant + the governed LE-bearing field (customer_payment proof case); the universal opaque-id stamp + the §2 selector/purpose-marker; the DEC-7a8cbc amendment + identity-grouping coverage proof; the Layer-A observation prerequisite, honestly costed + SEQUENCED behind the G3 admission fix; the ten-reader id predicate + key-form branch + two-LE test; the reverse code-keyed consumers (§10); the D9-successor mint + alias (never-reuse) + key-form + cutover + LOCKSTEP inbound-FK re-key (3 holders) by re-emission; iterate-per-LE; the class-level grain=LE reshape gate (23 defs, 7 current, pinned) + days_working_capital dedup; per-LE snapshot id key. OUT (named follow-ons): consolidation (Leg D); multi-source/mesh; bukrs retirement. DECIDED by recorded operator grant `2026-10-21T11-23-38-693Z-b472437a` (decided-status ONLY). Every execution unit (CC strip, migration, Kaveri re-observe/re-key, activation, PR merge) still takes its own DBCP + operator gate; the Layer-A/G3 admission fix comes first.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core 304309f6, 74d5d847, 335624da (LE-bearing classification, per-LE partition); bc-db 6 commits. Left: sequenced G3 admission fix and universal admission-context stamp not confirmed.*

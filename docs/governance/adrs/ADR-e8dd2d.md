@@ -2,7 +2,7 @@
 uid: DEC-e8dd2d
 title: "Oracle-authoring provenance for the Demoed terminal: governed authoring path for demo.oracle_custody + independent answer-key provenance"
 description: "Oracle-authoring provenance for the Demoed terminal: governed authoring path for demo.oracle_custody + independent answer-key provenance"
-status: decided
+status: implemented
 date: 2026-10-31T10:15:01.260Z
 project: bc-core
 domain: metrics
@@ -32,3 +32,5 @@ Accordingly:
 - The **real-source integrity proof** — an oracle traceable to a real external figure (Kaveri/LC5), where this machinery earns its full value — is a separate, later arc.
 
 AUTHORITY (recorded correction grant 2026-10-31T12-23-09-521Z-858b9db9, text_sha256 858b9db927b94c7e17633c569fddd8351c35a40f1989b396e717331d02758be6, method totp): this grant supersedes IN DIRECTION the tier wording of the earlier grant bf6cb991 (preserved verbatim as historical in §Decision above, not rewritten) and records the corrected provenance. CORRECTED RULING: independence tier = synthetic-fixture — the first Demoed is a MECHANISM proof on a synthetic world; the oracle for the ar-balance-demo world is the constructed metric-lane answer key FIXTURE-e3a v4 (content-hash-pinned, rows hash 10a1b6e1…), authored independently of the evaluation engine (the engine does not pick its own answer), and is NOT an SO-snapshot recompute of a real tenant source. independent_author = the metric lane (metric-controller governed identity), no named human co-sign. A real-source INTEGRITY proof (an oracle traceable to a real external figure, e.g. Kaveri/LC5) is a separate later arc. This amendment is a record correction so the governed answer-key record states its true source; it does not change the authoring mechanism or the invariants.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — demo.oracle_custody live.*

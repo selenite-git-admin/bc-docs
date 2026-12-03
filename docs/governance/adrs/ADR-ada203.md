@@ -2,7 +2,7 @@
 uid: DEC-ada203
 title: "Composite (metric-of-metrics) evaluation — resolve upstream snapshots + reuse the formula engine"
 description: "Composite (metric-of-metrics) evaluation — resolve upstream snapshots + reuse the formula engine"
-status: decided
+status: implemented
 date: 2026-07-02T11:18:03.337Z
 project: bc-core
 domain: metrics
@@ -24,3 +24,5 @@ Composite metrics — those whose variable bindings have role_kind_code='metric_
 
 ## Amendment (DEC-0d5b39, 2026-08-18)
 The **exact-selection->Lineage clause** is amended: the `as_of_period_end` "latest accepted upstream Snapshot at/before P" selection must record the **exact consumed Metric Snapshot IDs** in persisted Lineage (`input_references_json`), not upstream Metric Contract UIDs (FND-R2-1, Invariants IV/VI). **Retained:** composite routing, formula execution, fail-closed missing-input behavior, and governed persistence (`DEC-5ea578`, cite/affirm). Status remains `decided`.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — src/boundary/composite-metric-evaluation.service.ts (+spec); bc-core 986347db, a7a3c0ca.*

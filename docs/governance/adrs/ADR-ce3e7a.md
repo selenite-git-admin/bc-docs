@@ -2,7 +2,7 @@
 uid: DEC-ce3e7a
 title: "bc-core authentication — no auth-bypass; real Cognito only (backfill)"
 description: "Backfill decision record (SI-B-1 / D619) for the bc-core-scoped auth-bypass prohibition, which is in-force operational doctrine (CLAUDE.md) with no bc-core ADR. Real Cognito auth only; no bypass chains or env hacks. Cites the bc-portal auth-policy history (DEC-04dade, superseded by DEC-6cdceb) as precedent; records no auth behaviour change."
-status: decided
+status: implemented
 date: 2026-09-21T11:16:59.857Z
 project: bc-core
 domain: platform
@@ -30,3 +30,5 @@ The prohibition on authentication bypass in bc-core is in-force **operational do
 ## Consequence
 
 bc-core has a single, ADR-backed auth stance: real Cognito, no bypass, with an explicit boundary for legitimate public/service/test auth. Future auth work cites this ADR rather than CLAUDE.md.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: No auth bypass in bc-core src (grep clean); real-Cognito rule written in project instructions.*

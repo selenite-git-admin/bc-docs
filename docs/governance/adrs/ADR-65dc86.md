@@ -2,7 +2,7 @@
 uid: DEC-65dc86
 title: "BCF is the forward governance model for business meaning; BF/BO is legacy compatibility"
 description: "Sunset declaration: BCF Registry (Entity / BusinessConcept / Characteristic) is the forward model; BF/BO becomes legacy compatibility with no immediate deletion; primary nav and new product investment move to BCF; retirement is a later dedicated program."
-status: decided
+status: implemented
 date: 2026-05-24T02:06:30.191Z
 project: bc-docs
 domain: contracts
@@ -62,3 +62,5 @@ These are intentional non-goals. The point of this decision is to set direction 
 - **B10 implementation design and the B10a-S4 UI-readiness checklist** — the original architectural ground.
 - **FK dependency map (this session, 2026-05-23)** — 13 referencing rows into contract.business_field / contract.business_object, including the canonical_contract / cc_field_mapping / observation_field_map / reader spine.
 - **Live state on bc_platform_dev** — 7,072 BF rows, 203 BO rows; 3 BCF Registry objects (Sales Order Line, Unit Price, lead time, all active).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: BF/BO substrate quarantined then gone; BCF path is forward model (bc-admin 2 commits).*

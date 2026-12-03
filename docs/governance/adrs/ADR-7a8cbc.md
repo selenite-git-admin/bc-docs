@@ -2,7 +2,7 @@
 uid: DEC-7a8cbc
 title: "Binding-realized issuer identity: a source-key component on the pinned primary leg may realize an identity-bearing issuer reference whose canonical value is the binding-resolved legal-entity code (amends DEC-a57eb8)"
 description: "Adds a third bounded realization to DEC-a57eb8 Decision 1: the complete source-key component (e.g. Odoo company_id) on the pinned primary leg is the identity carrier for an identity-bearing issuer reference, and the canonical field carries the governed binding's legal_entity_code (d617-068 code-not-key); parity across authoring preflight, activation F4a and the resolver."
-status: decided
+status: implemented
 date: 2026-09-26T06:40:10.607Z
 project: bc-core
 domain: contracts
@@ -91,3 +91,5 @@ Evidence: gen-e90cd0-01 and its RESPONSE (CHANGES REQUIRED R1), barecount-devhub
 - **Invariant III:** no CO is rewritten; a stale selection re-derives or refuses, never relabels.
 - **Invariant IV:** the carrier and binding tuple are explicit, and time comes from observed_at stamps, never the clock.
 - **Invariant VI:** selection evidence for every written CO, and refusal evidence for every refused keyless row, are emitted before use or count through the existing governed mechanism. A row to which no evidence can be bound halts the run.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core le-c2 commits 36106383, 0993fa9a (DEC-7a8cbc enforcement points); bc-db 0044 contract_version_legal_entity_key_form.*

@@ -2,7 +2,7 @@
 uid: DEC-bd6ceb
 title: "Platform M14 activation does not gate on PE-MC-8 default-mode (Model A)"
 description: "PE-MC-8 default-mode OPERATOR_REVIEW is PASS-equivalent at M13 approval and platform M14 activation; tenant-runtime-readiness enforcement belongs to M18+/tenant binding."
-status: decided
+status: implemented
 date: 2026-06-09T02:32:42.545Z
 project: bc-core
 domain: metrics
@@ -33,3 +33,5 @@ Consequence for ARPI: the approved successor b1933c30 can be activated (M14) tod
 Grounded read-only against the SSOT during the D434 ARPI repair. The M13 evaluator (metric-publication-eligibility-evaluator.service.ts: runPeMc8RuntimeReadinessIntent always returns OPERATOR_REVIEW mode='default-pass-pending-m18+'; the §4.5 aggregation treats it as PASS-equivalent) and the M14 controller (mcf-publication-activation.controller.ts: assertActivationGate -> checkPeMc8Verdict accepts default-mode as PASS-equivalent) both treat PE-MC-8 default-mode as non-blocking — intentional and unit-test-locked. The D434 DBCP §4 claim that it "blocks auto-approve" contradicted this and the M13 §4.5 / M14 §6 DBCPs. PE-MC-8 is "runtime-readiness intent" (the MCV declares preconditions M18+ tenant runtime will require); for a platform metric not yet tenant-bound, runtime-readiness is premature, so the correct enforcement point is tenant binding. Model A keeps the platform/tenant boundary clean. The alternative (Model B: platform M14 blocks on PE-MC-8 unless acknowledged) was considered and rejected as conflating a tenant-runtime concern with platform activation; it would also be a net-new code change rather than a correction.
 
 > Provenance: on 2026-08-23 (DevHub SES-a1d30b, TSK-3c6e02) leaked tool-call markup was removed from the tail of this file and from its registry row; the Rationale section was restored verbatim from the parameters that had leaked — nothing was re-authored.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Ruling with no code change required: PE-MC-8 default-pass-pending-m18+ behaviour asserted in metric-publication-eligibility-evaluator.service.spec.ts.*

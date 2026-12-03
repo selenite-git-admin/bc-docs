@@ -2,7 +2,7 @@
 uid: DEC-6e951e
 title: "Multi-currency semantics are observed, never converted: currency at the OC, per-currency and source-booked local-currency aggregation, and a fail-closed currency gate"
 description: "Makes DEC-f4b2b0 effective and implements DEC-7bccf6's source obligation for the Customer Invoice chain: observe document + company currency and the source-booked company-currency amounts; CC projects currency_code + local amounts; each amount metric declares document_currency (per-currency) or local_currency (source-booked scalar); no platform FX; runtime and lifecycle refuse un-supported currency aggregation; stale chain-status rows are not green."
-status: decided
+status: implemented
 date: 2026-10-20T12:40:13.942Z
 project: bc-core
 domain: metrics
@@ -157,3 +157,5 @@ The two share D4(c)'s check-set staleness mechanism. The Customer Invoice paymen
 1. **Confirm the reading that DEC-7bccf6 rules out platform FX** (option A as framed), so the scalar is the source-booked `local_currency`. Recommended: yes. The alternative would be a new ADR superseding DEC-7bccf6.
 2. **Per-metric policy:** may Metric pick `document_currency` vs `local_currency` per metric under an approved family package, or does the operator want one rule for the whole family? Recommended: per metric, with `local_currency` for the headline amounts and `document_currency` where per-currency analysis is the point.
 3. **Hardening amber to red** (D4b) will **redden** today's amber amount metrics, and certification and activation of those metrics will be refused until D1–D3 land. Recommended: yes. That is the truthful state.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-core ec853ed3 fail-closed currency gate + local_currency, MC_DEFECT_LOCAL_* codes, chain check currency_policy_supported.*

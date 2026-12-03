@@ -2,7 +2,7 @@
 uid: DEC-24e06e
 title: "The platform rulebook holds rules and terms: ADRs cite RUL uids, the Glossary is the entry point for status words, chain status reads ready, out of date, blocked or not checked"
 description: "The owner's rulings of 2026-11-30: platform rules are held in the platform rulebook schema and ADRs cite them by RUL uid, checked against a published export (amends DEC-53dc2d items 1, 2, 5 and 6, its rules R1 and R6, and DEC-623f8f's Rules-section line); rules are drafted in DevHub and locked in the platform by one governed act; the Glossary, locked in the rulebook, is the entry point for status words (amends DEC-c897cd); chain status reads ready, out of date, blocked or not checked, never a colour (amends the ADRs that name green, amber or red as a chain-status verdict); Foundation counts and states are generated, not typed (RL-61). Proposed."
-status: decided
+status: in_progress
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: governance
@@ -97,3 +97,5 @@ Governance procedure and vocabulary, not platform semantics: no Foundation state
 ## Boundary
 
 This record authorizes no code change, CI change, schema change, migration, live apply, package publish or npm dependency. It does not load any rule. This record's status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0102 rulebook applied; export in bc-docs; vocabulary cites chain-status words. Left: ADR citation by RUL uid across all ADRs; glossary entry point.*

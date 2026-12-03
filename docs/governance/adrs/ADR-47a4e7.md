@@ -2,12 +2,13 @@
 uid: DEC-47a4e7
 title: "C5 operator-driven transition expansion (operatorAdvance)"
 description: "Add FrameworkApprovalService.operatorAdvance for operator-authority BF/BO governance_state transitions; prerequisite for supersede-active."
-status: decided
+status: superseded
 date: 2026-05-20T04:00:39.217Z
 project: bc-core
 domain: contracts
 subdomain: framework-approval
 focus: lifecycle
+superseded_by: DEC-a19428
 ---
 
 # C5 operator-driven transition expansion (operatorAdvance)
@@ -67,3 +68,5 @@ DEC-149ab2 (D411); BCF Requirements Ch.5 "Division of labor" + Ch.7 "Bounded-wri
 
 ## Dependency
 This ADR is a prerequisite for ADR 2 (BF/BO versioning model for supersede-active). ADR 2's approved→active + predecessor-flip behavior IS operatorAdvance. The two ADRs are filed as a pair; this one is implemented first.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — operatorAdvance for BF/BO governance_state no longer exists in bc-core src (only a migration comment); FrameworkApprovalService notes BF/BO substrate retired (D417/D418 Gate 5).*

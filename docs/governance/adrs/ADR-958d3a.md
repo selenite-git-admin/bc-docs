@@ -2,7 +2,7 @@
 uid: DEC-958d3a
 title: "Platform-readiness engine-conformance is satisfied by compositional CI evidence; the single continuous end-to-end run is reclassified to tenant-readiness (governance is interlocked)"
 description: "Platform-readiness engine-conformance is satisfied by compositional CI evidence; the single continuous end-to-end run is reclassified to tenant-readiness (governance is interlocked)"
-status: decided
+status: implemented
 date: 2026-09-21T02:06:13.803Z
 project: platform
 domain: platform
@@ -31,3 +31,5 @@ DECISION:
 3. Sequencing = B then A: close platform readiness on this compositional engine evidence + the in-gate residuals (L9 chain-audit door, S2 users door, ADR-hygiene), THEN perform the full Kaveri onboarding (tenant readiness) which produces the continuous real run naturally.
 
 FOUNDATION GATE: design act (amends a ratified proof definition), not an execution net; repair location B (governance semantics of the readiness definition); no DBCP. FOLLOW-UPS: amend SSOT §1 + DEC-33d436 (bc-docs, via worktree — checkout is on a DB-Foundation branch); residuals gate the SSOT status:closed flip; the continuous real run rides tenant-readiness (TSK-d73f01). Anchor TSK-4b2404.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Compositional engine-conformance proof recorded in platform-readiness-program.md (CLOSED 2026-09-21, Amendment 2).*

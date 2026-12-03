@@ -2,7 +2,7 @@
 uid: DEC-8ba0ea
 title: "Onboarding lifecycle-state SSOT = bc-core; DevHub onboarding is a thin planning view (D501-sibling; amends D494)"
 description: "Onboarding lifecycle-state SSOT = bc-core; DevHub onboarding is a thin planning view (D501-sibling; amends D494)"
-status: decided
+status: in_progress
 date: 2026-07-08T03:18:53.416Z
 project: bc-core
 domain: metrics
@@ -42,3 +42,5 @@ CONFORMANCE. Single-source lifecycle state (derived from the immutable substrate
 WHAT THIS DOES NOT SOLVE. Near-real-time state (reconcile cadence: nightly + per-event primitives already exist; wiring them is impl). A bc-core home for family/wave IF the taxonomy is ever deemed domain (currently kept devhub-side). The metric_workflow (D492 Layer-2) thinning itself (tracked under D501).
 
 MIGRATION PHASES. A (this ADR): decision. B: run reconcile → status_code authoritative + backfilled (fast). C: repoint devhub queue/stats/boot to derive state from bc-core status_code; retire onboarding-sync auto-advance + pipeline_state writes; keep the planning overlay. RELATIONSHIP: D501-sibling (same boundary); amends D494.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core SeedMetricLedgerService.reconcile derives status; devhub src/lib/onboarding-sync.js exists. Left: devhub onboarding_candidate still carries its 16-state pipeline_state enum (src/db.js); collapse to thin view not shown.*

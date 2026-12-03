@@ -2,7 +2,7 @@
 uid: DEC-6edbe3
 title: "D409 catalog factory — four-stage division of labor (Rules shortlist → AI panel → Endpoint gates → Operator approval)"
 description: "D409 admission must traverse four mandatory stages — rules shortlist, AI panel semantic review, endpoint gate validation, operator approval — none of which alone is sufficient for catalog admission."
-status: decided
+status: cancelled
 date: 2026-05-17T15:45:09.578Z
 project: bc-core
 domain: contracts
@@ -44,3 +44,5 @@ NEGATIVE RULES.
 - Endpoint gates remain mandatory.
 - Operator approval remains mandatory for apply.
 - Rules and AI both produce read-only artifacts; only the endpoint and the operator write.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): cancelled — Re-verified at origin/main: D409 BF catalog admission factory; BF/BO retired (D418 Gate 5, DEC-6c57e2); BCF replaces.*

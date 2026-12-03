@@ -2,7 +2,7 @@
 uid: DEC-1fbaf1
 title: "BCF admission-error withdrawal — archival of vocabulary admitted in error, distinct from supersession"
 description: "BCF admission-error withdrawal — archival of vocabulary admitted in error, distinct from supersession"
-status: decided
+status: implemented
 date: 2026-06-26T10:06:55.345Z
 project: bc-core
 domain: platform
@@ -49,3 +49,5 @@ BCF `concept_registry` characteristic + business_concept. `withdrawEntity` is a 
 supersede = active -> superseded WITH successor (correction); withdraw = active/draft -> archived WITHOUT successor (admission error). Editorial amendment (`amendCharacteristicDefinition`) = same id+term, definition updated in place (same meaning).
 
 > Provenance: on 2026-08-23 (DevHub SES-a1d30b, TSK-3c6e02) leaked tool-call markup was removed from the tail of this file and from its registry row; the frontmatter classification (subdomain, focus) was restored verbatim from the parameters that had leaked — nothing was re-authored.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — POST /bcf/registry/characteristics/:id/withdraw -> withdrawCharacteristic in routes snapshot; registry_withdraw cert action and recommendation validator spec.*

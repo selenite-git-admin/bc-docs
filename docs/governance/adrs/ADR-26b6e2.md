@@ -2,7 +2,7 @@
 uid: DEC-26b6e2
 title: "Immutable Characteristic Atoms"
 description: "Active Characteristics are immutable semantic atoms — no characteristic_version; correction is by supersession. Reverses B10 D5."
-status: decided
+status: implemented
 date: 2026-05-22T15:31:39.733Z
 project: bc-docs
 domain: contracts
@@ -41,3 +41,5 @@ This reverses the B10 publication / lifecycle implementation design's original D
 ## Relationship to prior decisions
 
 This decision corrects decision **D5** of the B10 publication / lifecycle implementation design note (`business-concept-registry-b10-implementation-design.md`) — a design note, not an ADR — and resolves the open question recorded in F4-v2 §12 (`business-concept-registry-f4-v2-vocabulary-expansion-design.md`). It does not supersede any ADR: **DEC-02f5a9** (the vocabulary identity model) stands unchanged, and no Foundation invariant is contradicted. Both affected design notes are amended in the same change set and retain `status: accepted` as errata to accepted designs.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: concept_registry.characteristic_supersession with correction_class live; later editorial amendment refines it.*

@@ -2,7 +2,7 @@
 uid: DEC-3f6b1b
 title: "Plane-scoped canonical-contract version resolution: a demo/platform-plane proof resolves its CC version on the plane, without a global activation"
 description: "Plane-scoped canonical-contract version resolution: a demo/platform-plane proof resolves its CC version on the plane, without a global activation"
-status: decided
+status: implemented
 date: 2026-10-31T10:15:23.096Z
 project: bc-core
 domain: contracts
@@ -21,3 +21,5 @@ Verified at source (bc-core @7011f655): loadActiveCc (ccv2-canonical-resolver.se
 ## Decision
 
 Make canonical-contract version resolution plane-parametric, extending DEC-470a41's RuntimePlane from data-plane acquisition to CC-version selection. On a demo (and by the same rule a non-tenant platform) plane, the grain CC version is resolved from a governed, explicit, per-plane CC-version binding — (demo_world_version) -> {canonical_contract -> version_code}, e.g. (ar-balance-demo) -> {cc-das36 -> 4.0.0} — NEVER from the global governance_state_code='active' flag and NEVER by reaching into tenant source-bindings or provisioning. Tenant-plane resolution is byte-identical to today (keeps the global active-version selection). The plane binding is governed, explicit, immutable per frozen world (storage home — a demo-plane governed manifest vs a control-plane plane-scoped column keyed by (plane, demo_world_version) — is a bounded build choice to settle with Chief/DB; the ruling is plane-scoped+governed+explicit). The selection becomes plane-aware at BOTH enforcement points so neither diverges: CoCandidateReader.enumerateOnPlane (plane!=tenant -> resolve the pinned (cc,version) from the plane binding then pickGrainCc over exactly that; plane==tenant -> readActiveCcDeclarations unchanged) and CcV2CanonicalResolverService.loadActiveCc (same plane branch). Resolution is SELECT-only, reads/sets/requires no governance_state_code, and fires NO activation fanout. Hard constraints: tenant behaviour byte-identical; no global activation required for a demo/platform-plane proof; tenant activation stays a separate governed act with its own provisioning+grant; governed+explicit never a caller claim (fail-closed when no plane binding exists, never a silent fall-back to global active); fits DEC-470a41, no parallel plane concept. Full draft: artifacts/architect/DRAFT-ADR-plane-scoped-cc-version-resolution-TSK-66ef36-2026-10-31.md.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — demo.world_label_cc_pin live in DB.*

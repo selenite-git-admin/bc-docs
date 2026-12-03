@@ -2,7 +2,7 @@
 uid: DEC-41e4bc
 title: "Session protocol for controllers: roster, responsibility map, work binding, review ledger, close gates, daily seal"
 description: "The controller fleet's rules move from memory and instructions into DevHub gates and detectors, built in phases 0–4."
-status: decided
+status: implemented
 date: 2026-09-30T08:04:02.240Z
 project: barecount-devhub
 domain: devhub
@@ -54,3 +54,5 @@ BareCount work runs as a fleet of controller sessions with short-lived workers. 
 10. **Daily rhythm.** The Chief runs a start-of-day and a wind-down with the operator. Slack #chief-daily is one-way, and the operator answers in the Claude app.
 
 **Phases:** 0 availability; 1 roster, map, roles, ownership, binding, transfers; 2 ledger, inventory, close, memory hook; 3 briefs and full sweep; 4 work gate. Each phase needs the operator's separate database approval.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — DevHub tables controller, responsibility_area, responsibility_match, responsibility_reviewer, controller_message live; session protocol in project instructions.*

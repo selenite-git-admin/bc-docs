@@ -2,7 +2,7 @@
 uid: DEC-c741a3
 title: "PE-MC as-of conditional aggregate: the metric evaluator gains a P-aware signed sum over a sub-grain dated schedule"
 description: "PE-MC as-of conditional aggregate: the metric evaluator gains a P-aware signed sum over a sub-grain dated schedule"
-status: decided
+status: implemented
 date: 2026-10-14T14:57:13.703Z
 project: bc-core
 domain: metrics
@@ -45,3 +45,5 @@ Proposed. Chief+Architect co-decision; Foundation gate passed (Repair D, design 
 - **DEC-3926bf** (Kaveri Wave-1 invoice-chain unblock), Amendment 2 (gross→residual, Option B) declared residual-as-of-P; its "derive at the canonical (C)" layer statement is corrected by a separate forthcoming erratum (residual is evaluation-time, realized here at D). This ADR declares the evaluator capability Option B requires.
 - Realized vocabulary: the `outstanding amount` characteristic `b3661d56` (frozen) + AR concept `9e5423e0` (Customer Invoice) + AP concept `1a45f9e4` (Supplier Invoice) — the P-dependent residual this evaluator capability computes from the dated schedule.
 - **DEC-79b62f** (the Foundation gate), **DEC-c48b0f** (design vs execution act). M13 gate: `metric-context-framework-build-plan.md` (the PE-MC evaluator).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core 305f76bc, 9c266975, 1ac4612d (aggregate_as_of evaluator).*

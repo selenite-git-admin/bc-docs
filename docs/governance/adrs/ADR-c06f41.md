@@ -2,7 +2,7 @@
 uid: DEC-c06f41
 title: "Spine expansion: add AI and Development sections; split Services into three chapters; add Notifications and Webhooks and Audit Logging chapters"
 description: "Six-section spine grows to eight. AI becomes a dedicated section. Development becomes a dedicated section for engineering process and tooling. Implementation grows internally to handle deployable services + bc-core internal modules + auxiliary services as separate chapters, plus two new platform-feature chapters (Notifications and Webhooks; Audit and Activity Logging)."
-status: decided
+status: implemented
 date: 2026-04-25T15:30:15.037Z
 project: bc-docs
 domain: docs
@@ -19,3 +19,5 @@ Two distinct concerns drove the expansion. (1) Founder review of the seven-chapt
 ## Decision
 
 The bc-docs-v3 spine expands from six sections to eight. Two new sections are added between Implementation and Onboarding: (1) AI — a dedicated section for the platform's AI architecture, services, agents, gates, trust model, and tenant-facing visibility; (2) Development — a dedicated section for the engineering process and tooling that builds and evolves the platform (DevHub, decision and change workflow, build and release, quality assurance, documentation system, developer experience). Implementation is reshaped: the prior single "Architecture and Services" chapter splits into Architecture, Backend Services, Internal Modules, and Auxiliary Services (four chapters); two new platform-feature chapters are added (Notifications and Webhooks; Audit and Activity Logging); AI Architecture and DevHub and Governance move out of Implementation entirely (to AI and Development sections respectively). The new spine reads: Foundation, Operating Model, Implementation, AI, Development, Onboarding, Operations, Compliance. Per-section chapter counts: Foundation 9 (incl. overview) + Operating Model 17 (incl. overview) + Implementation 11 + AI 7 + Development 7 + Onboarding 15 + Operations 8 + Compliance 5 = 79 chapters total.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-docs docs/ has ai/ and development/ between implementation and onboarding; eight-section spine in force.*

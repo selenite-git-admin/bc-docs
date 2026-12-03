@@ -2,7 +2,7 @@
 uid: DEC-c566f3
 title: "D223: KPI Catalog AI Assistant — Structured Retrieval + Grounded LLM"
 description: "KPI assistant architecture: structured retrieval + grounded Bedrock LLM, no RAG/vector DB"
-status: decided
+status: cancelled
 subdomain: metric-catalog
 focus: ai-qa-over-kpi
 date: 2026-03-29
@@ -479,3 +479,5 @@ RESPONSE TO USER
 - Validation strips everything → return structured table (no prose)
 - No match → tell user their scope, suggest refinement
 - `no_access` is INDISTINGUISHABLE from `no_match` to the user — never reveal that a KPI exists but is denied (information leak)
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): cancelled — KPI Catalog AI Assistant built on bc-ai (retired, D483).*

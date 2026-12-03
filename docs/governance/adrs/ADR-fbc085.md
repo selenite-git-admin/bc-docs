@@ -2,7 +2,7 @@
 uid: DEC-fbc085
 title: "Platform-plane evidence home for contract-version governance transitions (Inv VI): an append-only transition record written by a trigger in the same transaction"
 description: "Canonical/observation contract-version state changes emit an append-only contract.{family}_contract_version_transition row from a DB trigger in the same transaction, fail-closed on a missing declared cause; the dead tenant-plane EvidenceService calls in Contract/Connection/Reader services are deleted; a class rule and an architecture gate cover every governed state column"
-status: decided
+status: implemented
 date: 2026-09-26T07:49:02.301Z
 project: bc-core
 domain: contracts
@@ -126,3 +126,5 @@ This amendment records facts that point 7 and the DBCP needed once implementatio
 - **The gate is stricter than first specified.**
   - It inspects every role in `pg_roles`, with only stated exclusions, not a named list.
   - It pins the emitter, guard and reject-function bodies (Codex gen-e5c98f-01 F1/F2).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live contract.canonical_contract_version_transition and contract.observation_contract_version_transition with emit columns (contract_json_sha256, transition_cause_code, transaction_id).*

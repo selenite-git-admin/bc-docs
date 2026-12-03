@@ -2,7 +2,7 @@
 uid: DEC-bacbf5
 title: "Source-system onboarding completeness: every tenant connection maps its company identity to the tenant's declared legal entities before it may feed evaluation"
 description: "Source-side sibling of DEC-103acb/D504: tenant != legal entity; a connection belongs to one tenant; onboarding ANY source requires a governed, source-agnostic legal-entity mapping (value-keyed or connection-scoped) keyed on a governed key domain, plus a witnessed, derived completeness predicate re-checked at every observation entry. Amends DEC-c05551/D574 B2 and DEC-103acb/D504 D1 (calendar clause)."
-status: decided
+status: implemented
 date: 2026-09-25T01:22:08.304Z
 project: bc-core
 domain: tenant
@@ -220,3 +220,5 @@ Scope and precedence:
 - **Requires the DEC-ea4523/D623 binding-substrate successor**, reviewed on the d617 exchange: domain and declaration tables, connection-level serialization, stale-lineage rejection, governance events.
 - **DEC-95687d/D369** onboard-connector becomes step 5.
 - **Landing:** the PR that lands this ADR as `decided` also adds amendment notes to `ADR-c05551.md` (B2) and `ADR-103acb.md` (D1 calendar clause) pointing here, so the amended records name their amendment.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core ddd64fdf two-step key-domain resolution, 6bbec86a; bc-db tenant 0002 successor key domains (ea4e482). Tenant-DB apply not checkable from platform DB.*

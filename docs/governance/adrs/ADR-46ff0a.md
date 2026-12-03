@@ -2,7 +2,7 @@
 uid: DEC-46ff0a
 title: "D442 Amendment 1 — resolve lineage-vs-version semantic_role collision discovered at Packet 1+2 entry"
 description: "Sibling amendment to DEC-61850f (D442). Live `concept_registry.business_concept` already carried an unused `semantic_role text NULL` column at position 9 with different historical intent (rep-term qualifier per DEC-02f5a9/D414's F2 migration). Zero realized data across 109 active BCs. Operator decision 2026-06-13: drop the legacy lineage column entirely; add D442's semantic_role on business_concept_version per D442 D2; amend CHECK constraints to permit semantic_role='reference' on reference-kind BC versions per D442 D1 enum. Preserves D442 D2 (per-version placement) and D5 (read-time resolution at MCV-bound version)."
-status: decided
+status: implemented
 date: 2026-06-13T07:54:38.441Z
 project: bc-docs
 domain: mcf
@@ -106,3 +106,5 @@ This amendment preserves D442's core architecture (per-version placement + D5 re
 - DTO with stale intent: `bc-core/src/registry/concept-registry/registry-authoring.dto.ts:171-175`.
 - Packet 1+2 work session: SES-4c82c3 (checkpoint #1 saved at 'blocked' before this decision; decision unblocks DBCP drafting).
 - D441 planning packet: `bc-core/scripts/audit-output/d441-implementation-train-planning-packet-2026-06-13.md`.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live schema: concept_registry.business_concept has no semantic_role; business_concept_version.semantic_role exists; bc-core f0e739eb.*

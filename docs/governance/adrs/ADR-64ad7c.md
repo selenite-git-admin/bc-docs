@@ -2,7 +2,7 @@
 uid: DEC-64ad7c
 title: "Company-scoped canonical party names for cross-company duplicates (supersedes shared party master)"
 description: "Drop the shared-party master; a party trading with >1 group company stays as SEPARATE per-company records with the canonical name (no ' 2' suffix). Simpler, no economic change. Resolves QA-024/061."
-status: decided
+status: implemented
 date: 2026-08-20T06:44:21.320Z
 project: bc-synth
 domain: sources
@@ -24,3 +24,5 @@ A customer or vendor that transacts with more than one of the Kaveri group's thr
 Realization in the v2rc8 roster re-authoring: the 23 customer + 12 vendor ' 2' twin entries are renamed to their canonical name; because the (id, company, name) binding is frozen (join-key successor-5, Inv III), the twin ids are governed-RETIRED via append-only journal tombstone and FRESH ids allocated for the canonical-named entries. NO shared commercial entity, NO cross-company partner merge, NO per-GST child-contact restructure, and NO economic change — the same transactions, revenue weights, and company assignments carry over; only the display name changes.
 
 Supersedes DEC-e4eb7c (multi-company shared party master). Resolves QA-024 (no numeric dedupe suffix) and QA-061 (vendor consistent across card/form/report/receipt/bill/ledger).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-demo commits 6bf04bfb, ad198e9e (company-scoped canonical names, tombstone transition); JOIN-KEY-IDENTITY-DESIGN.md successor-6b. DEC-e4eb7c already marked superseded.*

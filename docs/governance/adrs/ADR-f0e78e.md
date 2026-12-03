@@ -2,7 +2,7 @@
 uid: DEC-f0e78e
 title: "Platform/tenant authority boundary — distinct classes; narrow platform-inspection carve-out"
 description: "Distinct identity classes (platform-admin XOR tenant-member); /api/t/* tenant route boundary unchanged; new /api/admin/inspection/* read-only platform family with explicit tenant parameter and synchronous audit; amends ADR-952faa D-4."
-status: decided
+status: implemented
 date: 2026-04-29T05:51:07.179Z
 project: bc-core
 domain: security
@@ -279,3 +279,5 @@ Audit semantics are unchanged: every read writes one row; `target_tenant_slug` r
 This clarification does not modify D-3, D-5, or the D-6 attestation contracts. Tenant pivot was already platform-only by D-3; this errata records what "eligible tenants" means for that section's response shape and how the bc-admin selector consumes it.
 
 Effect on TSK-da749e implementation: amendments pushed to PR #6 (bc-core) and PR #2 (bc-admin) carry the option-C tenant pivot response shape and the selector-driven UX. No re-rework of the attestation boundary or the audit pipeline.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — TenantClaimGuard APP_GUARD, AdminInspection and Attestation modules (D-3/D-6), schema_author role in bc-core.*

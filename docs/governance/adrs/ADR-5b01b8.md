@@ -2,7 +2,7 @@
 uid: DEC-5b01b8
 title: "The Business Concept Registry is a dictionary for authoring only; no evaluation reads it"
 description: "The owner's core ruling of 2026-11-30: the registry serves authoring only; every fact a run uses is copied into the pinned observation, canonical or metric contract at authoring and versioned with it; no evaluation, scheduled run or proof reads concept_registry. Settles C-01 (Q2)."
-status: decided
+status: in_progress
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: contracts
@@ -77,3 +77,5 @@ In `the-contract-grammar.md`, Vocabulary section, as a named rule, not a seventh
 ## Boundary
 
 This record authorizes no code change, schema change, contract act or live apply. Its status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — rules loaded in rulebook (8, ci/runtime); no concept_registry reads under bc-core boundary/evaluation/metrics. Left: named breach in canonical resolver and full CI refusal to confirm.*

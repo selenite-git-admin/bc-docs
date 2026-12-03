@@ -2,7 +2,7 @@
 uid: DEC-07fcff
 title: "Governed writes: state rules in the database, locked read-then-write, read-only dry runs, idempotent acts, known tenant keys"
 description: "The owner-agreed rules of 2026-11-30 on governed writes: the unit, data type and representation term of a business concept never change in place (RL-28); platform routes refuse unknown tenant keys (RL-50); state rules on governed tables are enforced in the database (RL-54); a read-then-write runs in one locked transaction (RL-55); dry runs are read-only and governed writes are idempotent (RL-56); panels refuse an unchanged candidate after a semantic park (RL-60). Proposed."
-status: decided
+status: in_progress
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: database
@@ -65,3 +65,5 @@ No Foundation statement changes. R1 applies Invariant I and Invariant III to con
 ## Boundary
 
 This record authorizes no code change, schema change, migration or live apply. Each database change named here needs the owner's database yes. This record's status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0127 state legality, 0105 override refused applied; 5 rules loaded. Left: locked read-then-write, unknown tenant keys refusal.*

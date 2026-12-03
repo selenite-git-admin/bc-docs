@@ -2,7 +2,7 @@
 uid: DEC-76aea4
 title: "Supplement to the legacy-doctrine supersession register (DEC-b390ef) — 3 bc-sdg/SAP ADRs missed by the 2026-08-23 sweep"
 description: "Supplement register catching 3 bc-sdg / synthetic-SAP ADRs that DEC-b390ef missed on 2026-08-23; supersedes them under the same doctrinal basis (SAP retired D564; bc-sdg archived 2026-09-06)./"
-status: decided
+status: implemented
 date: 2026-09-06T15:17:27.503Z
 project: bc-docs
 domain: governance
@@ -37,3 +37,5 @@ Supersession means the design is **no longer authoritative**; the three ADRs rem
 Consequences: the `docs:audit:adrs` pair rule is satisfied for all three. Future DEC-b390ef-family misses, if any, follow this same supplement pattern.
 
 Operator decision record: ruled by anant on 2026-09-06 ("approved. Do it.") delegating to Claude (co-owner / Principal Architect); text recorded on that ruling.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — DEC-b0839a, DEC-594211, DEC-2589d0 carry superseded_by: DEC-76aea4 in bc-docs.*

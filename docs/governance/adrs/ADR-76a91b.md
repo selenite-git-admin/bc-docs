@@ -2,7 +2,7 @@
 uid: DEC-76a91b
 title: "Cloud-agnostic architecture — no cloud vendor lock-in"
 description: "No direct cloud SDK dependencies. Standard PostgreSQL + HTTP REST + static SPA. Future storage/messaging via provider-abstraction interfaces."
-status: decided
+status: reversed
 subdomain: portability
 focus: cloud-vendor-neutrality
 date: 2026-02-24
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): reversed — ADR still marked decided with no superseding ADR, but bc-core uses AWS SDKs directly and the platform is AWS-only per CLAUDE.md; provider-abstraction never built.*

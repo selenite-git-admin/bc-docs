@@ -2,7 +2,7 @@
 uid: DEC-b269fd
 title: "Demoed isolation-authority amendment: add bc_demo_prover (guarded proof-write surface) to DEC-89db41"
 description: "Demoed isolation-authority amendment: add bc_demo_prover (guarded proof-write surface) to DEC-89db41"
-status: decided
+status: implemented
 date: 2026-10-30
 project: platform
 domain: platform
@@ -33,3 +33,5 @@ A Codex isolation audit of `bc_demo_prover` before adoption; the bc-db forward m
 ## Foundation
 
 Design act (DEC-c48b0f); repair location A/C (admission principal + binding) on the demo plane's isolation contract; D575 isolation preserved. This is the authority precondition for the DEC-025bfc proof-write surface.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live role bc_demo_prover exists; bc-db 0051 demo proof substrate and routines; bc_demo_runtime unchanged.*

@@ -44,7 +44,7 @@ GENERATED_REQUIRED_KEYS = ("generator", "source_repo", "source_commit", "generat
 # a single value = the key must equal it.
 KIND_RULES: dict[str, tuple[str, set[str]]] = {
     "chapter": ("any", {"drafting", "reviewing", "locked", "superseded", "retired"}),
-    "adr": ("absent", {"proposed", "decided", "implemented", "superseded", "reversed"}),
+    "adr": ("absent", {"proposed", "decided", "in_progress", "implemented", "superseded", "reversed", "cancelled"}),
     "erratum": ("any", {"open", "adopted", "rejected", "deferred", "closed"}),
     "docket": ("reference", {"draft", "published", "retired"}),
     "generated": ("generated", {"generated"}),

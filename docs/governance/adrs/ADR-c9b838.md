@@ -2,7 +2,7 @@
 uid: DEC-c9b838
 title: "From-seed-only authoring + reservoir status ledger as progress SSOT for MCF enrichment"
 description: "Formalizes two Phase 0 practices as standing MCF governance: seed-only authoring + reservoir ledger as progress SSOT"
-status: decided
+status: implemented
 date: 2026-07-07T04:12:27.238Z
 project: bc-core
 domain: metrics
@@ -43,3 +43,5 @@ Pre-panel dedup gate uses `superseded` for confirmed dups (intent matches an act
 
 ### D4: Re-verification mandate
 Counts and gates must be re-verified against the live DB before every wave (PLN-457cd0 §1 standing rule). Memory-sourced claims are systematically stale.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — mcf.seed_metric.status_code/status_reason/status_updated_at live; SeedMetricLedgerService (c1fd3575).*

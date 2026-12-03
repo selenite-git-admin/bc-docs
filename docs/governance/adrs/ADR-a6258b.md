@@ -2,7 +2,7 @@
 uid: DEC-a6258b
 title: "Canonical Contract field-level semantic identity (implements DEC-02f5a9 schema-key)"
 description: "A Canonical Contract field carries one primary governed business_concept.concept_id + a frozen semantic snapshot; MC variables and CC fields resolve by shared concept_id. Grammar/resolver decision only — implementation deferred to a DBCP."
-status: decided
+status: implemented
 date: 2026-06-07T15:14:31.442Z
 project: bc-core
 domain: contracts
@@ -34,3 +34,5 @@ Implement the deferred DEC-02f5a9 schema-key decision at the Canonical Contract 
 Consequences: closes Foundation gap X2 (Invariant I — canonical meaning anchored at the canonical boundary); makes MCF-authored Metric Contracts resolvable to runtime evaluation, unblocking the ARPI synthesis proof's UNRESOLVED@C bindings and thus D429 Step 5 (resume materialization) for ARPI; satisfies the cross-system portability test (a second source system onboards via its own OC→concept + CC→concept with no Metric Contract edit). Foundation repair-location B (contract semantics) + read-only C (resolver); no lower-layer compensation.
 
 Grounding: docs/implementation/canonical-field-semantic-identity-study-2026-06-07.md. Sequence: D429 Step 1 (contract-version immutability) applied (CHG-7fb0db); this is Step 2 (decided); Steps 3 (guard legacy metric authoring door), 4 (fix fail-open activation gates), 5 (resume materialization) follow. MCF materialization remains paused.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core a3d41ea2 canonical-v2 grammar + resolver + activation gate; one-active-CC-per-grain rule cited in co-candidate-reader.ts (D430-C1).*

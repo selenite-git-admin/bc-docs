@@ -2,7 +2,7 @@
 uid: DEC-ddc13e
 title: "Concept↔source soft-reference layer — catalog-anchored, advisory, drives SDG + chain generation"
 description: "Soft, advisory concept_registry.concept_source_reference (business_concept ↔ source.source_field FK) that generates SDG emission + draft OC/SC/AC; never read by evaluation (OC hard-bind stays authority); FK-to-catalog forbids un-onboarded refs so SDG/SC/AC/OC share one source-of-truth."
-status: decided
+status: implemented
 date: 2026-07-07T13:10:53.447Z
 project: bc-core
 domain: sources
@@ -37,3 +37,5 @@ Add a SOFT, advisory, design-time reference layer linking a BCF business_concept
 **Generator (separate build):** reads concept_source_reference ⋈ source_field ⋈ (walk to system) → emits (a) SDG field-emission profile, (b) draft OC field_mappings, (c) SC/AC declarations. Seed the soft-refs first for the concepts behind the current 108 chain-ready metrics.
 
 **Implementation path:** governed platform-schema change — bc-core Drizzle schema + DDL in docker/redesign/, not a psql hand-create.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — concept_registry.concept_source_reference live.*

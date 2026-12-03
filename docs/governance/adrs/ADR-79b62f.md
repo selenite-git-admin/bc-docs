@@ -2,7 +2,7 @@
 uid: DEC-79b62f
 title: "The Foundation gate: the repair-location vocabulary, the four pre-action questions, the hard rules and the override path"
 description: "Defines, at the ADR layer, the Foundation gate every architectural, data, contract, boundary or behaviour-changing change passes before code: repair location A to F as a naming convenience mapped to Foundation surfaces, the four pre-action questions, the five hard rules with their Foundation derivations, and the override path with its required DevHub enforcer; makes CLAUDE.md, the metric SOP and the controller chapter descriptive restatements of this record. Supersedes nothing."
-status: decided
+status: implemented
 date: 2026-09-30T11:18:43.507Z
 project: bc-docs
 domain: governance
@@ -87,3 +87,5 @@ No new invariant, object, grammar artifact or boundary. No supersession: DEC-c48
 - `docs/foundation/foundation-overview.md` lines 28, 54; `docs/foundation/the-authority-model.md` lines 38 to 56, 49, 69 to 73, 194; `docs/foundation/the-invariants.md` lines 54, 192 to 203; `docs/foundation/the-evaluation-boundaries.md` lines 31, 57, 60, 164 to 175; `docs/foundation/the-contract-grammar.md` lines 254, 325; `docs/foundation/the-dual-layer-interaction-model.md` lines 69, 96; `docs/foundation/the-object-model.md`, "Consumption discipline".
 - DEC-5a9dee (five-level ladder); DEC-c48b0f item 5; DEC-e01fcf P8 and line 204; DEC-6b35e0; DEC-4c1396; DEC-804874 section 4 (superseded); DEC-b390ef; DEC-ebf0b4 (D268).
 - barecount-devhub commit 4b527859 (2026-05-11); barecount-devhub `src/mcp-server.js` lines 368 to 374 (the close tool's schema); `artifacts/architect/FOUNDATION-YARDSTICK-2026-09-30.md` (barecount-devhub PR 157).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Foundation gate written into project instructions (four questions, A-F); cited by 38 bc-core and 91 bc-db files; self_audit foundation_gate_override enforced by close tool.*

@@ -2,7 +2,7 @@
 uid: DEC-2cf250
 title: "BareCount visual language — bare/confident/light; color as information, not decoration"
 description: "bc-portal surface stays light/white with disciplined color. No dark-mode-as-default; no gradient chrome. Color earns its place as information carrier (status, severity, function hue). Dark is a deliberate state, never a default."
-status: decided
+status: implemented
 subdomain: design-system
 focus: visual-language-policy
 date: 2026-04-19T15:23:59.001Z
@@ -60,3 +60,5 @@ bc-portal (and by extension all tenant-facing BareCount surfaces) uses a light/w
 **Amends DEC-9a3c6a (D356 — DS governance, banned arbitrary hex).** D356 set the *mechanism* (tokens, no arbitrary hex). This decision sets the *aesthetic intent* those tokens must serve.
 
 **Procedural effect:** any PR introducing a dark base background, default gradient chrome, or color without semantic role should be rejected or require an ADR. This ADR is the tiebreaker when the "should we go darker/bolder" temptation recurs.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-portal commit cites DEC-2cf250 (light visual language); design rule in portal.*

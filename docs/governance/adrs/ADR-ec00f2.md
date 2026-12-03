@@ -2,12 +2,13 @@
 uid: DEC-ec00f2
 title: "Dual-model execution for judgment-bearing audit acts"
 description: "Audit judgment (worksheets, bases, adversarial reviews, decisions) is executed by a non-Claude model; compilation stays cheapest-model; authority writes stay operator-only; no document review rounds"
-status: decided
+status: superseded
 date: 2026-07-21T16:56:50.375Z
 project: bc-core
 domain: metrics
 subdomain: metric-audit/execution-model
 focus: governance
+superseded_by: DEC-793e13
 ---
 
 # Dual-model execution for judgment-bearing audit acts
@@ -29,3 +30,5 @@ The metric-audit machine runs a standing DUAL-MODEL EXECUTION arrangement, decid
 4. NO DOCUMENT REVIEW ROUNDS. The dual-model value is execution independence over the machine protocol (signed envelopes, executable gates, append-only stores) — not paper relay. Repeated findings become gates (tests, refusals, schema pins), never runbook paragraphs, per the demote-ceremony doctrine (2026-07-20).
 
 KNOWN LIMIT: dual-model does not remove correlated failure through SHARED CONTRACTS — both models read the same schemas and briefs, so a defect in the shared contract fools both until a real run hits it. The first real execution of any new surface remains the test that documents are not.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — The Codex/AuditHub audit exchange it governs was retired by DEC-793e13 (audit now in-process); cross-vendor seat rule survives as panel-roster seat_vendor_differs checks.*

@@ -2,7 +2,7 @@
 uid: DEC-b36e15
 title: "Platform-plane pool-readiness binds to the authoritative canonical-contract declaration, not the tenant-provisioned 'active' state"
 description: "Platform-plane pool-readiness binds to the authoritative canonical-contract declaration, not the tenant-provisioned 'active' state"
-status: decided
+status: implemented
 date: 2026-10-05T13:37:21.367Z
 project: platform
 domain: platform
@@ -97,3 +97,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 'Released' and 'release' are not a state or an act; the platform side ends at certified (active).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-core 1f335dd2, 54f4e7dd, 7537340c (pool-ready binds to approved-and-beyond); bc-db 0037 freeze-from-approval applied (superseded by 0120).*

@@ -2,7 +2,7 @@
 uid: DEC-a57eb8
 title: "BareCount is not a system of record: canonical record identity is the faithful carry of the source's complete record key; the reporting fiscal period is a derived dimension, never identity"
 description: "An observed record's identity is the source's own COMPLETE natural key (observed, not established) — every component, including a year or company component the source key contains; the resolver-derived reporting fiscal year/period is a metric dimension, never identity. Supersedes DEC-f4e9a0's universal composite; amends DEC-beef5c/D489."
-status: decided
+status: implemented
 date: 2026-09-23T13:53:46.971Z
 project: bc-core
 domain: contracts
@@ -150,3 +150,5 @@ The first text listed a global demotion of the document-fiscal-year concepts as 
 ## Evidence base (corpus reconciled)
 
 Decided/implemented: DEC-f4e9a0 (composite identity — superseded here), DEC-beef5c/D489 (record-identity rulebook — amended here), DEC-acce2b (CC-v2 resolver), DEC-a8e8fc/D365 + DEC-d7e7a0/D364 (posting-date + per-LE fiscal calendar — the derived-dimension substrate), DEC-1efa47/D363 (grain honours declared source), DEC-3fe389/D560 (contract-identity: UUID sole authority, identity-tuple dedup — the stamp generalises its dedup rule to observed records), DEC-97bb94 (N:1 SO→CO by source business keys), DEC-4a17e0 (author-time O↔C concept-identity check). Doctrine: `foundation/the-invariants.md` (I/III/IV), `foundation/the-object-model.md` (SO source-keys vs CO business-identity keys), `operating-model/fiscal-time-and-temporal-gates.md` "Substrate Boundary" (Layer A reporting vs Layer B source-attested). Ungoverned-until-now: the `subsumed_by_carrier`/`identity_realization` mechanism (bc-core PR #698, D573 meta-schema sync) and the source-agnostic fiscal-resolver/m2o design memo — this ADR is the charter that reconciles both.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — concept_registry.business_concept.identity_role live; bc-core 281bf57b leg-scoped canonical resolution with complete-key identity; amended later by DEC-47c3fb (amends, not replaces).*

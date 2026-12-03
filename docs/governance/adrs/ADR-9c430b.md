@@ -2,7 +2,7 @@
 uid: DEC-9c430b
 title: "Tax semantics — tenant tax-registration model + canonical tax-type classification (observe/classify/measure, not a tax engine)"
 description: "Tax semantics — tenant tax-registration model + canonical tax-type classification (observe/classify/measure, not a tax engine)"
-status: decided
+status: in_progress
 date: 2026-07-08T01:14:37.539Z
 project: bc-core
 domain: metrics
@@ -43,3 +43,5 @@ CONFORMANCE (invariants). III: tax registrations are versioned via effective_fro
 WHAT THIS DOES NOT SOLVE. Rate determination / tax calculation (source's job). Return filing, e-invoicing IRN, VIES validation (compliance products). Exemption-certificate workflow. Withholding tax (TDS/TCS) beyond observing amounts (a separate family if needed).
 
 IMPLEMENTATION. T1 now (this session, behind the Database Change Protocol — the tenant_dim.tax_registration table + Drizzle + governed endpoint). T2–T4 deferred until multi-regime data or richer tax metrics are scheduled. Relationship: parallel to DEC-f6527b/D502 (currency); both are regional/regulatory tenant-semantics that the metric layer must declare, not infer.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — T1 done: tenant_dim.tax_registration + governed endpoint (f433d28e). Left: T2 canonical tax-type vocabulary/mapping, T3 tax metrics, T4 tax-point selector deferred, nothing built.*

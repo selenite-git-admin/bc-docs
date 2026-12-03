@@ -2,7 +2,7 @@
 uid: DEC-af8247
 title: "Cross-domain metric scope and tenant applicability policy"
 description: "Under the MC Envelope Governance authority established by DEC-889238 (C2), declares industry-applicability metadata as a first-class property of both MC envelopes and tenants. Per-MC applicable_industries from a 15-value closed enum (cross_industry, hospitality, manufacturing, retail, banking, insurance, healthcare, energy, telecommunications, software_saas, professional_services, real_estate, transportation, pharmaceuticals, media_entertainment, agriculture). Per-tenant tenant.industries from same enum. Compatibility rule: cross_industry OR non-empty intersection passes. Gate fires at tenant-binding create and as a filter on binding-candidates read. Existing bindings grandfathered. Per-tenant compat-mode (shadow/block) flippable independently per authority — sda_preflight_mode and mc_scope_mode are separate switches. Names DBCPs 1h/1i/1j for the tenant.industries, metric_definition.applicable_industries, and master.industry schema additions."
-status: decided
+status: in_progress
 date: 2026-05-12T08:46:39.020Z
 project: platform
 domain: contracts
@@ -228,3 +228,5 @@ Implementation detail (e.g. one column with `{sda: 'shadow', mc_scope: 'shadow'}
 - **Evidence MWRs (in bc-docs-v3/docs/onboarding/metric-work-records/_cross/):**
   - `2026-05-12-pool1-trust-audit-46-producing-SES-594568.md` — `mc__goppar`, `mc__gross_written_premium_gwp`, `mc__insurance_revenue_ifrs_17`, `mc__value_of_new_business_vnb` observed in Apex producing surface.
   - `2026-05-12-apex-phase0-readiness-walkthrough-SES-594568.md` §A4 — cross-domain CFs flagged as governance scope #3.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Live master.industry table and bc-core master/tenant-applicability-industry.ts (DEC-af8247 DBCP-1j) exist; no applicable_industries on mcf.metric_contract nor a tenant-binding gate found. Left: Per-MC industry applicability field and tenant binding intersection gate not built.*

@@ -2,7 +2,7 @@
 uid: DEC-87ab35
 title: "18-month backfill covering 2 full fiscal years (April 2024 — September 2025)"
 description: "Synthetic data covers Apr 2024 to Sep 2025 (complete FY24-25 + H1 FY25-26). Enables YoY comparison, period-end, and aging history."
-status: decided
+status: cancelled
 subdomain: synthetic-data-window
 focus: backfill-horizon
 date: 2026-03-02
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): cancelled — Targets bc-synth/bc-sdg data generator, retired (CLAUDE.md); replaced by bc-demo Foundry.*

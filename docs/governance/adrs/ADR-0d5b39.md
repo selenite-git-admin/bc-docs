@@ -2,7 +2,7 @@
 uid: DEC-0d5b39
 title: "The Reader Model and the Runtime Ecosystem"
 description: "Reader anchored to one Business Concept Registry Entity; source-agnostic with per-source Flavors; the runtime ecosystem, its four boundaries, and the Runner/Evaluator machine split."
-status: decided
+status: implemented
 date: 2026-08-18
 project: bc-core
 domain: runtime
@@ -92,3 +92,5 @@ The Runner/Reader must: emit **immutable** Source Objects (III); **record versio
 ## Foundation gate
 - **Repair location:** B (contract semantics/vocabulary) + the deferred runtime-component layer. **Design act, not execution net** (DEC-c48b0f).
 - **Invariant check:** Decisions 8/11 encode the derivation-DAG non-replay and the admission obligations; the ADR inherits — does not restate or re-govern — the invariants and the four-boundary model.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live runtime.reader (admitted_entity_id), runtime.reader_binding, runtime.admission_run; docs/operating-model/the-runtime-ecosystem.md.*

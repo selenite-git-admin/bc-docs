@@ -2,7 +2,7 @@
 uid: DEC-483f1e
 title: "The General Metric Runtime — substrate-driven, shape-dispatched governed-selection → aggregation"
 description: "Every metric = governed-selection(predicate per temporal_gate shape over stamped fields + P) → aggregation(formula AST) → Snapshot + resolved-set Lineage. Generalize the governed selection to all 7 shapes; read mcf.* directly; retire the ARPI synthesizer; promote the AST engine to runtime."
-status: decided
+status: implemented
 date: 2026-06-29T11:27:57.531Z
 project: bc-core
 domain: metrics
@@ -50,3 +50,5 @@ Grounding the live substrate during the build (read-only) corrected Decision 5's
 - **Deferred to the SDG phase (TSK-8570e8).** The live I/O wrapper — the spec loader (`mcf.*` → `GovernedMetricSpec`) requires a C-layer binding resolution (`metric_variable_binding.bound_business_concept_id` → canonical field → CO payload key via the CC), which needs the live COs + the canonical contract; plus CO enumeration (`listCanonicalObjects`) and Snapshot + Lineage persistence. These produce numbers only against tenant data, so they land in the deliberate SDG-fine-tuned phase, batched over ~25 AR metrics — not now.
 
 Decisions 1-4, the correctness spine, and the verification boundary stand. Only Decision 5's seam *location* is corrected: `mcf.*`-direct via `governed-metric-runtime`, not `metric.service:120`.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — select-by-gate.ts and governed-metric-runtime.ts exist; applyLookbackWindow, mcf-contract-json-synthesizer and MetricEvaluationEngine are gone from src.*

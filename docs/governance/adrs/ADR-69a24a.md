@@ -2,7 +2,7 @@
 uid: DEC-69a24a
 title: "Foundation Boundary Precision — tighten conceptual model to match implementation reality"
 description: "Clarify that boundaries are logical state transitions (not physical ops), batch writes are valid, and typed payload tables are allowed."
-status: decided
+status: implemented
 subdomain: foundational-architecture
 focus: evidence-scope-batch-validity
 date: 2026-03-25
@@ -95,3 +95,5 @@ The patent describes Evidence Objects as a plane. The foundation update preserve
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Foundation spec clarification; bc-docs commit cites DEC-69a24a (docs/foundation present).*

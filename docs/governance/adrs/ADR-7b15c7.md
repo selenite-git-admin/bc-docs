@@ -2,12 +2,13 @@
 uid: DEC-7b15c7
 title: "Pause MCF materialization until contract governance hardening completes"
 description: "Gate D428 MCF→contract.* materialization behind contract-governance hardening (immutability + canonical semantic identity + legacy-door close + fail-open gate fixes)."
-status: decided
+status: superseded
 date: 2026-06-07T12:46:33.883Z
 project: bc-core
 domain: contracts
 subdomain: governance
 focus: materialization-gate
+superseded_by: DEC-80eade
 ---
 
 # Pause MCF materialization until contract governance hardening completes
@@ -34,3 +35,5 @@ RESUME CONDITION: steps 1–4 landed + independently verified. Until then the ma
 NON-GOALS: no panic-rewrite of the aligned admission-facing families (Source/Admission/Observation are aligned-in-role); the Intervention family misroute is parallel and non-blocking to the AR critical path.
 
 This ADR exists so re-entry does not accidentally treat D428 materialization as "next." The next governed step is step 1 — the contract-version immutability DBCP — held for explicit operator approval before any apply.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — Pause gated materialization into contract.metric_contract*, retired by DEC-80eade (status implemented); gate steps 1-4 landed.*

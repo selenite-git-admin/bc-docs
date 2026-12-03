@@ -2,7 +2,7 @@
 uid: DEC-9d1f4b
 title: "Shared Dimension Normalization in CC Field Selection"
 description: "CC field_selection and resolved_schema MUST normalize BO-scoped shared dimension variants to their shared names, fixing the chain grain check loop"
-status: decided
+status: cancelled
 date: 2026-04-14
 project: bc-core
 domain: contracts
@@ -220,3 +220,5 @@ Ensure BOs never have BO-scoped variants of shared dimensions.
 - No API contract changes
 - No breaking changes to existing complete chains
 - The `SHARED_BF_NAMES` constant already exists and is maintained
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): cancelled — Re-verified at origin/main: Rule is about BO-scoped variants of shared dimensions; BF/BO substrate physically gone (D418 Gate 5, per DEC-c3e57f).*

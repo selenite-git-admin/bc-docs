@@ -2,7 +2,7 @@
 uid: DEC-c220e4
 title: "A tenant's metric scope: every active tenant gets every active metric until the Subscription model is built; the entitlement record must be live before any tenant is activated for a party outside BareCount; DEC-4aa2fd split"
 description: "States the rule in force (every active tenant may see and evaluate every active platform metric on its own data), keeps the Subscription metric entitlement as the declared target, sets the trigger by which that record and its two checks must be live, and supersedes DEC-4aa2fd by splitting it into its implemented onboarding walk and its deferred entitlement control."
-status: decided
+status: implemented
 date: 2026-10-01T05:35:58.507Z
 project: bc-docs
 domain: tenants
@@ -112,3 +112,5 @@ No change to Foundation, to the six invariants or to any evaluation boundary. No
 - DEC-4aa2fd (superseded by this record), DEC-a1290e, DEC-79b62f, DEC-f0e78e, DEC-771baf, DEC-324d9e, DEC-4c1396
 - `docs/operations/tenant-lifecycle-and-subscription.md`; `docs/operating-model/tenant-entitlement-enforcement.md`; `docs/operating-model/metric-catalog.md`; `docs/operating-model/tenancy-and-binding.md`; `docs/onboarding/tenant-metric-binding.md`; `docs/implementation/platform-readiness-program.md`
 - barecount-devhub `artifacts/architect/STUDY-tenant-metric-scope-2026-10-01.md` (PR 184); DevHub TSK-c5e6f7, TSK-5e7ae4, TSK-f16257, TSK-6d13d7
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — rule in force applied: bc-core 7ee307ee/380fffd8 (tenant views cite DEC-c220e4), DEC-4aa2fd superseded_by it; entitlement docs exist in operations/ and operating-model/.*

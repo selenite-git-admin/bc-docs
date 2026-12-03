@@ -2,7 +2,7 @@
 uid: DEC-9eb783
 title: "Pin all dependency versions exactly — no caret/tilde ranges"
 description: "All npm dependencies pinned to exact versions. No caret or tilde ranges. Prevents surprise breakage from transitive updates."
-status: decided
+status: in_progress
 subdomain: dependency-management
 focus: version-pinning-discipline
 date: 2026-02-23
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core package.json: 33 exact pins, no CI check of the rule. Left: 16 deps still use ^/~ ranges (e.g. @anthropic-ai/sdk ^0.79.0); no enforcement.*

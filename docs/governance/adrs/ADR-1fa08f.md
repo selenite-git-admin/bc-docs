@@ -2,7 +2,7 @@
 uid: DEC-1fa08f
 title: "Chain Audit Service (CAS) — read-only verifier with 5-mode lifecycle gating"
 description: "Chain Audit Service (CAS) — read-only verifier with 5-mode lifecycle gating"
-status: decided
+status: in_progress
 date: 2026-06-16T00:46:03.486Z
 project: bc-core
 domain: platform
@@ -243,3 +243,5 @@ Codes for deferred lifecycle modes (`pre_m12_audit`, `pre_m14_audit`, `pre_runti
 - Evaluation boundaries `bc-docs-v3/docs/foundation/the-evaluation-boundaries.md`
 
 > Provenance: on 2026-08-23 (DevHub SES-a1d30b, TSK-3c6e02) leaked tool-call markup was removed from the tail of this file and from its registry row; nothing else was changed.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — CAS service/controller built (src/registry/mcf/chain-audit/, b926edfb), pre_m13_audit + regression_audit (DEC-1e55d3) executors exist. Left: pre_m12_audit, pre_m14_audit, pre_runtime_release_audit modes appear only in chain-audit.types.ts, no executors.*

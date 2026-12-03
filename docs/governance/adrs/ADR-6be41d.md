@@ -2,7 +2,7 @@
 uid: DEC-6be41d
 title: "DevHub credential map and credential-rotation helper: credentials stay in AWS Secrets Manager, never in DevHub"
 description: "One read-only map of every credential the code and dev setup read, plus an operator-triggered rotation helper that writes straight to Secrets Manager; DevHub stores and shows no credential value."
-status: decided
+status: in_progress
 date: 2026-09-28T09:32:48.592Z
 project: barecount-devhub
 domain: security
@@ -73,3 +73,5 @@ Presence is derived without value bytes entering DevHub: secret names come from 
 **6. Order and gates.**
 - **First slice:** the read-only credential map (names and presence only), with its canary test. It needs no new privilege.
 - **Before any privilege is created:** the helper's IAM role, its database login, and each first use against a new target are cloud or database changes that need the operator's go.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — DevHub credential map (src/lib/credential-map.js, Systems>Credentials) and probe slices are on main; no rotation helper (AdminSetUserPassword/PutSecretValue helper) found in DevHub, and src/lib/cogni…. Left: Point 4 rotation helper; retire/move the Cognito token mint behind the probe boundary; canary test.*

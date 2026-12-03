@@ -2,12 +2,13 @@
 uid: DEC-7bdd03
 title: "Guard the legacy Metric Contract authoring door (D429 Step 3)"
 description: "Block new legacy contract.metric_contract* authoring via a repository-layer refuse-to-author guard (G2 only) at the create choke point; default-blocked, escape = env flag + logged maintenanceApproval/rationale; create-authoring only (activation owned by Step 4); preserve reads, audit-metadata, tests, and the future MCF materialization writer. Door guard, not shape fix. Implementation deferred to a DBCP."
-status: decided
+status: superseded
 date: 2026-06-07T16:44:20.970Z
 project: bc-core
 domain: contracts
 subdomain: contracts/metric
 focus: governance
+superseded_by: DEC-80eade
 ---
 
 # Guard the legacy Metric Contract authoring door (D429 Step 3)
@@ -30,3 +31,5 @@ D429 Step 3: guard the legacy Metric Contract authoring door so no new ungrounde
 Evidence (live 2026-06-07): two open write surfaces — API POST /contracts/:id/versions createVersion for category=metric (contract.service.ts:311-396; meta-schema metric-v1.schema.json:52-66 accepts free canonical_contract + fields_used) and the repository choke point createMinimalMetricContract (contract-metrics.repository.ts:139-158, used by scripts/seeds/fixtures). One unguarded creator script: d225-generate-phases-4-7.js. Runtime is read-only (metric.service.ts); MCF writes mcf.* only; no MCF->contract.metric_contract writer exists yet.
 
 Grounding: docs/implementation/legacy-metric-contract-authoring-guard-study-2026-06-07.md. Sequence: D429 Step 1 (immutability) applied; Step 2 canonical (DEC-a6258b/D430) + observation (DEC-4a17e0/D431) decided; this Step 3 (guard) decided; Step 4 (fix fail-open activation gates X5/X4) and Step 5 (resume materialization) follow. MCF materialization remains paused.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — BCCORE_ALLOW_LEGACY_METRIC_AUTHORING guard no longer in bc-core src; legacy contract.metric_contract* tables dropped and authoring retired by DEC-80eade (implemented).*

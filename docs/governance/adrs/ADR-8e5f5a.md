@@ -12,7 +12,7 @@ ZERO-CLAIMS: the classify compute is unit-tested; a member is only 'resolved' wh
 DATA-QUALITY FINDING: the existing 'line type' concept (ffaaee59) is soft-ref'd to BSEG.KOART (account type D/K/S) — WRONG for the intercompany/recurring/corrective member predicates. line_type must be the classify OUTPUT, not a direct KOART map; the KOART soft-ref should be corrected/repurposed (KOART is really account_type). Flag for the application step.
 
 SCOPE: per-row classification only (no cross-row aggregation — that stays at the metric boundary). Ordered first-match cases + default. Ops: present/absent/eq/ne/in."
-status: decided
+status: implemented
 date: 2026-07-09T16:36:59.837Z
 project: bc-core
 domain: metric-runtime
@@ -29,3 +29,5 @@ No rationale recorded.
 ## Decision
 
 See description_text (ADR body authoritative).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — ccv2-canonical-resolver.service.ts supports 'classify' derivation function.*

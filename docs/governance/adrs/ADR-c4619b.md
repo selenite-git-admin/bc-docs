@@ -2,7 +2,7 @@
 uid: DEC-c4619b
 title: "Deterministic numeric execution profile: scaled-integer exact arithmetic for metric evaluation"
 description: "Amounts never touch binary64: BigInt scaled-integer execution between exact decimal stores; verifier v3 + production engine; binary64-v1 facts immutable+labeled; re-anchors DEC-545a4d prongs a+b."
-status: decided
+status: implemented
 date: 2026-07-19T09:12:34.043Z
 project: bc-core
 domain: metrics
@@ -144,3 +144,5 @@ evidence admission, prong (b) forbidden until the rational-to-binary64 primitive
 vectored, and traced per member). Historical `binary64-v1` facts/evidence immutable and labeled —
 never rewritten or silently reclassified. No implementation, DDL, re-proof, manifest v4,
 signing, feed, or live admission authorized by the acceptance itself.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: scaled-decimal-int-v1 profile in src/registry/mcf/mcf-exactness.ts; bc-core 20bd80fa, 65fbb9d0.*

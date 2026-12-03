@@ -2,7 +2,7 @@
 uid: DEC-485cd0
 title: "A metric contract version pins its canonical contract versions and fields; it reads no business concept"
 description: "The owner's rulings of 2026-12-01: a metric contract version names each input, filter, dimension and its grain by a pinned canonical contract version and that version's field, and carries no business concept or entity; the identity of a metric contract version and every reference it makes are built from canonical contract versions and their fields; a contract exists only as its versions; a new canonical contract version reaches a metric only through a new, proven metric contract version that realizes the same Metric Directory definition; the three existing Customer Invoice Count metric contract versions stay history. Supersedes DEC-1002c9, carrying forward its anti-co_bindings clause. With FND-ERR-017."
-status: decided
+status: in_progress
 date: 2026-12-01T16:35:22.366Z
 project: bc-docs
 domain: metrics
@@ -112,3 +112,5 @@ The owner's principle (decisions `101dd388`): a contract exists only as its vers
 ## Boundary
 
 This record authorizes no schema change, migration, code change, rulebook act, retirement or live apply. The pin storage and its guards are a bc-db migration under the owner's database yes; the rule versions are loaded by a rulebook act under its own grant; it was decided under desk request 772 (see Decided above).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0126 proof pin MCV applied; DEC-1002c9 superseded. Left: MC pin-by-CC grammar in bc-core.*

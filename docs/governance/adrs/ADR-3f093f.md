@@ -2,12 +2,13 @@
 uid: DEC-3f093f
 title: "MCF Canonicality and Legacy Runtime Boundary"
 description: "MCF Canonicality and Legacy Runtime Boundary"
-status: decided
+status: superseded
 date: 2026-06-02T06:01:19.466Z
 project: bc-docs
 domain: mcf
 subdomain: legacy-bridge
 focus: governance
+superseded_by: DEC-80eade
 ---
 
 # MCF Canonicality and Legacy Runtime Boundary
@@ -101,3 +102,5 @@ A future ADR (gated on M14 active-state proof + a knowledge-preservation decisio
 - Documented architecture: bc-docs-v3 `docs/operating-model/mcf-legacy-bridge.md`, `docs/implementation/metric-context-framework-m13-pe-mc-evaluator-dbcp.md`, `docs/implementation/metric-context-framework-m14-m12-governance-dbcp.md`, `docs/implementation/metric-context-framework-m12-5-materialization-legacy-bridge-dbcp.md`, ADR-c3e57f (D422)
 - Lifecycle proof: change record `CHG-3e19c5` (session record on `SES-9ad704`, report side) records the M12 + M12.5 success for `49cdde1a-…` with full substrate UIDs and verification invariants.
 - bc-core main at adoption: commit `efdc072`
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — Item 1 (MCF canonical) stands, but legacy-store retention items 2,4,5 are replaced by DEC-80eade (status implemented: legacy corpus retirement/drops).*

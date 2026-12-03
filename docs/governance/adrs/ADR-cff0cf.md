@@ -2,7 +2,7 @@
 uid: DEC-cff0cf
 title: "ABC = Autonomous Business Chain — deterministic orchestrator over governed factories + bounded retrieval-first reasoning panel"
 description: "Defines ABC as the autonomous reasoning + orchestration surface closing the gap between BCF (vocabulary) and MCF (metric). Orchestrator runs deterministic FSM over CEE / Harness / CAS / BCF panel / MCF panel; Panel is a bounded retrieval-first Maker/Checker/Judge sub-surface for chain-shape decisions per (metric × source_family). Includes prompt-caching NFR. Filed as proposed."
-status: decided
+status: in_progress
 date: 2026-06-16T15:20:36.417Z
 decided_date: 2026-06-17
 project: bc-core
@@ -488,3 +488,4 @@ These three follow-ups land in DevHub when this ADR is promoted from `proposed` 
 - **FOLLOW-UP-2 — MCF M12 Pattern A cache retrofit.** `AnthropicAgentAdapter` accepts cache directive at adapter input; cache stats persisted into `mcf.metric_authoring_panel_transcript.modelIdentityJson.usage` (JSONB; no DDL). Largest absolute spend on the platform; Maker Opus 4.7 with ~30K-50K tokens of stable prefix per run.
 - **FOLLOW-UP-3 — BCF B6 Pattern B cache adoption.** `RegistryAuthoringPanelRequest.cacheDirective` added; `registry-authoring-panel.client.ts` populates content hashes; cache stats round-tripped via the same JSONB extension. Smaller per-call (BCF prompts shorter) but high call volume in authoring waves.
 
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — src/registry/abc/orchestrator/abc-orchestrator.ts shell + panel (8fc1af73, 76dfbcb8); orchestrator untouched since 2026-06-17. Left: FSM orchestrator beyond Phase 1 shell; its inputs include retired contract.chain_status.*

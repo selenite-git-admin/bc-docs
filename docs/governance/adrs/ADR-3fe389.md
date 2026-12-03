@@ -2,7 +2,7 @@
 uid: DEC-3fe389
 title: "One contract-identity doctrine: UUID authority + opaque speakable uid, no semantic names, all families"
 description: "One identity doctrine for all contract families: UUID = sole authority; one opaque speakable D512-style uid per contract; semantic name/display_name retired; meaning resolved from structure."
-status: decided
+status: in_progress
 date: 2026-08-08T13:21:21.830Z
 project: bc-core
 domain: contracts
@@ -38,3 +38,5 @@ FOUNDATION GATE — repair location E (storage/projection: an immutable identity
 IMPLEMENTATION (incremental, each phase its own DBCP/PR + review; decided now, applied over time like D512): P0 NAME-REFERENCE AUDIT (gating) — enumerate every place a contract is referenced or looked up by name across all families; confirmed so far: registerSourceStack dedups by name (WHERE source_contract_name=...). Audit cc_field_mapping, metric_binding, tenant.contract_binding, the canonical-resolution runtime, OC/CC/MC body cross-references, and admin UI. Every name-based reference is an Invariant-IV violation to convert to id/identity-tuple BEFORE any name column is dropped. P1 — add `{family}_contract_uid` (payload) column + per-family UNIQUE index + the shared allocator + format/parse helpers across all six families; new contracts born-assigned. P2 — re-key find-or-create to identity tuples. P3 — stop emitting semantic name/display_name for new contracts. P4 — backfill payloads to existing contracts (lock uniqueness incl. archived), then deprecate and drop the name/display_name columns (SAP's 30,377 SCs are retiring, so they age out cheaply). FIRST REALIZATION (u5, now): the Odoo account SC/AC are authored with UUID identity + an SC-/AC- payload uid, NO semantic name, dedup on (source_version_id, object) — the doctrine's first exercise, ahead of the platform-wide backfill.
 
 CONSEQUENCES: every contract has exactly two identifiers — the UUID (sole authority) and one opaque speakable self-validating handle (SC-A00BC-K) — and zero parseable semantic names. One allocator, one format, one doctrine across all families (no metric-vs-rest split). Meaning comes only from explicit structured resolution, so no code can derive a contract's system/table/kind by string-parsing. The change is platform-wide (30k+ rows, the chain, the admin UI) and lands incrementally behind the P0 audit; u5 realizes it first for Odoo.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core D560 P1 units 4/5 (89fac3f8 dedup on identity, a84525fe opt-in born-nameless); metric_contract_uid exists on mcf.*. Left: Live contract.source/admission/observation/canonical_contract still store *_contract_name and display_name; no short-UID handle for SC/AC/OC/CC; name retirement not done.*

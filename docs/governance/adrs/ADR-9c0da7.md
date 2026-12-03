@@ -2,7 +2,7 @@
 uid: DEC-9c0da7
 title: "Runtime Doctrine — four engines, trigger modes, run lifecycle, period close, dry-run, campaigns (Runtime Spine R0)"
 description: "Runtime Spine R0: four engines = four boundaries (Action absent/reserved); governed path is THE runtime, legacy frozen; trigger modes manual|test|scheduled|event; run lifecycle w/ reaper; dry-run = non-boundary-act; campaigns; period-close readiness; NFR envelope; failure routing"
-status: decided
+status: implemented
 date: 2026-07-03T03:08:35.253Z
 project: bc-core
 domain: metrics
@@ -41,3 +41,5 @@ Authoritative doc: bc-docs-v3 docs/operations/runtime-operations.md (created wit
 
 ## Amendment (DEC-01bd6b, 2026-08-18)
 Amended clauses: "Action engine does not exist / out of the Runtime Spine" (superseded by the four-boundary spine including the Action boundary + Intervention Contract); "latest accepted evaluation per period on read" (replaced by governed version-pinned selection recorded in Lineage); and "dry-run as a diagnostic read that computes" (reads never trigger evaluation). Status remains `decided`.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Runtime spine delivered: campaign-evaluation.service/controller, run lifecycle/heartbeat, runtime.admission_run, Runtime Console (bc-admin 1d4ba29), R3/R8 commits.*

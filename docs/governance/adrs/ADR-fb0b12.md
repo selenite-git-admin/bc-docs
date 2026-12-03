@@ -2,12 +2,14 @@
 uid: DEC-fb0b12
 title: "Editorial Amendment of Active Characteristic Definitions — Refinement of DEC-26b6e2"
 description: "Refines DEC-26b6e2 by ratifying the governed in-place amend-definition endpoint only under a strict six-condition editorial test (E1-E6); meaning-bearing changes continue to require supersedeCharacteristic; net amount + gross amount 2026-06-23 amendments stand under the test; delivery date 2026-06-20 broadening recorded as historical wrong-path precedent."
-status: decided
+status: implemented
 date: 2026-06-23T11:09:57.648Z
 project: bc-docs
 domain: contracts
 subdomain: semantic-vocabulary
 focus: lifecycle
+supersedes:
+  - DEC-72d723
 ---
 
 # Editorial Amendment of Active Characteristic Definitions — Refinement of DEC-26b6e2
@@ -74,3 +76,5 @@ The amend-definition endpoint MUST NOT be used to change `representation_term`, 
 - Business Concept Registry §5 (representation_term closed set); §7 (supersession rule).
 - Implementation: PR #343 / TSK-4c6fbd; service at `bc-core/src/registry/concept-registry/registry-authoring.service.ts:1147` (`amendCharacteristicDefinition`); substrate CHECK constraint `characteristic_definition_amendment_correction_class_chk`.
 - Held packet: `bc-docs-v3/docs/implementation/bcf-characteristic-amendment-doctrine-2026-06-23.md` (source of the test text and retrospective table).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — POST /bcf/registry/characteristics/:id/amend-definition in bc-core routes snapshot; live table characteristic_definition_amendment; DB CHECK on correction_class; bc-core bda6462b/b8800a1b.*

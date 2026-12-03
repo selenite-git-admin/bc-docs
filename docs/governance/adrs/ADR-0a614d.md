@@ -2,7 +2,7 @@
 uid: DEC-0a614d
 title: "Retain the real-SAP OData executors dormant (do not retire) — corollary of D524"
 description: "Keep bc-core SapOdataV4Executor + SapOdataV2Executor dormant (inert, protocol-stable, tested) rather than retiring them during the bc-sdg archival; supersedes no ADR — corollary of D524's SAP retention."
-status: decided
+status: implemented
 date: 2026-09-06T13:18:34.603Z
 project: bc-core
 domain: readers
@@ -49,3 +49,5 @@ DEC-b0839a ("SDG Coherent Snapshots and Multi-Projection Architecture") is still
 ## Operator decision record
 
 Ruled `proposed → decided` by anant on 2026-09-06 (DevHub session SES-bef51e). The decision was delegated to Claude (co-owner / Principal Architect) on 2026-09-06 and drafted as `proposed`; the operator reviewed and ruled it decided. Supersedes no ADR; no other ADR status changed.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — sap-odata-v2/v4 executors and sap-odata-v4.executor.spec.ts retained at origin/main.*
