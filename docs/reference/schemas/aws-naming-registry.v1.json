@@ -193,7 +193,8 @@
       "schedule-role",
       "start-rule",
       "stop-rule",
-      "cognito-secret"
+      "cognito-secret",
+      "forward-role"
     ]
   },
   "unclassifiedPolicy": "fail-closed",
