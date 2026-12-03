@@ -118,7 +118,7 @@ Tailscale runs on the Mac with MagicDNS on. It had one peer at reading time (202
 - **The secret.** It is 32 random bytes, shown once. The command writes it to `~/.config/devhub/actors/<actor_code>.token` at mode 600.
 - **Codex's key** goes into the `bcauditor` home instead.
 - **Storage.** DevHub keeps only a lookup prefix and the SHA-256 of the secret. A fast hash suffices because the secret is random, not a password.
-- **Present.** The caller sends `x-devhub-token: dha_<prefix>_<secret>`. The shared token keeps working as the `operator` actor during the move.
+- **Present.** The caller sends `x-devhub-token: dha_<prefix>_<secret>`. The shared token keeps working as the owner's admin actor during the move.
 - **Verify.** A new gate replaces `installWriteGate`. It finds the credential by prefix and compares the hash in constant time.
 - **Refuse.** The gate refuses a revoked or expired credential. It then loads the actor and role and checks the route's class (point 2).
 - **Log.** The gate writes one actor-log row for every call it judges, allowed or refused.
@@ -141,15 +141,23 @@ Every route belongs to exactly one class. A role holds grants of whole classes, 
 | operator-only | approvals, locks, state changes, deletes, catalogue edits, bulk loads |
 | localhost-only | writes that reach the host, AWS, secrets or the platform; local listener only, for any role |
 
-| Role | Grants | Notes |
+There are three roles (owner, 2026-12-03). A role says how much an actor may do. A **scope** on the actor's credential narrows a contributor to its own work.
+
+| Role | Who | Grants | Notes |
+|---|---|---|---|
+| **admin** | the owner only | every class | operator-only acts also need the second factor (see "The isolation limit"). No AI actor is ever admin. |
+| **contributor** | the AI actors: the Chief, each controller and lane, Codex, system callers | read, lane-write; local-read for the Chief only | narrowed by scope, below. Approvals, locks, deletes and catalogue edits stay with admin. |
+| **viewer** | the team (people), and the Antigravity designer lane | read | the starting role for every person; writes nothing |
+
+Contributor scopes:
+
+| Scope | Applies to | May write |
 |---|---|---|
-| operator | every class | operator-only acts also need the second factor (see "The isolation limit") |
-| chief | read, local-read, lane-write | approvals and locks stay with the operator |
-| controller, lane | read, lane-write | only for units, tasks and plans of its own controller |
-| auditor (Codex) | read; `POST /api/exchange/messages` and `/:uid/ack` | reads and sends exchange replies, nothing else |
-| designer (Antigravity lane) | read | writes nothing in DevHub; Claude relays its landings, as today |
-| system | named routes only: the delivery route, the liveness tick and watcher, rule check results | one actor per system caller |
-| reader (a person, remote) | read | the starting role for every person |
+| own-controller | the Chief, each controller and lane | units, tasks, plans, checkpoints, records and messages of its own controller only |
+| exchange | the auditor (Codex) | `POST /api/exchange/messages` and `/:uid/ack` only |
+| system:&lt;name&gt; | one system caller each (the delivery route, the liveness tick and watcher, rule check results) | its named routes only |
+
+localhost-only routes stay local for every role, admin included.
 
 - The log records every refused call with its reason: `unknown_credential`, `revoked`, `class_not_granted`, `not_own_controller` or `localhost_only`.
 - The gate refuses a route missing from the catalogue to every role but the operator.
@@ -232,7 +240,7 @@ These measures enforce it. None of them is the front door.
 
 ### Point 5: people start read-only
 
-- Every new person actor starts with the `reader` role.
+- Every new person actor starts with the `viewer` role.
 - Person write roles come later, and only after the passkey sign-in exists.
 
 ### Point 6: later, DevHub on AWS
@@ -941,7 +949,7 @@ Each step has a switch, an environment setting on the DevHub service, and an und
 
 1. **Record the decision.** The owner reads this chapter. The ADR follows, and the database change gets its yes.
 2. **Tables and catalogue, logging only.** Create the tables. Seed the roles and the route catalogue from the table above.
-3. **Seed the operator.** The `operator` actor holds the hash of today's shared token.
+3. **Seed the operator.** The owner's admin actor holds the hash of today's shared token.
 4. **Log, do not decide.** The gate still decides as today and only adds `actor_log` rows. Undo: switch logging off.
 5. **Per-actor keys.** Issue keys to the Chief, each controller and lane, the system callers and Codex.
 6. **Attribution.** The MCP server and scripts send the new keys. The gate accepts them and the shared token.
@@ -952,7 +960,7 @@ Each step has a switch, an environment setting on the DevHub service, and an und
 11. **The private door, operator only.** Add the remote listener on its reserved port and run `tailscale serve`.
 12. **Tailnet set-up.** Rename the tailnet machine and add the `group:devhub` rule.
 13. **Remove the relays** for port 4000. Undo: turn off `tailscale serve` and reinstall the relays.
-14. **First person, read-only.** Create the person actor with the `reader` role and their tailnet login.
+14. **First person, read-only.** Create the person actor with the `viewer` role and their tailnet login.
 15. **Invite the person** to the tailnet. Undo: suspend the actor and remove them from the group.
 16. **Retire the shared token** once the log shows no use for an agreed period. Undo: re-issue an operator credential.
 17. **Later:** passkey sign-in, then write roles for people. Later still, the move to AWS.
