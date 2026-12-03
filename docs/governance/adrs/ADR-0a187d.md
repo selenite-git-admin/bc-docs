@@ -14,7 +14,7 @@ FOUNDATION: Invariant IV — the join is EXPLICIT in the contract (declared join
 ZERO-CLAIMS GUARD: a member is only 'resolved' when the joined field is runtime-real (verified in a CO payload cross-check), not merely PE-MC-11 gate-passing. contract-chain-eligible != runtime-ready.
 
 SCOPE: primary→secondary enrichment only (no secondary-driven grain expansion, no N-way transitive joins); additional secondaries are independent merges. Reference stamping (D468/D469) and sign indicators (TSK-04e6df) compose unchanged. No DB change — fact.so_* tables auto-provision on admission."
-status: decided
+status: implemented
 date: 2026-07-09T15:21:02.920Z
 project: bc-core
 domain: metric-runtime
@@ -31,3 +31,5 @@ No rationale recorded.
 ## Decision
 
 See description_text (ADR body is authoritative).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — ccv2-canonical-resolver.service.ts carries DEC-0a187d secondary-source join_semantics merge.*

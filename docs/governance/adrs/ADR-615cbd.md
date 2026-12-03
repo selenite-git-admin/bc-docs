@@ -2,7 +2,7 @@
 uid: DEC-615cbd
 title: "Operator-backed U7 staging-cloud unit CANCELLATION (revokes RESPONSE-450 staging authority; zero-orphan verified)"
 description: "Operator-backed U7 staging-cloud unit CANCELLATION (revokes RESPONSE-450 staging authority; zero-orphan verified)"
-status: decided
+status: implemented
 date: 2026-09-21T04:29:55.305Z
 project: bc-core
 domain: db-foundation
@@ -26,3 +26,5 @@ Current AWS state (verified read-only, AWS_PROFILE=default, ap-south-1, 2026-09-
 - SNS topic: `bcp-stg-aps1-dbs-rotation-alerts` is deleted (list-subscriptions-by-topic → InvalidParameter/NotFound). HOWEVER — corrected from the earlier "zero subscriptions remain" claim — the global `sns list-subscriptions` inventory still returns THREE residual `PendingConfirmation` email subscription records referencing that deleted topic ARN (endpoints: anant@selenite.co ×2, anant.kulk@gmail.com). These are non-deliverable orphan metadata attached to a topic that no longer exists: never confirmed, carrying no SubscriptionArn, and therefore not unsubscribable via API; AWS auto-purges unconfirmed subscriptions ~72h after creation. Non-billable; deliver nothing.
 - KMS: exactly one staging key, KeyId `0d5e766c-d710-4b75-93c8-f8df2e67cd58` (ARN `arn:aws:kms:ap-south-1:546549546538:key/0d5e766c-d710-4b75-93c8-f8df2e67cd58`), DescribeKey KeyState=PendingDeletion, DeletionDate=2026-09-28T08:57:55+05:30, tag-bound to this unit (tags: unit=u7, Name=bcp-stg-aps1-dbs-key, Environment=stg, project=bc-db-foundation, track=cloud-realization). Aliases removed with the stack teardown, so tag-identified rather than alias-identified. Non-billable while pending; self-deletes on the scheduled date.
 Net: no live or billable staging orphan. The only residues are self-clearing non-billable metadata (3 pending SNS orphans auto-expiring ~72h; 1 KMS key self-deleting 2026-09-28). Production Gate-④, DB/DDL, data-copy and any new cloud mutation remain excluded and untouched by this cancellation.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Cancellation decision recorded with read-only AWS verification of teardown; nothing further to build.*

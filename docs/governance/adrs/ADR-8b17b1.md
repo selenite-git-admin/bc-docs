@@ -2,7 +2,7 @@
 uid: DEC-8b17b1
 title: "Demo estates, not pilots: few-deep flagships per (domain × geography), Odoo-base, isolated per install"
 description: "BareCount's demonstration environments are permanent, lifelong-maintained demo/reference estates — few-deep flagships, one per (domain × geography), Odoo-base, isolated per install, IN-first."
-status: decided
+status: implemented
 date: 2026-08-08T13:54:27.413Z
 project: bc-synth
 domain: sources
@@ -41,3 +41,5 @@ BareCount's demonstration environments are permanent, lifelong-maintained, custo
 6. **Rename code strings (`pilot_ent`, `pilots/`) OPPORTUNISTICALLY** — the runbook is byte-bound and a rename mid-flight spends the governed-run grant; fix the doctrine now, the strings when a change is already in flight.
 
 Related: D524 (pilot source = BC + Odoo), D525 (audit stays on SAP ECC), D526 (source-system docket), D556 (period close), and the source-as-backbone decision (readers function-scoped + source-agnostic).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Doctrine in force: bc-demo README collection-of-demos model, sources/odoo19ee/demos/auto-components-in as flagship #1, Odoo-only, scratch-only pilots (pilots moved to _archive).*

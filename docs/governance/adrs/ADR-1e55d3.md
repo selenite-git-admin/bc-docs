@@ -2,7 +2,7 @@
 uid: DEC-1e55d3
 title: "Post-Activation Integrity Audit — CAS regression_audit build-out, BCF-subject lens, invariant-tagged findings, SSOT split with mcv_chain_status"
 description: "Extends DEC-1fa08f: build the deferred CAS regression_audit mode as THE post-activation audit of record (BCF+MCF+cross-framework), add BCF subjects as first-class audit targets, tag every finding with the Foundation invariant it defends, and lock the two-surface SSOT split (mcv_chain_status = fast live traffic-light; CAS regression = rigorous signed verifier). Response model: advisory + auto-spawn owning task — never auto-blocks, never auto-unbinds."
-status: decided
+status: in_progress
 date: 2026-07-10T01:17:39.976Z
 project: bc-core
 domain: governance
@@ -98,3 +98,5 @@ The withdraw-guard asymmetry (missing CC-consumer guard in `withdrawCharacterist
 - D500 advisory layer: concept_source_reference (is_advisory CHECK, never runtime authority)
 - Response-model precedent: D481 R3 l-node-regression auto-spawn; ADR-804874 (D366) §4 override pattern
 - Foundation: bc-docs/docs/foundation/the-invariants.md (I–VI)
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Weekly regression_audit sweep (chain-audit.service.ts runRegressionSweep via runtime-scheduler), invariant_ref map and BCF target_kinds are in main; but no code auto-spawns the cas-regression task or…. Left: Auto-spawn cas-regression task on FAIL and readiness-dial surfacing (decision 3).*

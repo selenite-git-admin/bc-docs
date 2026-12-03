@@ -2,7 +2,7 @@
 uid: DEC-cf6d3b
 title: "Tenant Activation model: active = verified admin + assigned subscription; Activation/Onboarding plane split"
 description: "Declares the meaning of tenant `active` as Activation-complete (verified Cognito admin + assigned subscription); splits the bundled Tenant Onboarding SOP into a platform Activation plane and a tenant Onboarding plane; re-scopes the deferred bc-db 0034 activation-gate verdict to the Activation plane."
-status: decided
+status: in_progress
 date: 2026-10-21
 decided_at: 2026-10-21
 decided_grant: 2026-10-21T10-01-47-948Z-6419188c
@@ -147,3 +147,5 @@ Invariants honored: **I** — `active` is evaluated once at the activation verdi
 ## Not decided here
 
 The real pricing/packages model (`DEC-324d9e` four tiers + billing), per-tenant metric-allowance enforcement, and the exact activation-act surface are out of scope. The **legal-entity** question is *settled* for this ADR, not deferred: the operator's recorded grant `2026-10-20T11-09-28-199Z-11867ed1` (text SHA-256 `11867ed166f6b1006d64b3583c0de12089811142e4cf7737637f290ff00cbd51`) decides, via `DEC-4aa1ff`, that LE declaration is a **tenant-app (Onboarding-plane) act after the platform shell and admin exist** — which is exactly why `active` requires no LE. That grant confers no build or activation authority; this ADR fixes the Activation meaning and the plane split only.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Activation/Onboarding split written in bc-docs onboarding/tenant-onboarding.md; tenant.onboarding_record live. Left: assigned-subscription step: no subscription model; bc-db 0034 gate not applied.*

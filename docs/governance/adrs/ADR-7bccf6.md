@@ -2,7 +2,7 @@
 uid: DEC-7bccf6
 title: "Retire platform-computed FX conversion — the source's own booked conversion is authoritative"
 description: "Platform never converts currency: retire normalize_currency + the canonical FX store as conversion authority; the source's own booked local-currency amount (WRBTR/DMBTR pattern) is authoritative; D495 policies survive; ECB-as-reference and group-reporting consolidation left explicitly open"
-status: decided
+status: implemented
 date: 2026-07-30T03:43:11.270Z
 project: platform
 domain: metrics
@@ -39,3 +39,5 @@ EXPLICITLY OPEN (not decided here; must not be silently resolved by this retirem
 (a) ECB/RBI reference rates as NON-AUTHORITATIVE data — deviation/diagnostic use ("booked rate deviates N% from reference"), disclosure, and independent cross-check. The ECB source is already catalogued and shape_tested; retiring conversion does not retire reference data.
 (b) Cross-entity / group-reporting consolidation into a currency no entity booked in. The customer's ERP has no opinion about BareCount's group currency, but the platform must not invent one unilaterally either. If group reporting is ever in scope it needs its own ADR naming the authority, the rate basis, and the disclosure obligation — it is NOT inherited from this decision.
 (c) Whether `aggregation_currency_code` should gain an explicit `not_applicable`/`source_booked` label now that `normalize_currency` is gone.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — normalize_currency absent from bc-core src (docs/ADRs only); no FX rate store tables in live DB (only master.dim_currency).*

@@ -2,7 +2,7 @@
 uid: DEC-4a17e0
 title: "Observation Contract field-level semantic identity (sibling to DEC-a6258b; old Business Field role)"
 description: "Observation Contract field-map entries carry business_concept_id (semantic authority; business_field_code demoted to label) + a frozen semantic snapshot; an author-time O↔C consistency check requires a Canonical Contract field and its source Observation Contract field to share the same concept_id. Sibling to DEC-a6258b/D430 (not amending it). Grammar/check decision only — implementation deferred to a DBCP."
-status: decided
+status: implemented
 date: 2026-06-07T16:30:16.505Z
 project: bc-core
 domain: contracts
@@ -32,3 +32,5 @@ File a SIBLING ADR to DEC-a6258b/D430 (canonical-side) for the Observation-side 
 Consequences: completes the admission-side half of field semantic identity. With DEC-a6258b (canonical) and the already-correct Metric Contract binding, concept identity is shared across all three semantic boundaries (Observation ∧ Canonical ∧ Metric by concept_id) — full O→C→M. The old BF→CF Canonical Mapping stays eliminated (DEC-02f5a9); consistency is identity equality, checked at authoring (item 4), not a mapping. Foundation repair-location B (Observation contract semantics) + read-only governance at C (the O↔C check); Invariants I (meaning anchored at the admission boundary) and IV (explicit references — concept identity replaces the free string).
 
 Grounding: docs/implementation/observation-field-semantic-identity-study-2026-06-07.md. Sequence: D429 Step 1 (immutability) applied; Step 2 canonical (DEC-a6258b/D430) decided; this Observation-side ADR decided (sibling); Steps 3 (guard legacy metric door), 4 (fix fail-open gates), 5 (resume materialization) follow. MCF materialization remains paused.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — contract.service.ts carries business_concept_id O<->C check; observation-v2 meta-schema.*

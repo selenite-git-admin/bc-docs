@@ -2,7 +2,7 @@
 uid: DEC-2f720a
 title: "Metric classification authority: the Metric Directory family governs a directory-linked metric's function/subfunction; the MCV classification is its governed projection"
 description: "Directory family = classification authority for directory-linked MCVs; P1-P4 write-gates and net; active-only governed reclassification act; extends DEC-31c212 + DEC-b5c7ff."
-status: decided
+status: implemented
 date: 2026-11-11T04:05:50.413Z
 project: bc-core
 domain: metrics
@@ -158,3 +158,5 @@ Every rule is enforced where the value is written.
 - Master synonym hygiene: `fpa` / `financial_planning_and_analysis`, `general_ledger` / `general_ledger_accounting`, and `iso_55001` under finance.
 - A directory-taxonomy ruling on `maintenance_order_count`.
 - The realization gap: members still point at predecessors after a corrective draft.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core 7702fd10 classification authority, 309b9da4 P1-P4 guards and reclassification service.*

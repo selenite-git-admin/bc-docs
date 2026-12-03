@@ -2,7 +2,7 @@
 uid: DEC-568d0b
 title: "W0 coordination acknowledgement — Platform/Tenant Readiness re-affirmed (retained record, closes the W0 gate)"
 description: "W0 coordination acknowledgement — Platform/Tenant Readiness re-affirmed (retained record, closes the W0 gate)"
-status: decided
+status: implemented
 date: 2026-09-21T04:23:23.130Z
 project: bc-core
 domain: db-foundation
@@ -33,3 +33,5 @@ Scope note (for accuracy, not a new condition): my Tenant Readiness Program exec
 --- END COORDINATION ACKNOWLEDGEMENT ---
 
 Substrate cross-check the source ran 2026-09-21 (bc_platform_dev, read-only): tenant.tenants = {probe_unit4} only; onboarding_record=0; contract_binding=0; tenant_infrastructure=1 — consistent with "no tenant onboarded yet, W2 items deferred." Source states no objection to closing W0 on this record.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: Retained verbatim coordination record; nothing further to build (record ADR).*

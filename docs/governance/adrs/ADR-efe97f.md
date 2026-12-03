@@ -2,7 +2,7 @@
 uid: DEC-efe97f
 title: "Inline text[] tags retained — junction tables deferred until cross-entity tag querying needed"
 description: "Keep inline text[] arrays for tags across 14 tables. Junction tables deferred — migration blast radius disproportionate to normalization benefit with no cross-entity query need."
-status: decided
+status: implemented
 subdomain: deferred-normalization
 focus: inline-tags-deferral
 date: 2026-03-17
@@ -37,3 +37,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: Live schema still has inline tags text[] on contract.*, runtime.*, mcf.* tables; no tag/entity_tag junction (decision is to retain).*

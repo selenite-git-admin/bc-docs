@@ -2,7 +2,7 @@
 uid: DEC-7f2e73
 title: "MCF Reference-Stamping — edge-resolved reference attributes on the Canonical Object (customer-axis Component A)"
 description: "A reference property (e.g. Customer Invoice → Customer) is resolved and stamped on the Canonical Object at the canonical evaluation boundary — mirroring the D365 fiscal_period stamp — giving metrics a typed, stamped reference to read. The legal predicate for reference-dimension grouping (CB-008 Component B) and cross-entity binding (Component C)."
-status: decided
+status: implemented
 date: 2026-06-30T07:14:01.805Z
 project: bc-core
 domain: contracts
@@ -59,3 +59,5 @@ OUT (separate ADRs): Component B (reference-dimension grouping — group-by/top-
 ## Foundation gate
 
 Repair location A (OC observation of KUNNR) + B (the CC declares a reference field) + D (the resolver stamps it). Invariant I is the binding constraint — the reference is canonical meaning, produced once at the canonical boundary, never resolved at the metric boundary. Invariant IV/VI: the stamped reference is explicit and recorded; the metric reads it, never the join. No lower-layer (E/F) compensation. Mirrors the existing, Foundation-clean D365 fiscal_period stamp.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Stamped reference fields consumed in src/boundary/governed-metric-runtime.ts (bill_to_customer); commit 986347db reference-stamping (function named differently from the ADR's enrichReferences).*

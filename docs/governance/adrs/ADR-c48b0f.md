@@ -2,7 +2,7 @@
 uid: DEC-c48b0f
 title: "Metric certification is an MCF lifecycle act — second panel certifies before activation; the \"external audit\" framing is retired"
 description: "Certification (not \"audit\") is an MCF lifecycle act: panel 1 admits (M12), panel 2 certifies the frozen package before activation; rules before judgement; design-vs-execution plane question added to the Foundation gate; supersedes D519's external two-engine architecture"
-status: decided
+status: implemented
 date: 2026-08-01T11:46:20.413Z
 project: bc-core
 domain: metrics
@@ -38,3 +38,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 The title's "second panel certifies before activation", the description's "panel 2 certifies the frozen package" and item 2's "output is a certification record" are replaced: the certification panel reviews the frozen package and its output is its recorded flags; it never blocks. The certification record rests on the mechanical checks, and no version reaches active unless it is Demoed. Item 3 stands, the panel's cost still bounding throughput because the panel runs on every certification. Items 1, 4, 5 and 6 stand.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: mcf.certification_record live; DB fn_mcv_state_transition_check gates activation on certification rows (cited in DEC-958d3a); roster CHECK governing_decision_uid='DEC-c48b….*

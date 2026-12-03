@@ -2,7 +2,7 @@
 uid: DEC-324d9e
 title: "Stripe Billing integration — subscription and payment management from day 1"
 description: "Stripe handles all payment and billing. Four tiers (Demo/Starter/Professional/Enterprise). No card data in BareCount"
-status: decided
+status: in_progress
 subdomain: billing
 focus: stripe-integration
 date: 2026-03-03
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — pricing.package table live, bc-admin plans/pricing nav, onboarding page; docs reference tiers (bc-docs 3 commits). Left: No Stripe SDK/webhook code in bc-core (only seed text); billing/revenue pages absent.*

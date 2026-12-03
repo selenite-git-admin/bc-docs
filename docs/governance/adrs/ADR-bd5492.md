@@ -2,7 +2,7 @@
 uid: DEC-bd5492
 title: "GDPR/DPDP/CCPA Nullification Object — Privacy Erasure for Immutable-Fact Architecture"
 description: "Privacy erasure system for immutable-fact platform — sentinel-based PII nullification, evidence chain extension, PII registry, DSAR workflow, retention policies"
-status: decided
+status: implemented
 subdomain: privacy
 focus: erasure-architecture
 date: 2026-04-05
@@ -137,3 +137,5 @@ Encrypt PII at rest, destroy key on erasure request. More thorough but requires 
 - PII missed in JSONB columns → mitigated by periodic audit scan against pii_field_registry
 - Dynamic `record.*` tables not discovered → mitigated by information_schema enumeration + contract field cross-reference
 - Name matching false positives → mitigated by userId/cognitoSub as primary identifier
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — operations.nullification_request and pii_field_registry live.*

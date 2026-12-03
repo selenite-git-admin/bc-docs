@@ -2,7 +2,7 @@
 uid: DEC-e01fcf
 title: "Chain enrichment doctrine — autonomous sequencing across BCF / SC / AC / OC / CC / MC / CAS / PE-MC"
 description: "Topological order, required-vs-optional dependency rule, source-identity rule, and human-judgment halt vocabulary that govern the Chain Enrichment Engine across all contract families. Generalizes seven locks from the FSCM dispute review (2026-06-16) into platform doctrine."
-status: decided
+status: implemented
 date: 2026-06-16T08:38:54.992Z
 project: bc-core
 domain: platform
@@ -206,3 +206,4 @@ Add a "Chain Enrichment Doctrine" section to CLAUDE.md instead of authoring an A
 - The `.claude/adr-draft-chain-enrichment-doctrine-2026-06-16.md` file is retired upon ADR filing; superseded by the auto-generated `bc-docs-v3/docs/adrs/ADR-{shortUid}.md`.
 - The seven new CEE blocking statuses and two advisory statuses are reserved here; their DDL extension still ships per-mode via the PR #307 pattern (one widen migration per CEE mode rung).
 
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: Doctrine realized in CEE code (40 src mentions, bc-core 7704c25d/cf34b803).*

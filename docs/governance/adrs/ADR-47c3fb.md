@@ -2,7 +2,7 @@
 uid: DEC-47c3fb
 title: "One universal canonical contract per entity, meaning only; one Source-Canonical Contract Map per source type"
 description: "The owner's D1 and D2 rulings of 2026-11-30: a canonical contract holds meaning only, one per entity, one active version; everything per-source lives in a Source-Canonical Contract Map of a source type; metric directory groups pin entity and concept versions only. With FND-ERR-012 and FND-ERR-013."
-status: decided
+status: in_progress
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: contracts
@@ -101,3 +101,5 @@ This record is the platform-version record that `the-authority-model.md` require
 ## Boundary
 
 This record authorizes no schema change, migration, contract act, meta-schema change, serve move or live apply. The split is its own unit with its own gates. This record's status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0108, 0109 (one active CC), 0115 (Source-Canonical Contract Map) applied; DEC-97bb94 superseded. Left: 0116-0118 not applied (canonical_mapping still live); bc-core use of SCCM.*

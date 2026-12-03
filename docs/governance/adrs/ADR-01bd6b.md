@@ -2,7 +2,7 @@
 uid: DEC-01bd6b
 title: "Runtime Orchestration"
 description: "Two axis-orchestrators (admission on the source axis, evaluation on the metric axis); pull-first plus fully-specified push admission; governed version-pinned selection; reads never trigger evaluation."
-status: decided
+status: in_progress
 date: 2026-08-18
 project: bc-core
 domain: runtime
@@ -79,3 +79,5 @@ Push is a first-class admission mode, specified so it is never reinvented; it ch
 ## Foundation gate
 - **Repair location:** the deferred runtime-component/orchestration layer. **Design act.** Inherits — does not restate — the four boundaries and Invariants II/IV/V; adds no execution-plane net.
 - **Invariant check:** Decision 5 pins governed version-selection into Lineage (IV/VI); Decision 6 removes read-triggering (boundary-independent rule); Decision 2 preserves per-run boundary-act independence (II); Decision 4 preserves non-replay (V).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Doctrine in docs/operating-model/the-runtime-ecosystem.md; evaluation reads pinned inputs (rl110, rl58 architecture specs); runtime.admission_run live. Left: No Admission Orchestrator / Evaluation Orchestrator classes found in bc-core src; source-cycle (ORCH-2) not located.*

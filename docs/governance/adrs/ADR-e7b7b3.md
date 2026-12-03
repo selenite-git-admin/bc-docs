@@ -2,7 +2,7 @@
 uid: DEC-e7b7b3
 title: "MLS State Substrate — current ledger, append-only event log, declarative trigger binding, queue-based recorder"
 description: "Locks the platform substrate that turns Metric Lifecycle States from documentation into a queryable runtime artifact: metric.mls_state (current verdict per state × subject), metric.mls_state_event (append-only history), metric.mls_trigger_binding (declarative event→state mapping with subject/value/code derivation), MlsStateRecorderService (hybrid record/recordImmediate — queue-based for hot paths, sync for governance acts). MLS is a read model layered on per-domain SSOTs, not a competing source of truth. Includes monotonicity rule, polymorphic subject_kind, \"missing artifact\" as a legitimate verdict, enumerateSubjects-based reconcile, and PII-bounded evidence."
-status: decided
+status: implemented
 date: 2026-05-03T05:56:33.913Z
 project: bc-core
 domain: governance
@@ -339,3 +339,5 @@ Tasks 1 → 2 → 3 are blocking sequence. Tasks 4-6 can land in parallel once 2
 - DEC-f0e78e (D388) — Inspector — primary read consumer of `metric.mls_state`
 - DEC-95687d (D369) — Nightly Reconciler — pattern reference; reconcile pass added in D-5 follows the same cadence model
 - DEC-ebb3cd (D387) — Evidence and Lineage Write Semantics — `proof_status` becomes an MLS-24 source event
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: metric.mls_state and metric.mls_state_event live; bc-core 91bc6355.*

@@ -2,12 +2,13 @@
 uid: DEC-b54a43
 title: "Core chain consolidation: canonical context/onboarding/execution/store path, mark-don't-delete cleanup, core-then-tenant sequencing"
 description: "Locks the canonical bc-core chain (context=BCF, onboarding=ContractService+MCF, execution=4 boundaries, store=mcf.*→materialize→contract.metric_contract), a mark-don't-delete cleanup policy for legacy authoring/wizards/mapping + readiness duplicates, a dev-phase data reset, and Phase-1(core+admin)→Phase-2(tenant) sequencing."
-status: decided
+status: superseded
 date: 2026-06-09T15:55:29.723Z
 project: bc-core
 domain: contracts
 subdomain: contracts/core-chain-consolidation
 focus: architecture
+superseded_by: DEC-80eade
 ---
 
 # Core chain consolidation: canonical context/onboarding/execution/store path, mark-don't-delete cleanup, core-then-tenant sequencing
@@ -33,3 +34,5 @@ DATA RESET (DEV ONLY): Invariant III (immutability) governs PROD, not dev histor
 SEQUENCING: Phase 1 = make bc-core + bc-admin (the chain) clean, governed-with-UI, and documented (this ADR + the golden-path SSOT doc). Phase 2 (later) = the tenant side: bc-portal (customer UI) + Rooth (AI). No portal/Rooth work until Phase 1 is in place and documented.
 
 ACCEPTANCE PROOF (Phase 1): one AR metric proven end-to-end on the clean path — BCF concepts → fresh OC/CC bound to BCF → MC authored via MCF → materialize → fresh tenant + tuned SDG → runtime → a Metric Snapshot whose readiness is its M13/M14 evidence.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — Store layer (contract.metric_contract derived projection) overtaken: DEC-80eade (implemented) dropped contract.metric_contract, confirmed absent in live DB; mark-don't-delete cleanup policy reversed.*

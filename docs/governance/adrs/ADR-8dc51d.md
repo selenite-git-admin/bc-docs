@@ -2,7 +2,7 @@
 uid: DEC-8dc51d
 title: "bc-portal: resolve x-tenant-id from JWT claim at runtime, not from build-time env"
 description: "bc-portal sends `x-tenant-id` to bc-core derived from the Cognito ID token's `custom:tenant_id` claim at request time. `VITE_TENANT_ID` becomes a deprecated fallback for mock/pre-auth paths and will be retired after a soak period."
-status: decided
+status: implemented
 date: 2026-04-28T03:05:57.955Z
 project: bc-portal
 domain: auth
@@ -62,3 +62,5 @@ After both, retire `VITE_TENANT_ID` entirely. Tracked as a follow-up DevHub task
 - Wiring: `bc-portal/apps/web/src/api/client.ts` (request header builder)
 - Documentation: `bc-portal/apps/web/src/config/env.ts` (deprecation note for `VITE_TENANT_ID`)
 - Follow-up: DevHub task to retire `VITE_TENANT_ID` after the soak period.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-portal auth.adapter.ts getTenantSlugSync with test, and api/client.ts uses getTenantSlugSync() ?? env.tenantId.*

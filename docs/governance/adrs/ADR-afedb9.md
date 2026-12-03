@@ -2,7 +2,7 @@
 uid: DEC-afedb9
 title: "Corrections, history, one active version and proof for canonical and metric contracts"
 description: "The owner's rulings Q3, Q4, Q5, Q7 and Q8 of 2026-11-30: one table per kind with replacement rows and re-evaluation of past periods as a new act; a proof names its versions and serving equals proven; one active version and a handing-over state; the demo world plane as the only plane; derived metrics. Settles C-02, C-03, C-04, C-05 and C-15."
-status: decided
+status: in_progress
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: contracts
@@ -122,3 +122,5 @@ FND-ERR-013 names the Foundation statements these rules change, and the coordina
 ## Boundary
 
 This record authorizes no schema change, migration, closing act, tenant removal, code change or live apply. The one-active indexes and the one-table-per-kind store are bc-db migrations, each needing the owner's database yes. The status change of this record needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0106 one active version, 0109, 0111 never deleted, 0114 pins name versions applied; 12 rules loaded. Left: 0116/0118 unapplied; past-period re-evaluation act.*

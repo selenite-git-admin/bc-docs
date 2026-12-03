@@ -2,7 +2,7 @@
 uid: DEC-a1290e
 title: "v3 tenant metric read surface (/beyond) is MCF-native, not a legacy bridge"
 description: "v3 tenant metric read surface (/beyond) is MCF-native, not a legacy bridge"
-status: decided
+status: implemented
 date: 2026-07-02T10:18:35.472Z
 project: bc-core
 domain: metrics
@@ -20,3 +20,4 @@ The existing tenant-views metric surface (TenantMetricCatalogService, /api/t/met
 
 The customer-facing /beyond (v3) metric surface reads the MCF + governed-snapshot stack DIRECTLY and does not bridge the legacy metric stack. New tenant-scoped bc-core endpoints under /api/t/beyond/*: (1) GET /metric-functions — active mcf.metric_contract (current MCV) grouped by function_code, joined to master.master_function for label/sort_order, with total + snapshotBacked (count of metrics in the function that have a governed snapshot for this tenant = an accepted progression.metric_evaluation + a fact.ms_ row); (2) GET /metrics?function= — MCF metric rows (id = metric_contract_uid, name = mc_name, displayName, subfunction via master.master_subfunction, snapshotBacked, and the latest governed snapshot value + fiscal_period + evaluatedAt when producing); (3) GET /metrics/:mcUid/snapshot — latest accepted evaluation for this tenant resolved MCF-aware (mc_name from mcf.metric_contract, version normalized to semver) → fact.ms_<name>_v<ver>. Reads are MCF-only; nothing legacy (contract.metric_contract, metric_definition, progression.metric_snapshot_index — all empty/absent). Visibility = ALL active MCF metrics grouped by function with a producing/has-data overlay; subscription-plan entitlement (DEC-4aa2fd/D475) is a deferred overlay, not a gate. bc-portal /beyond repoints its two LHS hooks (function-counts, per-function list) to these endpoints via a new beyond-metrics.ts api module; the legacy /metrics pages and TenantMetricCatalogService are left untouched.
 
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — src/tenant-views/beyond-metrics.controller.ts, /api/t/beyond routes; bc-portal b9dc4d8; legacy write path 410 (de7defb3).*

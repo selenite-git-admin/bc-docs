@@ -2,12 +2,13 @@
 uid: DEC-61f7c8
 title: "MCF Clean Single Published Metric-Contract Store (amends D426)"
 description: "Amends D426: contract.metric_contract* = single clean published runtime metric-contract store; MCF authors, panel enriches, raw Postgres seed reservoir; legacy archived then wiped under DBCP."
-status: decided
+status: superseded
 date: 2026-06-07T05:25:11.857Z
 project: bc-core
 domain: contracts
 subdomain: metric-store
 focus: store-architecture
+superseded_by: DEC-80eade
 ---
 
 # MCF Clean Single Published Metric-Contract Store (amends D426)
@@ -36,3 +37,5 @@ RELATIONSHIP TO D426: D426 chose 'mcf.* canonical + no legacy writes + future mc
 SUPPORTING ARTIFACTS (bc-docs-v3/docs/implementation/): mcf-d426-amendment-draft-2026-06-07.md (full amendment text), mcf-seed-reservoir-postgres-design-2026-06-07.md (reservoir design check), mcf-enrichment-experiment-2026-06-07.md (E2 validation).
 
 Wording discipline: "clean single published metric store", never "reuse legacy".
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): superseded — DEC-80eade (status implemented) retired the legacy corpus; mcf.* is the single corpus, contract.* metric store not the published store.*

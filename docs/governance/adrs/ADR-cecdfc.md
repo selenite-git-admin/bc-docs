@@ -2,7 +2,7 @@
 uid: DEC-cecdfc
 title: "Every act has a door: nothing is done without a screen or a command, and one act has one implementation"
 description: "An act a person makes on the platform is Built only when a screen or a command reaches it; request-only is Partly built; one act has one implementation behind its doors."
-status: decided
+status: in_progress
 date: 2026-11-21T02:26:21.842Z
 project: platform
 domain: governance
@@ -60,3 +60,5 @@ AUTHORITY: recorded operator grant `2026-11-21T15-01-48-960Z-a0f7000f`, text sha
 - The Public API is read only.
 
 Points 1, 2, 4, 5 and 6 hold as decided.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core guide1-path-doors.metadata.spec CI gate; rule written in docs. Left: acts that only a raw request reaches are being closed per refactor program.*

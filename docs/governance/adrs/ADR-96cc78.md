@@ -2,7 +2,7 @@
 uid: DEC-96cc78
 title: "Platform Runtime/Operations surfaces are tenant-attributed; admission-run records stay platform metadata"
 description: "Platform Runtime/Operations surfaces are tenant-attributed; admission-run records stay platform metadata"
-status: decided
+status: implemented
 date: 2026-09-20T11:18:10.115Z
 project: bc-core
 domain: platform
@@ -42,3 +42,5 @@ The operator decided this ADR on 2026-09-30 (controller charter report, Part D, 
 5. **Guard.** bc-admin keeps a boundary test that fails on any new tenant-header send outside a shrink-only allowlist (bc-admin PR 57, `src/__architecture__/tenant-header-boundary.test.ts`). The allowlist reaches zero when point 4 lands.
 
 **Owners:** the bc-admin surfaces are the Admin Portal Controller's (TSK-df381f). The platform-side summary written by the executor is the Platform Controller's, with the DB Controller for its table. Point 3 is the DB Controller's (TSK-96684d). TSK-c363d2 (move admission runs to the tenant DB) is resolved by point 2.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-admin commits ab4f6d2, 0aeee77 (tenant-attributed runtime surfaces, x-tenant-id allowlist); bc-core /api/admin/inspection bounded attestation surface.*

@@ -2,7 +2,7 @@
 uid: DEC-93be49
 title: "clearing_date is a source-agnostic as_of-close semantic field; its per-source difference is resolved at the binding layer, and members are clean at the platform plane when shaped as_of"
 description: "clearing_date is a source-agnostic as_of-close canonical field whose per-source difference is a binding-layer concern; correctly as_of-shaped clearing_date directory members are clean at the platform plane"
-status: decided
+status: implemented
 date: 2026-10-06T02:51:20.838Z
 project: platform
 domain: platform
@@ -35,3 +35,5 @@ The clean-directory work (DEC-ca8943, DEC-b36e15) left a family of directory mem
 ## References
 
 bc-core cc08875b: `src/boundary/governed-selection.ts:15,91-98,127-133`; `src/boundary/select-by-gate.ts:186-214`; `src/registry/seed/seed-standard-fields.ts:295-312`; `src/registry/seed/generate-gold-contracts.ts:163,308`; `src/registry/seed/metric-kpi-cfo.ts` (`ar_customer_payment_canonical` / `ap_vendor_payment_canonical` clearing_date references). Metric's Odoo v3_lc5 Q1–Q4 derivation spec (`account.partial.reconcile.max_date` over `full_reconcile_id`). DEC-c220e4 (source-agnosticism), DEC-ca8943 (entry gate), DEC-b36e15 (pool-readiness), DEC-d0b66a (point_in_time — companion lever, kept separate); `foundation/the-invariants.md`; `foundation/the-evaluation-boundaries.md`; `foundation/the-contract-grammar.md`.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: clearing_date seed field and open_at/closed_at in bc-core boundary/governed-selection.ts; declaration of semantics only.*

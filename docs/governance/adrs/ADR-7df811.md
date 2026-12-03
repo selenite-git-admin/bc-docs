@@ -2,7 +2,7 @@
 uid: DEC-7df811
 title: "Tenant onboarding state model and isolation model"
 description: "Fixes the tenant subscription, onboarding-record and status lifecycles and the database-per-tenant isolation model as an exact-head builder-auditor decision; defers the tenant schema count to live measurement."
-status: decided
+status: in_progress
 subdomain: tenant-topology
 focus: state-model-and-isolation
 date: 2026-09-15
@@ -68,3 +68,5 @@ The legal-entity and evidence-immutability decision is **DEC-09fb2f (D575)**. An
 2. The isolation model is unambiguous and the stale schema-per-tenant record is retired, removing a standing contradiction.
 3. The tenant schema count remains an open, explicitly-owned item for the tenant-skeleton unit — visible rather than silently assumed.
 4. Downstream substrate (the onboarding-record table, any subscription table) lands only through the Database Change Protocol as its own reviewed unit; this decision authorizes no DDL.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Live tenant.onboarding_record CHECK = initiated/in_progress/ready/activated/cancelled; tenant.tenants CHECK = active/suspended/archived/provisioning/failed; database-per-tenant in use. Left: Subscription lifecycle (active/suspended/terminated) has no table in the platform DB.*

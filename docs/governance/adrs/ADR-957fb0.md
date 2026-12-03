@@ -2,7 +2,7 @@
 uid: DEC-957fb0
 title: "Editorial rebind evidence handling — PE-MC carry-forward"
 description: "M13 PE-MC evidence for editorial rebind MCVs via governed carry-forward (inherit grounding, re-verify fixture), explicit provenance, no silent default-pass"
-status: decided
+status: implemented
 date: 2026-06-08T14:51:18.919Z
 project: bc-core
 domain: metrics
@@ -31,3 +31,5 @@ M13 PE-MC eligibility evidence for EDITORIAL REBIND successors (MCVs minted by M
 (5) Repair of the existing reviewed successor 9ffed384 — Option A. After implementation, governed-ABANDON 9ffed384 (frees the deterministic derived mc_name average_revenue_per_invoice__rebind_8c088f55) and create a FRESH rebind successor that carries forward evidence at draft time — a single clean audit trail. Option B (in-place PE-MC re-run on the same review MCV) is REJECTED for 9ffed384 because (a) its metric_create cert is immutable so panel_run_uid cannot be retroactively stamped, forcing check-time-only grounding, and (b) it leaves a mixed REJECT-then-PASS PE ledger. A is preferred unless a future change makes a safe in-place PE-MC re-run on review explicitly supported.
 
 Scope of this decision: documentation only. No runtime evaluation, no tenant fact writes, no code, no DB writes. Implementation is a separate governed DBCP + held PR.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Editorial-rebind carry-forward in bc-core mcf-cert-writer.service.ts, mcf.module.ts and metric-mcv-rebind.service.spec.ts (D434 block).*

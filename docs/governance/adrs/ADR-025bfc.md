@@ -2,7 +2,7 @@
 uid: DEC-025bfc
 title: "Demoed terminal-state: the earned metric-axis terminal (read-time projection over a preserved proof act)"
 description: "Demoed terminal-state: the earned metric-axis terminal (read-time projection over a preserved proof act)"
-status: decided
+status: implemented
 date: 2026-10-30T08:18:33.282Z
 project: platform
 domain: platform
@@ -51,3 +51,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 T1 is replaced: Demoed is not a state and not a terminal; it is the condition a version meets before it reaches active, and active is the end of the platform side: no state stands between active and a tenant's use. T3 is replaced: each version is Demoed on its own, and no equivalence record carries Demoed from one version to another. In T2, the check of currency (all pins present and current, proof not stale, and not-Demoed or unknown for a missing or stale pin) never undoes a past Demoed result: a later change of the demo world does not undo Demoed. The check is still made before every new activation, and a version whose proof is not current is not activated (the owner's ruling of 2026-11-23). The requirement that the proof is of that exact version stands. The rest of T2, and T4, T5 and T6, stand.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — demo-proof-projection.service.ts and demoed-serving-gate.ts in bc-core; live mcf.demoed_evidence_bridge/demoed_bridge_* tables and demo.fn_emit_demo_proof* routines (T2/T3/T4).*

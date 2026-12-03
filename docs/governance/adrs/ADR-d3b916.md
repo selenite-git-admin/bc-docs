@@ -2,7 +2,7 @@
 uid: DEC-d3b916
 title: "Certification roster registrations are governed by D541: the roster-pin CHECK moves from DEC-05815d to DEC-c48b0f"
 description: "Roster-pin CHECK moves to DEC-c48b0f (D541) as strict successor; D536 stays the calibration-methodology authority cited via calibration_evidence_ref; registration = operator judgement with evidence, not computed clearance; one DBCP"
-status: decided
+status: implemented
 date: 2026-08-01T17:48:41.423Z
 project: bc-core
 domain: metrics
@@ -33,3 +33,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 In item 1, the panel certifies nothing and gates nothing: it flags. The roster registration binds to the certification decision, which rests on the mechanical checks and the version being Demoed.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live CHECK on mcf.audit_panel_roster_registration pins governing_decision_uid='DEC-c48b0f'; TS mirror in bc-core commit 1bcf6705.*

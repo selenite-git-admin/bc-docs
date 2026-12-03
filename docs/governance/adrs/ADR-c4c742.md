@@ -2,7 +2,7 @@
 uid: DEC-c4c742
 title: "The Governed Selection — defining the Invariant-IV reserved selection artifact (as-of/state selection)"
 description: "Define §IV's reserved governed-selection artifact: a declared, versioned, Lineage-recorded P-parameterized selection of immutable object versions = the Foundation home for as-of/state metrics."
-status: decided
+status: implemented
 date: 2026-06-29T09:21:11.528Z
 project: bc-core
 domain: metrics
@@ -30,3 +30,5 @@ SHAPE: PARAMETER P is a governed evaluation input (never the system clock / "now
 GUARANTEES: I — produced once at the boundary, consumers read the recorded result. III — result immutable. IV — the rule is versioned; the resolved set is recorded in Lineage. V — re-evaluation is a distinct act/version; audit reads the version it wants, never reruns to reconstruct. VI — the resolved set is emitted as evidence. The §IV disallowed behaviours ("latest"/read-time, time-based inference, query-driven selection not represented by a governed artifact) are the stored-status-flag shortcut and are forbidden by construction — membership is derived from the predicate at P, never stored-and-read (a stored status is as-of-now/knowledge-time, not as-of-P/effective-time).
 
 FIRST INSTANCE to build: "outstanding in last 30 days, as of P" = a governed selection over the receivable Canonical Objects, predicate {clearing-effective-time > P OR absent} AND {P - anchor-effective-time in [0,30] days}, over cc__customer_invoice_arpi_slice's existing dated COs (no new surfaces), the metric summing amount over the resolved set.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — foundation/the-governed-selection.md exists; the-invariants.md row moved to Defined citing DEC-c4c742; src/boundary/select-by-gate.ts.*

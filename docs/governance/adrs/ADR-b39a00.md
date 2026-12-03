@@ -2,7 +2,7 @@
 uid: DEC-b39a00
 title: "bc-admin Platform Audit — Menu Restructure, Tenant Group, TopBar+LeftBar Layout"
 description: "Comprehensive bc-admin restructure: TopBar+LeftBar layout, Tenant as top-level group, Operations surfaced, Pricing greenfield, 87 requirements scored"
-status: decided
+status: implemented
 subdomain: bc-admin
 focus: information-architecture
 date: 2026-03-16
@@ -81,3 +81,5 @@ Registry:        Operations:        Tenant:              Platform Infrastructure
 3. **Operations surfaced** — was hidden, now first-class nav group
 4. **Pricing is greenfield** — needs bc-core APIs before bc-admin UI
 5. **bc-admin = Contracts view, bc-portal = Catalog view** (audience-based rendering)
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-admin 6e26710 TopBar + contextual sidebar layout restructure; DEC-c19242 flipped superseded by it.*

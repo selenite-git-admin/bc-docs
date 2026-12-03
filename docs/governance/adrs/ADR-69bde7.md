@@ -2,7 +2,7 @@
 uid: DEC-69bde7
 title: "Working rules in the rule register"
 description: "The owner's Q10 ruling of 2026-11-30: working rules (how builders, controllers and the auditor work) go in the rule register under this ADR, with the same fields and ladder as platform rules, enforced by versioned hooks, DevHub and the desk; an unversioned host hook never counts as enforced."
-status: decided
+status: in_progress
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: governance
@@ -38,3 +38,5 @@ The rules files are not written by this landing (register unit U1, DEC-53dc2d).
 ## Boundary
 
 This record authorizes no hook change, DevHub change or desk change. Its status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — hook scripts versioned in barecount-devhub scripts/git-hooks. Left: working-rule entries and Mac-only hook moves to confirm.*

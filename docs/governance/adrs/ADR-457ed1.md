@@ -2,7 +2,7 @@
 uid: DEC-457ed1
 title: "Prong (b) licensed rounding operations: any single correctly-rounded arithmetic operation"
 description: "Amends DEC-545a4d prong (b): the licensed rounding set becomes divide, avg, multiply, plus, minus (one correctly-rounded op per node) over EXACT/REPRODUCIBLE operands; unblocks the 48 percentage-idiom members."
-status: decided
+status: implemented
 date: 2026-07-20T06:22:03.893Z
 project: bc-core
 domain: metrics
@@ -96,3 +96,5 @@ policy direction plausible, authority boundary wrong):
   operation.
 
 This ADR is `proposed`; no accepted text has been rewritten (the DEC-c4619b v2 precedent).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — mcf-reproducibility.spec.ts admits multiply/plus/minus over REPRODUCIBLE operands per DEC-457ed1 and refuses mod; calendar-context-binding.ts cites it.*

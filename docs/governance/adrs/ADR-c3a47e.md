@@ -2,7 +2,7 @@
 uid: DEC-c3a47e
 title: "Governed wholesale fixture re-provision: the Inv-III boundary + the tenant-reset governed act (fixture-only), replacing world-stamp supersession as the Kaveri AP/AR clean-world mechanism"
 description: "Governed wholesale fixture re-provision: the Inv-III boundary + the tenant-reset governed act (fixture-only), replacing world-stamp supersession as the Kaveri AP/AR clean-world mechanism"
-status: decided
+status: in_progress
 date: 2026-10-16T04:48:21.023Z
 project: bc-core
 domain: tenants
@@ -31,3 +31,5 @@ D4 — WITHDRAWS the TSK-564901 world-stamp approach; NO new DEC-3926bf amendmen
 Foundation gate (DEC-79b62f) — PASS. (1) Location: the admitted-state lifecycle / tenant-provisioning boundary — where a governed fixture clean-start with preservation belongs. (2) Not upper: the contaminant is a dev-workflow artifact (successive dump versions admitted into one long-lived fixture), not a production source property; the fix is the governed archive+fresh-provision, not a new source/contract declaration. (3) Not lower: a read/evaluator cannot un-contaminate admitted state, and a row-level wipe is (correctly) immutability-refused; the only sound path is the governed wholesale archive+fresh-provision with preservation. (4) Design act (DEC-c48b0f): names a missing GOVERNED CAPABILITY + its Inv-III/V/VI preservation boundary; the per-run archive/provision/re-admit is execution, operator-grant-gated. HARD RULE honored: no lower-layer compensation — the withdrawn universal column WAS such compensation; this ADR repairs at the right layer AND preserves prior authoritative history rather than destroying it.
 
 HOLD: proposed. Decided-status + any execution each need a recorded byte-bound operator grant (ONE ask — decided-status; no second DEC-3926bf amendment). Codex design review in round 2 (standing-authorized). No build/migration/DB op from this ADR; nothing destructive or live until the grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — DB half applied: bc-db 0040/0041, infrastructure.fixture_reset_event live. Left: bc-core tenant-reset governed act not found; ledger has 0 events.*

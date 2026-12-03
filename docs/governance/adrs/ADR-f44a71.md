@@ -2,7 +2,7 @@
 uid: DEC-f44a71
 title: "Tenant Readiness Program — execution & sequencing (Kaveri MLS 15-25 walk; route (a) source-bounded DSO fix)"
 description: "Locks HOW the Tenant Readiness Program executes the Kaveri MLS 15-25 walk (not the readiness definition, which is DEC-33d436): spine, route (a) for the MLS-23 gate (source-bounded, with shared-contract gating), governed-per-rung discipline, AWS-Shared v1 scope, and the grounded findings."
-status: decided
+status: in_progress
 date: 2026-09-21T04:27:25.324Z
 project: bc-core
 domain: platform
@@ -50,3 +50,5 @@ Decision 2 originally framed the MLS-23 blocker as an **OC re-pin / operand-proj
 ## Consequences
 
 Anchor TSK-d73f01. Stand-up session SES-b5c14b. Full platform-readiness discipline (session protocol, foundation gate per rung, SOP compliance onboarding/tenant-onboarding.md + tenant-metric-binding.md — the latter to be corrected to the as-built route per F-TR-2, auditor-PR gate, RUN-THE-APP). This is an execution/sequencing lock; amendments follow the Decision and Change Procedure.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — docs/implementation/tenant-readiness-program.md exists (status drafting); platform half closed, JE pilot proven 2026-09-27. Left: MLS 21-25 called from evidence; DSO trusted KPI end-to-end not shown; program doc still drafting.*

@@ -2,7 +2,7 @@
 uid: DEC-89db41
 title: "Graceful D575 generalization to runtime planes {tenant, demo} — the in-platform demo runtime plane (bc_demo_runtime)"
 description: "Graceful D575 generalization to runtime planes {tenant, demo} — the in-platform demo runtime plane (bc_demo_runtime)"
-status: decided
+status: implemented
 date: 2026-10-26T06:32:51.121Z
 project: bc-core
 domain: tenants
@@ -31,3 +31,5 @@ demo.* ingress is a **wholesale, immutable, synthetic fixture rebuild** written 
 No-customer-lineage is therefore provable THREE ways: no direct privilege path, no indirect (owner-rights) path, and synthetic-only governed contents (D3 of the Demoed ADR draft). The three frozen d575-*.spec.ts architecture gates generalize plane-parametrically, shrink-only (tenant assertions unchanged, demo assertions added). Option B (a separate tenant-shaped demo DB) is rejected — it reintroduces the tenant hinge the design removes. Isolation is PRESERVED and generalized, not weakened. Design act (DEC-c48b0f); Repair B (declare the second plane + guarded surface + isolation contract + synthetic ingress) + C (bind bc_demo_runtime).
 
 **DECIDED** — ratified by operator desk grant 2026-10-26T06-59-10-794Z-6adad783 (text_sha256 6adad783a82dabed2413adc9f4e1120f8c783b9743c4729607230da8e8a3cb1d), accepting r3. Design-only: the execution (bc-db migration for schema demo + role bc_demo_runtime + exact least-privilege grants + REVOKE from PUBLIC + catalog-postcondition checks, the guarded demo-tx runner + shrink-only spec generalization, the owner-plane fixture loader + admissibility check) is a SEPARATE operator-gated DBCP unit (validator change + DDL → terms gate + DB yes), not opened by this design act.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-db 0047 demo runtime plane applied; bc-core d575 plane specs; demo.* schema live.*

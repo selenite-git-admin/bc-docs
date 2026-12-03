@@ -2,7 +2,7 @@
 uid: DEC-e0a8ca
 title: "One frontmatter vocabulary for bc-docs: one authority axis for every document kind, one status axis per kind, enforced in CI and read by the DevHub scanner"
 description: "Declares the four authority values and the per-kind status values for every bc-docs file, a shrink-only CI check, and the DevHub scanner change to read both axes; carries the operator's open question on collapsing source-derived, derived and projection."
-status: decided
+status: in_progress
 date: 2026-09-30T11:06:20.497Z
 project: bc-docs
 domain: docs
@@ -38,7 +38,7 @@ These four values record where a file's force comes from within its own level of
 | Kind | Path rule | Status values | Source of the lifecycle |
 |---|---|---|---|
 | Chapter | `docs/overview/`, `foundation/`, `operating-model/`, `implementation/`, `ai/`, `development/`, `onboarding/`, `operations/`, `compliance/`, and `docs/reference/` files that are neither dockets nor generated | `drafting`, `reviewing`, `locked`, `superseded`, `retired` | Documentation System chapter (unchanged). Binding force still requires `authoritative` plus `locked`. |
-| Architecture decision record | `docs/governance/adrs/ADR-*.md` | `proposed`, `decided`, `implemented`, `superseded`, `reversed` | DEC-623f8f (unchanged) |
+| Architecture decision record | `docs/governance/adrs/ADR-*.md` | `proposed`, `decided`, `in_progress`, `implemented`, `superseded`, `reversed`, `cancelled` | DEC-623f8f (Amendment 1, 2026-12-03) |
 | Erratum | `docs/governance/errata/*-ERR-*.md` | `open`, `adopted`, `rejected`, `deferred`, `closed` | `docs/governance/errata/README.md` (unchanged) |
 | Source-system docket | `docs/reference/source-systems/**` | `draft`, `published`, `retired` | DEC-8570d4 template; `verification_required` becomes `draft` |
 | Generated reference | `docs/reference/data-dictionary/`, `code-index/`, `api/`, `schemas/`, `lifecycle-map.md`, `enforcement-surface-map.md` | `generated`, and the keys `generator`, `source_repo`, `source_commit`, `generated_at` are required | This decision. The two maps carry no frontmatter today; their generators must emit it. |
@@ -73,3 +73,5 @@ The operator answered on 2026-09-30 (desk grant `2026-09-30T12-40-45-252Z-594d93
 ## Decision record
 
 Decided 2026-10-01, citing the operator's grant above. The Architect reviewed four rounds and recorded ACCEPTED WITH BOUNDARY at head 58c09001 (PR 122 comment; deliverable DLV-82f036), confirming the two musts (the authority axis placed under the five-level ladder; the Foundation-lock reconciliation) and the should (`generated` at the enforcement-map level) are applied, and the DEC-c897cd boundary sentence added. The DevHub Controller reviewed the scanner section (no blocker; three points for the later DevHub database-change unit, brought to the operator as exact DDL). The scanner code change (the `documents.authority_code` CHECK constraint and the new status column) is a DevHub database change under the Database Change Protocol and is not performed by this record; the sweep and the scanner work follow as named consequences.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-docs docs-control/frontmatter-baseline.json and frontmatter-audit.md; procedure documents authority axis. Left: Sweep not finished: ~813 docs files still lack an authority: field (603 carry it); sweep was dry-run only.*

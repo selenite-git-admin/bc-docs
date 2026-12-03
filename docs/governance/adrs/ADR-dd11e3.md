@@ -2,7 +2,7 @@
 uid: DEC-dd11e3
 title: "Certification is withdrawable, and machine-checkable defect classes must be structural gates rather than panel discretion"
 description: "Auditor opinion (Codex, 2026-08-02) on the date-as-measure finding: the five affected production certifications are valid records but unsound claims, to be suspended then withdrawn; a count metric's counted binding must denote row identity, not a nullable temporal field; the rule belongs in authoring/preflight/publication/certification eligibility, and the panel is demoted from primary detector to backstop for this class"
-status: decided
+status: in_progress
 date: 2026-08-02T09:25:55.908Z
 project: bc-core
 domain: metrics
@@ -33,3 +33,5 @@ The auditor's opinion is adopted as doctrine:
 5. THE PANEL IS DEMOTED FOR THIS CLASS. A gate that catches a defect 10 times in 15 is a useful triage aid but is not reliable enough to be the final authority where the defect is machine-checkable. The lane machinery itself is not implicated — refusals, PASS decisions, admission evidence and c1-c14 all behaved correctly. The weak component was letting the panel be the ONLY detector for a structural class.
 
 6. SEQUENCE. (a) Immediately mark the five claims as under auditor hold / not to be relied on — containment, not yet withdrawal, and deliberately separated so it does not block. (b) Ratify the structural rule. (c) Withdraw or suspend the five under that rule. (d) Supersede all fifteen as ONE cohort — not only the ten rejected, not only the five active. (e) Only then update panel prompts, if still useful. Teaching the panel before the structural rule exists is forbidden by this sequence.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Containment/withdrawal of the five date-as-measure certifications landed (bc-core 4297f21a, D545). Left: Item 3 structural machine rule (count measure must not bind a date/temporal concept) not found as a check in authoring/preflight/publication src; cohort supersession unverified.*

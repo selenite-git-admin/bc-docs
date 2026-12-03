@@ -2,7 +2,7 @@
 uid: DEC-b8b825
 title: "OLS-14 Semantic Activation Gate — refusal rules, signature-hash comparison, intentional reuse pattern, MT-04971 specimen"
 description: "Locks the semantic activation gate for OLS-14: within one MC formula, two distinct variables MUST NOT resolve to an identical semantic signature unless explicitly declared as intentional reuse via a registered token. Defines the deterministic signature_hash computation, the metric.intentional_reuse_pattern registry table, the gate's emission codes, and records mc__ar_staff_productivity (MT-04971) as the canonical drift specimen."
-status: decided
+status: in_progress
 date: 2026-05-03T01:49:45.469Z
 project: bc-core
 domain: metrics
@@ -217,3 +217,5 @@ It MUST NOT include the MC variable's local field code or the bound canonical_fi
 **Scope:** clarification only. The signature_hash rule (D-1), intentional_reuse_pattern table (D-2), emission codes (D-3), authority assignment (D-4), re-evaluation pass (D-5), and L-node writer dependency (D-6) are all unchanged.
 
 **Implementation reference:** Mls14SignatureHashService in bc-core (under `src/mls/gate/`).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — metric.intentional_reuse_pattern live; src/mls gate; bc-core 91bc6355. Left: Semantic signature hashing not found in code.*

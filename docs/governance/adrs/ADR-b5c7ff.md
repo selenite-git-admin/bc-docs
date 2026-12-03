@@ -2,7 +2,7 @@
 uid: DEC-b5c7ff
 title: "Metric Directory — realized value-organizing subsystem (bc-core)"
 description: "Realize the Metric Directory (value-organizing metric dictionary) as a bc-core schema; intent-owned + derive-realized; keystone proven."
-status: decided
+status: implemented
 date: 2026-07-08T05:26:47.520Z
 project: bc-core
 domain: metrics
@@ -45,3 +45,5 @@ Realize the **Metric Directory** — the conceptual dictionary in `bc-docs/docs/
 **Foundation gate:** repair-location F (read-model/diagnostics over the authoring domain) with a touch of C (intent binding); pre-authoring, outside the runtime A–F boundaries. The one real invariant risk — becoming a shadow semantic authority — is mitigated by D2 (derive, never restate) and D3 (reference the MC, never infer). Invariants IV+VI satisfied by the explicit emitted link.
 
 **Phasing:** 1 = this ADR. 2 = keystone (DONE). 3 = `metric_directory` schema (intent-owned fields only; DB Protocol). 4 = derive-realization views (no cached counters). 5 = retire onboarding_candidate + onboarding-sync; rename generator family-spec→group-spec.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — metric_directory family/group/member/member_version/realization_event tables live.*

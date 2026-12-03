@@ -2,7 +2,7 @@
 uid: DEC-45c01b
 title: "BCF characteristic admission — reduce ceremony: panel M5/M6/M9 calibration (v1.1) + fast-lane APPROVE to draft"
 description: ""
-status: decided
+status: implemented
 date: 2026-06-25
 project: bc-core
 domain: contracts
@@ -38,3 +38,5 @@ The Pass-1 C1 enrichment drive showed an ~80% panel park rate (2026-06-24: 66 pa
 **Authority.** The operator directed this amendment by desk grant `2026-11-19T07-06-27-510Z-b4893712` (text SHA-256 `b48937120ce9a9b4f32f7c66a46e229db61227c9b3f4bafb77269ef7c7f096dc`, desk request 526), given on 2026-11-19 on the condition that the operator's ruling four on the Definition of Vocabulary was answer (a). That ruling is granted on desk request 525 (grant `2026-11-19T07-05-41-031Z-945d99c6`) and is recorded as ruling B35 of the Platform Refactor Program (`docs/development/platform-refactor-program/rulings.md`).
 
 **What this changes.** No code, no database and no setting. The code already makes characteristic admission wait for the operator's confirm (`registry-authoring-orchestrator.service.ts:126-138, 189-196`, as read by the Definition of Vocabulary).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Fast-lane APPROVE-to-draft in src/registry/bcf/panel/registry-authoring-orchestrator.service.ts; v1.1 calibration ported in-process (bc-ai retired).*

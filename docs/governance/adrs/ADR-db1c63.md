@@ -2,7 +2,7 @@
 uid: DEC-db1c63
 title: "Metric as Data Product — KPI Output tab with consumable endpoints and AI activation metadata"
 description: "Metrics get an Output tab exposing consumable API endpoints and AI activation metadata, turning KPIs from registry objects into self-documenting data products."
-status: decided
+status: in_progress
 subdomain: data-product
 focus: metric-output-tab
 date: 2026-03-16
@@ -105,3 +105,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-admin src/components/metric/MetricOutputTab.tsx exists. Left: Portal-side Output tab not found in bc-portal.*

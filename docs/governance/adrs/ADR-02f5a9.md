@@ -2,7 +2,7 @@
 uid: DEC-02f5a9
 title: "Business Concept Registry: vocabulary identity model and greenfield rebuild"
 description: "Adopt the BareCount Business Concept Registry as the vocabulary identity model; greenfield rebuild of the vocabulary-referencing contract chain; supersedes DEC-a17d0f."
-status: decided
+status: implemented
 date: 2026-05-21T04:37:59.419Z
 project: platform
 domain: contracts
@@ -367,3 +367,5 @@ separately, each operator-approved before any DDL.
 - `docs/foundation/the-invariants.md` — Invariants I, III, IV, VI.
 - `docs/implementation/business-context-framework-build-plan.md` — gains the
   registry-substrate and cutover phases.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — concept_registry.entity/business_concept/characteristic tables live; contract.business_field/object tables gone.*

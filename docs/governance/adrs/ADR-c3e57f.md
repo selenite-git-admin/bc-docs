@@ -2,7 +2,7 @@
 uid: DEC-c3e57f
 title: "Foundational Metric Context Framework (MCF) — sibling of BCF for metric meaning and metric-context packages"
 description: "Establishes MCF as the AI-assisted governance discipline for metric meaning. Records 10 authority decisions (framework scope; post-D418 stance; reservoirs vs authority; reservoir intake hygiene; formula authority; MCF panel as governed workbench; layered MLS-14 + PE-MC-10 gates; BCF boundary; L-node and D365 boundary + implementation consequence; foundational guardrails). Sibling to BCF DEC-149ab2 / D411."
-status: decided
+status: implemented
 date: 2026-05-26T07:04:15.417Z
 project: bc-docs
 domain: contracts
@@ -147,3 +147,5 @@ Foundation Invariant III applies: this ADR may be superseded by a future ADR. In
 ## Consequences
 
 This ADR enables MCF build plan Gates M2-M20 to proceed under the recorded authority model. The MCF arc moves to **Gate M2 (identity substrate DBCP)** as the immediate next gate, subject to operator decision on legacy MC table retirement marker (M0 §9 item 1; recommended low-stakes table comment + README note).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — mcf schema live; 29 bc-core commits; amended but standing.*

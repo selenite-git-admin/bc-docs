@@ -2,7 +2,7 @@
 uid: DEC-dbb511
 title: "DB role separation — barecount_app vs barecount_ops, executed at pre-staging provisioning"
 description: "Two Postgres roles (app vs ops scripts) instead of one shared credential; decided now, executed at pre-staging provisioning; pre-commit guard against new direct-DB scripts already live"
-status: decided
+status: in_progress
 date: 2026-07-03T09:06:02.048Z
 project: bc-core
 domain: infrastructure
@@ -26,3 +26,5 @@ Split the single Postgres role (barecount, full read/write on bc_platform_dev's 
 Execution is DEFERRED to the pre-staging/prod DB provisioning checkpoint (the R8 AWS-spend decision list from the Runtime Spine Program) — not applied to the current dev DB in isolation. The change itself is CREATE ROLE + GRANT only: no schema, table, or data changes.
 
 Already in force (no DB change needed): the bc-qa pre-commit hook (shared template + bc-core local) blocks NEW files outside src/database/, src/config/, *.spec.ts, scripts/archive/ from referencing DATABASE_URL/TENANT_DATABASE_URL — stopping new backdoor-script accumulation immediately. The ~190 existing direct-access scripts in bc-core/scripts/ are grandfathered and migrate to barecount_ops when it exists.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Intent realized with different roles (bc_platform_runtime, bc_schema_owner; bc-db 0022_platform_served_login); roles barecount_app/barecount_ops absent, legacy 'barecount' role still live. Left: Retire shared 'barecount' credential / decide whether ADR is reworded to actual roles.*

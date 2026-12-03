@@ -2,7 +2,7 @@
 uid: DEC-ae331f
 title: "Staged pursuit of ISO 27001 readiness and SOC 2 Type I on reduced criteria"
 description: "Platform commits to ISO 27001 readiness posture now with certification after pilot evidence; SOC 2 Type I first on Security + Confidentiality + Processing Integrity, with Availability and Privacy added per maturity gates."
-status: decided
+status: in_progress
 date: 2026-04-24T02:49:40.968Z
 project: bc-docs
 domain: governance
@@ -60,3 +60,5 @@ BareCount pursues ISO 27001 and SOC 2 compliance in a staged sequence. The pursu
 5. **Post-pilot:** certification engagement begins for ISO 27001; SOC 2 Type I engagement begins with Security + Confidentiality + Processing Integrity.
 6. **Post-Type-I:** Type II engagement on the same three criteria.
 7. **Future:** Availability added when maturity gates pass; Privacy added if scope warrants.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-docs docs/compliance/ section exists (ISO 27001 posture). Left: Certification itself deliberately after pilot evidence.*

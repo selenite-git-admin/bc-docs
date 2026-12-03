@@ -2,7 +2,7 @@
 uid: DEC-ea9bdc
 title: "The SAP source catalogs (ECC + S/4HANA) and the contract chain over them are declared CONTAMINATION and authorised for governed retirement"
 description: "Declares the ~31k scraped, unauthored SAP catalog objects/fields and their SC/AC layer contamination, and authorises governed retirement of the source catalog with per-object emitted evidence. Mechanism by kind: 234 non-table objects via D564's contamination branch; 30,608 table objects via the DEC-e1312a (D570) sibling carve-out, which exists because D564 cannot reach them. The SC/AC contract chain retires under NEITHER and requires its own governed child-first sequence, not yet authorised. Odoo untouched; canonical contracts held until the Odoo chain exists."
-status: decided
+status: implemented
 date: 2026-08-10T12:44:50.654Z
 project: bc-core
 domain: sources
@@ -229,3 +229,5 @@ upload; the local copy was removed. (The Aug-9 D564 Part-B backup bundle moved t
 2026-08-11) and this view + container phase together retire the whole of ECC and S/4HANA. The
 disjoint-union closure the earlier phases anticipated is satisfied: 30,608 tables + 234 views =
 30,842 objects; 474,640 table fields + 7,337 view fields = 481,977 fields; nothing SAP remains.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live source.source_system contains only odoo (SAP catalogs expunged under DEC-296505/D564); bc-core D570 retirement service commits (6649f6d3, 520a6877); source.catalog_retirement_log live.*

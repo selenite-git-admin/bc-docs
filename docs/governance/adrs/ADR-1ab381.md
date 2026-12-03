@@ -2,7 +2,7 @@
 uid: DEC-1ab381
 title: "Platform ticket system — failed runs auto-create incidents"
 description: "Failed admission runs auto-create tickets for platform operators. Lightweight incident tracking with lifecycle and assignee, not full ITSM."
-status: decided
+status: implemented
 subdomain: platform-ops
 focus: incident-tracking
 date: 2026-03-03
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — support.ticket + support.ticket_comment live; bc-core src/boundary/boundary-ticket.service.ts auto-tickets boundary failures; bc-admin src/api/tickets.ts + Tickets nav.*

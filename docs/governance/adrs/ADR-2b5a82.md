@@ -2,7 +2,7 @@
 uid: DEC-2b5a82
 title: "Readiness assessment rules for master_data and integration"
 description: "master_data and integration status are binary (not-started vs done). No partial or wip states allowed"
-status: decided
+status: cancelled
 subdomain: readiness-model
 focus: status-enum-discipline
 date: 2026-02-26
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): cancelled — Portal master_data/integration status screens are archived (bc-portal apps/web/src/_archived/...); old portal readiness rules not live.*

@@ -2,7 +2,7 @@
 uid: DEC-149ab2
 title: "BCF Authority Delegation — Framework Approval for the Business Context Framework"
 description: "D6: foundational ADR establishing the Business Context Framework (BCF) authority model under operator-overrideable AI-by-default operation, with first delegation limited to Scope 1 (BF/BO). Scope 2 (CF) and Scope 3 (BF↔CF mapping) deferred to a subsequent ADR amendment on substrate prereqs. Resolves 9 open questions from the BCF evidence chain."
-status: decided
+status: implemented
 date: 2026-05-18T15:54:29.672Z
 project: bc-docs
 domain: contracts
@@ -138,3 +138,5 @@ Filed at `decided` after operator review on 2026-05-19. Implementation follows i
 **When it takes effect.** In the database, only when bc-db migration 0072 is applied. It is written and not yet applied. Until then the database accepts the 9 original codes only.
 
 **Authority.** Ruling B39 of the Platform Refactor Program (`docs/development/platform-refactor-program/rulings.md`), which makes `REJECT` the one rejection value of the verdict field and names this note as asked separately. The operator's recorded grant for this note is desk grant `2026-11-19T11-33-40-933Z-32b7681a` (text SHA-256 `32b7681a72be8fb804b49583f848176ee6c6ef3f52c3a8bbc8088a6ac54286e2`), given on 2026-11-19 on desk request 533.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bcf.panel_output_record and bcf.certification_record live; framework-approval service in bc-core.*

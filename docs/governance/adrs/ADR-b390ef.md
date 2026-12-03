@@ -2,7 +2,7 @@
 uid: DEC-b390ef
 title: "Legacy-doctrine supersession register — retired-design ADRs formally superseded by family"
 description: "One governed act that supersedes 33 still-live ADRs whose designs were retired by later doctrine (BF/BO/CF vocabulary, SAP as a source, bc-ai, the D305/D366 chain-status substrate, the external-audit programme, historical demo tenants, the Mongo bc-seed store). The retirement decisions themselves disclaim supersession; this register supplies the missing authority so the D370 pair rule can apply."
-status: decided
+status: implemented
 date: 2026-08-23T03:22:48.886Z
 project: bc-docs
 domain: governance
@@ -71,3 +71,5 @@ D370 (DEC-623f8f) requires that a superseded ADR be named by a successor. The AD
 Consequences: the `docs:audit:adrs` pair rule is satisfied for all 33. Future retirement ADRs SHOULD name what they supersede, or a register entry is required (this ADR is the template). DEC-cbc07b is not in this register: it is reversed separately by operator ruling of 2026-08-23 (stuck proposal withdrawn).
 
 Operator decision record: ruled by anant on 2026-08-23 ("1. B", then "approve register") in DevHub session SES-a1d30b; text approved before recording.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — ~40 listed ADRs carry status superseded with superseded_by: DEC-b390ef in bc-docs ADR frontmatter.*

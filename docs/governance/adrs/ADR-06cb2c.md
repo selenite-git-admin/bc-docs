@@ -2,7 +2,7 @@
 uid: DEC-06cb2c
 title: "Two sectors in bc-portal: CXO Portal + Control Plane (gated)"
 description: "bc-portal splits into CXO Portal (metrics/dashboards for business users) and Control Plane (readers/connections for data teams), role-gated."
-status: decided
+status: in_progress
 subdomain: bc-portal-ia
 focus: sector-split
 date: 2026-03-03
@@ -35,3 +35,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-portal has role-gated nav and functions routes; Control Plane word appears only in legacy dataset catalog/migration. Left: Two-sector split (Portal vs gated Control Plane) not found in current portal source.*

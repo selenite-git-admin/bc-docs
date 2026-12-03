@@ -2,7 +2,7 @@
 uid: DEC-a6cdae
 title: "Metric program split: chain-readiness (per-metric) vs data-readiness (SDG table-level program)"
 description: "Metric enrichment runs to chain-readiness only (machine-checkable via mcv_chain_status + projection preflight); data readiness = separate SDG table-level program with bulk verification per drop; one runtime canary per new shape; zero-claims vocabulary preserved"
-status: decided
+status: implemented
 date: 2026-07-07T10:41:29.218Z
 project: bc-core
 domain: metrics
@@ -28,3 +28,5 @@ The MCF metric-enrichment program (PLN-457cd0 Phase 1) narrows its per-metric de
 1. **Vocabulary honesty (zero-claims):** "chain-ready" ≠ "runtime-live". No metric is claimed runtime-live without payload verification; the split defers the verification work, never the claim discipline. Seed-ledger `published` = chain-ready only.
 2. **One runtime canary per NEW SHAPE:** the first metric of a new (formula-op class × temporal-gate shape × binding pattern) combination gets a single canary evaluation before its siblings fan out — engine defects surface at shape level (precedent: the D495 snapshot-key defect, the as_of empty-selection gap — both caught on shape-first metrics, never on siblings). Siblings skip runtime entirely until the data program's bulk pass.
 3. **Chain-correctness defects stay in the chain program:** wrong formula literals, unprojected concepts, role-ineligibility (e.g. the DZ/DR literal rot, TSK-f15818) are contract-layer defects fixed by supersession in the chain program — they are not deferred as "data issues".
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: Scope rule enforced: mcf.mcv_chain_status, panel prompts v9 scope statement grounded in DEC-a6cdae (a2a918d2).*

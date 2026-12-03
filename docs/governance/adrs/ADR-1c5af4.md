@@ -2,7 +2,7 @@
 uid: DEC-1c5af4
 title: "Demo World Foundry is Odoo-scoped; source-generality deferred to rule-of-two"
 description: "Demo World Foundry is Odoo-scoped; source-generality deferred to rule-of-two"
-status: decided
+status: implemented
 date: 2026-09-01T06:32:31.011Z
 project: bc-synth
 domain: demo
@@ -25,3 +25,5 @@ Decision (operator ruling 2026-09-01):
 2. The reusable asset is the METHOD, not the software: design sheets -> receipted build (hash-chained, commit-only-on-green) -> gated validation; solve-then-build including the paper cash solve; the three-layer scoping (global machinery / source system / world); the blueprint + coverage rollup; declared-behavior parity checks.
 3. Source-generality is deferred to the rule of two: shared machinery is extracted only when a second concrete source system exists in sources/<x>/. Building modular multi-source capability now is judged complex AND premature. A second source system brings its own foundry instance sharing the method.
 4. Layering stands: global (foundry docs/engine/console under tooling), source-system (the Odoo estate runbook), world (each package). The queued repo-root move of engine+console proceeds under this Odoo-scoped identity.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: Odoo-scoped declaration in bc-demo ops-ui README (D593) and foundry build_plan.py; LC6-PROGRAM.md cites it.*

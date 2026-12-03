@@ -2,7 +2,7 @@
 uid: DEC-fa7c63
 title: "DSO family meaning: receivable balance from dated application events, net billing, calendar days (W9 U9.1)"
 description: "Source-independent meaning for ar_balance, net billing and DSO on Kaveri: dated application events, net billing, days(W) from the governed calendar, LE/functional-currency/tax-inclusive basis, governed non-results."
-status: decided
+status: in_progress
 governing_task: TSK-4cabcb
 related_adrs: [DEC-952faa, DEC-f4b2b0, DEC-ada203, DEC-c48b0f, DEC-83fda0, DEC-0f3e57, DEC-f44a71, DEC-6fd09d]
 date: 2026-09-28T04:15:12.616Z
@@ -264,3 +264,5 @@ This amendment corrects one declaration and clarifies D-7's currency wording. It
 - **Literal day count (90).** Rejected: it breaks on any calendar whose period is not 90 days (Kaveri's is monthly).
 - **Credit allocation through `reversed_entry_id`.** Rejected: it is unpopulated on Kaveri, and it is source-specific.
 - **A document-scoped balance (invoices and credit notes only) with a residual bridge to the control account.** Rejected for the DSO numerator: unapplied cash and on-account credits are part of what a customer owes net, and a bridge whose zero condition must be proven at every cutoff adds a second reconciliation for no gain. A document-scoped open-invoice amount remains available as its own metric from out(i, T) over document items (D-4).
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core enforces D-7/D-8 at evaluation (co-candidate-reader.ts, composite-guards.ts, campaign-evaluation); posting-date classification (335689bc). Left: D-9 independent expected value and certification of the DSO family not confirmed; 24 src files cite it, full D-1..D-10 coverage unverified.*

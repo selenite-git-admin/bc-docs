@@ -2,7 +2,7 @@
 uid: DEC-ce4314
 title: "Onboarding Runway Lanes — source-classified workstreams for onboarding a source system (BCF/MCF vocabulary)"
 description: "Ten source-classified onboarding-runway lanes (corrected BCF/MCF vocabulary) + a thread-anchoring model, so onboarding work has a durable, discoverable, extendable home."
-status: decided
+status: implemented
 date: 2026-08-21T13:20:23.207Z
 project: platform
 domain: sources
@@ -46,3 +46,5 @@ ANCHORING MODEL (ongoing threads -> lanes; point-in-time snapshot barecount-devh
 OPERATING RULE (prevents the drift this decision was created to stop): work is DEMAND-PULLED — a metric (L8/L6) pulls the exact chains (L4/L5) that pull the concepts (L3); the source data + runtime engines gate compute. Never author a lane artifact without a metric pulling it; never cross the tenant boundary except at L10 or the gated compute step.
 
 HOW TO EXTEND: a new source system re-runs the source-dependent lanes (L1/L2/L4/L5/L7) against its catalog while reusing the source-agnostic lanes (L3/L6/L8/L9). A new metric family adds L6 authoring pulling new L3 concepts + L4/L5 chains as needed.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Ten-lane taxonomy folded into docs/implementation/platform-readiness-program.md and docs/development/platform-refactor-program/functions-authoring-lanes.md; amended by DEC-a67bae.*

@@ -2,7 +2,7 @@
 uid: DEC-dc5d52
 title: "Authority by derivation — platform-internal evidence is the sole intrinsic authority class"
 description: "Metric semantic authority is asserted by BCF/MCF derivation, not external publisher citation; curators are DISCOVERY_ONLY and non-retainable."
-status: decided
+status: implemented
 date: 2026-07-24T03:34:09.368Z
 project: bc-core
 domain: governance
@@ -57,3 +57,5 @@ THE P0/P1 EXTERNAL ACQUISITION PROGRAMME IS CANCELLED (FASB taxonomy, SEC Reg G,
 IP POSTURE SHIFTS FROM "CITE CORRECTLY" TO "RETAIN NOTHING THIRD-PARTY". Non-attribution alone does not address contractual exposure — a curator's terms of use bind by contract regardless of whether the underlying facts are public domain. Non-retention does. Counsel review of any curator ToS before connecting remains outstanding and is NOT discharged by this ADR.
 
 RISKS: auditor acceptance of r4 is required (the code-review engagement concluded 2026-07-19 and the operator is sole ratifier, but the pin rotation touches the exchanged wire contract); pin rotation is a governed act with live-substrate effect (DBCP + auditor sign-off apply); removing external publishers narrows any future path to score 5, accepted deliberately.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — source-authority-policy.r4.ts and locator-legality.ts enforce platform_internal sole-publisher rule with r4 spec (D531).*

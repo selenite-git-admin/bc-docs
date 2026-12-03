@@ -2,7 +2,7 @@
 uid: DEC-b01ed4
 title: "The deterministic gate must predict evaluation: green means the spec assembles against the active grain CC, and every closed-set value is canonical at observation, in filters and at runtime"
 description: "Sibling of DEC-6e951e for the whole class of a passing hard gate. One shared evaluability decision (the evaluator's own spec assembly, no data read) used by chain status, certification, activation and runtime; closed-value-set conformance (no direct mapping of raw source values onto a closed-set concept; filter and code literals within the canonical set); fail-closed red; a class sweep; the payment_status value map as the instance."
-status: decided
+status: implemented
 date: 2026-10-20T12:53:25.446Z
 project: bc-core
 domain: metrics
@@ -117,3 +117,5 @@ The deterministic gate is meant to be primary and hard (DEC-92f709). Today it **
 ## Relationship
 
 Sibling of DEC-6e951e (it shares the D4c staleness mechanism). It extends DEC-92f709 (the deterministic gate is primary) to the accuracy class. It closes TSK-e5d962, TSK-ce2a06 and TSK-23f9ba by rule. The DEC-4aa1ff fiscal-LE gate (TSK-1ec1a7) becomes one more G1 input: the legal entity is resolvable.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core 28eaf243/42b93ab3 (spec_assembles, shared evaluability predicate), closed_set_conformance check, d7fa774f.*

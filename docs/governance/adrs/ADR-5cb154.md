@@ -2,7 +2,7 @@
 uid: DEC-5cb154
 title: "M12 Panel Composition v3 + Transport-Agnostic Envelope Harvest + Pre-Adoption Canary Policy"
 description: "Pin Maker=Claude Opus 4.7, Checker=GPT-5.5 + Structured Output strict, Judge=Claude Sonnet 4.6. Engine boundary accepts envelopes via tool_use OR text JSON, both flow through AJV + per-role gates + D441. Persist parser_warnings unconditionally. Adopt pre-adoption canary policy. Accept 2-vendor diversity with documented rationale."
-status: decided
+status: implemented
 date: 2026-06-15T12:58:59.978Z
 project: bc-core
 domain: mcf
@@ -183,3 +183,5 @@ The decision is considered verified when:
 - `bc-core/src/registry/mcf/panel-agents/model-defaults.ts` — current composition source (to be updated in Phase 1)
 - `bc-core/src/registry/mcf/panel-agents/panel-envelope-finalization.ts` — F1 helper module (extended in Phase 1)
 - `bc-core/src/registry/mcf/panel-agents/panel-payload.parser.ts:524` — projection guard to be removed in Phase 1
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-core 428cb9e0 D444 Phase 1 (envelope harvest, parser_warnings persisted in metric-authoring-panel.service.ts); the pinned roster itself later overtaken by DEC-3300f3/DEC-e87701.*

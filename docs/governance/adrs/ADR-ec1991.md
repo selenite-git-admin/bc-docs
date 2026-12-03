@@ -2,7 +2,7 @@
 uid: DEC-ec1991
 title: "Demo documentation split: the estate's authority lives in bc-demo; bc-docs holds the platform's view of the demo and the rules on shared assets"
 description: "Names, file by file, which demo documentation is authoritative in bc-demo and which in bc-docs; sets the placement rule (a fact that changes with the estate lives in bc-demo, a rule that binds the platform or the operator lives in bc-docs, bc-docs points and never copies); records that the Foundry ops UI on port 8600 is an on-demand tool, not a stack service."
-status: decided
+status: implemented
 date: 2026-09-30T11:28:50.312Z
 project: bc-demo
 domain: docs
@@ -69,3 +69,5 @@ The Foundry ops UI (`sources/odoo19ee/tooling/ops-ui/ops_ui.py`) is an on-demand
 - The Docs controller's rebase of `demo-operations.md` (TSK-892697) targets the placement rule.
 - The four coverage and status chapters keep their `derived` value until DEC-e0a8ca's sweep maps it.
 - The stale wording of the Foundry and Odoo rows on DevHub's Servers page is a DevHub controller task, recorded at this decision.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-demo README cites DEC-ec1991 (37129c03); ADR README and refactor chapter reference the split.*

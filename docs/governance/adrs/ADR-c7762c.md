@@ -2,7 +2,7 @@
 uid: DEC-c7762c
 title: "Concept grounding of metric groups: the grounding additions (amends DEC-6187a8 and DEC-61850f)"
 description: "Second amendment of the concept-grounding grammar commitment: eight grounding additions (pinned measure context, canonical governed values carried forward, pre-write refusal of an unmapped code at canonical evaluation, one population, a total adds like with like, observed vs holding-at-P vs result concepts, a counting key that individuates, a part carried before it is grounded), with FND-ERR-011; allowed values become typed rows. No invariant is added."
-status: decided
+status: implemented
 date: 2026-11-29T13:49:40.000Z
 project: bc-docs
 domain: metrics
@@ -94,3 +94,5 @@ This record is the platform-version record that `the-authority-model.md` require
 ## Boundary
 
 This record authorizes no schema change, migration, concept act, contract act, directory act or live apply. The owner's landing go and this record's status change each need a recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: 'Grounding additions' in the-contract-grammar.md; FND-ERR-011 present; bc-db 0098/0101 applied.*

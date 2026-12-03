@@ -8,6 +8,12 @@ project: bc-core
 domain: metrics
 subdomain: metrics/legacy-retirement
 focus: lifecycle
+supersedes:
+  - DEC-3f093f
+  - DEC-61f7c8
+  - DEC-7b15c7
+  - DEC-7bdd03
+  - DEC-b54a43
 ---
 
 # Legacy metric corpus retirement — single MCF corpus, bc-core re-points, W5 drops

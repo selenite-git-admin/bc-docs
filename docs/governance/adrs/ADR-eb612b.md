@@ -2,7 +2,7 @@
 uid: DEC-eb612b
 title: "The Demoed evidence-bridge (Phase A): a Demoed proof consumed as governed, coverage-asserted evidence — VALIDATED claim level + self-verification arm; panel-free certification deferred to a Phase-B DEC; never a cascade"
 description: "The Demoed evidence-bridge (Phase A): a Demoed proof consumed as governed, coverage-asserted evidence — VALIDATED claim level + self-verification arm; panel-free certification deferred to a Phase-B DEC; never a cascade"
-status: decided
+status: implemented
 date: 2026-11-10T11:17:01.064Z
 project: bc-core
 domain: metrics
@@ -38,3 +38,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 BR3: the demo arm is no longer an alternative pass; no version reaches active unless it is Demoed. BR4: the VALIDATED claim level and its read projection are dropped; there is one claim, certified. BR4b is closed: the certification panel runs at every certification. BR5: "meaning against the standard" is dropped; cross-version carry-forward never transfers, because each version is Demoed on its own. BR1, BR1a, BR2 and BR6 stand.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-db 0065/0066 demoed bridge tables live (mcf.demoed_evidence_bridge); bc-core fix7 bridge isolation spec.*

@@ -2,7 +2,7 @@
 uid: DEC-c897cd
 title: "One approved vocabulary for status words: docs/reference/vocabulary.md is the only authority, and its first slice is the words for a metric's life"
 description: "Makes one bc-docs page the only authority for status words and records its first slice as the operator approved it: the six groups of a metric's life (seed; candidate and the other seed statuses; registered; draft to certified, released and certification blocked; superseded, retired, abandoned; the tenant words available, subscribed, enabled or disabled, visible or hidden, reporting), his answers on available and on reversing a release, both tenant switches belonging to the tenant admin, and the clearing of the versions marked active without a certificate."
-status: decided
+status: implemented
 date: 2026-10-01T06:41:57.846Z
 project: bc-docs
 domain: governance
@@ -69,3 +69,5 @@ The original text above stays as decided and is not rewritten.
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
 Item 2(4) is read without "released". Item 3 is replaced: available means certified; a certified metric is taken out of use by retiring it. "Released" may be said in speech to mean active; it is no state and no record, and the release record under Consequences is no longer a follow-up. Item 4: "certified only through the panel" reads "certified only with a certification record".
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — docs/reference/vocabulary.md exists in bc-docs as the status-word authority.*

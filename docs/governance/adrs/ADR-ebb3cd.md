@@ -2,7 +2,7 @@
 uid: DEC-ebb3cd
 title: "Evidence and Lineage Write Semantics — Best-Effort + Degraded Marker, Per-Evaluation Lineage with Snapshot Fan-Out"
 description: "Lock the durability contract for Evidence/Lineage writes (best-effort + proof_status=degraded marker, not transactional rollback) and the cardinality contract for metric-evaluation lineage (one lineage per evaluation, snapshot identities recorded as toObjects[]); aligns docs to current code and underwrites D386 D-5 inspectability."
-status: decided
+status: reversed
 date: 2026-04-28T16:14:01.286Z
 project: bc-docs
 domain: evidence-lineage
@@ -129,3 +129,5 @@ Decided. Authored 2026-04-28 from audit GAP-001 and GAP-002. User verdict receiv
 
 - 2026-04-28: Initial proposal. Two decisions locked (D-1 best-effort + `proof_status`; D-2 per-evaluation lineage). One dependency line added to ADR-952faa D-5 in the same commit.
 - 2026-04-28 (verdict pass Q1–Q3): User accepted both decisions. Q2 amendment landed — D-2 body now carries an explicit "Tooling implication" callout: any consumer that walks lineage to reason about snapshots (audit replay, Inspector chain-spine drilldown, integrity checks, evidence-trail visualizations, downstream publication emitters) MUST treat the lineage record as one-to-many with `toObjects[]` as the per-snapshot identity surface. The naive `count(lineage_object) == count(metric_snapshot)` check is invalid and MUST NOT be used. Q3 flip: status `proposed` → `decided` after Q2 amendment landed. Implementation Stage tasks (3) filed parked/later with strict-serial sequencing per Q6 — D387 Stage 1 (proof_status migration) waits for D386 Stage 1 (temporality_kind migration) to land before starting.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): reversed — DEC-48d222 re-scopes D-1: proof_status retired (d578-proof-status-retired.spec.ts), atomic proof, best-effort only for the S3 WORM archive; D-2 (one Lineage per evaluation) stands.*

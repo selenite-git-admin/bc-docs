@@ -2,7 +2,7 @@
 uid: DEC-c9e623
 title: "BareCount Object Life States — framework, state ledger schema, probe-vs-gate separation, cross-boundary code rule"
 description: "Locks the 25-step Object Life States (OLS) framework as the canonical sequence from connector existence to tenant KPI surface; splits Platform OLS (1-14) from Tenant OLS (15-25); defines the 17-column state ledger schema (incl. Activation/Probe/Self-Declaration triplet); locks two architectural invariants — probe-vs-gate separation and cross-boundary code rule."
-status: decided
+status: implemented
 date: 2026-05-03T01:46:52.889Z
 project: bc-core
 domain: governance
@@ -230,3 +230,5 @@ The framework is renamed from **Object Life States (OLS)** to **Metric Lifecycle
 - DEC-b8b825 (D391) — was OLS-14 Semantic Activation Gate, now MLS-14 Semantic Activation Gate; emission codes migrate
 
 **Memory file rename.** `feedback_object_life_states.md` becomes `feedback_metric_lifecycle_states.md`; MEMORY.md index updated in same change.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core 91bc6355 substrate; src/mls/ exists; docs renamed OLS to MLS (bc-docs f6898ed).*

@@ -2,7 +2,7 @@
 uid: DEC-623f8f
 title: "ADR Hygiene Policy — closure process for the 351-ADR registry"
 description: "8-rule policy for ADR lifecycle: supersession-pair flips, stuck-proposed cleanup, decided→implemented via closes: commit tokens, monthly audit, D-code-as-nickname, orphan tolerance, authoring gates, quarterly sweep."
-status: decided
+status: in_progress
 subdomain: adr-governance
 focus: lifecycle-policy
 date: 2026-04-22T04:13:12.935Z
@@ -69,3 +69,9 @@ Once per quarter: re-run audit, human review of top 20 orphans for potential arc
 - ADR templates / authoring patterns (already in `docs/authoring/decision.md`)
 - Deletion of ADRs (never — superseding preserves history)
 - Bulk migration of old ADRs from D-codes to UIDs in cross-references (cosmetic only)
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — the supersession-pair rule and the audit run in CI (`.github/workflows/adr-hygiene.yml`). Left: the post-merge hook that moves an ADR to implemented on a `closes: DEC-xxxxxx` commit (implementation step 3) was never built; no bc-docs workflow or script reads `closes:`.*
+
+## Amendment 1 (2026-12-03): two more statuses
+
+The ADR status list becomes seven values: proposed, decided, in_progress, implemented, superseded, reversed, cancelled. `in_progress` means some of the decision is built and some is not; the ADR records what is left in a dated status line. `cancelled` means the decision was dropped before it was carried out, with no replacing decision (for example, its system was retired); a decision that a later ADR replaces is `superseded`, and one that a later decision or the code undid is `reversed`. Transitions: decided → in_progress when the first part lands; decided or in_progress → implemented when every obligation is on main or live (a `closes: DEC-xxxxxx` commit is still the normal signal); proposed, decided or in_progress → cancelled; decided, in_progress or implemented → superseded or reversed when a later ADR takes over. The reconciliation of 2026-12-03 moved the decided backlog to these statuses from a recorded classification (barecount-devhub `artifacts/chief/adr-decided-final-2026-12-03.md`).

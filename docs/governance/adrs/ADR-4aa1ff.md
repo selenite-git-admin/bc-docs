@@ -2,7 +2,7 @@
 uid: DEC-4aa1ff
 title: "Canonical legal-entity identity: a platform-minted LE id is the partition axis of the object progression; source company keys are confirmed cross-references; identity is declared at tenant onboarding and realized at source onboarding"
 description: "Executes DEC-c05551 B1's deferred opaque-LE-id migration; declared→realized LE lifecycle; the DEC-bacbf5 mapping becomes the xref to the canonical id; attribute survivorship; LE as an explicit evaluation partition (fixes the tenant-wide D-7 assertion); raw-key LE references banned; amends DEC-c05551, DEC-bacbf5, DEC-103acb and the DEC-fa7c63 D-7 enforcement."
-status: decided
+status: in_progress
 date: 2026-10-20T05:05:30.854Z
 project: bc-core
 domain: tenants
@@ -266,3 +266,5 @@ The D9 successor must also settle physical old-row timestamps and the alias-inte
      - the governed services behind the interface, built on the label key under the interface's hinge (`legal_entity_id` = `legal_entity_code` until D9): declaration, source-entity discovery and candidates, S7 disposition (the xref), and the D10 attribute registry plus families (operator DB yes per migration);
      - DB: 0034 + the birth/activation split (TSK-49f8d8).
    - **Deferred program (D9):** the opaque-id mint and re-key (`dim_legal_entity`, families, xref, calendars, tax registration, CO LE values on new major CC versions), bukrs retirement, and a fresh tenant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — opaque LE ids and LE-axis work in bc-core (le-c1/le-c2 commits, 1146 legal_entity_id refs); bc-db 0044/0045. Left: D9 cutover replaced by DEC-ffbc24; full cutover not confirmed.*

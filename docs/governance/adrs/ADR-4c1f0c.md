@@ -2,7 +2,7 @@
 uid: DEC-4c1f0c
 title: "Reviewed engine-bytes authority is single-sided in bc-core — RUNTIME_SOURCE_PINS re-hashed at CI plus the auditor's independent exact-head re-hash and App head-pinned attestation; the external C4 dependency-record half is retired"
 description: "Reviewed engine-bytes authority is single-sided in bc-core — RUNTIME_SOURCE_PINS re-hashed at CI plus the auditor's independent exact-head re-hash and App head-pinned attestation; the external C4 dependency-record half is retired"
-status: decided
+status: implemented
 date: 2026-10-15T14:08:03.921Z
 project: bc-core
 domain: metrics
@@ -78,3 +78,5 @@ Proposed. Operator-decided direction (2026-10-15, Option 2, relayed by the Chief
 - **DEC-2411e4** (verifier-v2 engine identity — unchanged by this ADR).
 - **DEC-3926bf** Amd 2 / **DEC-c741a3** (M13 PE-MC as-of conditional aggregate) — the engine change (#954) that this authority model gates.
 - In-repo: `src/registry/mcf/closure-runtime-authority.ts`, `src/registry/mcf/closure-dependency-record.service.ts`, `src/registry/mcf/closure-dependency-record.service.spec.ts`, `src/registry/mcf/dependency-record-authority.ts`.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-core closure-runtime-authority RUNTIME_SOURCE_PINS re-hashed by closure-dependency-record spec at CI.*

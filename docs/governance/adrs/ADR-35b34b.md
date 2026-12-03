@@ -2,7 +2,7 @@
 uid: DEC-35b34b
 title: "Aggregation Authority — Metric Formulas Own Aggregation; cc_field_mapping.resolution_rule_code Becomes Documentary"
 description: "Resolve the silent-wrong-values problem: metric.service.translatePayload copies BF values without honoring resolution_rule_code (count_distinct/count_where_not_null/latest), producing meaningless metric values for ~55% of currently-producing MCs. Fix: consolidate all aggregation at the metric-engine formula layer. cc_field_mapping rules become documentary; formulas are authoritative."
-status: decided
+status: implemented
 subdomain: aggregation
 focus: governance
 date: 2026-04-15
@@ -250,3 +250,5 @@ Each count_where_not_null row becomes a `row_count_where` compute mapping. Aggre
 - `latest` → true temporal-latest semantic with ORDER BY (needs D330 extension, separate ADR)
 - Filtered sums beyond what D330 `sum_where` already provides
 - Metric engine extension for per-grain-group windowed functions (rolling averages, etc.)
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — R1 and R3 stand: MCF formula-execution.engine.ts has count_distinct aggregate; R2 reversed by DEC-49ea38.*

@@ -2,7 +2,7 @@
 uid: DEC-fea2a6
 title: "Proofs and pins: pins are governed records, a proof evaluates from Canonical Objects, proof artifacts name their exact subject, an input correction leaves derived metrics out of date"
 description: "The owner-agreed rules of 2026-11-30 on proofs and pins: proof pins and plane pins are governed insert-only records, never code constants, and a plane's choice is held in one record (RL-32, with RL-26 merged); the Demoed proof of a metric evaluates from Canonical Objects through the metric contract's concept bindings, and a derived metric reads its pinned inputs' snapshots (RL-34); every certificate, attestation, proof, pin and digest names its subject by uid and version in typed columns (RL-35); an input metric correction goes live and the derived metrics pinning the old input are out of date and keep running (RL-33, the amber pattern); a read returns one row per business identity and period and one snapshot per declared snapshot key (RL-24). Amends DEC-afedb9 Q8 (R19, R20) and R4. Proposed."
-status: decided
+status: in_progress
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: metrics
@@ -80,3 +80,5 @@ FND-ERR-016 names the grammar row "One answer per period", which R5 corrects; `t
 ## Boundary
 
 This record authorizes no code change, schema change, migration, contract act or live apply. This record's status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0114 pins name versions, 0126 proof pin MCV applied. Left: 0116 unapplied; code-constant pins.*
