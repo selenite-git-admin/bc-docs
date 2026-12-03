@@ -28,20 +28,20 @@ diagrams: []
 
 ## Owner summary
 
-1. DevHub today has one shared write key for every AI session. Anyone on the Mac or its private network reads everything.
-2. DevHub cannot tell the Chief from a lane. It believes whatever name a caller gives.
-3. Each AI actor, and later each person, gets its own key from the operator. DevHub checks it on every change.
-4. A permanent log records who did what, and also every refused attempt.
-5. Each role lists what it may touch. Codex reads and sends exchange replies. The designer lane changes nothing.
-6. Lanes write only their own tasks and checkpoints. Only the operator approves or locks.
-7. The name `devhub.barecount.com` has no public DNS record and no public endpoint. Bots find nothing.
-8. Remote access runs only inside the team's Tailscale private network, which the Mac already uses.
-9. Cost: USD 0 per month on Tailscale's free plan, for up to 6 users. Above that, USD 8 per user per month.
-10. Every person signs in as themselves and starts read-only. Token issue, secrets and platform writes stay on the Mac only.
-11. Honest limit: the AI actors share one macOS user, so keys give a reliable record, not a wall.
-12. Over time DevHub moves to one small private AWS box: about USD 26 per month, always on, no public IP.
-13. Codex and its desk stay on the Mac. The names `devhub` and `auditor` unify both machines on the private network.
-14. The owner decides the names, the certificate, key custody, the database change, the port, the AWS box and the ADR.
+1. DevHub today has one shared write key and believes whatever name a caller gives. Anyone nearby reads everything.
+2. Each AI actor, and later each person, gets its own key from the operator. DevHub checks it on every change.
+3. A permanent log records who did what, and also every refused attempt.
+4. Roles limit each actor: Codex reads and replies, the designer lane changes nothing, only the operator approves or locks.
+5. No name gets a public DNS record, a public endpoint or its own public certificate. Bots find nothing.
+6. People and the Mac use Tailscale: USD 0 for up to 6 users, then USD 8 per user monthly.
+7. Every person signs in as themselves and starts read-only. Token issue, secrets and platform writes never leave loopback.
+8. Honest limit: the AI actors share one macOS user, so keys give a reliable record, not a wall.
+9. Over time three small private AWS boxes replace the Mac, in this order: devhub, auditor, core.
+10. The devhub box costs about USD 26 per month, always on, with shared egress. All three come to about USD 90.
+11. Codex can run headless on Linux under the plan, with conditions. It stays on the Mac until a proof run passes.
+12. Core (bc-core, the database, admin, portal) moves last, under its own design. Restore proofs cost about USD 1.30 per run.
+13. SSM stays the admin door. A NAT instance (about USD 6.40) beats VPC endpoints (USD 28.50 or more).
+14. The owner decides names, certificate, key custody, the database change, the port, the boxes, budgets and the ADR.
 
 ## Current state (grounded at 981d183b)
 
@@ -238,11 +238,11 @@ These measures enforce it. None of them is the front door.
 ### Point 6: later, DevHub on AWS
 
 - The design does not depend on the Mac.
-- The section "Hosting" below gives the box, its costs and what stays on the Mac.
+- The section "Hosting" below gives the boxes, their costs and what stays on the Mac.
 
-## Hosting: from the Mac to one small private AWS box
+## Hosting: from the Mac to three small private AWS boxes
 
-Over time DevHub leaves the Mac for one small private box in ap-south-1. Codex and its desk stay on the Mac.
+Over time the stack leaves the Mac for three small private boxes in ap-south-1. The order is devhub, then auditor, then core.
 
 ### The existing pattern: the Odoo box
 
@@ -250,56 +250,118 @@ Over time DevHub leaves the Mac for one small private box in ap-south-1. Codex a
 - It administers the box only through SSM (`aws ssm send-command`, `start-session` port forwards). No SSH and no open admin port exist.
 - `odoo.sh down` confirms the instance stopped and nothing listens on the forwarded port, or it fails.
 - Read on 2026-12-03 (`aws ec2 describe-instances`, read-only): the Odoo box is a `t3.medium` with a public IPv4 address.
-- That public address is the part DevHub must not copy. The Odoo world serves a public URL by an earlier owner decision.
+- That public address is the part the new boxes must not copy. The Odoo world serves a public URL by an earlier owner decision.
 
-### Phase 1: DevHub on the box
+### The three boxes
 
-- **Shape:** one Graviton instance in a private subnet, with no public IP and no inbound security-group rule.
+| Box | Runs | Order | Proposed size |
+|---|---|---|---|
+| devhub | DevHub and its SQLite database | first | `t4g.medium` (2 vCPU, 4 GiB) |
+| auditor | Codex as its own Linux user, and the bc-exchange desk | second, only after a Linux proof run | `t4g.medium` (2 vCPU, 4 GiB) |
+| core | bc-core, Postgres, Redis, bc-admin, bc-portal | third, under its own design | `t4g.large` (2 vCPU, 8 GiB) at least |
+
+- **Network:** all three sit in private subnets with no public IP. Security groups allow only the box-to-box ports inside the VPC.
 - **Admin:** SSM Session Manager only, as on the Odoo box.
-- **Door:** Tailscale on the box, with `tailscale serve` exactly as in point 3. The box's tailnet machine name is `devhub`.
-- **Data:** `data/devhub.db` on an encrypted gp3 volume, with a daily EBS snapshot and the existing S3 copy.
-- **Egress:** the box still needs outbound internet for SSM, Tailscale, GitHub and the AWS APIs.
-- **Egress choice:** a NAT gateway costs about USD 41 per month before data, which breaks the budget.
-- **Cheapest egress without a public IP on the box:** a `t4g.nano` NAT instance in a public subnet, with no inbound rule.
-- **What still holds:** that NAT instance has a public IPv4 address, but it serves nothing and has no DNS name.
-- **IPv6-only egress** fails today, because github.com answers on IPv4 only (unverified at this date, so test before relying on it).
+- **Docker:** core runs Docker natively on Linux. Colima stays a Mac tool.
+- **Disks:** encrypted gp3, a daily EBS snapshot, and the existing S3 copy for `devhub.db`.
+- **Core is outline only.** The live database moves with it, so it needs the database protocol, grants, a rollback and its own owner decision.
+- **Restore proofs** stay on the Mac, or run on a throwaway larger box (see the cost table).
 
-### Phase 2 (outline only; needs its own design)
+### Can Codex run headless on a Linux box?
 
-- bc-admin, bc-portal, bc-core and the platform database move to AWS later.
-- The live database moves with them, so the move needs the database protocol, grants and a rollback.
-- Names follow the same pattern: an `admin` and an `app` tailnet machine, private only.
-- Phase 2 gets its own chapter and its own owner decision. Nothing here commits to it.
+What the Mac shows (read-only, no secrets read, 2026-12-03):
+
+- `/opt/homebrew/bin/codex` is the Homebrew cask build, `codex-cli 0.171.0`.
+- The `bcauditor` home is private (mode 700), so this check read neither its configuration nor its sign-in file.
+- The operator's notes record that Codex signs in as the `bcauditor` account on a paid ChatGPT plan.
+- The same notes record that a headless daemon runs one Codex session per gen- thread, with `codex exec` and then `resume`.
+
+What OpenAI states (read 2026-12-03):
+
+- The Codex CLI page offers a standalone installer "for macOS and Linux" (learn.chatgpt.com/docs/codex/cli).
+- The latest release, `rust-v0.173.0` of 2026-12-02, ships `codex-aarch64-unknown-linux-musl` (github.com/openai/codex releases). That build fits a Graviton box.
+- For a headless machine on a ChatGPT plan, the auth page recommends `codex login --device-auth` (learn.chatgpt.com/docs/auth).
+- Device-code login is in beta. A workspace admin must first allow it in the workspace permissions.
+- The same page offers a second route: copy `~/.codex/auth.json` from a machine with a browser.
+
+Verdict:
+
+- **Feasible, with conditions.** Linux on arm64 has a build, and headless sign-in exists for ChatGPT plans.
+- **Condition one:** the workspace admin enables device-code login, or the operator copies the sign-in file by hand.
+- **Condition two:** the Mac-only parts of the auditor service need a Linux port.
+- **Those parts:** the Homebrew upgrade script and its signature check, the launchd daemon, and the desk's macOS socket checks.
+- **Until a proof run passes on a box, Codex and the desk stay on the Mac.**
 
 ### Sizes and monthly costs
 
-Prices come from the AWS Price List API (`aws pricing get-products`, region ap-south-1, on-demand Linux), read on 2026-12-03. Monthly figures use 730 hours for always on, and 242 hours for a weekday window (11 hours on 22 weekdays).
+Prices come from the AWS Price List API (`aws pricing get-products`, region ap-south-1, on-demand Linux), read on 2026-12-03. Always on means 730 hours a month. Off-hours means a weekday window of 242 hours (11 hours on 22 weekdays).
 
 | Item | Unit price | Always on | Weekday window |
 |---|---|---|---|
+| `t4g.small` (2 vCPU, 2 GiB) | USD 0.0112 per hour | USD 8.18 | USD 2.71 |
 | `t4g.medium` (2 vCPU, 4 GiB) | USD 0.0224 per hour | USD 16.35 | USD 5.42 |
 | `t4g.large` (2 vCPU, 8 GiB) | USD 0.0448 per hour | USD 32.70 | USD 10.84 |
-| gp3 volume, 30 GB | USD 0.0912 per GB-month | USD 2.74 | USD 2.74 (a stopped box still pays for its disk) |
-| EBS snapshots, about 10 GB stored | USD 0.05 per GB-month | USD 0.50 | USD 0.50 |
+| gp3 volume | USD 0.0912 per GB-month | 30 GB: USD 2.74; 100 GB: USD 9.12 | the same (a stopped box still pays for its disk) |
+| EBS snapshots | USD 0.05 per GB-month | 10 GB: USD 0.50; 50 GB: USD 2.50 | the same |
 | S3 copy of `devhub.db` | USD 0.025 per GB-month | under USD 0.10 | under USD 0.10 |
-| NAT instance `t4g.nano` | USD 0.0028 per hour | USD 2.04 | USD 0.68 |
-| its public IPv4 | USD 0.005 per hour | USD 3.65 | USD 1.21 |
-| its gp3 volume, 8 GB | USD 0.0912 per GB-month | USD 0.73 | USD 0.73 |
 | SSM Session Manager | no charge for EC2 | USD 0 | USD 0 |
 | Data transfer out | small; not priced here (unverified) | — | — |
 
-| Option | Monthly total (approximate) |
-|---|---|
-| `t4g.medium`, always on | about USD 26 |
-| `t4g.medium`, weekday window | about USD 11 |
-| `t4g.large`, always on | about USD 42 |
-| `t4g.large`, weekday window | about USD 17 |
+| Box | Always on (approximate) | Weekday window (approximate) |
+|---|---|---|
+| devhub: `t4g.medium`, 30 GB, snapshots | USD 19.60 | USD 8.70 |
+| auditor: `t4g.medium`, 30 GB, snapshots | USD 19.60 | USD 8.70 |
+| core: `t4g.large`, 100 GB (assumed; set by the database size), snapshots | USD 44.30 | USD 22.50 |
+| shared egress: NAT instance (next section) | USD 6.40 | USD 2.60 |
+| devhub alone, with egress | USD 26 | USD 11 |
+| all three, with egress | USD 90 | USD 42 |
+| one restore proof on a throwaway `m7g.2xlarge` (8 vCPU, 32 GiB, USD 0.2333 per hour), about 3 hours, with a 200 GB scratch volume for a day | about USD 1.30 per run | — |
 
-Tailscale costs the same as in point 3, since the box is a tagged device, not a user. The pricing page lists 50 tagged resources per plan (read 2026-12-03).
+### Egress: a NAT instance or VPC endpoints
+
+The boxes still need outbound traffic: SSM, GitHub, the npm mirror (CodeArtifact), Secrets Manager and, if used, Tailscale.
+
+- **NAT gateway:** USD 0.056 per hour, about USD 41 per month before data. Out on cost.
+- **VPC interface endpoints:** USD 0.013 per endpoint-hour, about USD 9.50 per endpoint per month in one zone, plus USD 0.01 per GB.
+- **What SSM alone needs:** three endpoints (`ssm`, `ssmmessages`, `ec2messages`), about USD 28.50 per month.
+- **What CodeArtifact adds:** two more (`codeartifact.api`, `codeartifact.repositories`), about USD 19 per month. The S3 gateway endpoint costs nothing.
+- **What endpoints cannot do:** GitHub has no VPC endpoint. The boxes would still need a NAT for GitHub.
+- **NAT instance:** a `t4g.nano` (USD 0.0028 per hour) with one public IPv4 address (USD 0.005 per hour) and an 8 GB disk. About USD 6.40 per month always on.
+- **Recommendation: one shared NAT instance.** It has a public IPv4 address but no inbound rule, no DNS name and nothing to serve. The working boxes have no public IP.
+
+### Access for people and the Mac: SSM port forwarding or Tailscale
+
+Box-to-box traffic stays inside the VPC and needs neither option. The question covers people and the Mac.
+
+**SSM Session Manager port forwarding:**
+
+- It costs nothing, IAM records each session, and `odoo.sh` already uses it for port 8100.
+- Sessions end after 20 minutes idle by default. The owner can set 1 to 60 minutes (AWS docs, read 2026-12-03).
+- Sessions have no maximum duration by default. If set, the maximum is 1 to 1,440 minutes.
+- The docs do not say whether port-forward traffic resets the idle timer. Plan for drops.
+- The Mac's MCP servers, hooks and every Claude session need a stable link to DevHub.
+- **A reconnect wrapper** would be a launchd agent that keeps `aws ssm start-session` open on `127.0.0.1:4000` and restarts it on exit.
+- **What the wrapper means:** every drop fails the calls in flight for a few seconds, and the watchdog sees short outages.
+- **The wrapper also needs** a valid AWS sign-in on the Mac at all times, so short-lived roles must renew without a person.
+- **For people:** each person needs an IAM identity in the AWS account, the AWS CLI and the session plugin.
+- **Identity:** every forwarded call reaches DevHub from the box's own loopback, so DevHub's own sign-in must name the person.
+
+**Tailscale on the boxes:**
+
+- It costs USD 0 for up to 6 users on the Personal plan, and boxes count as tagged resources, 50 per plan (tailscale.com/pricing, read 2026-12-03).
+- Connections are stable and reconnect by themselves. People sign in with their own SSO account.
+- Serve supplies per-person identity headers, and nobody needs an AWS identity.
+- It adds one vendor and one account to guard. It also needs outbound traffic through the NAT instance.
+
+**Recommendation: Tailscale for people and the Mac, SSM for administration only.**
+
+- The trade-off: one extra free vendor, against a reconnect wrapper plus an AWS identity for every person.
+- SSM stays the admin door and the break-glass path to every box.
+- **Fallback:** SSM only, with the reconnect wrapper on the Mac and no people beyond the operator.
 
 ### The off schedule against the fleet's dependence on DevHub
 
-What stops while the box is off:
+What stops while the devhub box is off:
 
 - **Sessions:** boot, open, plan, checkpoint and close all fail with "DevHub unreachable". No controller can open a unit.
 - **MCP tools:** every tool that reads or writes DevHub fails. Tasks, plans, messages and deliverables stop.
@@ -312,29 +374,30 @@ What stops while the box is off:
 
 The fleet runs at night by design: night-shift audits and the Chief's autonomous queue.
 
-- **Recommendation: `t4g.medium`, always on, about USD 26 per month.** It fits the USD 30-50 target and keeps night work alive.
-- **Resize path:** a stop, a type change and a start move it to `t4g.large` (about USD 42) if memory runs short. The step is reversible.
+- **Recommendation: the devhub box always on,** about USD 26 per month with egress.
+- **Resize path:** a stop, a type change and a start move it to `t4g.large` if memory runs short. The step is reversible.
 - **Alternative, if the owner prefers savings:** a weekday window, for example 03:00-15:00 UTC, with an on-demand wake.
 - **The wake:** a `devhub.sh up|down|status` on the Mac, modelled on `odoo.sh`, starts the box when a session needs it.
 - **The window's cost:** the watchdog must learn the window, and every night session must wake the box first.
-- **The window's saving:** about USD 15 per month against always on.
+- **The core box** can take a window more easily, once night work no longer needs the platform.
 
-### Codex stays on the Mac; names across both machines
+### Names across the machines
 
-- Codex runs as `bcauditor` on the Mac, and the bc-exchange desk on `127.0.0.1:3040` stays bound to it.
-- **Names, primary:** the Mac's tailnet machine becomes `auditor` and the box becomes `devhub`, under one tailnet suffix.
-- **Names, fallback:** split DNS answers `auditor.barecount.com` with the Mac and `devhub.barecount.com` with the box.
-- **Fallback cost:** the wildcard key would then sit on two machines.
-- **Auditor door:** `tailscale serve` on the Mac publishes the desk to the tailnet only. The tailnet policy grants it to the box and the operator.
+- **Primary (Tailscale):** each box's tailnet machine name is its role: `devhub`, `auditor`, `core`. One tailnet suffix unifies them.
+- **Fallback names:** split DNS answers `devhub.barecount.com`, `auditor.barecount.com` and later `admin` and `app` with private addresses only.
+- **Fallback cost:** the wildcard key would then sit on more than one machine.
+- **Never:** a public DNS record or a public certificate for a single host name.
 
-How DevHub on the box reaches what it needs:
+### While Codex stays on the Mac
 
-- **The desk at :3040:** over the tailnet, through the Mac's `auditor` name.
+How the devhub box reaches what it needs on the Mac:
+
+- **The desk at :3040:** over the tailnet, through the Mac's `auditor` name and `tailscale serve`.
 - **Desk identity:** `src/lib/desk-identity.js` checks the socket owner on the same host, and that check cannot run from the box.
 - **Desk identity, replacement:** the desk signs each answer with a key only `bcauditor` holds, and DevHub verifies the signature. That needs its own design.
 - **Verdicts:** `src/lib/codex-threads.js` and `src/lib/codex-verdicts.js` already read the committed exchange in bc-external-audit. The box keeps its own clone and fetches from GitHub.
 - **Repositories:** code scans, program records and ADR reads need repository clones on the box, fetched from GitHub with a read-only key.
-- **The MCP server:** it stays on the Mac, launched by each Claude session, with `DEVHUB_URL` set to the box's tailnet name.
+- **The MCP server:** it stays on the Mac, launched by each Claude session, with `DEVHUB_URL` set to the box's name.
 - **Hooks:** the commit, memory-write and stop hooks on the Mac read `DEVHUB_URL` too.
 - **Memory:** the memory folder stays on the Mac. DevHub can no longer read it directly.
 - **Memory, replacement:** the memory-write hook already posts each write. A small Mac reporter, a system actor, posts the folder snapshots that close checks need.
@@ -343,14 +406,14 @@ How DevHub on the box reaches what it needs:
 - **Localhost-only acts on the box:** the credential probe, billing read, inventory read and backup would use the box's instance role.
 - **That role** needs its own least-privilege design. Until then those acts stay on the Mac.
 
-What still runs on the Mac:
+What still runs on the Mac after the devhub move:
 
-- Codex and the desk, as `bcauditor`.
+- Codex and the desk, as `bcauditor`, until the auditor box passes its proof run.
 - Every Claude session, with its MCP server, and the hooks.
 - The Cognito token tool, the chain-status call and the metric drive, inside the MCP server.
-- bc-core, bc-admin, bc-portal, Postgres and Redis, until phase 2.
-- The watchdog, which then probes the box's `/health` over the tailnet.
-- The Mac reporter, and Tailscale.
+- bc-core, bc-admin, bc-portal, Postgres and Redis, until the core box.
+- Restore proofs, unless a throwaway box runs them.
+- The watchdog, which then probes the box's `/health`, and the Mac reporter.
 
 ## The isolation limit
 
@@ -910,7 +973,8 @@ Each step has a switch, an environment setting on the DevHub service, and an und
 - **Log growth.** The SQLite file grows and its backups grow with it. Watch the size from step 2.
 - **The laptop loses the relays** at step 13. It must join the tailnet door first.
 - **Desk trust across machines.** After the move, DevHub cannot check the desk's socket owner. Until the signing key exists, desk answers count as unverified.
-- **AWS box egress.** The NAT instance is a single point for the box's outbound traffic. If it stops, the box loses SSM, GitHub and Tailscale.
+- **AWS box egress.** The NAT instance is a single point for outbound traffic. If it stops, the boxes lose SSM, GitHub and Tailscale.
+- **Codex device-code login is in beta.** OpenAI may change it. The fallback is the copied sign-in file.
 
 ## Needs the owner
 
@@ -928,12 +992,14 @@ Each step has a switch, an environment setting on the DevHub service, and an und
 12. **A new reserved port** for the remote listener, in the DEC-e50b83 port table.
 13. **A new npm dependency** for passkeys, when person write roles come.
 14. **Removing the `socat` relays** for port 4000. The laptop moves to the tailnet door.
-15. **The AWS box:** yes or no to phase 1, `t4g.medium` always on, about USD 26 per month (target USD 30-50).
-16. **The schedule:** always on (recommended), or a weekday window with an on-demand wake, about USD 11 per month.
-17. **Egress:** a `t4g.nano` NAT instance with a public IPv4 address and no inbound rule. The box itself has none.
-18. **Desk identity across machines:** a signing key held by `bcauditor`, designed separately.
-19. **Phase 2:** acknowledge it as an outline only, with its own design and decision later.
-20. **The ADR decision** on the wording below.
+15. **The AWS boxes:** yes or no to the devhub box first, `t4g.medium` always on, about USD 26 per month with egress.
+16. **The later boxes:** the auditor box after a Linux proof run, then core under its own design. All three cost about USD 90 per month.
+17. **The schedule:** always on for devhub (recommended), or a weekday window with an on-demand wake, about USD 11 per month.
+18. **Access:** Tailscale for people and the Mac (recommended), or SSM port forwarding only, with a reconnect wrapper.
+19. **Egress:** one shared `t4g.nano` NAT instance with a public IPv4 address and no inbound rule. The working boxes have none.
+20. **Codex sign-in on Linux:** the workspace admin allows device-code login, or the operator copies the sign-in file.
+21. **Desk identity across machines:** a signing key held by `bcauditor`, designed separately.
+22. **The ADR decision** on the wording below.
 
 ## Proposed decision (for the ADR)
 
@@ -971,8 +1037,10 @@ The ADR has no uid and no D-number yet. The allocator assigns both when the ADR 
 17. Separate listeners and a class check enforce that, never the source address.
 18. Per-actor keys on one macOS user give attribution, not isolation.
 19. Isolating a class of actors needs its own macOS account, as Codex has.
-20. DevHub may move to one private AWS box in ap-south-1. It has no public IP, SSM for admin and Tailscale for access.
-21. Codex and its desk stay on the Mac. Both machines share one private naming scheme.
+20. Three private AWS boxes in ap-south-1 may replace the Mac, in order: devhub, auditor, core.
+21. The boxes have no public IP. SSM administers them, and Tailscale serves people and the Mac.
+22. One NAT instance gives the boxes outbound traffic. Core moves only under its own design.
+23. Codex stays on the Mac until it passes a proof run on a Linux box.
 
 **Consequences.**
 
@@ -982,4 +1050,5 @@ The ADR has no uid and no D-number yet. The allocator assigns both when the ADR 
 - The port table gains one reserved port.
 - Tailscale costs USD 0 per month on the free plan for up to 6 users, else USD 8 per user per month.
 - A later move of DevHub to one private AWS box keeps the same door, at about USD 26 per month always on.
-- Codex and the bc-exchange desk stay on the Mac under `bcauditor`.
+- The auditor and core boxes follow later, about USD 90 per month for all three.
+- Codex and the bc-exchange desk stay on the Mac under `bcauditor` until a Linux proof run passes.
