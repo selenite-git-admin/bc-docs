@@ -16,8 +16,8 @@ Owner agreed 2026-12-03. Source classification: barecount-devhub `artifacts/chie
 
 | New status | ADRs |
 |---|---|
-| implemented | 151 |
-| in_progress | 63 |
+| implemented | 150 |
+| in_progress | 64 |
 | superseded | 8 |
 | reversed | 3 |
 | cancelled | 5 |
@@ -64,7 +64,7 @@ Format: uid, D-code, old → new, evidence.
 - DEC-35b34b (D335): decided → implemented. R1 and R3 stand: MCF formula-execution.engine.ts has count_distinct aggregate; R2 reversed by DEC-49ea38.
 - DEC-e44afd (D346): decided → in_progress. bc-core e69c0181 Function Admin Console API; bc-portal Navigation.tsx routes functions/<slug>
 - DEC-2cf250 (D362): decided → implemented. Re-verified at origin/main: bc-portal commit cites DEC-2cf250 (light visual language); design rule in portal
-- DEC-623f8f (D370): decided → implemented. Re-verified at origin/main: bc-docs 10 commits; supersession pair rule enforced by scripts/adr-audit.js CI; amended by DEC-53dc2d / DEC-24e06e
+- DEC-623f8f (D370): decided → in_progress. Supersession-pair rule and audit run in CI; left: the post-merge `closes:` hook (step 3), never built (Chief check of the PR, 2026-12-03).
 - DEC-ae331f (D371): decided → in_progress. bc-docs docs/compliance/ section exists (ISO 27001 posture)
 - DEC-b97390 (D372): decided → implemented. Re-verified at origin/main: bc-admin embedded reader served by bc-core /api/docs/* (CLAUDE.md); bc-db/bc-core/bc-docs commits cite it
 - DEC-3395bc (D373): decided → implemented. Re-verified at origin/main: bc-docs flat docs/ layout, no mkdocs; bc-docs 4 commits, bc-core 2

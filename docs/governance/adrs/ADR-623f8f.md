@@ -2,7 +2,7 @@
 uid: DEC-623f8f
 title: "ADR Hygiene Policy — closure process for the 351-ADR registry"
 description: "8-rule policy for ADR lifecycle: supersession-pair flips, stuck-proposed cleanup, decided→implemented via closes: commit tokens, monthly audit, D-code-as-nickname, orphan tolerance, authoring gates, quarterly sweep."
-status: implemented
+status: in_progress
 subdomain: adr-governance
 focus: lifecycle-policy
 date: 2026-04-22T04:13:12.935Z
@@ -70,7 +70,7 @@ Once per quarter: re-run audit, human review of top 20 orphans for potential arc
 - Deletion of ADRs (never — superseding preserves history)
 - Bulk migration of old ADRs from D-codes to UIDs in cross-references (cosmetic only)
 
-*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-docs 10 commits; supersession pair rule enforced by scripts/adr-audit.js CI; amended by DEC-53dc2d / DEC-24e06e.*
+*Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — the supersession-pair rule and the audit run in CI (`.github/workflows/adr-hygiene.yml`). Left: the post-merge hook that moves an ADR to implemented on a `closes: DEC-xxxxxx` commit (implementation step 3) was never built; no bc-docs workflow or script reads `closes:`.*
 
 ## Amendment 1 (2026-12-03): two more statuses
 
