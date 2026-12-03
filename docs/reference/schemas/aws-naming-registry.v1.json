@@ -192,7 +192,10 @@
       "snapshot-role",
       "schedule-role",
       "start-rule",
-      "stop-rule"
+      "stop-rule",
+      "cognito-secret",
+      "forward-role",
+      "forward-doc"
     ]
   },
   "unclassifiedPolicy": "fail-closed",
@@ -221,7 +224,8 @@
       "AWS::CloudWatch::Alarm": "AlarmName",
       "AWS::DynamoDB::Table": "TableName",
       "AWS::EC2::LaunchTemplate": "LaunchTemplateName",
-      "AWS::IAM::InstanceProfile": "InstanceProfileName"
+      "AWS::IAM::InstanceProfile": "InstanceProfileName",
+      "AWS::SSM::Document": "Name"
     }
   },
   "classB_nonNameableTaggable": {
@@ -285,7 +289,8 @@
     "AWS::CloudWatch::Alarm": 255,
     "AWS::DynamoDB::Table": 255,
     "AWS::EC2::LaunchTemplate": 128,
-    "AWS::IAM::InstanceProfile": 128
+    "AWS::IAM::InstanceProfile": 128,
+    "AWS::SSM::Document": 128
   },
   "standingRules": {
     "devSecretsForceDelete": true,
