@@ -192,7 +192,8 @@
       "snapshot-role",
       "schedule-role",
       "start-rule",
-      "stop-rule"
+      "stop-rule",
+      "cognito-secret"
     ]
   },
   "unclassifiedPolicy": "fail-closed",
