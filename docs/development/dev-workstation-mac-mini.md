@@ -32,16 +32,16 @@ Set up on 2026-09-25 (DevHub session SES-f3d537). Read this before changing anyt
 | Role | BareCount's development server | Your screen, and other projects |
 | Runs for BareCount | **Everything:** Postgres and Redis (Docker via Colima); DevHub, bc-core, bc-admin and bc-portal (process-compose); the BareCount Claude sessions (Claude app with Remote Control) | Codex (the auditor); a browser and Claude Remote Control to reach the Mac's sessions and apps |
 | Other projects | none | thecakit, accountant-tools, skf, and the Odoo demo world (for now) |
-| Reached at | cable `10.10.10.2`; Tailscale `100.64.129.39` (`macmini`) | cable `10.10.10.1`; Tailscale `100.71.89.101` (`anant-zbook`) |
+| Reached at | Tailscale `100.64.129.39` (`macmini`) | Tailscale `100.71.89.101` (`anant-zbook`) |
 
 **Move status (2026-09-25):**
 - **Step 1, done:** Postgres and Redis live on the Mac. All laptop consumers point at it: bc-core, the Claude MCP helper, and Codex's auditor.
 - **Step 2, done (2026-09-25, about 12:40Z):** DevHub, the app servers and the Claude sessions moved to the Mac.
   - DevHub's `data/devhub.db` was copied with `VACUUM INTO` (sha256 `48e001d5…1909`). All 42 tables and 50,861 rows are identical, and the integrity check passes on both machines.
-  - The laptop copy is renamed `data/devhub.db*.MOVED-TO-MAC-2026-09-25` and git-excluded locally in `.git/info/exclude`. That stops a DevHub starting on the **stale** data. It does **not** stop one starting at all: `npm run dev` on the laptop would create a new, **empty** DevHub. **Never start DevHub on the laptop.** The only DevHub is the Mac's (`http://10.10.10.2:4000`).
+  - The laptop copy is renamed `data/devhub.db*.MOVED-TO-MAC-2026-09-25` and git-excluded locally in `.git/info/exclude`. That stops a DevHub starting on the **stale** data. It does **not** stop one starting at all: `npm run dev` on the laptop would create a new, **empty** DevHub. **Never start DevHub on the laptop.** DevHub runs on the AWS box (since 2026-12-03); the Mac reaches it through the launch agent `com.barecount.devhub-box-forward`.
   - The first Mac Claude session passed: `devhub_session_boot` works, and bc-postgres reads sysid `7689410286420172840`.
   - The D623 recovery dumps (13 files, 217 MB, git-ignored) were copied to the same paths under `~/MyProjects/barecount-devhub/artifacts/d623/` and verified against `tools/DUMP-MANIFEST-sha256.txt`: all OK.
-  - **A laptop Claude session can still reach DevHub at `http://10.10.10.2:4000`** (set `DEVHUB_URL`), but BareCount work now happens in Mac sessions.
+  - **BareCount work happens in Mac sessions.** The old laptop address `http://10.10.10.2:4000` no longer answers.
 
 ---
 
@@ -58,16 +58,13 @@ Set up on 2026-09-25 (DevHub session SES-f3d537). Read this before changing anyt
 - **After a reboot:** Tailscale starts at boot. **Automatic login for `anant` is on**, so Colima, the containers and the relays come back by themselves about 1 minute after boot. Reboot test passed on 2026-09-25; see §9.1.
 
 ### Network
-There are two ways to reach the Mac. Use the cable whenever you're at the desk.
+The Mac is reached over Tailscale. The owner stopped using the direct cable between the two machines on 2026-12-04, and the cable relays are gone.
 
 | Route | Mac address | SSH name (laptop `~/.ssh/config`) | Speed | Use for |
 |---|---|---|---|---|
-| **Direct cable** (factory Cat6 through TP-Link TL-SG105E switch) | `10.10.10.2` | `macmini` | under 1 ms | everything at the desk, especially database traffic |
-| **Tailscale** (private tailnet `tail9ffd71.ts.net`, operator's Selenite Google login) | `100.64.129.39` | `macmini-ts` | 10–120 ms | working away from the desk |
+| **Tailscale** (private tailnet `tail9ffd71.ts.net`, operator's Selenite Google login) | `100.64.129.39` | `macmini-ts` | 10–120 ms | everything |
 
-- **Cable addresses** are set by hand: laptop Ethernet `10.10.10.1/24`, Mac `10.10.10.2/24`, no gateway. Internet stays on Wi-Fi.
 - **Home Wi-Fi does not connect the two machines:** it's the same network name, but they can't see each other. Don't rely on it.
-- **At the desk, Tailscale** routes through the home router instead of the cable, so it's slower and jittery. Use the cable address there.
 - **Tailscale on the Mac** runs as a boot-time system service, and its key expiry is **disabled**.
 - **SSH key:** laptop `~/.ssh/macmini` (no passphrase), installed in the Mac's `anant` account.
 
@@ -116,7 +113,7 @@ Cognito sign-in works unchanged, because the app still sees `localhost`. Away fr
 BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 - **Claude sessions:** use Remote Control from anywhere.
 - **SSH and the web apps:** use `macmini-ts` instead of `macmini`, over Tailscale (e.g. the SSH tunnel for bc-admin/bc-portal).
-- **Laptop tools that talk to the Mac directly by address** point at the cable address `10.10.10.2`, which only works at the desk. When the laptop is away, switch them to the Tailscale address `100.64.129.39`, and switch back at the desk, where Tailscale is slower. They are:
+- **Laptop tools that talk to the Mac directly by address** must use the Tailscale address `100.64.129.39` (the cable address `10.10.10.2` no longer answers). They are:
   - Codex's auditor settings in `bc-external-audit/.env` (`BC_AUDIT_DATABASE_URL`, `BC_AUDIT_MIGRATION_DATABASE_URL`). Codex owns these, so ask Codex to switch them.
   - any laptop Claude MCP `DEVHUB_URL` or `bc-postgres` setting still in use
   - any laptop-side script
@@ -128,9 +125,9 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 ### Ports (port reservation table, DEC-e50b83 / D046)
 | Service | Mac listens on | Reached from the laptop |
 |---|---|---|
-| Postgres 17.11 (`bc-postgres`) | 127.0.0.1:5435 | `10.10.10.2:5435` / `100.64.129.39:5435`, via socat relays |
-| Redis 7.4.7 (`bc-redis`) | 127.0.0.1:6379 | `10.10.10.2:6379` / `100.64.129.39:6379`, via socat relays |
-| DevHub | 127.0.0.1:4000 (`HOST=127.0.0.1`, devhub#22) | `10.10.10.2:4000` / `100.64.129.39:4000`, via socat relays |
+| Postgres 17.11 (`bc-postgres`) | 127.0.0.1:5435 | `100.64.129.39:5435`, via socat relays |
+| Redis 7.4.7 (`bc-redis`) | 127.0.0.1:6379 | `100.64.129.39:6379`, via socat relays |
+| DevHub | runs on the AWS box; the Mac reaches it through `com.barecount.devhub-box-forward` | no relay on the Mac |
 | bc-core | :3100 (all interfaces; **firewall-blocked**) | SSH tunnel |
 | bc-admin / bc-portal | localhost:3010 / localhost:3000 (Vite) | SSH tunnel |
 | process-compose control | unix socket `~/bc-stack/pc.sock` (no TCP port) | only from the Mac |
@@ -140,7 +137,7 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 |---|---|
 | `README.md` | the port list |
 | `up.sh` | Docker services: bc-core's `docker-compose.yml` plus `mac-ports.yml` (127.0.0.1-only ports, `restart: unless-stopped`), compose project `bc-core` |
-| `install-relays.sh` | creates the four launchd relays: `com.barecount.relay-{5435,6379}` on the cable, and `com.barecount.relay-ts-{5435,6379}` on Tailscale |
+| `install-relays.sh` | creates the two launchd relays `com.barecount.relay-ts-{5435,6379}` on Tailscale; the cable relays are gone |
 | `process-compose.yaml`, `servers.sh` | the app servers |
 | `firewall.sh` | macOS firewall setup (§6) |
 | `health.sh` | one-command health check (§9.1): exit 0 = ALL OK |
@@ -189,7 +186,7 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
   - **Allowed** to accept outside connections: `socat1` (relays), `tailscaled`, and Apple built-ins such as SSH and Screen Sharing.
   - **Blocked:** `node` and `python3`.
   - **Verified:** a Node server on 0.0.0.0 cannot be reached from the laptop over either route.
-- **Nothing listens on Wi-Fi.** Containers publish on 127.0.0.1 only. The relays bind only to the cable and Tailscale addresses. DevHub binds to 127.0.0.1.
+- **Nothing listens on Wi-Fi.** Containers publish on 127.0.0.1 only. The relays bind only to the Tailscale address. DevHub does not run on the Mac.
 - **Colima publishes container ports on every network by default.** Add containers only through `up.sh` / `mac-ports.yml`, never with a plain `docker run -p`.
 - **When macOS asks "allow incoming connections?"** for anything other than socat or Tailscale, click **Deny**.
 - **No CI runner on this Mac.** A self-hosted GitHub runner here was rejected (Codex gen-f1d734): this Mac holds tokens and a reachable Postgres superuser, and any PR could target the runner. CI runs on GitHub or on the separate MacBook runner; see Continuous Integration and CI Runners. The test runner that once ran here was removed with `~/bc-stack/gh-runner-uninstall.sh`.
@@ -234,7 +231,7 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 ## 9. Maintenance
 
 ### 9.1 After a reboot or power cut
-The Mac restarts by itself (`autorestart 1`), and Tailscale starts at boot. **Automatic login for `anant` is on** (operator decision, 2026-09-25; possible because FileVault is off). The trade-off: anyone with physical access to the Mac gets the `anant` session. Colima (the `sh.brew.colima` login agent), the containers (`restart: unless-stopped`) and the four relays (launchd agents) then start by themselves.
+The Mac restarts by itself (`autorestart 1`), and Tailscale starts at boot. **Automatic login for `anant` is on** (operator decision, 2026-09-25; possible because FileVault is off). The trade-off: anyone with physical access to the Mac gets the `anant` session. Colima (the `sh.brew.colima` login agent), the containers (`restart: unless-stopped`) and the two Tailscale relays (launchd agents) then start by themselves.
 
 **Reboot test, 2026-09-25: passed.** No one touched the Mac.
 - SSH answered about 30 s after the reboot.
@@ -245,7 +242,7 @@ In the first minute Colima's login agent restarted Docker once, so allow **about
 
 The app servers (process-compose) are **not** started at login. Start them with `~/bc-stack/servers.sh up`.
 
-After any reboot, run **`ssh macmini '~/bc-stack/health.sh'`**. It checks the console user, the firewall, Tailscale, the cable address, Colima, both containers, the Postgres sysid, Redis, the four relays, the Wi-Fi ports and the app servers. Exit 0 means ALL OK.
+After any reboot, run **`ssh macmini '~/bc-stack/health.sh'`**. It checks the console user, the firewall, Tailscale, Colima, both containers, the Postgres sysid, Redis, the Tailscale relays, the Wi-Fi ports and the app servers. Exit 0 means ALL OK.
 
 Before a **planned** reboot, tell any session using the database. The outage is about 1–2 minutes.
 
@@ -257,12 +254,12 @@ Before a **planned** reboot, tell any session using the database. The outage is 
 | `npm install` fails with 401/403 | CodeArtifact login (§5) |
 | Colima memory (4 GB cap) | stop, then restart with `--memory N`. This takes the database down briefly, so coordinate |
 | New Tailscale device | same Google account; disable key expiry only for always-on machines |
-| Replacing the cable | factory-made Cat6 only (a hand-crimped cable caused link flapping). The laptop Ethernet adapter's power saving is **off** (set by RegistryKeyword: `*EEE`, `EEELinkAdvertisement`, `ULPMode`, `ReduceSpeedOnPowerDown`, `EnableK1`) |
+| Replacing the cable (the cable has been out of use since 2026-12-04) | factory-made Cat6 only (a hand-crimped cable caused link flapping). The laptop Ethernet adapter's power saving is **off** (set by RegistryKeyword: `*EEE`, `EEELinkAdvertisement`, `ULPMode`, `ReduceSpeedOnPowerDown`, `EnableK1`) |
 
 ### 9.3 Troubleshooting
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `ssh macmini` times out | cable link down | check the link lights; `ping 10.10.10.2`; use `macmini-ts` meanwhile |
+| `ssh macmini-ts` times out | Tailscale down | check `tailscale status` on both machines |
 | laptop bc-core can't reach the database | Mac Colima/relays not running (reboot without sign-in) | §9.1; `launchctl list \| grep barecount` |
 | Mac app unreachable from the laptop | firewall (by design) | use the SSH tunnel (§3) |
 | `start:dev:aws` says "not signed in" | AWS credentials missing or expired | check `aws sts get-caller-identity` on the Mac |
