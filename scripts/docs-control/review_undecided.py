@@ -278,9 +278,98 @@ def archive_target(rel_path: str) -> str:
     return f"docs/archive/{rel_path}"
 
 
+def make_decision(
+    decision_code: str,
+    target_path: str | None,
+    target_kind: str,
+    reader_visibility: str,
+    bucket: str,
+    confidence: str,
+    rationale: str,
+    heading: str | None,
+) -> dict[str, object]:
+    """Build a decision record that is never current truth."""
+    return {
+        "decision_code": decision_code,
+        "target_path": target_path,
+        "target_kind": target_kind,
+        "reader_visibility": reader_visibility,
+        "current_truth": 0,
+        "bucket": bucket,
+        "confidence": confidence,
+        "rationale": rationale,
+        "heading": heading,
+    }
+
+
+def decide_by_path(rel_path: str, top: str, heading: str | None) -> dict[str, object] | None:
+    """Apply the path-based rules (template, historical plan, superseded onboarding, work records)."""
+    lower = rel_path.lower()
+    file_name = Path(rel_path).name
+    if lower.endswith("_template.md"):
+        return make_decision(
+            "reject_do_not_migrate", None, "retired_not_migrated", "hidden",
+            "template", "high",
+            "Template file is not documentation content for v4.", heading,
+        )
+    if "historical-plans/" in lower:
+        return make_decision(
+            "archive_only", archive_target(rel_path), "archive_only", "archive",
+            "historical-plan", "high",
+            "Historical plan retained only as non-current archive material.", heading,
+        )
+    if top == "onboarding" and file_name in SUPERSEDED_ONBOARDING:
+        return make_decision(
+            "archive_only", archive_target(rel_path), "archive_only", "archive",
+            "superseded-onboarding", "medium",
+            SUPERSEDED_ONBOARDING[file_name], heading,
+        )
+    if "metric-work-records/" in lower:
+        return make_decision(
+            "migrate_evidence", evidence_target(rel_path), "evidence_work_record", "evidence",
+            "metric-work-record", "high",
+            "Metric work-record material is dated execution evidence, not reader-flow truth.", heading,
+        )
+    return None
+
+
+def decide_by_terms(
+    row: sqlite3.Row, rel_path: str, top: str, heading: str | None
+) -> dict[str, object]:
+    """Apply the date and keyword rules, falling back to archive."""
+    terms = slug_terms(rel_path, row["title"], heading)
+    title_blob = " ".join(part for part in [row["title"], heading] if part).lower()
+    has_date = bool(DATE_RE.search(rel_path))
+    is_work_record = bool(terms & WORK_RECORD_TERMS)
+    is_reference = bool(terms & REFERENCE_TERMS)
+
+    if has_date or is_work_record:
+        return make_decision(
+            "migrate_evidence", evidence_target(rel_path), "evidence_work_record", "evidence",
+            "dated-or-execution-work-record", "high" if has_date else "medium",
+            "Dated or execution-specific implementation material belongs in evidence work records.",
+            heading,
+        )
+    if is_reference and top in {"implementation", "operating-model", "onboarding"}:
+        confidence = "medium"
+        if any(term in title_blob for term in ["requirements", "doctrine", "first principles", "golden path"]):
+            confidence = "high"
+        return make_decision(
+            "migrate_reference", reference_target(rel_path), "curated_reference", "reference",
+            "technical-note", confidence,
+            "Durable technical note kept as reference, not promoted into primary navigation.",
+            heading,
+        )
+    return make_decision(
+        "archive_only", archive_target(rel_path), "archive_only", "archive",
+        "archive-fallback", "low",
+        "No reliable signal for current/reference/evidence promotion; retain as archive pending future review.",
+        heading,
+    )
+
+
 def decide(row: sqlite3.Row) -> dict[str, object]:
     rel_path = row["rel_path"]
-    file_name = Path(rel_path).name
     top = row["top_level_dir"]
     text = read_text(row["abs_path"])
     heading = first_heading(text)
@@ -288,105 +377,10 @@ def decide(row: sqlite3.Row) -> dict[str, object]:
         decision = dict(MANUAL_OVERRIDES[rel_path])
         decision["heading"] = heading
         return decision
-    terms = slug_terms(rel_path, row["title"], heading)
-    lower = rel_path.lower()
-    title_blob = " ".join(part for part in [row["title"], heading] if part).lower()
-    has_date = bool(DATE_RE.search(rel_path))
-    is_work_record = bool(terms & WORK_RECORD_TERMS) or "metric-work-records/" in lower
-    is_reference = bool(terms & REFERENCE_TERMS)
-
-    if lower.endswith("_template.md"):
-        return {
-            "decision_code": "reject_do_not_migrate",
-            "target_path": None,
-            "target_kind": "retired_not_migrated",
-            "reader_visibility": "hidden",
-            "current_truth": 0,
-            "bucket": "template",
-            "confidence": "high",
-            "rationale": "Template file is not documentation content for v4.",
-            "heading": heading,
-        }
-
-    if "historical-plans/" in lower:
-        return {
-            "decision_code": "archive_only",
-            "target_path": archive_target(rel_path),
-            "target_kind": "archive_only",
-            "reader_visibility": "archive",
-            "current_truth": 0,
-            "bucket": "historical-plan",
-            "confidence": "high",
-            "rationale": "Historical plan retained only as non-current archive material.",
-            "heading": heading,
-        }
-
-    if top == "onboarding" and file_name in SUPERSEDED_ONBOARDING:
-        return {
-            "decision_code": "archive_only",
-            "target_path": archive_target(rel_path),
-            "target_kind": "archive_only",
-            "reader_visibility": "archive",
-            "current_truth": 0,
-            "bucket": "superseded-onboarding",
-            "confidence": "medium",
-            "rationale": SUPERSEDED_ONBOARDING[file_name],
-            "heading": heading,
-        }
-
-    if "metric-work-records/" in lower:
-        return {
-            "decision_code": "migrate_evidence",
-            "target_path": evidence_target(rel_path),
-            "target_kind": "evidence_work_record",
-            "reader_visibility": "evidence",
-            "current_truth": 0,
-            "bucket": "metric-work-record",
-            "confidence": "high",
-            "rationale": "Metric work-record material is dated execution evidence, not reader-flow truth.",
-            "heading": heading,
-        }
-
-    if has_date or is_work_record:
-        return {
-            "decision_code": "migrate_evidence",
-            "target_path": evidence_target(rel_path),
-            "target_kind": "evidence_work_record",
-            "reader_visibility": "evidence",
-            "current_truth": 0,
-            "bucket": "dated-or-execution-work-record",
-            "confidence": "high" if has_date else "medium",
-            "rationale": "Dated or execution-specific implementation material belongs in evidence work records.",
-            "heading": heading,
-        }
-
-    if is_reference and top in {"implementation", "operating-model", "onboarding"}:
-        confidence = "medium"
-        if any(term in title_blob for term in ["requirements", "doctrine", "first principles", "golden path"]):
-            confidence = "high"
-        return {
-            "decision_code": "migrate_reference",
-            "target_path": reference_target(rel_path),
-            "target_kind": "curated_reference",
-            "reader_visibility": "reference",
-            "current_truth": 0,
-            "bucket": "technical-note",
-            "confidence": confidence,
-            "rationale": "Durable technical note kept as reference, not promoted into primary navigation.",
-            "heading": heading,
-        }
-
-    return {
-        "decision_code": "archive_only",
-        "target_path": archive_target(rel_path),
-        "target_kind": "archive_only",
-        "reader_visibility": "archive",
-        "current_truth": 0,
-        "bucket": "archive-fallback",
-        "confidence": "low",
-        "rationale": "No reliable signal for current/reference/evidence promotion; retain as archive pending future review.",
-        "heading": heading,
-    }
+    by_path = decide_by_path(rel_path, top, heading)
+    if by_path is not None:
+        return by_path
+    return decide_by_terms(row, rel_path, top, heading)
 
 
 def update_decision(conn: sqlite3.Connection, row: sqlite3.Row, decision: dict[str, object]) -> None:

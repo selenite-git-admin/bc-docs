@@ -89,28 +89,12 @@ def parse_date(value: str | None):
     return datetime(int(m.group(1)), int(m.group(2)), int(m.group(3)), tzinfo=timezone.utc)
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="ADR hygiene audit (D370).")
-    ap.add_argument("--strict", action="store_true",
-                    help="also fail (exit 1) on stuck-proposed ADRs")
-    ap.add_argument("--rulebook-export", type=Path, default=RULEBOOK_EXPORT_PATH,
-                    help="path to the published rulebook export")
-    args = ap.parse_args()
-
-    if not ADR_DIR.is_dir():
-        print(f"ADR dir not found: {ADR_DIR}", file=sys.stderr)
-        return 2
-
-    if not any(ADR_DIR.glob("ADR-*.md")):
-        print(f"no ADR-*.md under {ADR_DIR}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
-        return 2
-
-    now = datetime.now(timezone.utc)
+def load_adrs() -> tuple[list[dict], dict[str, dict], list[str], dict[str, str], int]:
+    """Read every ADR file; return records, by-uid index, duplicate uids, texts, quarantine count."""
     adrs: list[dict] = []
     by_uid: dict[str, dict] = {}
     dup_uids: list[str] = []
     adr_files: dict[str, str] = {}
-
     quarantined = 0
     for path in sorted(ADR_DIR.glob("ADR-*.md")):
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -132,52 +116,62 @@ def main() -> int:
         if uid in by_uid:
             dup_uids.append(uid)
         by_uid[uid] = rec
+    return adrs, by_uid, dup_uids, adr_files, quarantined
 
-    supersession_issues: list[str] = []
+
+def find_supersession_issues(adrs: list[dict], by_uid: dict[str, dict]) -> list[str]:
+    """Report supersession pairs whose target is missing, not flipped, or lacks superseded_by."""
+    issues: list[str] = []
     for rec in adrs:
         targets = as_list(rec.get("supersedes")) + as_list(rec.get("supersedes_ref"))
         for target in targets:
             t = by_uid.get(target)
             if t is None:
-                supersession_issues.append(
+                issues.append(
                     f"{rec.get('uid', rec['file'])} supersedes {target} — TARGET NOT FOUND"
                 )
             elif str(t.get("status", "")).lower() != "superseded":
-                supersession_issues.append(
+                issues.append(
                     f"{rec.get('uid', rec['file'])} supersedes {target} — "
                     f"target status is '{t.get('status')}', expected 'superseded'"
                 )
             elif not t.get("superseded_by"):
-                supersession_issues.append(
+                issues.append(
                     f"{rec.get('uid', rec['file'])} supersedes {target} — target is "
                     f"superseded but MISSING superseded_by (SHOULD be set)"
                 )
+    return issues
 
-    try:
-        citation_issues = rule_citation_issues(adr_files, load_export(args.rulebook_export))
-    except ExportError as exc:
-        citation_issues = [str(exc)]
 
-    stuck_proposed: list[str] = []
+def find_stuck_proposed(adrs: list[dict], now: datetime) -> list[str]:
+    """List ADRs left in `proposed` for longer than STALE_PROPOSED_DAYS (or undated)."""
+    stuck: list[str] = []
     for rec in adrs:
         if str(rec.get("status", "")).lower() != "proposed":
             continue
         dt = parse_date(rec.get("date"))
         age = (now - dt).days if dt else None
         if age is None or age > STALE_PROPOSED_DAYS:
-            stuck_proposed.append(
+            stuck.append(
                 f"{rec.get('uid', rec['file'])} — "
                 f"{'age unknown (no date)' if age is None else f'{age}d old'} — "
                 f"{str(rec.get('title', ''))[:70]}"
             )
+    return stuck
 
-    missing_classification = [
-        rec.get("uid", rec["file"])
-        for rec in adrs
-        if not rec.get("subdomain") or not rec.get("focus")
-    ]
-    status_counts = Counter(str(r.get("status", "MISSING")) for r in adrs)
 
+def build_report_lines(
+    now: datetime,
+    adrs: list[dict],
+    status_counts: Counter,
+    supersession_issues: list[str],
+    citation_issues: list[str],
+    stuck_proposed: list[str],
+    missing_classification: list[str],
+    dup_uids: list[str],
+    quarantined: int,
+) -> list[str]:
+    """Build the Markdown lines of the hygiene report."""
     lines: list[str] = []
     lines.append("# ADR hygiene audit (D370 / DEC-623f8f)")
     lines.append("")
@@ -200,9 +194,20 @@ def main() -> int:
     lines.append(f"## quarantined duplicates skipped: {quarantined}")
     if dup_uids:
         lines.append(f"## WARNING — duplicate uids: {sorted(set(dup_uids))}")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return lines
 
+
+def print_summary(
+    adrs: list[dict],
+    status_counts: Counter,
+    supersession_issues: list[str],
+    citation_issues: list[str],
+    stuck_proposed: list[str],
+    missing_classification: list[str],
+    dup_uids: list[str],
+    quarantined: int,
+) -> None:
+    """Print the console summary of the audit."""
     print(f"ADR hygiene audit - {len(adrs)} ADRs scanned")
     print(f"  status: {dict(sorted(status_counts.items()))}")
     print(f"  supersessionIssues: {len(supersession_issues)}"
@@ -220,6 +225,52 @@ def main() -> int:
     if dup_uids:
         print(f"  WARNING duplicate uids: {sorted(set(dup_uids))}")
     print(f"  report: {REPORT_PATH.relative_to(ROOT)}")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description="ADR hygiene audit (D370).")
+    ap.add_argument("--strict", action="store_true",
+                    help="also fail (exit 1) on stuck-proposed ADRs")
+    ap.add_argument("--rulebook-export", type=Path, default=RULEBOOK_EXPORT_PATH,
+                    help="path to the published rulebook export")
+    args = ap.parse_args()
+
+    if not ADR_DIR.is_dir():
+        print(f"ADR dir not found: {ADR_DIR}", file=sys.stderr)
+        return 2
+
+    if not any(ADR_DIR.glob("ADR-*.md")):
+        print(f"no ADR-*.md under {ADR_DIR}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
+        return 2
+
+    now = datetime.now(timezone.utc)
+    adrs, by_uid, dup_uids, adr_files, quarantined = load_adrs()
+    supersession_issues = find_supersession_issues(adrs, by_uid)
+
+    try:
+        citation_issues = rule_citation_issues(adr_files, load_export(args.rulebook_export))
+    except ExportError as exc:
+        citation_issues = [str(exc)]
+
+    stuck_proposed = find_stuck_proposed(adrs, now)
+    missing_classification = [
+        rec.get("uid", rec["file"])
+        for rec in adrs
+        if not rec.get("subdomain") or not rec.get("focus")
+    ]
+    status_counts = Counter(str(r.get("status", "MISSING")) for r in adrs)
+
+    lines = build_report_lines(
+        now, adrs, status_counts, supersession_issues, citation_issues,
+        stuck_proposed, missing_classification, dup_uids, quarantined,
+    )
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    print_summary(
+        adrs, status_counts, supersession_issues, citation_issues,
+        stuck_proposed, missing_classification, dup_uids, quarantined,
+    )
 
     if supersession_issues or citation_issues:
         return 1

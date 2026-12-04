@@ -67,6 +67,45 @@ def stale_rows(conn: sqlite3.Connection, audit_run_id: int) -> list[sqlite3.Row]
     ).fetchall()
 
 
+def reference_row(row: sqlite3.Row) -> tuple[object, ...]:
+    """Return the table cells shared by the warning and informational reference tables."""
+    return (
+        row["subject_path"],
+        row["document_kind"],
+        row["reader_visibility"],
+        row["current_truth"],
+        token_from_message(row["message"]),
+    )
+
+
+def add_reference_section(
+    lines: list[str], title: str, blurb: str, rows: list[sqlite3.Row]
+) -> None:
+    """Append one titled table of stale references."""
+    lines.extend(["", title, "", blurb, ""])
+    write_table(
+        lines,
+        ["Path", "Document Kind", "Visibility", "Current Truth", "Token"],
+        [reference_row(row) for row in rows],
+    )
+
+
+def add_summary_sections(lines: list[str], rows: list[sqlite3.Row]) -> None:
+    """Append the severity, token and document kind summary tables."""
+    severity_counts = Counter(row["severity"] for row in rows)
+    token_counts = Counter((row["severity"], token_from_message(row["message"])) for row in rows)
+    kind_counts = Counter((row["severity"], row["document_kind"], row["reader_visibility"]) for row in rows)
+    write_table(lines, ["Severity", "References"], sorted(severity_counts.items()))
+    lines.extend(["", "## Summary By Token", ""])
+    write_table(lines, ["Severity", "Token", "References"], [(severity, token, count) for (severity, token), count in sorted(token_counts.items())])
+    lines.extend(["", "## Summary By Document Kind", ""])
+    write_table(
+        lines,
+        ["Severity", "Document Kind", "Visibility", "References"],
+        [(severity, kind, visibility, count) for (severity, kind, visibility), count in sorted(kind_counts.items())],
+    )
+
+
 def main() -> None:
     if not DB_PATH.exists():
         raise SystemExit(f"database not found: {DB_PATH}")
@@ -74,10 +113,6 @@ def main() -> None:
         conn.row_factory = sqlite3.Row
         audit_run_id = latest_audit_run(conn)
         rows = stale_rows(conn, audit_run_id)
-
-    severity_counts = Counter(row["severity"] for row in rows)
-    token_counts = Counter((row["severity"], token_from_message(row["message"])) for row in rows)
-    kind_counts = Counter((row["severity"], row["document_kind"], row["reader_visibility"]) for row in rows)
 
     warning_rows = [row for row in rows if row["severity"] == "warning"]
     info_rows = [row for row in rows if row["severity"] == "info"]
@@ -98,60 +133,18 @@ def main() -> None:
         "## Summary By Severity",
         "",
     ]
-    write_table(lines, ["Severity", "References"], sorted(severity_counts.items()))
-    lines.extend(["", "## Summary By Token", ""])
-    write_table(lines, ["Severity", "Token", "References"], [(severity, token, count) for (severity, token), count in sorted(token_counts.items())])
-    lines.extend(["", "## Summary By Document Kind", ""])
-    write_table(
+    add_summary_sections(lines, rows)
+    add_reference_section(
         lines,
-        ["Severity", "Document Kind", "Visibility", "References"],
-        [(severity, kind, visibility, count) for (severity, kind, visibility), count in sorted(kind_counts.items())],
+        "## Warning References",
+        "These are current or reader-visible references to review first during cutover.",
+        warning_rows,
     )
-    lines.extend(
-        [
-            "",
-            "## Warning References",
-            "",
-            "These are current or reader-visible references to review first during cutover.",
-            "",
-        ]
-    )
-    write_table(
+    add_reference_section(
         lines,
-        ["Path", "Document Kind", "Visibility", "Current Truth", "Token"],
-        [
-            (
-                row["subject_path"],
-                row["document_kind"],
-                row["reader_visibility"],
-                row["current_truth"],
-                token_from_message(row["message"]),
-            )
-            for row in warning_rows
-        ],
-    )
-    lines.extend(
-        [
-            "",
-            "## Informational References",
-            "",
-            "These are evidence, archive, or hidden references. Preserve them when they are historical provenance; repoint only if they are operational links.",
-            "",
-        ]
-    )
-    write_table(
-        lines,
-        ["Path", "Document Kind", "Visibility", "Current Truth", "Token"],
-        [
-            (
-                row["subject_path"],
-                row["document_kind"],
-                row["reader_visibility"],
-                row["current_truth"],
-                token_from_message(row["message"]),
-            )
-            for row in info_rows
-        ],
+        "## Informational References",
+        "These are evidence, archive, or hidden references. Preserve them when they are historical provenance; repoint only if they are operational links.",
+        info_rows,
     )
 
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
