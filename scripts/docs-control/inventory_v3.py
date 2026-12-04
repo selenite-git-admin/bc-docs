@@ -191,6 +191,60 @@ def insert_link_rows(conn: sqlite3.Connection, source_doc_id: int, text: str, so
         )
 
 
+def insert_document(
+    conn: sqlite3.Connection,
+    run_id: int,
+    repo_id: int,
+    docs_dir: Path,
+    file_path: Path,
+    source: Path,
+    kind_counts: dict[str, int],
+) -> None:
+    """Insert one Markdown file and its links into the control database."""
+    rel = file_path.relative_to(docs_dir).as_posix()
+    data = file_path.read_bytes()
+    text = data.decode("utf-8", errors="replace")
+    fm = parse_frontmatter(text)
+    kind = guess_kind(rel, fm)
+    kind_counts[kind] = kind_counts.get(kind, 0) + 1
+    top = rel.split("/", 1)[0]
+    sha = hashlib.sha256(data).hexdigest()
+    line_count = text.count("\n") + (0 if text.endswith("\n") else 1)
+    cur = conn.execute(
+        """
+        INSERT INTO source_documents(
+          run_id, repo_id, rel_path, abs_path, sha256, byte_count, line_count, title,
+          frontmatter_uid, frontmatter_id, frontmatter_status, frontmatter_authority,
+          frontmatter_collection, frontmatter_order_text, top_level_dir, guessed_kind,
+          guessed_domain, has_frontmatter
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            run_id,
+            repo_id,
+            rel,
+            str(file_path),
+            sha,
+            len(data),
+            line_count,
+            title_for(text, fm, file_path),
+            fm.get("uid") if isinstance(fm.get("uid"), str) else None,
+            fm.get("id") if isinstance(fm.get("id"), str) else None,
+            fm.get("status") if isinstance(fm.get("status"), str) else None,
+            fm.get("authority") if isinstance(fm.get("authority"), str) else None,
+            fm.get("collection") if isinstance(fm.get("collection"), str) else None,
+            fm.get("order") if isinstance(fm.get("order"), str) else None,
+            top,
+            kind,
+            guess_domain(rel, fm),
+            1 if fm else 0,
+        ),
+    )
+    source_doc_id = cur.lastrowid
+    if source_doc_id:
+        insert_link_rows(conn, int(source_doc_id), text, file_path, source)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--source", default="C:/MyProjects/bc-docs-v3", help="Read-only source docs root")
@@ -213,48 +267,7 @@ def main() -> None:
         kind_counts: dict[str, int] = {}
         try:
             for file_path in sorted(docs_dir.rglob("*.md")):
-                rel = file_path.relative_to(docs_dir).as_posix()
-                data = file_path.read_bytes()
-                text = data.decode("utf-8", errors="replace")
-                fm = parse_frontmatter(text)
-                kind = guess_kind(rel, fm)
-                kind_counts[kind] = kind_counts.get(kind, 0) + 1
-                top = rel.split("/", 1)[0]
-                sha = hashlib.sha256(data).hexdigest()
-                line_count = text.count("\n") + (0 if text.endswith("\n") else 1)
-                cur = conn.execute(
-                    """
-                    INSERT INTO source_documents(
-                      run_id, repo_id, rel_path, abs_path, sha256, byte_count, line_count, title,
-                      frontmatter_uid, frontmatter_id, frontmatter_status, frontmatter_authority,
-                      frontmatter_collection, frontmatter_order_text, top_level_dir, guessed_kind,
-                      guessed_domain, has_frontmatter
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    (
-                        run_id,
-                        repo_id,
-                        rel,
-                        str(file_path),
-                        sha,
-                        len(data),
-                        line_count,
-                        title_for(text, fm, file_path),
-                        fm.get("uid") if isinstance(fm.get("uid"), str) else None,
-                        fm.get("id") if isinstance(fm.get("id"), str) else None,
-                        fm.get("status") if isinstance(fm.get("status"), str) else None,
-                        fm.get("authority") if isinstance(fm.get("authority"), str) else None,
-                        fm.get("collection") if isinstance(fm.get("collection"), str) else None,
-                        fm.get("order") if isinstance(fm.get("order"), str) else None,
-                        top,
-                        kind,
-                        guess_domain(rel, fm),
-                        1 if fm else 0,
-                    ),
-                )
-                source_doc_id = cur.lastrowid
-                if source_doc_id:
-                    insert_link_rows(conn, int(source_doc_id), text, file_path, source)
+                insert_document(conn, run_id, repo_id, docs_dir, file_path, source, kind_counts)
                 count += 1
             summary = {"documents": count, "kind_counts": kind_counts}
             conn.execute(
