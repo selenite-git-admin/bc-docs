@@ -195,7 +195,9 @@
       "stop-rule",
       "cognito-secret",
       "forward-role",
-      "forward-doc"
+      "forward-doc",
+      "deploy",
+      "deploy-role"
     ]
   },
   "unclassifiedPolicy": "fail-closed",
