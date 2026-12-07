@@ -1,7 +1,7 @@
 ---
 uid: DEC-XXXXXX
 title: "Each legal entity depends only on its own sources; a metric is proven once; a source without a company is bound as a whole"
-description: "The owner's three rulings of 2026-12-07 on legal entities that have their own source systems, as twelve corrections of Foundation text: a total waits only for the sources that can feed it; a usable Canonical Object stands under an active and proven Source-Canonical Contract Map version; a source that identifies no company and serves one legal entity is bound as a whole; cut-offs are compared per subject. Amends DEC-e48fde. With FND-ERR-020."
+description: "The owner's three rulings of 2026-12-07 on legal entities that have their own source systems, as thirteen corrections of Foundation text: a total waits only for the sources that can feed it; a usable Canonical Object stands under an active and proven Source-Canonical Contract Map version; a source that identifies no company and serves one legal entity is bound as a whole; cut-offs are compared per subject. Amends DEC-e48fde. With FND-ERR-020."
 status: proposed
 date: 2026-12-07T00:00:00.000Z
 project: bc-docs
@@ -31,6 +31,7 @@ The owner ruled in chat on 2026-12-07:
 2. **A metric is proven once.** A usable Canonical Object stands under the pinned canonical contract version that the proof of the metric names. Its Source-Canonical Contract Map version is active and proven.
 3. **A source that identifies no company and serves one legal entity is bound as a whole** to that legal entity. Where such a source serves more than one legal entity, no legal-entity binding applies.
 4. **Cut-offs are compared per subject.** A cut-off states one source time for each source whose source records the evaluation can include. The order of runs, and a read at a cut-off, compare only the sources of one subject.
+5. **A total counts only what canonical evaluation has read.** Metric evaluation withholds a total while no row at the cut-off has the latest source time of a source record on which the total can depend. The same holds while a derived entity has not read such an input row.
 
 ## Rules
 
@@ -45,7 +46,7 @@ The owner ruled in chat on 2026-12-07:
 | DEC-e48fde | Decision 4, second bullet | "The exact versions that the proof of the metric names" becomes the text of decision 2. |
 | DEC-e48fde | Decision 7, first bullet | "One source time for each source" becomes the text of decision 4. |
 | DEC-e48fde | Decision 7, third bullet; R14 | "Each source" becomes each source that can feed the total. |
-| DEC-e48fde | R11 | A stopped run counts as in R2. An uncovered part counts only where the total can include its events. |
+| DEC-e48fde | R11 | A stopped run counts as in R2. An uncovered part counts only where the total can include its events. Unread observations, exits and input rows are added causes (decision 5). |
 
 **Read, no change:**
 - DEC-afedb9, point 10 and R10: a new source needs only its own map proof.
@@ -68,4 +69,4 @@ The owner ruled in chat on 2026-12-07:
 - What the proof of a Source-Canonical Contract Map version consists of (TSK-4e07ff).
 - Any rule text, schema, code or live run.
 
-FND-ERR-020 shows the twelve corrections before and after. This record adds no invariant.
+FND-ERR-020 shows the thirteen corrections before and after. This record adds no invariant.

@@ -167,6 +167,8 @@ A count, a filter or a ratio that defines a metric is never a canonical resoluti
 - A canonical evaluation run that can write a Canonical Object for the total stopped. No later completed run covers the scope of that run up to its cut-off.
 - The total can include a source record that admission refused, or that the platform must admit again. The observation falls within the cut-off, and the source record has no usable Canonical Object.
 - The total can include events before the cut-off that the declared scope or the readings do not cover. An uncovered part of a period is never a zero.
+- The total can depend on a source record of an entity that the metric reads, directly or through derived entities. A canonical read at the cut-off returns no row of that entity with the latest source time of the source record. Only admitted observations and exits for that entity, within the cut-off, give this source time. Where a result rests on a complete reading, each observation of that reading falls within the cut-off, also when admitted after a run.
+- The total can depend on an input row of a derived entity. A canonical read at the cut-off returns the input row. No completed run of the derived entity, under the pinned Canonical Contract version and within the cut-off, has read the input row.
 
 A source record with an unknown period or an unknown legal entity can belong to each possible total. A source record to admit again can belong to its earlier total and to its corrected total. A **usable Canonical Object** of a source record meets each of these conditions:
 - The Canonical Object comes from the refused or affected observation, or from a later observation of the same source record.
