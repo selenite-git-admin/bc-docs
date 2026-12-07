@@ -3,7 +3,7 @@ id: FND-ERR-020
 title: "Foundation makes each total wait for every source, ties a usable Canonical Object to the one map version of the metric's proof, assumes that every source identifies a company, orders cut-offs over all sources, and dates every source record by a posting date"
 status: open
 authority: authoritative
-affected: The Evaluation Boundaries (Admission boundary, Inputs; Canonical evaluation boundary, Cut-off; Metric evaluation boundary, Complete or withheld, and Open, final and corrected results); The Contract Grammar (Admission Contract, Body elements; Corrections and history, One answer per key)
+affected: The Evaluation Boundaries (Admission boundary, Inputs; Canonical evaluation boundary, Cut-off and Outputs; Metric evaluation boundary, Complete or withheld, and Open, final and corrected results); The Contract Grammar (Admission Contract, Body elements; Corrections and history, One answer per key)
 temporary_governance:
   - DEC-e48fde (decided; governs until DEC-e98827 is decided)
 target_resolution: the two chapters take the replacement texts in the landing of DEC-e98827, under the owner's own grant, and this erratum closes then
@@ -24,6 +24,18 @@ opened: 2026-12-07
 | 4 | A cut-off states a time for each source, and the runs of one entity stand in one order over all sources. | Each legal entity depends only on its own source systems, so their runs may state different sources. | S-10, S-11, S-12 |
 | 5 | No case withholds a total when a source record is admitted but canonical evaluation has not read it, for example before the Source-Canonical Contract Map of its source type is active. | A total is complete or withheld (DEC-e48fde, decision 4). There is no separate ruling on this case. | S-13 |
 | 6 | The posting date selects the legal-entity binding, the currency and the fiscal calendar assignment. The Admission Contract declares which source values mean posted, for every record kind. | Every business record must have a legal entity: an event, or a balance that a source reports for a day. A production order, a delivery or a stock level has no posting date and may have no posted state. | S-8, S-14 |
+| 7 | The Contract Grammar returns the row that no other row replaces, and a correcting row names the row it replaces. The two statements do not settle which row stands when a correction is evaluated behind a row with a later cut-off. | No separate ruling. DEC-e48fde already orders the rows by cut-off, then by evaluation. The auditor found the gap (gen-03f6b0-01). | S-15, S-16 |
+
+**The case of row 7.** One subject has row A at cut-off 10 and row B at cut-off 20. Later, a correction at cut-off 10 writes row C.
+
+| Question | Answer |
+|---|---|
+| Which row does C name? | A, the row directly before C in the order. |
+| Does B change? | No. B still names A. |
+| What is the order? | A, C, B. |
+| What does a read at cut-off 10 return? | C. B has a later cut-off, so the read ignores B. |
+| What does a read at cut-off 20, or without a cut-off, return? | B, although the platform evaluated C after B. |
+| What if the mistake also affects B? | A correction at cut-off 20 writes row D, which names B. The order is A, C, B, D. A read at cut-off 20 returns D. |
 
 ## Implementation behavior
 
@@ -35,7 +47,7 @@ Until DEC-e98827 is decided, the current texts below govern. A departure from th
 
 ## Resolution state
 
-Open. The branch of this proposal carries the replacement texts in both chapters. Every text below is proposed. The owner agreed the texts in chat on 2026-12-07 ("Yes, agree the set", TSK-58992b). No desk grant exists yet. This entry closes when DEC-e98827 is decided and the texts land.
+Open. The branch of this proposal carries the replacement texts in both chapters. Every text below is proposed. The owner agreed S-1 to S-14 in chat on 2026-12-07 ("Yes, agree the set", TSK-58992b). S-15 and S-16 came after that, from the review of the auditor. The owner has not yet agreed them. No desk grant exists yet. This entry closes when DEC-e98827 is decided and the texts land.
 
 ## Current and replacement texts
 
@@ -264,6 +276,38 @@ The posting date of the source record selects the three versions, never the obse
 
 ```text
 The **business date** of a source record is the date that the Admission Contract declares for its record kind. For an accounting posting, the business date is the posting date. The business date selects the three versions, never the observation time.
+```
+
+### S-15. The Evaluation Boundaries, Canonical evaluation boundary, "Outputs"
+
+**Place:** line 131. **Serves decision:** 4.
+
+**Current text:**
+
+```text
+A later row in that order replaces each earlier row (DEC-e48fde).
+```
+
+**Replacement text:**
+
+```text
+A later row in that order replaces each earlier row, whichever row the platform evaluated first. A correcting row names the row directly before it in that order, if any. The references of the existing rows stay unchanged. The order alone decides which row a read returns (DEC-e48fde).
+```
+
+### S-16. The Contract Grammar, Corrections and history, "One answer per key", returned row
+
+**Place:** line 398. **Serves decision:** 4.
+
+**Current text:**
+
+```text
+The returned row is the row that no other row under the named versions replaces.
+```
+
+**Replacement text:**
+
+```text
+The returned row is the last row of its subject under the named versions, in the order of cut-off, then of evaluation (The Evaluation Boundaries).
 ```
 
 ## References
