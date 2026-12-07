@@ -15,6 +15,8 @@ supersedes:
 
 # Route B — As-of/Stock/Balance metrics via open-item canonical (postings−clearings netting) + unified temporal-gate grammar
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. Mechanism: balance as of P is the sum of postings less clearings up to P: Where a starting position stands, the sum starts from the starting position. Earlier postings count only through the starting position. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Route B (as-of/stock/balance) is the high-impact finance unlock (CB-007: ~30 metrics — AR balance, aging, DSO/DPO/DIO, cash). Foundation anticipates as-of as the Invariant-IV "governed selection artifact" (declared, versioned rule; selected COs recorded in Lineage). The prior sketches D400 (grammar) + D401 (open-item canonical) were proposed-unbuilt and carried a correctness gap: D401's "open-item CC WHERE posting_date ≤ anchor" is currently-open, which is wrong for a historical as-of-P and cannot represent partial payments. The postings−clearings netting closes it Foundation-cleanly (two cumulative sums over immutable COs with a state-cutoff on a monotonic fact — no mutation, correct for any P, partials handled). One unified grammar (the live MCF temporal_gate_shape) avoids carrying three overlapping grammars. AR-first + phased (declaration ahead of the Bar-2-gated runtime) follows one-then-many (D268). Operator-approved 2026-06-29.

@@ -13,7 +13,9 @@ governing_adrs:
   - DEC-483f1e (the General Metric Runtime; cited in a Governing source footer, TSK-ab351b)
   - DEC-c4c742 (defining the governed selection artifact)
   - DEC-83fda0 (Route B — the as-of/state selection that motivated this definition)
-errata_referenced: []
+  - DEC-e48fde (Records keep their own identity; admission makes every check; a final result is never recalculated)
+errata_referenced:
+  - FND-ERR-019
 v2_sources: []
 ---
 
@@ -40,6 +42,8 @@ A fixed binding (Invariant IV) names one version directly. A governed selection 
 The object progression is event-native. Each authoritative object records something that occurred: an admission, a canonical evaluation, a metric snapshot. A flow metric selects the objects whose event falls within a declared window and aggregates them; the window is a property of the objects.
 
 A **state-at-P** — a balance, a stock, an outstanding position, an aging band — is not such an object and not such a window. It is the derived consequence of every state-changing event up to a selection point P: the position at P is what remains once all events effective at or before P are accounted for. No single object carries it; it is read by selecting the objects that, at P, still constitute it.
+
+**A starting position (DEC-e48fde).** The declared scope of a legal entity can begin after the first events of its source companies. A source company can also pass to a legal entity from another legal entity. In both cases, a **starting position** names one or more source companies and a **start day**. The starting position accounts for every event of those source companies before the start day. A starting position consists of admitted source records, never of figures entered by hand. The tenant confirms the starting position in a tenant declaration. In a state on or after the start day, those events count only through the starting position. Those events count only for the legal entity that holds the starting position. Where more than one starting position names a source company, a state uses the latest start day that is not after P. Until the tenant confirms the starting position, that legal entity has no value for a state on or after the start day. A confirmed starting position stands as a final result does. Only a recorded mistake corrects a confirmed starting position.
 
 The model must produce this class without violating its invariants, and the naive constructions all do violate them. Invariant IV names them as disallowed: resolving to a read-time head value, inferring a result from time without a declared rule, or running an unrepresented query. Each is the same error — answering a question about P from ungoverned knowledge-time state. The governed selection is the construction that answers it from the declared rule and the stamped facts instead.
 
@@ -99,9 +103,9 @@ The governed selection is therefore the metric-selection primitive — one artif
 
 ## Knowledge time
 
-A state at P is taken with the facts known at the moment of evaluation. Later evaluation of the same state at the same P, when more facts are known, is a distinct act under Invariant V and produces a distinct result version. The two results — selection point P under one knowledge-time record, and selection point P under a later knowledge-time record — both exist and are both preserved. Neither replaces the other.
+A state at P is taken with the facts known at the moment of evaluation. Where the evaluation names a cut-off (The Evaluation Boundaries), the state takes the facts from observations up to the cut-off. The state takes a starting position as the tenant confirmed the position (DEC-e48fde). Later evaluation of the same state at the same P, when more facts are known, is a distinct act under Invariant V and produces a distinct result version. The two results — selection point P under one knowledge-time record, and selection point P under a later knowledge-time record — both exist and are both preserved. Neither result alters the other result. The Evaluation Boundaries says which result a read returns (DEC-e48fde).
 
-The base model evaluates a state at the knowledge available when the evaluation runs. The accumulation of result versions across evaluations is the record of how the answer to "the state at P" was known over time; it is read, not reconstructed. A mechanism for querying a state at P under a chosen earlier knowledge-time record is not introduced here; the immutable record that would support it is a consequence of Invariant V regardless.
+The base model evaluates a state at the knowledge available when the evaluation runs. The accumulation of result versions across evaluations is the record of how the answer to "the state at P" was known over time; it is read, not reconstructed. An evaluation uses no other earlier knowledge time (DEC-e48fde). A mechanism for querying a state at P under a freely chosen earlier knowledge-time record is not introduced here; the immutable record that would support it is a consequence of Invariant V regardless.
 
 **Governing source.** The Invariants — Invariant V; Foundation §6.5.
 
@@ -139,3 +143,5 @@ The base model evaluates a state at the knowledge available when the evaluation 
 - Fiscal Time and Temporal Gates (operating-model): stamped fiscal period; no calendar resolution at evaluation
 - DEC-c4c742: defining the governed selection artifact
 - DEC-83fda0: Route B — the as-of/state selection that motivated this definition
+- DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
+- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Errata)

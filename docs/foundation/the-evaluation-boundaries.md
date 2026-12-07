@@ -21,6 +21,7 @@ governing_adrs:
   - DEC-49ea38 (Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects; the boundary rule)
   - DEC-69b802 (Derived canonical contracts exist by design)
   - DEC-cb9d4f (Rulebook vocabulary)
+  - DEC-e48fde (Records keep their own identity; admission makes every check; a final result is never recalculated)
 errata_referenced:
   - FND-ERR-003
   - FND-ERR-004
@@ -30,6 +31,7 @@ errata_referenced:
   - FND-ERR-013
   - FND-ERR-014
   - FND-ERR-015
+  - FND-ERR-019
 v2_sources:
   - system/foundation/principles/evaluation-boundaries.md
   - system/foundation/principles/execution-model.md §§2-7
@@ -51,8 +53,8 @@ The platform produces authoritative state at exactly four evaluation boundaries.
 
 | Boundary | Primary inputs | Progression output | Governed artifacts applied | Proof emitted |
 |---|---|---|---|---|
-| Admission | Observed external state | Source Object | Source Contract as structural reference; Admission Contract; Observation Contract | Evidence, Lineage |
-| Canonical | One or more Source Objects (tier 1), or Canonical Objects of other entities (tier 2, derived) | Canonical Object | Canonical Contract version; for tier 1, the Source-Canonical Contract Map version of the source type (DEC-47c3fb, DEC-b53011, DEC-69b802; FND-ERR-013, FND-ERR-014) | Evidence, Lineage |
+| Admission | Observed external state | Source Object | Source Contract as structural reference; Admission Contract; Observation Contract; where required, the legal-entity binding, the currency and the fiscal calendar assignment of the legal entity (DEC-e48fde) | Evidence, Lineage |
+| Canonical | One or more Source Objects (tier 1), or Canonical Objects of other entities, under the exact pinned Canonical Contract versions (tier 2, derived) | Canonical Object | Canonical Contract version; for tier 1, the Source-Canonical Contract Map version of the source type (DEC-47c3fb, DEC-b53011, DEC-69b802; FND-ERR-013, FND-ERR-014) | Evidence, Lineage |
 | Metric | One or more Canonical Object versions; any governed upstream Metric Snapshot references for secondary evaluation | Metric Snapshot | Metric Contract | Evidence, Lineage |
 | Action | One or more Metric Snapshots | Action Object | Intervention Contract | Evidence, Lineage |
 
@@ -81,28 +83,36 @@ These rules are invariant-grade. A boundary implementation that relaxes any of t
 
 | Act | Boundary | What it reduces | Declared by |
 |---|---|---|---|
-| Canonical resolution | Canonical evaluation | The inputs that the grain composes into one Canonical Object, to one value per concept | The Canonical Contract's `resolution_rules[]` |
+| Canonical resolution | Canonical evaluation | The inputs that the Canonical Contract declares as combining into one Canonical Object, to one value per concept | The Canonical Contract's `resolution_rules[]` |
 | Metric aggregation | Metric evaluation | Many Canonical Objects of a period or group, to one value | The Metric Contract's formula (SUM, AVG, COUNT, COUNT_DISTINCT, MIN, MAX, filters) |
 
 A count, a filter or a ratio that defines a metric is never a canonical resolution rule; a reduction of one Canonical Object's inputs is never left to a metric formula. This is a named rule, not a seventh invariant: it applies Invariant I (meaning is evaluated once) to the canonical and metric boundaries.
 
 ## Admission boundary
 
-**Purpose.** The admission boundary admits observed external state into the platform as Source Objects. It applies structural validation and field selection before any authoritative Source Object is emitted.
+**Purpose.** The admission boundary admits observed external state into the platform as Source Objects. The admission boundary makes every check on a source record before it emits a Source Object. The checks cover structure, required fields, posted state, code translation, legal entity, fiscal calendar and local currency. Each check applies where the record kind requires the check. No later boundary judges, filters or drops an admitted source record (DEC-e48fde).
 
 **Contract governance.** Two contract families govern this boundary. The Admission Contract declares validation rules (required fields, nullability, identity semantics, temporal discipline, rejection versus warning policy). The Observation Contract declares field selection from the Source Contract structure to the business vocabulary preserved on the Source Object. Both contracts are resolved by reference; the boundary act does not author contracts.
 
-**Inputs.** Observed external state from a named source system. The Source Contract referenced by the Admission Contract describes the structural shape the observation must satisfy.
+**Inputs.** Observed external state from a named source system. The Source Contract referenced by the Admission Contract describes the structural shape the observation must satisfy. Where the record kind requires a legal entity, the admission act also reads recorded facts of the tenant. The legal-entity binding ties a **source company**, which is a company as the source identifies it, to a legal entity. The other recorded facts are the currency and the fiscal calendar assignment of that legal entity. Each of these three facts has its own recorded versions, and each version applies from a stated date. A correction is a new version that names the version it corrects. No act overwrites an earlier version. The posting date of the source record selects the three versions, never the observation time. For a source record admitted for a starting position (The Governed Selection), the start day selects the three versions. Admission refuses a source record for which no legal-entity binding, no currency or no fiscal calendar assignment applies (DEC-e48fde).
 
 **Outputs.** For each admitted observation, the boundary emits one Source Object together with its Evidence and Lineage. Rejected observations emit Evidence recording the rejection reason and do not emit Source Objects.
 
 **Once-only guarantee.** Admitting the same observed state at two different admission acts produces two distinct Source Objects, each with its own observation timestamp and proof. The boundary does not coalesce repeated admissions.
 
+**One source record, observed again (DEC-e48fde).** The **source time** of an observation is the time of the source state that the observation shows. Where the reading proves no such time, the source time is the observation time. Admission records the source time. Admission also records the order of the observations of one source record under one Observation Contract. The order follows the source time, then the order of the admission acts. A canonical evaluation run reads only the latest eligible observation in that order. An older observation that arrives late therefore never counts beside a newer observation. Every admitted observation stays unchanged.
+
+**What a reading proves (DEC-e48fde).** A **reading** is one act of observing a source for the declared scope. The platform records when each reading began and ended. The begin and the end of a reading prove no source state. A source record **exits** when it leaves the declared scope or when the source no longer holds it. A **complete reading** proves the state of the source, for the declared scope, at one source time. The state consists of each source record in scope that the source holds at that source time, with its values. A snapshot of the source proves the state at the source time of the snapshot. A snapshot proves no earlier state and no change between two states. A capture of changes proves each creation, change and exit after a proved state, up to a later source time. The proved state and the captured changes together prove the state at that later source time. Where an earlier observation exists, the absence of the source record from a proved state proves its exit. Every observation of a complete reading shows the source state at that source time. In a complete reading, admission has admitted or refused each source record in scope, or has recorded its exit. A failed or partial reading, or lost access to the source, never proves a complete total. A failed or partial reading, or lost access, also never proves that the source no longer holds a source record.
+
+**The exit of a source record (DEC-e48fde).** An observation can prove an exit. Admission then records the exit, with Evidence, in the order of the observations of that source record. The canonical evaluation run writes an **empty row** for the exit. An empty row replaces the earlier row of the source record and contributes to no total. The kept Source Objects stay unchanged.
+
 **Disallowed behaviors.**
 - External state is emitted as a Source Object outside the admission boundary.
-- An Admission Contract validates state under a newer version after the original admission act.
+- An Admission Contract validates state under a newer version after the original admission act. Admitting a source record again from its preserved payload is a new admission act, which this item does not disallow (DEC-e48fde).
 - Rejected observations do not emit Evidence.
 - A Source Object is produced without a referenced Admission Contract version and Observation Contract version.
+- The platform takes a failed or partial reading as proof of a complete total (DEC-e48fde).
+- The platform takes a failed or partial reading as proof that the source no longer holds a source record (DEC-e48fde).
 
 **Governing source.** Foundation; the Admission Contract section of The Contract Grammar and the Observation Contract section of The Contract Grammar.
 
@@ -110,22 +120,26 @@ A count, a filter or a ratio that defines a metric is never a canonical resoluti
 
 **Purpose.** The canonical evaluation boundary produces business-meaningful Canonical Object versions from one or more Source Objects. It resolves semantic state.
 
-**Contract governance.** Two governed artifacts are applied together at a tier 1 evaluation (DEC-47c3fb, DEC-b53011; FND-ERR-013, FND-ERR-014). The Canonical Contract version is the evaluation map, in concept terms: it names an Entity, selects Business Concepts, declares the grain key bound to the entity's identity-bearing concepts (and with it how N inputs compose into one Canonical Object), the resolution rules that reduce them, the translation to canonical fields, the resolved output schema, the semantic rules and the readiness meaning of the temporal gate. The Source-Canonical Contract Map version of the source type is the wiring: which observation contract versions supply which concepts, in which input role. The source tables, the joins between them and the translation of each source field and code into a concept are declared by those observation contract versions, applied at admission. The boundary reads the pinned versions, and never the Business Concept Registry (DEC-5b01b8).
+**Contract governance.** Two governed artifacts are applied together at a tier 1 evaluation (DEC-47c3fb, DEC-b53011; FND-ERR-013, FND-ERR-014). The Canonical Contract version is the evaluation map, in concept terms: it names an Entity, selects Business Concepts, declares the grain key bound to the entity's identity-bearing concepts, any combination of several source records into one Canonical Object, the resolution rules that reduce them, the translation to canonical fields, the resolved output schema, the semantic rules and the readiness meaning of the temporal gate. The Source-Canonical Contract Map version of the source type is the wiring: which observation contract versions supply which concepts, in which input role. The source tables, the joins between them and the translation of each source field and code into a concept are declared by those observation contract versions, applied at admission. The boundary reads the pinned versions, and never the Business Concept Registry (DEC-5b01b8).
 
 > **DEC-02f5a9.** The Business Concept Registry superseded the Business Object / Business Field / Canonical Field vocabulary model and eliminated the Canonical Mapping identity layer. The Source-Canonical Contract Map is not an identity mapping. The four evaluation boundaries and their once-only semantics are unchanged.
 
-**Inputs.** For a tier 1 Canonical Contract: one or more Source Objects admitted under the observation contract versions that the pinned Source-Canonical Contract Map version names. The Canonical Contract names no observation or source contract; the Source-Canonical Contract Map determines which Source Objects are eligible, and the grain composes them, over concepts (DEC-47c3fb, DEC-b53011; FND-ERR-013, FND-ERR-014). A canonical evaluation act may read N Source Objects (FND-ERR-004; DEC-97bb94's N:1 cardinality stands); the N:1 cardinality supersedes Foundation's earlier linear framing. For a tier 2 (derived) Canonical Contract: the Canonical Objects of other entities, pinned by entity and concept version, never by Canonical Contract version; it has no Source-Canonical Contract Map; the derived Canonical Contracts form an acyclic graph, and a correction of an input cascades to them (DEC-69b802). A derived act stays at this boundary and never reads a Metric Snapshot.
+**Inputs.** For a tier 1 Canonical Contract: one or more Source Objects admitted under the observation contract versions that the pinned Source-Canonical Contract Map version names. The Canonical Contract names no Observation Contract or Source Contract. The Source-Canonical Contract Map determines which Source Objects are eligible (DEC-47c3fb, DEC-b53011, FND-ERR-013, FND-ERR-014). Each source record gives its own Canonical Object, unless the Canonical Contract declares a combination over concepts. The canonical evaluation run uses the legal entity, the currency and the fiscal calendar that the Source Object records. The run selects none of the three (DEC-e48fde). A canonical evaluation act may read N Source Objects (FND-ERR-004; DEC-97bb94's N:1 cardinality stands); the N:1 cardinality supersedes Foundation's earlier linear framing. For a tier 2 (derived) Canonical Contract: the Canonical Objects of other entities, under the exact pinned Canonical Contract versions and fields. A derived Canonical Contract has no Source-Canonical Contract Map. The derived Canonical Contracts form an acyclic graph (DEC-69b802, DEC-e48fde). A derived act stays at this boundary and never reads a Metric Snapshot.
 
-**Outputs.** One Canonical Object version per evaluation act, together with its Evidence and Lineage. A tier 1 Canonical Object records the Canonical Contract version and the Source-Canonical Contract Map version applied; a tier 2 (derived) Canonical Object records the Canonical Contract version and the input Canonical Object versions it read, and no Source-Canonical Contract Map version (DEC-69b802). Canonical Objects are kept in one table per entity; a correcting row names the row it replaces (DEC-afedb9).
+**Cut-off (DEC-e48fde).** The **cut-off** of an evaluation states one source time for each source. The evaluation takes no observation with a later source time from that source. Each canonical evaluation run names its cut-off as a declared parameter. The run reads the latest eligible observation of each source record up to the cut-off. A source record admitted again keeps the source time of its preserved payload. Any other observation admitted after the run counts as later than the cut-off of the run. The cut-offs of the runs of one entity stand in one order. The platform refuses a run whose cut-off is earlier for one source and later for another source than the cut-off of another run. The Canonical Object rows that stood at the cut-off of a final result stay readable.
+
+**Outputs.** One Canonical Object version per evaluation act, together with its Evidence and Lineage. A tier 1 Canonical Object records the Canonical Contract version and the Source-Canonical Contract Map version applied; a tier 2 (derived) Canonical Object records the Canonical Contract version and the input Canonical Object versions it read, and no Source-Canonical Contract Map version (DEC-69b802). Canonical Objects are kept in one table per entity; a correcting row names the row it replaces (DEC-afedb9). A row replaces the earlier row of the same source record, even when the business number, legal entity or period changed. The rows of one subject (The Object Model, Canonical Object) stand in order of cut-off, then of evaluation. A later row in that order replaces each earlier row (DEC-e48fde).
 
 **Once-only guarantee.** A canonical evaluation act produces exactly one Canonical Object version. Subsequent evaluations of the same inputs (for tier 1, the same Source Objects under the same Canonical Contract version and Source-Canonical Contract Map version; for tier 2, the same input Canonical Object versions under the same Canonical Contract version; DEC-69b802) produce new Canonical Object versions, not replacements of the prior version. Multiple Canonical Object versions coexist.
 
-**Refusal before any write (DEC-c7762c, FND-ERR-011, FND-ERR-012).** Before a canonical evaluation run writes any Canonical Object, it checks every admitted record of the run: a present source code that the pinned observation contract's code lookup does not map under `reject`, or a value that is not among the allowed values the pinned Canonical Contract version declares, refuses the whole run. The refusal writes durable failure Evidence naming the canonical contract version, the admission, the field and the value; if that Evidence cannot be written, the run halts as an infrastructure failure. No Canonical Object is written by a refused run, and no value is guessed, mapped to a neighbour or stored as empty. The population is whole or absent: a successor observation contract that maps the code lets a new run write everything.
+**All or none (DEC-e48fde, FND-ERR-019, amends DEC-c7762c).** A canonical evaluation run writes all of its Canonical Objects or none. A **fault** is an error in a declaration or a failure in the system that prevents a run from finishing. A defect of an admitted source record is never the cause. A run that meets a fault stops, writes no Canonical Object and records the fault as durable Evidence. If the platform cannot write that Evidence, the run halts as an infrastructure failure. No run guesses a value, maps a value to a neighbouring value or stores a value as empty.
 
 **Disallowed behaviors.**
 - A Canonical Object is produced outside this boundary.
-- A canonical evaluation run writes a Canonical Object while an admitted record of the run carries a code its governed set does not hold (DEC-c7762c).
-- A prior Canonical Object version is re-evaluated under a newer Canonical Contract version. A derived (tier 2) act reads the current Canonical Objects of other entities as its inputs, never a prior version of its own Canonical Objects (DEC-69b802).
+- A canonical evaluation run judges, filters or drops an admitted source record (DEC-e48fde).
+- A canonical evaluation run leaves some of its Canonical Objects standing after a fault (DEC-e48fde).
+- A canonical evaluation run combines source records because a business number repeats, without a declared combination (DEC-e48fde).
+- A prior Canonical Object version is re-evaluated under a newer Canonical Contract version. A derived (tier 2) act reads the Canonical Objects of other entities under the pinned Canonical Contract versions. A derived act never reads a prior version of its own Canonical Objects (DEC-69b802, DEC-e48fde).
 - A canonical evaluation reads the Business Concept Registry (DEC-5b01b8).
 - A canonical evaluation reduces several inputs to one value by anything other than the Canonical Contract's resolution rules, such as a reduction keyed on a source field (DEC-49ea38).
 - A canonical resolution rule carries a metric's count, filter or ratio (DEC-49ea38).
@@ -133,7 +147,7 @@ A count, a filter or a ratio that defines a metric is never a canonical resoluti
 - A canonical evaluation act omits Lineage to its input Source Objects (tier 1) or its input Canonical Object versions (tier 2).
 - A read of Source Objects or Canonical Objects triggers canonical evaluation.
 
-**Past periods after a correction (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, every past period is evaluated again from the kept Source Objects under the corrected version. This is a new recorded act with its own Evidence and Lineage, and its rows replace the earlier rows by reference; the earlier rows and their Evidence are unchanged. It is not the act the third disallowed behavior above forbids: its input is Source Objects, not a prior Canonical Object version, and it is never presented as the original evaluation (Invariant V). For a tier 2 (derived) Canonical Contract, past periods are evaluated again from the current input Canonical Objects (per period, the latest rows no later row replaces), in the order of the derived graph and after the inputs' own re-evaluation, both after its own correction and after a correction of any input it reads directly or through others; that act reads other entities' Canonical Objects, never a prior version of its own, so it is not a replay either (DEC-69b802).
+**Past periods after a correction (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, the platform evaluates every past period again under the corrected version. The evaluation reads the kept Source Objects. The platform evaluates a period with a final result at the cut-off of that result (DEC-e48fde). This is a new recorded act with its own Evidence and Lineage, and its rows replace the earlier rows by reference; the earlier rows and their Evidence are unchanged. It is not the act the third disallowed behavior above forbids: its input is Source Objects, not a prior Canonical Object version, and it is never presented as the original evaluation (Invariant V). A tier 2 (derived) Canonical Contract takes a correction only through a new version that pins its exact inputs. The new version fixes a mistake in the Canonical Contract or pins a corrected input. The platform then evaluates the past periods of the derived entity again, in the order of the derived graph. This evaluation reads the Canonical Objects of the pinned versions. This evaluation never reads a prior version of its own Canonical Objects, so it is not a replay (DEC-69b802, DEC-e48fde).
 
 **Governing source.** Foundation; the Canonical Contract and Source-Canonical Contract Map sections of The Contract Grammar; DEC-47c3fb; FND-ERR-013.
 
@@ -149,11 +163,34 @@ A count, a filter or a ratio that defines a metric is never a canonical resoluti
 
 **Once-only guarantee.** A metric evaluation act produces exactly one Metric Snapshot. The same Canonical Object inputs evaluated at a later metric evaluation act produce a new Metric Snapshot, not the same snapshot. Secondary Metric Snapshots (those whose Lineage references other Metric Snapshots) are each a distinct evaluation act; traversal of the secondary chain reads preserved Lineage and does not trigger re-evaluation of any snapshot.
 
+**Complete or withheld (DEC-e48fde).** A **total** covers every value of a metric for one period and one legal entity. A value by a further dimension is part of the total. To **withhold** a total is to report no value for that period and legal entity. Metric evaluation withholds a total in each of these cases:
+- A canonical evaluation run of the period stopped, and no later run of the period has completed.
+- The total can include a source record that admission refused, or that the platform must admit again. The observation falls within the cut-off, and the source record has no usable Canonical Object.
+- The period holds events before the cut-off that the declared scope or the readings do not cover. An uncovered part of a period is never a zero.
+
+A source record with an unknown period or an unknown legal entity can belong to each possible total. A source record to admit again can belong to its earlier total and to its corrected total. A **usable Canonical Object** of a source record meets each of these conditions:
+- The Canonical Object comes from the refused or affected observation, or from a later observation of the same source record.
+- After a correction of the setup, the Canonical Object comes from an admission under the corrected setup.
+- The Canonical Object stands under the exact versions that the proof of the metric names.
+
+After an exit, a source record that counted causes no withheld total once its empty row stands. After an exit, a source record that never counted causes no withheld total.
+
+**What a result claims (DEC-e48fde).** A **result** is a Metric Snapshot for one period. Each result names its cut-off and the readings on which the result rests. A result claims no more than those readings prove. A creation, change or exit after the cut-off is outside the claim.
+
+**Open, final and corrected results (DEC-e48fde).** Each period has its own result. A result is open until a **closing evaluation** makes the result final. The tenant declares when a period may close. A closing evaluation requires an ended period, a total that is not withheld, and a complete reading of each source. The source time of each reading is after the last day of the period that the source covers. That source time is also no earlier than the tenant declaration allows. The cut-off of the closing evaluation states, for each source, the source time of that complete reading. The cut-off, the proof and the claim therefore refer to the same source state. Without a complete reading of each source, the result stays open.
+- **Open result.** A later Metric Snapshot may replace an earlier Metric Snapshot. Late source records and source changes count.
+- **Final result.** The platform never recalculates a final result. No later source change, refusal or tenant declaration changes a final result. When a later source change touches a final result, the platform records a **remark**. A remark names the final result and the source change, and changes neither.
+- **Corrected result.** Only a recorded mistake leads to a corrected result. A corrected result is also final. A **recorded mistake** is a recorded error in a contract of any kind, in the software or in one of three tenant facts. The three tenant facts are the legal-entity binding, the currency of a legal entity and the fiscal calendar assignment. The corrected result names the reason and the date of the correction. A corrected result uses the corrected setup and the cut-off of the result that it corrects. No later source change therefore enters a corrected result.
+
+A newer Metric Snapshot **replaces** an earlier Metric Snapshot by naming the earlier Metric Snapshot as replaced. A read returns the Metric Snapshot that no other Metric Snapshot replaces. The earlier Metric Snapshot, its Evidence and its Lineage stay unchanged and readable.
+
 **Disallowed behaviors.**
 - A Metric Snapshot value is produced by read-time query rather than boundary evaluation.
-- A metric evaluation reports a period as a complete population while an admitted record in scope has a standing canonical refusal and no Canonical Object under the Canonical Contract version its proof names (DEC-c7762c, FND-ERR-013).
+- A metric evaluation reports an incomplete total as complete (DEC-e48fde).
 - A metric evaluation reads a Canonical Contract version other than the one its proof names (DEC-afedb9).
 - A Metric Snapshot is rewritten to correct a value.
+- A Metric Snapshot replaces a final result without naming a recorded mistake (DEC-e48fde).
+- A final result claims a source state that its readings do not prove (DEC-e48fde).
 - A metric evaluation act references raw Source Objects.
 - A metric evaluation act omits Lineage to its input Canonical Object versions.
 
@@ -242,6 +279,8 @@ This chapter has defined the four evaluation boundaries, the contract families t
 - DEC-cb9d4f: Rulebook vocabulary (Decisions)
 - FND-ERR-014: The canonical contract as the evaluation map; resolution rules bind; derived canonical contracts (Errata)
 - FND-ERR-015: Foundation's vocabulary (Errata)
+- DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
+- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Errata)
 - The Invariants: The Invariants (Invariants I, II, V, VI referenced here)
 - The Object Model: The Object Model (describes the progression objects produced at each boundary)
 - The Contract Grammar: The Contract Grammar (describes the contracts that govern each boundary)

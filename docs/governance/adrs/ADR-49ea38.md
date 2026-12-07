@@ -14,6 +14,8 @@ related_adrs: [DEC-b53011, DEC-69b802, DEC-47c3fb, DEC-d72560, DEC-9361cd, DEC-6
 
 # Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. Decision 3, item 5; R1: `assert_equal` still stops the evaluation. The disagreement is now a fault in the declaration and stops the whole run. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 *Recorded in DevHub as D705. Part of the rulebook correction package of 2026-11-30 (with DEC-b53011, DEC-69b802 and DEC-cb9d4f, and FND-ERR-014 and FND-ERR-015). The owner: "yes reverse DEC-35b34b, read the remaining SOPs first - I am aligned. But crucial question is what led DEC-35b34b to be written?" (barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md`, branch `claude/operator-review-content`). The answer is section 6 of the Chief's study `artifacts/chief/canonical-contract-convergence-study-2026-11-30.md` on that branch.*
 
 ## Context: why DEC-35b34b was written

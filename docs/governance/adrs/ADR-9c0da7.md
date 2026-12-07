@@ -12,6 +12,8 @@ focus: runtime-spine
 
 # Runtime Doctrine — four engines, trigger modes, run lifecycle, period close, dry-run, campaigns (Runtime Spine R0)
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. (a) Point 4 (as amended by DEC-01bd6b): A later evaluation replaces the earlier evaluation on read only while the result is open, or as a corrected result. (b) Point 7: Unchanged in substance. Point 7 says when a period is ready to read, per tenant. A final result is a separate, later fact. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 SES-0422da grounded study: the mechanics are correct (value-proven by SES-b54f06 + the 1,215-run backfill) but nothing runs without a hand-thrown POST; integrity governance points at empty tables; the only automated chaining routes through the legacy path with empty contracts; the DAG runner exists only as a session scratchpad. BCF/MCF have doctrine; the runtime had none. This ADR is that doctrine — the R0 gate of PLN-360e58 v3, recorded as decided under the operator's 2026-07-03 autonomous-run authorization. It absorbs the surviving intent of DEC-5ea578 (flipped to implemented in the same sweep: the governed runtime, run object, and transactional evaluation act are built and cited as authority throughout src/boundary; its unfinished legacy-envelope retirement transfers to the Retirement Register).

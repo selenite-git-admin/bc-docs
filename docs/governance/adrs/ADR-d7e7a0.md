@@ -15,6 +15,8 @@ migrated_from: legacy v2 archive
 
 > **Amendment (decided 2026-12-01).** DEC-3d5070 amends this ADR: The fiscal calendar and its periods are frozen. A correction is a new calendar code, assigned to a legal entity from a stated date. What stays: The platform date dimension; one fiscal calendar per legal entity; the calendar service as the one resolver of periods. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. The choice of fiscal calendar: The choice moves from the canonical resolver to admission. Refusal without a fiscal calendar, and no `'*'` default, stay. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Platform needs one authoritative, tenant-aware fiscal calendar stack. Per-entity scope handles multi-country groups. Regular variant stays cheap; 4-4-5 and custom are fully expressive. Source-system or engine-derived approaches both rejected.
