@@ -291,7 +291,7 @@ A later row in that order replaces each earlier row (DEC-e48fde).
 **Replacement text:**
 
 ```text
-A later row in that order replaces each earlier row, whichever row the platform evaluated first. A correcting row names the row directly before it in that order, if any. The references of the existing rows stay unchanged. The order alone decides which row a read returns (DEC-e48fde).
+A later row in that order replaces each earlier row, whichever row the platform evaluated first. Each new row names the row directly before it in that order, if any. The references of the existing rows stay unchanged. Among the rows that a read considers, the order alone decides which row the read returns (DEC-e48fde).
 ```
 
 ### S-16. The Contract Grammar, Corrections and history, "One answer per key", returned row
