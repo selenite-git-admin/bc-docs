@@ -5,14 +5,14 @@ status: open
 authority: authoritative
 affected: The Evaluation Boundaries (Admission boundary, Inputs; Canonical evaluation boundary, Cut-off; Metric evaluation boundary, Complete or withheld, and Open, final and corrected results); The Contract Grammar (Admission Contract, Body elements; Corrections and history, One answer per key)
 temporary_governance:
-  - DEC-e48fde (decided; governs until DEC-XXXXXX is decided)
-target_resolution: the two chapters take the replacement texts in the landing of DEC-XXXXXX, under the owner's own grant, and this erratum closes then
+  - DEC-e48fde (decided; governs until DEC-e98827 is decided)
+target_resolution: the two chapters take the replacement texts in the landing of DEC-e98827, under the owner's own grant, and this erratum closes then
 opened: 2026-12-07
 ---
 
 # FND-ERR-020 — Foundation on legal entities with their own source systems
 
-*Proposed with DEC-XXXXXX, a placeholder until the Chief allocates the uid (TSK-58992b, unit SES-b8164e). No desk grant exists. FND-ERR-020 is the next free number after FND-ERR-019, checked against bc-docs main `bf77bbc`, the open pull requests and the fetched remote branches on 2026-12-07.*
+*Proposed with DEC-e98827 (TSK-58992b, unit SES-b8164e). No desk grant exists. FND-ERR-020 is the next free number after FND-ERR-019, checked against bc-docs main `bf77bbc`, the open pull requests and the fetched remote branches on 2026-12-07.*
 
 ## Contradiction summary
 
@@ -31,11 +31,11 @@ This entry corrects Foundation against the owner's rulings and decided ADRs. No 
 
 ## Temporary governance
 
-Until DEC-XXXXXX is decided, the current texts below govern. A departure from them carries a Foundation-gate override (DEC-79b62f item 5).
+Until DEC-e98827 is decided, the current texts below govern. A departure from them carries a Foundation-gate override (DEC-79b62f item 5).
 
 ## Resolution state
 
-Open. The branch of this proposal carries the replacement texts in both chapters. Every text below is proposed. The owner agreed eight corrections in an earlier wording, in chat (barecount-devhub `3b7d32aa`, SEPARATE-SOURCES.md), and none of the new texts. This entry closes when DEC-XXXXXX is decided and the texts land.
+Open. The branch of this proposal carries the replacement texts in both chapters. Every text below is proposed. The owner agreed the texts in chat on 2026-12-07 ("Yes, agree the set", TSK-58992b). No desk grant exists yet. This entry closes when DEC-e98827 is decided and the texts land.
 
 ## Current and replacement texts
 
@@ -268,6 +268,6 @@ The **business date** of a source record is the date that the Admission Contract
 
 ## References
 
-- DEC-XXXXXX; DEC-e48fde; DEC-7a8cbc; DEC-bacbf5; DEC-c05551; DEC-ffbc24; DEC-afedb9; DEC-4aa1ff; DEC-a8e8fc; DEC-b53011; DEC-79b62f
+- DEC-e98827; DEC-e48fde; DEC-7a8cbc; DEC-bacbf5; DEC-c05551; DEC-ffbc24; DEC-afedb9; DEC-4aa1ff; DEC-a8e8fc; DEC-b53011; DEC-79b62f
 - FND-ERR-019 (closed; the earlier texts that this entry corrects)
 - TSK-58992b, TSK-4e07ff

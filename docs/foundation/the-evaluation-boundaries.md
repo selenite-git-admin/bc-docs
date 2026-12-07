@@ -22,6 +22,7 @@ governing_adrs:
   - DEC-69b802 (Derived canonical contracts exist by design)
   - DEC-cb9d4f (Rulebook vocabulary)
   - DEC-e48fde (Records keep their own identity; admission makes every check; a final result is never recalculated)
+  - DEC-e98827 (Each legal entity depends only on its own sources; a metric is proven once; every business record has a legal entity; amends DEC-e48fde; FND-ERR-020)
 errata_referenced:
   - FND-ERR-003
   - FND-ERR-004

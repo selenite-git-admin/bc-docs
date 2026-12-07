@@ -18,7 +18,7 @@ focus: identity
 
 > **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. (a) Decision 2: The Connection and the raw source key stay in the identity. The id and version of the source contract leave the identity. The source object type and the governed key domain enter the identity. The source table or API endpoint stays provenance. A successor version of a contract of any kind therefore keeps the identity. Two Connections stay two groups. (b) Decision 4; realization (c): Admission resolves the legal-entity binding, by posting date. Canonical resolution no longer resolves the legal-entity binding by `observed_at`. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
 
-> **Amendment (proposed 2026-12-07, not in force).** DEC-XXXXXX would amend this record at this point. Decision 4 and realization (c), as DEC-e48fde amended them: admission resolves the legal-entity binding by business date. The business date is the date that the admission contract declares for the record kind, and the posting date for an accounting posting. Until DEC-XXXXXX is decided, this record stands as written.
+> **Amendment (proposed 2026-12-07, not in force).** DEC-e98827 would amend this record at this point. Decision 4 and realization (c), as DEC-e48fde amended them: admission resolves the legal-entity binding by business date. The business date is the date that the admission contract declares for the record kind, and the posting date for an accounting posting. Until DEC-e98827 is decided, this record stands as written.
 
 ## Rationale (summary)
 
