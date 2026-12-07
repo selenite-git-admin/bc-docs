@@ -18,11 +18,13 @@ governing_adrs:
   - DEC-6187a8 (concept grounding of metric groups; the two directory disallowed behaviors under Invariants I and IV)
   - DEC-afedb9 (corrections, history, one active version and proof; the re-evaluation of past periods distinguished from replay under Invariant V)
   - DEC-69b802 (derived canonical contracts; their re-evaluation after a correction distinguished from replay)
+  - DEC-e48fde (Records keep their own identity; admission makes every check; a final result is never recalculated)
 errata_referenced:
   - FND-ERR-004
   - FND-ERR-010
   - FND-ERR-013
   - FND-ERR-014
+  - FND-ERR-019
 v2_sources:
   - system/foundation/principles/execution-model.md §9
 word_target: 3500
@@ -57,11 +59,11 @@ The six invariants described below are the minimal set. Removing any one removes
 
 **Statement.** Business meaning is produced exactly once per Canonical Object version, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects or, for a derived (tier 2) Canonical Contract, to the Canonical Objects of other entities (DEC-69b802).
 
-**Behavior.** Canonical evaluation reads Source Objects (or, for a derived Canonical Contract, the Canonical Objects of other entities; DEC-69b802), applies the contract, resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the produced Canonical Object is immutable (Invariant III). No other operation produces, modifies, or reinterprets meaning. Reads, queries, and consumer access do not trigger evaluation.
+**Behavior.** Canonical evaluation reads Source Objects (or, for a derived Canonical Contract, the Canonical Objects of other entities; DEC-69b802), applies the contract, resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the produced Canonical Object is immutable (Invariant III). No other operation produces, modifies, or reinterprets meaning. Admission records the legal entity, its currency and its fiscal calendar for a source record. All three stand as recorded references, not as meaning (DEC-e48fde). Reads, queries, and consumer access do not trigger evaluation.
 
 **Consequence.** A Canonical Object version always expresses what it meant when produced. Changes in contract definition, participant consumption patterns, or platform version do not alter its meaning. Disputes about meaning are resolved by reading preserved state, not by reconstructing prior interpretation.
 
-Cardinality. N Source Objects may feed one Canonical Object evaluation (FND-ERR-004, DEC-97bb94). Foundation's earlier linear framing is superseded by the N:1 pattern recorded in the Errata Ledger.
+Cardinality. N Source Objects may feed one Canonical Object evaluation (FND-ERR-004, DEC-97bb94). Each source record keeps its own identity. Source records combine only where the pinned Canonical Contract version declares the combination (DEC-e48fde). Foundation's earlier linear framing is superseded by the N:1 pattern recorded in the Errata Ledger.
 
 **Disallowed behaviors.**
 - A consumer component produces meaning by querying raw Source Objects and inferring canonical values.
@@ -148,7 +150,9 @@ Reference handling is constrained as follows.
 - Reconstructing historical state for audit by running evaluations against preserved copies of inputs.
 - Treating a backfill of prior periods as equivalent to the original evaluation act.
 
-**A correction is not a replay (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, past periods are evaluated again from the kept Source Objects under the corrected version. This is permitted, and it is not one of the acts above: its input is Source Objects, not prior Canonical Object versions; it produces new rows with their own identity, Evidence and Lineage and a recorded reason; the rows it replaces stay unchanged, with their Evidence, as the record of what was evaluated then; and it is never presented as the original evaluation act. For a tier 2 (derived) Canonical Contract, past periods are evaluated again from the current input Canonical Objects (per period, the latest rows no later row replaces), in the order of the derived graph and after the inputs' own re-evaluation, both after its own correction and after a correction of any input it reads directly or through others; that act reads other entities' Canonical Objects, never a prior version of its own, so it is not a replay either (DEC-69b802). Audit of the past still reads preserved state.
+**A correction is not a replay (DEC-afedb9, FND-ERR-013).** After a Canonical Contract correction, past periods are evaluated again from the kept Source Objects under the corrected version. This is permitted, and it is not one of the acts above: its input is Source Objects, not prior Canonical Object versions; it produces new rows with their own identity, Evidence and Lineage and a recorded reason; the rows it replaces stay unchanged, with their Evidence, as the record of what was evaluated then; and it is never presented as the original evaluation act. A tier 2 (derived) Canonical Contract takes a correction only through a new version that pins its exact inputs. The new version fixes a mistake in the Canonical Contract or pins a corrected input. The platform then evaluates the past periods of the derived entity again, in the order of the derived graph. This evaluation reads the Canonical Objects of the pinned versions. This evaluation never reads a prior version of its own Canonical Objects, so it is not a replay (DEC-69b802, DEC-e48fde). Audit of the past still reads preserved state.
+
+**Admitting again is not a replay (DEC-e48fde, FND-ERR-019).** An admission act uses a **setup**. The setup consists of the pinned contract versions of each kind, the recorded facts of the tenant that the act reads, and the admission software. After a correction of the setup, the platform admits each affected source record again from its **preserved payload**. The preserved payload is the payload that the earlier Source Object preserves. The new admission is a distinct act, with its own Source Object, Evidence and Lineage. The new Source Object keeps the observation time and the source time of the preserved payload, and names the earlier Source Object. The earlier Source Object stays unchanged. The new admission act serves the corrected setup, never an audit of the past.
 
 **Governing source.** Foundation (metric evaluation discipline; platform guarantees); DEC-afedb9.
 
@@ -160,7 +164,7 @@ Reference handling is constrained as follows.
 
 **Consequence.** If no Evidence or Lineage artifact exists in the authoritative evidence chain for an evaluation, the platform treats that evaluation as not having occurred. Audit relies on preserved Evidence and Lineage. It does not infer missing proof from logs, surrounding state, or replayed computations.
 
-Evidence does not influence meaning. Lineage does not compute dependency graphs. Both are descriptive records of what the platform did, not operational inputs to what the platform is doing.
+Evidence does not influence meaning. Lineage does not compute dependency graphs. Both are descriptive records of what the platform did, not operational inputs to what the platform is doing. One bounded use exists. Metric evaluation withholds a total while a refusal or a fault stands (The Evaluation Boundaries). This use never changes a value (DEC-e48fde).
 
 **Disallowed behaviors.**
 - Reconstructing lineage from application logs.
@@ -232,6 +236,8 @@ Parts II through V describe how runtime components, services, operational proced
 - FND-ERR-004: N:1 Source Object to Canonical Object cardinality (Errata)
 - DEC-97bb94: N:1 canonical evaluation (Decisions, upon migration)
 - DEC-79b62f: The Foundation gate (Decisions)
+- DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
+- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Errata)
 - The Object Model: The Object Model
 - The Contract Grammar: The Contract Grammar
 - The Evaluation Boundaries: The Evaluation Boundaries

@@ -12,6 +12,8 @@ focus: infrastructure
 
 # Canonical fiscal resolver must be source-agnostic: derive fiscal period from declared posting-date + resolved legal-entity calendar; delete the bukrs/'*' literal; dereference source m2o FKs
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. The choice of fiscal calendar: The choice moves from the canonical resolver to admission. Refusal without a fiscal calendar, and no `'*'` default, stay. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 No rationale recorded.

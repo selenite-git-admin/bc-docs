@@ -15,10 +15,12 @@ governing_adrs:
   - DEC-136a23 (Reader Observation Schema)
   - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
   - DEC-02f5a9 (Business Concept Registry — supersedes the BF/BO/CF vocabulary model)
+  - DEC-e48fde (Records keep their own identity; admission makes every check; a final result is never recalculated)
 errata_referenced:
   - FND-ERR-003
   - FND-ERR-004
   - FND-ERR-005
+  - FND-ERR-019
 v2_sources:
   - system/foundation/principles/data-object-model.md
   - system/foundation/principles/execution-model.md §2
@@ -64,9 +66,9 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 
 **Statement.** A Source Object is an immutable record of external state from a named source system at a specific point in time. Source Objects are the only authoritative objects that directly reference external systems.
 
-**Behavior.** The admission boundary applies governed admission and observation definitions to external state and emits one Source Object per admitted observation. The Source Object preserves the observed payload as received, captures source-specific structure, and records the observation context required for later interpretation. Consumer components may read Source Objects as inputs to canonical evaluation. They do not modify them.
+**Behavior.** The admission boundary applies governed admission and observation definitions to external state and emits one Source Object per admitted observation. The Source Object preserves the observed payload as received, captures source-specific structure, and records the observation context required for later interpretation. Where the record kind requires a legal entity, the Source Object also records the legal entity, its currency and its fiscal calendar. The Source Object names the version of each tenant record that admission used. Each Source Object records its source time (The Evaluation Boundaries). The payload keeps the values of the source, also where admission translates a value (DEC-e48fde). Consumer components may read Source Objects as inputs to canonical evaluation. They do not modify them.
 
-**Identity.** Each Source Object is identified by source system identifier, source object type, source business keys, and observation timestamp. Identity is preserved permanently.
+**Identity.** Three parts identify each Source Object: its source record, its observation timestamp and its admission act. A **source record** is one record of one Connection and source object type, under the key by which the source tells its records apart. Where that key has a governed key domain, the key domain is part of the key. The source table or API endpoint is provenance, not part of this identity. A new version of a contract of any kind leaves this identity unchanged. A business number that can repeat is a value, not an identity (DEC-e48fde). Identity is preserved permanently.
 
 **Cardinality.** An admission boundary act admits one batch of external state and emits one Source Object per admitted observation in the batch. Rejected observations emit Evidence but do not emit Source Objects.
 
@@ -89,7 +91,7 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 
 **Behavior.** Canonical evaluation reads Source Objects, applies the Canonical Contract (The Contract Grammar), resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the Canonical Object is immutable (Invariant III). Reads, queries, and consumer access do not trigger evaluation. Contract changes do not alter prior Canonical Object versions.
 
-**Identity.** Each Canonical Object is identified by canonical object type, business identity keys, contract version, and evaluation timestamp. Identity is deterministic from the recorded inputs and the governed contract version.
+**Identity.** Four parts identify each Canonical Object: its type, its subject, the pinned Canonical Contract version and the evaluation timestamp. The **subject** is one source record, one declared combination or, for a derived entity, one canonical grain value. Two source records with the same business keys give two Canonical Objects (DEC-e48fde). Identity is deterministic from the recorded inputs and the governed contract version.
 
 **Cardinality.** One Canonical Object version is produced per canonical evaluation act. A single evaluation act may read N Source Objects of the same or different types. This N:1 cardinality (FND-ERR-004, DEC-97bb94) supersedes Foundation's earlier linear framing. Multiple Canonical Object versions coexist across time; no version invalidates another.
 
@@ -116,7 +118,7 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 
 **Cardinality.** One snapshot is produced per evaluation act. A single evaluation may reference N Canonical Object versions across one or more canonical contracts. This N:1 cardinality (FND-ERR-003) supersedes Foundation's earlier linear framing, which implied one Metric Snapshot per one Canonical Object.
 
-**Lifecycle.** Metric Snapshots are append-only. They are never rewritten, recomputed in place, or replaced. A later evaluation over the same period, the same referenced objects, or preserved historical inputs is permitted only as a distinct metric evaluation act. That act produces a new Metric Snapshot version with its own Evidence and Lineage. It does not recreate or replace the earlier snapshot.
+**Lifecycle.** Metric Snapshots are append-only. They are never rewritten, recomputed in place, or deleted. A later evaluation over the same period, the same referenced objects, or preserved historical inputs is permitted only as a distinct metric evaluation act. That act produces a new Metric Snapshot version with its own Evidence and Lineage. It does not recreate or alter the earlier snapshot. The new Metric Snapshot may name the earlier Metric Snapshot as replaced. That reference decides only which Metric Snapshot a read returns (The Evaluation Boundaries, DEC-e48fde).
 
 **Primary and secondary snapshots.** A Metric Snapshot is primary when its Lineage references only Canonical Objects. A Metric Snapshot is secondary when its Lineage references at least one other Metric Snapshot in addition to Canonical Objects. Secondary snapshots form a directed acyclic graph of metric dependencies. The graph is descriptive only. Traversal reads preserved Lineage; it does not trigger recomputation of any snapshot in the chain.
 
@@ -157,7 +159,7 @@ Evidence Objects and Lineage Objects are emitted at every evaluation boundary. T
 
 **Statement.** An Evidence Object records that an evaluation or binding occurred, what was referenced, under what conditions, and with what outcome. Evidence is emitted synchronously with the evaluation that produces the authoritative object.
 
-**Behavior.** At every evaluation boundary the platform emits at least one Evidence Object. The record captures evaluation type, inputs, outputs, evaluation context, outcome, and timestamp. Evidence is immutable and append-only. Evidence describes the boundary act. It does not influence later evaluation.
+**Behavior.** At every evaluation boundary the platform emits at least one Evidence Object. The record captures evaluation type, inputs, outputs, evaluation context, outcome, and timestamp. Evidence is immutable and append-only. Evidence describes the boundary act. It does not influence later evaluation. One bounded use exists. Metric evaluation withholds a total while a refusal or a fault stands (The Evaluation Boundaries). This use never changes a value (DEC-e48fde).
 
 **Emission boundaries.** Evidence is emitted at Source Object admission, including rejected admissions, Canonical Object evaluation, Metric Snapshot materialization, Action Object creation, and Action outcome resolution. Evidence is not emitted during read access, query execution, visualization, or consumer consumption.
 
@@ -282,6 +284,8 @@ This chapter has defined the six authoritative object types, their cardinality, 
 - DEC-136a23: Reader Observation Schema (Decisions, upon migration)
 - DEC-97bb94: N:1 canonical evaluation (Decisions, upon migration)
 - DEC-02f5a9: Business Concept Registry — supersedes the BF/BO/CF vocabulary model (Decisions)
+- DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
+- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Errata)
 - The Invariants: The Invariants
 - The Contract Grammar: The Contract Grammar
 - The Evaluation Boundaries: The Evaluation Boundaries

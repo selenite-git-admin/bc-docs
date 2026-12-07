@@ -15,6 +15,8 @@ amends:
 
 # Source-system onboarding completeness: every tenant connection maps its company identity to the tenant's declared legal entities before it may feed evaluation
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. (a) The place and the as-of date: Realization moves to admission, and the as-of date is the posting date. The governed key domain, insert-only revisions, exactly one applicable version and connection locks stay. The rule that versions reading one key space declare the same domain is now also used for the identity of a source record. (b) "No back-dating" past any evaluated observation: A legal-entity binding version may start in the past. The platform then admits the affected source records again. Metric evaluation withholds their totals until each source record has a usable Canonical Object. A correcting version names the version that it replaces. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 Verified read-only on 2026-09-25 (SES-bde699).

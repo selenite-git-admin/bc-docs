@@ -16,6 +16,8 @@ related_adrs: [DEC-b01ed4, DEC-3926bf, DEC-c4c742, DEC-1918d0, DEC-79b62f]
 
 > **Amendment (decided 2026-11-30).** DEC-47c3fb amends additions 1, 2 and 8 (FND-ERR-012, FND-ERR-013); DEC-5b01b8 amends addition 3's value check (checked against the pinned canonical contract version, never the registry). The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. (a) Addition 2: Admission applies the code map. The canonical boundary no longer does. After a code change, the platform admits the source records in scope again. (b) Addition 3 and the owner's ruling Q1 it carries: Admission refuses the source record with an untranslated code. The whole canonical evaluation run is no longer refused. "Whole or absent" is kept by R7 and, for refused source records, by R11. (c) Addition 3, values from a master: "The active rows of its master" becomes the exact master value set that each contract version pins. (d) Addition 7: The source record's identity is the counting key. A canonical grain value may repeat. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 *Recorded in DevHub as D697. The second amendment of the grammar commitment adopted by DEC-6187a8. The full rule text, its evidence, the design per unit and the dispositions are in the batch D design package, barecount-devhub `artifacts/chief/batch-D-design-package-2026-11-29.md`, revision 4.1 at `0a14a90b` (sections 3.2, 3.3, 10 and 11).*
 
 ## Context

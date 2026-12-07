@@ -12,6 +12,8 @@ focus: runtime
 
 # Metric Evaluation Boundary — Unification & Wiring (governed runtime promotion, run object, transactional idempotent act)
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. Decisions 3 and 7: "Reads resolve the latest run", and late arrivals that give a new version, hold only for open results. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 The study (verified live 2026-07-01; SQL transcript in study section 10) found the metric evaluation boundary essentially unbuilt for the governed metrics:

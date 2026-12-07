@@ -19,6 +19,8 @@ amends:
 
 > **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: Each chain-status verdict named green, amber or red reads ready, out of date or blocked. What stays: The currency semantics and the fail-closed gate. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. D2: The functional-currency check moves to admission. The version in force on the posting date still applies, as D2 says. A wrong currency is a recorded mistake. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 The packet shows currency dropped at observation and gates that do not refuse. Decided doctrine already resolves the core fork. DEC-7bccf6 forbids platform FX, so option A as framed is out. DEC-f4b2b0 already provides per-currency (B) and source-booked local-currency aggregation. Neither is effective, because the OC never observes currency and the runtime and lifecycle gates are not fail-closed. Observing the currency and the source-booked amounts, projecting them in the CC, declaring each metric's policy, and making the runtime, lifecycle and read-model gates refuse closes the hole without inferring any FX. It validates directly against the source's own per-currency and company-currency figures.

@@ -12,6 +12,8 @@ focus: foundation
 
 # The Governed Selection — defining the Invariant-IV reserved selection artifact (as-of/state selection)
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. Lock 2 (knowledge time): A closing evaluation takes its cut-off as its knowledge time. A later evaluation at the same cut-off does the same. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 ## Context
 
 State-as-of-P metrics (balance, stock, outstanding, aging) are not flow aggregations: a state at P is the derived consequence of every state-changing event up to P, read through a clock only P advances. The progression is event-native, so this class has no native home — and the obvious shortcuts (read the current status flag; "latest" at read time; an ad-hoc query) are exactly what Invariant IV disallows, because a stored status is as-of-now (knowledge time) and silently misclassifies any historical P. Invariant IV anticipated this and RESERVED the governed selection artifact ("future definition … not assumed to exist in the current runtime"); this fills that slot rather than inventing a new invariant. Motivated by Route B (DEC-83fda0) and an operator-led problem-framing pass (SES-8f76ae) that reduced as-of to its irreducible form: a P-parameterized governed selection over immutable dated facts, with full-clearing reusing the existing dated receivable canonical and the postings-clearings netting deferred as the partial-settlement generalization.

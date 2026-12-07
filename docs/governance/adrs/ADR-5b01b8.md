@@ -18,6 +18,8 @@ related_adrs: [DEC-47c3fb, DEC-afedb9, DEC-b01ed4, DEC-9d27a9, DEC-1002c9]
 
 > **Amendment (decided 2026-12-02).** DEC-485cd0 amends Decision 2 (third bullet), Decision 4 and R4: a metric contract version names its inputs by pinned canonical contract version and field and carries the typing copied from each pinned field; realization checks the concept versions against the Directory definition (RL-18 version 2). DEC-485cd0 was decided on 2026-12-02 (desk request 772) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-017, closed).
 
+> **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. (a) Decision 2; R2: The legal-entity key form leaves the canonical contract version. (b) Decision 5; R5: The allowed-value check moves from canonical evaluation to the activation. The check still reads pinned versions, never the registry. Each observation contract version also pins the exact master value set that it may produce. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 *Recorded in DevHub as D699. Part of the rulebook package of 2026-11-30. The owner's ruling is in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entry "CORE: the Business Concept Registry is a dictionary only, never runtime", and entry "The 10 rule decisions, Q1 yes" (Q2 settled by this rule). The evidence is `artifacts/chief/registry-runtime-reads-sweep-2026-11-30.md` on that branch.*
 
 ## Context
