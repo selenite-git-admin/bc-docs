@@ -53,7 +53,7 @@ To **withhold** a total is to report no value for that period and legal entity.
 **Replacement text:**
 
 ```text
-To **withhold** a total is to report no value for that period and legal entity. A source **can feed** a total when two conditions hold on a day that the total can include. A legal-entity binding ties the source, or one of its source companies, to that legal entity. The declared scope of the source includes an entity that the metric reads, directly or through derived entities or input metrics. A source can also feed each total to which its refused source record, or its source record to admit again, can belong. This ends when the source record has a usable Canonical Object or, after an exit, causes no withheld total.
+To **withhold** a total is to report no value for that period and legal entity. A source **can feed** a total when its declared scope and its legal-entity bindings allow the total to depend on its source records. A source can also feed each total that one of its source records can still withhold.
 ```
 
 ### S-2. The Evaluation Boundaries, Metric evaluation boundary, "Complete or withheld", first case
@@ -232,7 +232,7 @@ A canonical read at a cut-off ignores each row with a later cut-off (DEC-e48fde)
 A canonical read at a cut-off ignores each row whose cut-off is later for a source of its subject (DEC-e48fde).
 ```
 
-### S-13. The Evaluation Boundaries, Metric evaluation boundary, "Complete or withheld", two added cases
+### S-13. The Evaluation Boundaries, Metric evaluation boundary, "Complete or withheld", added case
 
 **Place:** line 169. **Serves decision:** 5.
 
@@ -246,8 +246,7 @@ An uncovered part of a period is never a zero.
 
 ```text
 An uncovered part of a period is never a zero.
-- The total can depend on a source record of an entity that the metric reads, directly or through derived entities. A canonical read at the cut-off returns no row of that entity with the latest source time of the source record. Only admitted observations and exits for that entity, within the cut-off, give this source time. Where a result rests on a complete reading, each observation of that reading falls within the cut-off, also when admitted after a run.
-- The total can depend on an input row of a derived entity. A canonical read at the cut-off returns the input row. No completed run of the derived entity, under the pinned Canonical Contract version and within the cut-off, has read the input row.
+- The Canonical Objects that the metric reads do not account for an observation or input row within the cut-off on which the total can depend.
 ```
 
 ## References
