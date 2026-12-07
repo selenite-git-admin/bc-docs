@@ -1,6 +1,6 @@
 ---
 id: FND-ERR-020
-title: "Foundation makes each total wait for every source, ties a usable Canonical Object to the one map version of the metric's proof, assumes that every source identifies a company, and orders cut-offs over all sources"
+title: "Foundation makes each total wait for every source, ties a usable Canonical Object to the one map version of the metric's proof, assumes that every source identifies a company, orders cut-offs over all sources, and dates every source record by a posting date"
 status: open
 authority: authoritative
 affected: The Evaluation Boundaries (Admission boundary, Inputs; Canonical evaluation boundary, Cut-off; Metric evaluation boundary, Complete or withheld, and Open, final and corrected results); The Contract Grammar (Admission Contract, Body elements; Corrections and history, One answer per key)
@@ -23,6 +23,7 @@ opened: 2026-12-07
 | 3 | The legal-entity binding ties a source company, and a source field identifies the source company. | A source with no company concept is mapped as a whole (DEC-bacbf5 D3, DEC-4aa1ff D6). | S-7, S-8 |
 | 4 | A cut-off states a time for each source, and the runs of one entity stand in one order over all sources. | Each legal entity depends only on its own source systems, so their runs may state different sources. | S-10, S-11, S-12 |
 | 5 | No case withholds a total when a source record is admitted but canonical evaluation has not read it, for example before the Source-Canonical Contract Map of its source type is active. | A total is complete or withheld (DEC-e48fde, decision 4). There is no separate ruling on this case. | S-13 |
+| 6 | The posting date selects the legal-entity binding, the currency and the fiscal calendar assignment. The Admission Contract declares which source values mean posted, for every record kind. | Every record of a business event must have a legal entity. A production order or a delivery has no posting date and may have no posted state. | S-8, S-14 |
 
 ## Implementation behavior
 
@@ -154,18 +155,18 @@ a **source company**, which is a company as the source identifies it, to a legal
 
 ### S-8. The Contract Grammar, Admission Contract, "Body elements"
 
-**Place:** line 167. **Serves decision:** 3.
+**Place:** line 167. **Serves decision:** 3 and 6.
 
 **Current text:**
 
 ```text
-which source field identifies the source company
+The Admission Contract also declares which source field identifies the source company, and which source values mean posted (DEC-e48fde).
 ```
 
 **Replacement text:**
 
 ```text
-which source field, if any, identifies the source company
+Where the record kind requires a legal entity, the Admission Contract also declares which source field holds the business date. The Admission Contract declares which source field, if any, identifies the source company. Where the record kind has a posted state, the Admission Contract declares which source values mean posted (DEC-e48fde).
 ```
 
 ### S-9. The Evaluation Boundaries, Metric evaluation boundary, "Complete or withheld", third case
@@ -249,8 +250,24 @@ An uncovered part of a period is never a zero.
 - The Canonical Objects that the metric reads do not account for an observation or input row within the cut-off on which the total can depend.
 ```
 
+### S-14. The Evaluation Boundaries, Admission boundary, "Inputs"
+
+**Place:** line 97. **Serves decision:** 6.
+
+**Current text:**
+
+```text
+The posting date of the source record selects the three versions, never the observation time.
+```
+
+**Replacement text:**
+
+```text
+The **business date** of a source record is the date that the Admission Contract declares for its record kind. For an accounting posting, the business date is the posting date. The business date selects the three versions, never the observation time.
+```
+
 ## References
 
-- DEC-XXXXXX; DEC-e48fde; DEC-afedb9; DEC-bacbf5; DEC-4aa1ff; DEC-b53011; DEC-79b62f
+- DEC-XXXXXX; DEC-e48fde; DEC-7a8cbc; DEC-bacbf5; DEC-c05551; DEC-ffbc24; DEC-afedb9; DEC-4aa1ff; DEC-a8e8fc; DEC-b53011; DEC-79b62f
 - FND-ERR-019 (closed; the earlier texts that this entry corrects)
 - TSK-58992b, TSK-4e07ff
