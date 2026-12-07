@@ -14,6 +14,8 @@ related_adrs: [DEC-79b62f, DEC-c48b0f, DEC-485cd0, DEC-97bb94, DEC-b30e9b]
 
 # Records keep their own identity; admission makes every check; a final result is never recalculated
 
+> **Amendment (proposed 2026-12-07, not in force).** DEC-XXXXXX would amend this record at these points. (a) Decision 4, second bullet: a usable Canonical Object stands under the exact canonical contract version that the proof of the metric names, and under a proven Source-Canonical Contract Map version. (b) Decision 7, third bullet, and R14: "each source" becomes each source that can feed the total. (c) R11: a stopped run withholds only a total that the run can feed. FND-ERR-020 (open) holds the Foundation texts. Until DEC-XXXXXX is decided, this record stands as written.
+
 *Recorded in DevHub as D718 by the Chief (unit SES-b8164e), 2026-12-07, status decided. Draft: barecount-devhub commit `463e9fe76383a6e03fd7040fb854b93a4c32a2e9`, folder `artifacts/chief/foundation-amend-2026-12-07` (ADR-DRAFT.md, sha256 `01b8d890cffa903b3e70ceaa4cf43440e9d584443e2382c7595a11c6f4277cd7`), accepted by the auditor on thread gen-d87a8d, reply 01.*
 
 **Decided.** The owner decided this record, as written below, in his own grant on the bc-exchange desk: desk request 858, grant id `2026-12-07T06-44-14-425Z-37d3f727`, text sha256 `37d3f72756825882e523c614a59a2e73edcd0ef2d862d8efd4f86a55cf820ded`, at bc-docs main `c67de94320a87e1a728787dd604af3bdbae553ad`. The same grant approves the new Foundation text in FOUNDATION-EDITS.md (sha256 `190a810d44dbc0e61523b189d523cbb0c108f39723bb5cae1907bb14e4d97aa7`) for the five chapters it names, approves the erratum FND-ERR-019 and its closing in the same landing, and amends the earlier decision records listed below at the points listed.
