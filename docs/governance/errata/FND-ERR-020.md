@@ -23,7 +23,7 @@ opened: 2026-12-07
 | 3 | The legal-entity binding ties a source company, and a source field identifies the source company. | A source with no company concept is mapped as a whole (DEC-bacbf5 D3, DEC-4aa1ff D6). | S-7, S-8 |
 | 4 | A cut-off states a time for each source, and the runs of one entity stand in one order over all sources. | Each legal entity depends only on its own source systems, so their runs may state different sources. | S-10, S-11, S-12 |
 | 5 | No case withholds a total when a source record is admitted but canonical evaluation has not read it, for example before the Source-Canonical Contract Map of its source type is active. | A total is complete or withheld (DEC-e48fde, decision 4). There is no separate ruling on this case. | S-13 |
-| 6 | The posting date selects the legal-entity binding, the currency and the fiscal calendar assignment. The Admission Contract declares which source values mean posted, for every record kind. | Every record of a business event must have a legal entity. A production order or a delivery has no posting date and may have no posted state. | S-8, S-14 |
+| 6 | The posting date selects the legal-entity binding, the currency and the fiscal calendar assignment. The Admission Contract declares which source values mean posted, for every record kind. | Every business record must have a legal entity: an event, or a balance that a source reports for a day. A production order, a delivery or a stock level has no posting date and may have no posted state. | S-8, S-14 |
 
 ## Implementation behavior
 
