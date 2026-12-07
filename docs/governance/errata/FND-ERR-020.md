@@ -1,18 +1,18 @@
 ---
 id: FND-ERR-020
 title: "Foundation makes each total wait for every source, ties a usable Canonical Object to the one map version of the metric's proof, assumes that every source identifies a company, orders cut-offs over all sources, and dates every source record by a posting date"
-status: open
+status: closed
 authority: authoritative
 affected: The Evaluation Boundaries (Admission boundary, Inputs; Canonical evaluation boundary, Cut-off and Outputs; Metric evaluation boundary, Complete or withheld, and Open, final and corrected results); The Contract Grammar (Admission Contract, Body elements; Corrections and history, One answer per key)
 temporary_governance:
-  - DEC-e48fde (decided; governs until DEC-e98827 is decided)
-target_resolution: the two chapters take the replacement texts in the landing of DEC-e98827, under the owner's own grant, and this erratum closes then
+  - DEC-e98827 (decided 2026-12-07, grant 859)
+target_resolution: applied; the two chapters take the replacement texts in the landing of DEC-e98827, under the owner's own grant (desk request 859), and this erratum closes then
 opened: 2026-12-07
 ---
 
 # FND-ERR-020 — Foundation on legal entities with their own source systems
 
-*Proposed with DEC-e98827 (TSK-58992b, unit SES-b8164e). No desk grant exists. FND-ERR-020 is the next free number after FND-ERR-019, checked against bc-docs main `bf77bbc`, the open pull requests and the fetched remote branches on 2026-12-07.*
+*Filed with DEC-e98827 (TSK-58992b, unit SES-b8164e) and closed in the same landing, under the owner's grant on the bc-exchange desk: request 859, grant id `2026-12-07T15-26-37-586Z-9c582cf6`, text sha256 `9c582cf6492309929160bfe4caa6754ad5e589e7f85b51c8b18ba7916f104e77`. FND-ERR-020 is the next free number after FND-ERR-019, checked against bc-docs main `bf77bbc`, the open pull requests and the fetched remote branches on 2026-12-07.*
 
 ## Contradiction summary
 
@@ -43,11 +43,11 @@ This entry corrects Foundation against the owner's rulings and decided ADRs. No 
 
 ## Temporary governance
 
-Until DEC-e98827 is decided, the current texts below govern. A departure from them carries a Foundation-gate override (DEC-79b62f item 5).
+DEC-e98827 governs. The two chapters now carry the replacement texts. A change that departs from the text in force carries a Foundation-gate override (DEC-79b62f item 5).
 
 ## Resolution state
 
-Open. The branch of this proposal carries the replacement texts in both chapters. Every text below is proposed. The owner agreed S-1 to S-14 in chat on 2026-12-07 ("Yes, agree the set", TSK-58992b). S-15 and S-16 came after that, from the review of the auditor. The owner has not yet agreed them. No desk grant exists yet. This entry closes when DEC-e98827 is decided and the texts land.
+Closed. DEC-e98827 was decided under desk request 859 (grant `2026-12-07T15-26-37-586Z-9c582cf6`), and the same landing replaces the passages below in the two chapters with the replacement texts. The platform does not yet follow the new text. No rule changes in this landing.
 
 ## Current and replacement texts
 
