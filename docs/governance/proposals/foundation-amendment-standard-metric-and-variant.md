@@ -1,7 +1,7 @@
 ---
 uid: foundation-amendment-standard-metric-and-variant
 title: "Foundation amendment proposal: standard metric, variant and view"
-description: "Draft 2. Defines the standard metric (base or derived), the variant and the view in the Metric Directory Member family, with one test for each, so that a count of metrics always says what it counts. No invariant is added."
+description: "Draft 3, after the auditor's gen-9cd935-01. Defines the standard metric (base or derived), the variant and the view in the Metric Directory Member family, with one test for each, so that a count of metrics always says what it counts. No invariant is added."
 status: drafting
 authority: reference
 date: 2026-12-08
@@ -14,7 +14,7 @@ governing_adr: DEC-79b62f
 
 # Proposal: standard metric, variant and view
 
-*Draft 2, 2026-12-08. Not an ADR and not Foundation text yet. The owner agreed the split on 2026-12-08 ("A: yes, this split"; DevHub TSK-a48151) and the rule for one part ("A: yes, if steered"). The owner has not yet approved this text.*
+*Draft 3, 2026-12-08, after the auditor's answer gen-9cd935-01 (CHANGES REQUIRED: the variant test, the view rule). Not an ADR and not Foundation text yet. The owner agreed the split on 2026-12-08 ("A: yes, this split"; DevHub TSK-a48151) and the rule for one part ("A: yes, if steered"). The owner has not yet approved this text.*
 
 ## 1. The problem
 
@@ -37,17 +37,34 @@ For `docs/foundation/the-contract-grammar.md`, Metric Directory Member family, a
 >
 > **Standard metric.** A standard metric is one business meaning with one definition. It is **base** when it is measured from the records of one business entity, and **derived** when it is calculated from other metrics.
 >
-> **Variant.** A variant has the meaning of exactly one standard metric and differs from it only in one or more declared calculation choices. The calculation choices are a closed list: the length of the look-back window; the balance used, closing or average; the period compared with; annualisation; and the number N of a "top N" share. A variant has its own name, definition, metric contract and proof.
+> **Variant.** A variant has the meaning of exactly one standard metric and differs from it only in the value of one or more calculation choices. It has its own name, definition, metric contract and proof.
 >
-> **View.** A view shows a metric for its parts, such as regions or products, or for another reporting period. It changes no word of the definition. It is not a metric and has no definition, metric contract or proof of its own.
+> **Calculation choices.** A calculation choice is a typed role on the definition. The list is closed. Each choice may have the stated effect and no other.
 >
-> **One part as a metric.** A metric that measures one part only is a standard metric of its own when a recorded reason says who steers by that part alone, or which derived metric needs it as an input. Without such a reason it is a view.
+> | Choice | Values | The only effect it may have |
+> |---|---|---|
+> | Window | the length of a look-back window that ends at the evaluation point P | which records of the same population fall in the window by the same period anchor; a day-count constant declared as the length of this window moves with it |
+> | Balance used | closing, or the average of closing balances at declared points | the points at which the same balance, by the same measure concept, is read |
+> | Period compared with | the period offset of the earlier input of a comparison | the period for which the same input is read |
+> | Annualisation | none, or the factor from the window to one year | a multiplication by that factor |
+> | N | the number of a `top_n_share` | how many partitions, ranked by the same ranking concept, are added |
 >
-> **A different meaning is a different standard metric.** The meaning differs when any of these differs: the business entity, the amount or quantity measured, the records included, the date that places a record in a period, the kind of calculation, the unit, or the standard metrics used as inputs. An input may be taken as its standard metric or as a variant of it; that alone is a calculation choice. Such a different metric is never a variant, however similar its name or its value.
+> **The test.** The platform compares a variant with the pinned version of its standard metric in this order:
 >
-> - **Other names.** The same calculation under another name, or in another form that always gives the same information (a share of 60 % or 40 % of the rest), is one metric with another name. It is neither a metric nor a variant.
-> - **The reference.** A variant names its standard metric by an explicit, pinned reference. A variant without one is refused. A variant is never the standard metric of another variant.
-> - **The test.** The platform compares the variant with its standard metric part by part. A difference outside the closed list is refused.
+> 1. **Set the choices equal.** Each calculation choice of the variant takes the value it has in the standard metric. An input that is a variant is replaced by its own standard metric, and this is repeated until every input is a standard metric.
+> 2. **Compare everything else.** Every other grounded role, every governed parameter outside the list, every selection and every pinned semantic reference must be equal, role by role. Any difference is refused: the candidate is a different standard metric, however similar its name or its value.
+> 3. **Find a difference.** At least one choice must differ, in the candidate or in one of its inputs. If none differs, the candidate is the same metric under another name.
+>
+> Meaning is compared only after step 1. A change of records, of reading points or of an offset that a choice brings about by its stated effect is therefore not a change of meaning. An input whose replacement leaves a difference in any other role fails step 2.
+>
+> **A different meaning is a different standard metric.** After step 1, the meaning differs when the business entity, the measure, the population or selection, the period anchor, the kind of calculation, the unit, the sign, or a standard metric used as input differs.
+>
+> **View.** A view is a value of a metric read by a period key, or by an output breakdown that the same metric contract version declares and its proof covers. It changes no part of the definition. It is not a metric and has no definition, metric contract or proof of its own. Nothing else is a view.
+>
+> **A selected part.** A member that selects governed values on an axis, or one age band, is a standard metric with its own metric contract and proof, and is counted as one. It is never turned into a view. A new member of this kind is authored only with a recorded reason: somebody steers by that part alone, a derived metric needs it as an input, or no declared breakdown can show it, as with an age band or a group without a total. Where a breakdown shows the part and no such reason exists, no member is authored and the part is read as a view.
+>
+> - **Other names.** The same calculation under another name, or in another form that always gives the same information (60 % paid on time, 40 % paid late), is one metric with another name. It is neither a metric nor a variant.
+> - **The reference.** A variant names its standard metric by type, identity and version. A variant without this reference is refused. A variant is never the standard metric of another variant.
 > - **The choice of the standard.** Which calculation is the standard one is a recorded decision made on business meaning, never on the data of one company or source. A change of that choice is a new recorded decision; it rewrites no definition and no value.
 > - **The end of a standard metric.** A standard metric with a variant in use is not retired before the variant is retired or is given another standard metric.
 > - **Counting.** A count of metrics says what it counts. Standard metrics and variants are counted apart. A view is never counted.
@@ -58,26 +75,31 @@ Foundation holds no counts and no list of metrics.
 
 Mira Foods is an invented company.
 
-| Calculation | Kind | Why |
+| Calculation | Kind | The test |
 |---|---|---|
 | Revenue of the period | standard, base | measured from records |
-| Revenue by region; revenue by quarter | view | no word of the definition changes |
-| Taxes filed on time, by kind of tax | view | shown for every part |
-| Payroll taxes filed on time | standard | the payroll manager steers by it alone; the reason is recorded |
-| Days Sales Outstanding (DSO) over 90 days | standard, derived | calculated from receivables and sales |
-| DSO over 365 days | variant of DSO | only the look-back window differs |
-| DSO on the average balance | variant of DSO | only the balance used differs |
+| Revenue by region | view | the metric contract declares the region breakdown |
+| Revenue by quarter | view | read by another period key |
+| Taxes filed on time, by kind of tax | view | the metric contract declares the breakdown |
+| Payroll taxes filed on time | standard, a selected part | recorded reason: the payroll manager steers by it alone |
+| Receivables 31 to 60 days overdue | standard, a selected part | an age band is a gate of the metric contract, not a breakdown |
+| Days Sales Outstanding (DSO) over 90 days, closing balance | standard, derived | receivables / sales of the window x days of the window |
+| DSO over 365 days | variant | window 365 for 90, and the day count moves with it; set equal, nothing else differs |
+| DSO on the average balance | variant | same receivables, read at more points; set equal, nothing else differs |
+| DSO on the month's sales, annualised | variant | window and annualisation differ; set equal, nothing else differs |
+| DSO on sales without tax | standard | set equal, the sales input measures another amount |
+| DSO over 365 days on sales without tax | standard | the window is set equal, the amount still differs |
 | Share of the ten largest customers; of the five largest | standard; variant | only N differs |
-| Share of the ten largest products | standard | another thing is ranked |
-| DSO on sales without tax | standard | another amount is measured |
-| Late payments by due date; by invoice date | two standards | another date places the record |
+| Share of the ten largest products | standard | another ranking concept |
+| Sales growth against the same month of last year; against the month before | standard; variant | only the period compared with differs |
+| Late payments by due date; by invoice date | two standards | another date concept |
 
 ## 4. How it fits Foundation
 
 - **Concept grounding (DEC-6187a8).** A group version has semantic references and typed governed parameters. A different semantic reference gives a different meaning. The closed list holds only choices that are parameters. Period offsets, constants and N are parameters in the grammar today; the look-back window, the balance used and annualisation need typed parameters of their own (section 6). A parameter outside the list, such as the sign, the unit or the kind of calculation, still changes the meaning.
 - **One active metric contract version per member (DEC-afedb9).** This stays true because a variant is a directory member of its own, with a reference to its standard member.
 - **Base and derived** keep the meaning they have for groups.
-- **Breakdowns** are how a view by part is made. They already change no member.
+- **Breakdowns** are how a view by part is made. They change no member. **Selections** on axes and age bands stay members, realized role by role, as DEC-6187a8 and DEC-c7762c require.
 - **Invariant I** (one meaning, evaluated once) is the reason for the rule. **Invariant IV** is the reason for the pinned reference. No invariant is added.
 
 It also replaces one earlier working decision of the owner (DevHub TSK-dc3032, 2026-12-07, kind (c)): another look-back window was to be kept under its own clear name; it is now a variant. Kind (d), another amount or date, stays a metric of its own.
@@ -106,7 +128,7 @@ select (select count(*) from metric_directory.realization_event) as events,
 Each is its own act, with its own approval where one is needed.
 
 1. The decision record, the next free `FND-ERR` number, and the text edits in `the-contract-grammar.md` and `docs/operating-model/metric-directory.md`, in one landing.
-2. The Metric Directory: the kind, the reference, the calculation choices and the reason for one part in typed columns, and the refusals of section 2. This is a database change and needs the owner's separate yes. The field `variant_discriminator_json` (section 5) on the realization tables is not used for this: it is untyped, and it sits on the link to the metric contract, not on the definition.
+2. The Metric Directory: the kind, the reference, the calculation choices and the reason for a selected part in typed columns, and the refusals of section 2. This is a database change and needs the owner's separate yes. The field `variant_discriminator_json` (section 5) on the realization tables is not used for this: it is untyped, and it sits on the link to the metric contract, not on the definition.
 3. The metric list and the Source Data Builder: every entry gets its kind.
 4. The glossary: standard metric, variant and view.
 
