@@ -165,7 +165,7 @@ The six active contract families share the envelope and common header defined ab
 
 **Purpose.** An Admission Contract declares the rules under which observed source state is admitted at the admission boundary: identity semantics, required fields, structural validation, temporal rules, and rejection policy.
 
-**Body elements.** The body declares the referenced Source Contract, field-level required and nullable rules, the source record key (the key by which the source tells its records apart), observation timestamp discipline, and admissibility rules defining rejection versus warning behavior. For each record kind, the Admission Contract declares whether the record kind requires a legal entity. Where the record kind requires a legal entity, the Admission Contract also declares which source field holds the business date. The Admission Contract declares which source field, if any, identifies the source company. Where the record kind has a posted state, the Admission Contract declares which source values mean posted (DEC-e48fde).
+**Body elements.** The body declares the referenced Source Contract, field-level required and nullable rules, the source record key (the key by which the source tells its records apart), observation timestamp discipline, and admissibility rules defining rejection versus warning behavior. For each record kind, the Admission Contract declares whether the record kind requires a legal entity. Where the record kind requires a legal entity, the Admission Contract declares which source field gives the business date. Admission uses a date given on its own as supplied. It derives the business date from a known instant in that field under the Admission boundary rules. The Admission Contract declares which source field, if any, identifies the source company. Where the record kind has a posted state, the Admission Contract declares which source values mean posted (DEC-e48fde).
 
 The body may declare `semantic_preconditions[]` (DEC-8849c8): conditions on the source system under which the contract's field meanings hold at all. Each entry names `precondition_code`, `subject_kind` (`system_config` | `module_presence` | `field_semantics` | `scoping`), `subject_ref`, `expected_value`, `rationale_text`, and `on_violation` (`block` | `warn`). Preconditions are versioned with the contract and immutable per version — a precondition is part of what a field means (Invariant I). They are declarations only: verification against a connected instance is an execution-plane concern (the tenant-level Scanner), which reads declarations and never invents checks.
 
@@ -463,10 +463,7 @@ that is proven. The certification panel runs at every certification. It flags an
 
 **Demoed.** The demo plane is the area inside the platform database, apart from every tenant,
 where the platform evaluates a metric on the data of a demo world. Expected values come only
-from a locked reference stored in the platform; the demo world supplies none (DEC-e99811). A
-version reaches `active` only when it is Demoed: its value, evaluated on the demo plane, agrees
-with the expected value of its locked reference. A later change of the demo world does not
-undo it. A proof that is no longer current blocks a new activation but never undoes Demoed
+from a locked reference stored in the platform; the demo world supplies none (DEC-e99811). Demoed records that the value evaluated on the demo plane agrees with the expected value of its locked reference. A version reaches `active` only when it is Demoed and no “not tested by the demo data” mark remains. Eligible demo evidence must also show at least two different values that agree with its locked reference. A later change of the demo world does not undo Demoed. A proof that is no longer current blocks a new activation. Such a proof never undoes Demoed
 (the owner's ruling of 2026-11-23, DECISIONS on barecount-devhub branch claude/operator-review-content). Each version is Demoed on its own; being Demoed at one
 version says nothing of another. Being Demoed concerns the metric, not a tenant and not a
 tenant's source: no tenant's values are read for it, and a change of a tenant's source asks for
@@ -482,9 +479,7 @@ Contract Map version (DEC-69b802). A new source needs only its own Source-Canoni
 because a metric is proven once per meaning.
 
 **Derived metrics (DEC-afedb9).** A derived metric references its input metrics and never
-re-computes them (Invariant I). It becomes `active` when every input it pins is proven and
-`active` on those exact versions, and its own value matches its locked reference from the same
-source. A correction of an input cascades: every derived metric that pins it is checked again
+re-computes them (Invariant I). It becomes `active` only when every input it pins is proven and `active` on those exact versions. Its own value must also match its locked reference from the same source, and it must meet the same demo-evidence and mark conditions. A correction of an input cascades: every derived metric that pins it is checked again
 before the correction goes live.
 
 **The planes (DEC-afedb9).** With no tenants, the demo world plane is the only plane, and a

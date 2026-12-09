@@ -12,6 +12,8 @@ focus: terminal-state
 
 # Demoed terminal-state: the earned metric-axis terminal (read-time projection over a preserved proof act)
 
+> **Amendment (decided 2026-12-09, grant 872).** DEC-47eff5 amends this record at Amendment 1, the replacement of T1: Demoed stays a condition that a version meets before it reaches active, and two more conditions join it, two different matching demo values and no "not tested by the demo data" mark. The current-proof check stands. FND-ERR-021 (closed) holds the Foundation texts.
+
 ## Authority
 
 Ratified by recorded operator grant `2026-10-30T08-16-46-443Z-259c0901` (text_sha256 `259c090176e6df7009bc865e4afa767f336f9a35782507122ab24a1fc9202cd2`, TOTP, bc-exchange request 362, thread gen-4fab1b). Design accepted by Codex gen-4fab1b-02 (ACCEPTED WITH BOUNDARY, two rounds). Earned by the AR Balance (`a11a88f4` v1) calculation-mechanism proof on the demo plane (dry, engine output == independent LC5 oracle to the cent across 4 legal-entity × period cells, double-verified; bc-core main `f9cfcadf`).
