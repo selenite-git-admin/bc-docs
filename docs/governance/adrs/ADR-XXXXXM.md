@@ -39,7 +39,7 @@ The owner answered:
 2. **The time zone is a fourth dated tenant fact.** It stands beside the legal-entity binding, the currency and the fiscal calendar assignment. Each version applies from a stated date. A correction is a new version that names the version it corrects. No act overwrites an earlier version.
 3. **A business date given on its own stays as supplied.** It selects all four versions.
 4. **A known instant takes its business date from the legal entity's time zone.** When the declared business-date field gives a known instant, admission uses that instant to select the legal-entity binding and the time zone. The applicable zone gives the business date. The business date then selects the currency and fiscal calendar versions. Observation time selects no version.
-5. **A move or a time-zone change starts at midnight in the earlier zone.** A source company's move to another legal entity, or a change of time zone, takes effect at midnight on the start date in the earlier zone. Before that instant the earlier binding and zone apply. From that instant the new ones apply, with the start date as the earliest day.
+5. **A move or a time-zone change starts at midnight in the earlier zone.** A source company's move to another legal entity, or a change of time zone, takes effect at midnight on the start date in the earlier zone. Before that instant the earlier binding and zone apply. From that instant the applicable new binding or zone applies. The applicable zone gives the business date, with the start date as the earliest day.
 6. **A starting position uses the start day.** For a record admitted for a starting position, the start day selects all four versions.
 7. **Admission records the business date and the four versions it used.** Canonical evaluation uses these recorded choices and selects none of the tenant facts again.
 8. **A wrong time zone is a recorded mistake.** After a correction of a time-zone version, the platform admits each affected record again from its saved original. The new admission keeps the source time and observation time of the saved record. Each affected final result receives its own corrected result at the original cut-off, with the reason and date recorded. The original result stays unchanged and readable.
@@ -48,8 +48,8 @@ The owner answered:
 
 - **R1.** A write that overwrites a time-zone version, or records a correction that names no predecessor, is refused.
 - **R2.** A Reader run, or a bounded onboarding sample, that would read business records of a legal entity without a time zone is refused before its source request.
-- **R3.** Admission refuses a source record for which a required version or the business date is missing.
-- **R4.** Metric evaluation withholds a total while it depends on records that still need admission again after a time-zone correction.
+- **R3.** Where the record kind requires a legal entity, admission refuses a source record if a required version or business date is missing or wrong.
+- **R4.** Metric evaluation withholds a total if it can include a record that needs admission again after a time-zone correction. The observation must fall within the cut-off and the record must lack a usable Canonical Object.
 - **R5.** A corrected result with a wrong cut-off, or without its reason or date, is refused, and the original final result never changes.
 
 The rule text that will enter the rulebook is a separate act. Its draft is Part 4 of amendment M in FOUNDATION-AMENDMENTS-L-M.md.
@@ -61,9 +61,9 @@ The rule text that will enter the rulebook is a separate act. Its draft is Part 
 | DEC-e48fde | Decision 2, first and second bullets; R3; the amendment by DEC-e98827, item (e) | Four tenant facts, not three: the time zone of the legal entity is added. The check before reading, decision 3, decision 4 and the midnight rule of decision 5 decide the business date and the versions. Admission records the business date and all four version references. |
 | DEC-e48fde | R4 | After a time-zone correction, each affected record is admitted again from its saved original, keeping its source and observation times. |
 | DEC-e48fde | Decision 6, first bullet | A recorded mistake can be in one of four tenant facts. Affected final results are corrected at their original cut-offs, with the reason and date recorded, and the originals stay unchanged and readable. |
-| DEC-e98827 | Decision 6 ("Its business date selects the legal entity, the currency and the fiscal calendar.") | For a known instant in the declared field, admission derives the business date as decision 4 says. |
+| DEC-e98827 | Decision 6 ("Its business date selects the legal entity, the currency and the fiscal calendar.") | For a known instant in the declared field, admission selects the binding and zone and derives the business date under decisions 4 and 5. |
 | DEC-e98827 | "What this record does not decide", the time zone of a source that stores a date with a time | Settled by decisions 4 and 5, except a source time without an offset (below). |
-| DEC-c05551, DEC-bacbf5, DEC-7a8cbc | The as-of date of the legal-entity binding, as DEC-e48fde and DEC-e98827 amended it | For a known instant, the binding is selected by decision 5. |
+| DEC-c05551, DEC-bacbf5, DEC-7a8cbc | The as-of date of the legal-entity binding, as DEC-e48fde and DEC-e98827 amended it | For a known instant, admission selects the binding under decisions 4 and 5. |
 | DEC-bacbf5 | D4, the bounded sample of a candidate run | The check of decision 1 comes before the sample reads business records. |
 
 **Read, no change:**

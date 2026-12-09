@@ -5,7 +5,7 @@ status: open
 authority: authoritative
 affected: The Contract Grammar (Lifecycle and deprecation policy, MCF Metric Contract family, Demoed and Derived metrics); the Vocabulary (S7.5, the row Demoed and a new row)
 temporary_governance:
-  - DEC-XXXXXL (proposed)
+  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-XXXXXL
 target_resolution: the chapter and the Vocabulary take the replacement texts in the landing of DEC-XXXXXL, under the owner's own grant on the bc-exchange desk, and this erratum closes then
 opened: 2026-12-09
 ---
@@ -22,11 +22,11 @@ opened: 2026-12-09
 
 ## Implementation behavior
 
-This entry corrects Foundation against the owner's answers. No platform behavior was read for it. Today the platform activates a Demoed version on one matching value, and bc-db migration 0076 lets a version be declared Demoed only once.
+This entry corrects Foundation against the owner's answers. L.3 records that bc-db migration 0076 permits one Demoed declaration per metric contract version. Runtime activation was not verified in this review.
 
 ## Temporary governance
 
-Until DEC-XXXXXL is decided, Foundation stands as written at bc-docs main `42c7e69`. Once it is decided, DEC-XXXXXL governs, and the chapter and the Vocabulary carry the replacement texts.
+Foundation at `42c7e69` governs until the owner's grant. DEC-XXXXXL and the replacement texts in this pull request are pending. Once the owner decides DEC-XXXXXL, it governs, and this erratum closes in the same landing.
 
 ## Resolution state
 
@@ -105,6 +105,14 @@ The writing rules RL-114 (at most 25 words in a sentence) and RL-115 (passive vo
 |---|---|---|---|
 | L-1 | A version reaches `active` only when it is Demoed, eligible demo evidence shows at least two different values that agree with its locked reference, and no “not tested by the demo data” mark remains. | A version reaches `active` only when it is Demoed and no “not tested by the demo data” mark remains. Eligible demo evidence must also show at least two different values that agree with its locked reference. | RL-114, RL-115 |
 | L-2 | It becomes `active` only when every input it pins is proven and `active` on those exact versions, its own value matches its locked reference from the same source, and it meets the same demo-evidence and mark conditions. | It becomes `active` only when every input it pins is proven and `active` on those exact versions. Its own value must also match its locked reference from the same source, and it must meet the same demo-evidence and mark conditions. | RL-114 |
+
+## A repetition removed
+
+The replacement text of L-1 ends with "A proof that is no longer current blocks a new activation." The next sentence of the chapter repeated it. The repetition is removed and the rest of that sentence stays:
+
+| Current sentence | Sentence in the pull request |
+|---|---|
+| A proof that is no longer current blocks a new activation but never undoes Demoed (the owner's ruling of 2026-11-23, ...). | Such a proof never undoes Demoed (the owner's ruling of 2026-11-23, ...). |
 
 ## Not in bc-docs
 

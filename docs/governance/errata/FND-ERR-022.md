@@ -5,7 +5,7 @@ status: open
 authority: authoritative
 affected: The Evaluation Boundaries (Boundary inventory, Admission row; Admission boundary, Purpose and Inputs; Metric evaluation boundary, Corrected result; Canonical evaluation boundary, Inputs); The Contract Grammar (Admission Contract, Body elements); The Object Model (Source Object, Behavior); The Invariants (Invariant I, Behavior)
 temporary_governance:
-  - DEC-XXXXXM (proposed)
+  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-XXXXXM
 target_resolution: the four chapters take the replacement texts in the landing of DEC-XXXXXM, under the owner's own grant on the bc-exchange desk, and this erratum closes then
 opened: 2026-12-09
 ---
@@ -25,11 +25,11 @@ opened: 2026-12-09
 
 ## Implementation behavior
 
-This entry corrects Foundation against the owner's answers. No platform behavior was read for it. The platform stores no time zone for a legal entity today.
+This entry corrects Foundation against the owner's answers. Current platform behavior was not verified for this entry. Implementing the proposed behavior requires separate software and database changes.
 
 ## Temporary governance
 
-Until DEC-XXXXXM is decided, Foundation stands as written at bc-docs main `42c7e69`. Once it is decided, DEC-XXXXXM governs, and the four chapters carry the replacement texts.
+Foundation at `42c7e69` governs until the owner's grant. DEC-XXXXXM and the replacement texts in this pull request are pending. Once the owner decides DEC-XXXXXM, it governs, and this erratum closes in the same landing.
 
 ## Resolution state
 
@@ -168,6 +168,10 @@ The writing rules RL-114 (at most 25 words in a sentence) and RL-115 (passive vo
 | M-3 | From that instant the applicable new binding or zone applies, and the applicable zone gives the business date, with the start date as the earliest day. | From that instant the applicable new binding or zone applies. The applicable zone gives the business date, with the start date as the earliest day. | RL-114 |
 | M-4 | The four tenant facts are the legal-entity binding, the currency of a legal entity, the fiscal calendar assignment and the time zone of a legal entity. | The four tenant facts are the legal-entity binding, the currency of a legal entity, the fiscal calendar assignment and the legal entity’s time zone. | RL-114 |
 | M-6 | Admission uses a date given on its own as supplied and derives the business date from a known instant in that field under the Admission boundary rules. | Admission uses a date given on its own as supplied. It derives the business date from a known instant in that field under the Admission boundary rules. | RL-114 |
+
+## At the landing
+
+M-1 cites "(DEC-e48fde; new ADR)", as agreed. At the landing, "new ADR" becomes the uid that the DevHub allocator assigns to DEC-XXXXXM, like the other placeholders.
 
 ## Not in bc-docs
 
