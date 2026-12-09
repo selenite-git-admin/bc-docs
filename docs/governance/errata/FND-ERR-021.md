@@ -5,14 +5,14 @@ status: open
 authority: authoritative
 affected: The Contract Grammar (Lifecycle and deprecation policy, MCF Metric Contract family, Demoed and Derived metrics); the Vocabulary (S7.5, the row Demoed and a new row)
 temporary_governance:
-  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-XXXXXL
-target_resolution: the chapter and the Vocabulary take the replacement texts in the landing of DEC-XXXXXL, under the owner's own grant on the bc-exchange desk, and this erratum closes then
+  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-47eff5
+target_resolution: the chapter and the Vocabulary take the replacement texts in the landing of DEC-47eff5, under the owner's own grant on the bc-exchange desk, and this erratum closes then
 opened: 2026-12-09
 ---
 
 # FND-ERR-021 — Foundation on a metric that the demo data never really tested
 
-*Filed with DEC-XXXXXL (TSK-1e431b, unit SES-6f9a4d). Proposed, not in force. FND-ERR-021 is the next free number after FND-ERR-020, checked against bc-docs main `42c7e69` and the open bc-docs pull requests on 2026-12-09.*
+*Filed with DEC-47eff5 (TSK-1e431b, unit SES-6f9a4d). Proposed, not in force. FND-ERR-021 is the next free number after FND-ERR-020, checked against bc-docs main `42c7e69` and the open bc-docs pull requests on 2026-12-09.*
 
 ## Contradiction summary
 
@@ -26,7 +26,7 @@ This entry corrects Foundation against the owner's answers. L.3 records that bc-
 
 ## Temporary governance
 
-Foundation at `42c7e69` governs until the owner's grant. DEC-XXXXXL and the replacement texts in this pull request are pending. Once the owner decides DEC-XXXXXL, it governs, and this erratum closes in the same landing.
+Foundation at `42c7e69` governs until the owner's grant. DEC-47eff5 and the replacement texts in this pull request are pending. Once the owner decides DEC-47eff5, it governs, and this erratum closes in the same landing.
 
 ## Resolution state
 
@@ -120,5 +120,5 @@ The Glossary entries "Metric Demoed" (TRM-e2142f) and "Not tested by the demo da
 
 ## References
 
-- DEC-XXXXXL; DEC-afedb9, DEC-fea2a6, DEC-025bfc (amended); DEC-e99811 (read, no change).
+- DEC-47eff5; DEC-afedb9, DEC-fea2a6, DEC-025bfc (amended); DEC-e99811 (read, no change).
 - barecount-devhub `artifacts/chief/rules-missing-ten-2026-12-08/DECISIONS.md`, entries L.1, L.2, L.3 and L.4.

@@ -12,7 +12,7 @@ focus: terminal-state
 
 # Demoed terminal-state: the earned metric-axis terminal (read-time projection over a preserved proof act)
 
-> **Amendment (proposed 2026-12-09, not in force).** DEC-XXXXXL would amend this record at Amendment 1, the replacement of T1: Demoed stays a condition that a version meets before it reaches active, and two more conditions join it, two different matching demo values and no "not tested by the demo data" mark. The current-proof check stands. FND-ERR-021 (open) holds the Foundation texts. Until DEC-XXXXXL is decided, this record stands as written.
+> **Amendment (proposed 2026-12-09, not in force).** DEC-47eff5 would amend this record at Amendment 1, the replacement of T1: Demoed stays a condition that a version meets before it reaches active, and two more conditions join it, two different matching demo values and no "not tested by the demo data" mark. The current-proof check stands. FND-ERR-021 (open) holds the Foundation texts. Until DEC-47eff5 is decided, this record stands as written.
 
 ## Authority
 

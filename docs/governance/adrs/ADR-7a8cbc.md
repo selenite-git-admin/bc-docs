@@ -20,7 +20,7 @@ focus: identity
 
 > **Amendment (decided 2026-12-07).** DEC-e98827 amends this record at this point. Decision 4 and realization (c), as DEC-e48fde amended them: admission resolves the legal-entity binding by business date. The business date is the date that the admission contract declares for the record kind, and the posting date for an accounting posting. DEC-e98827 was decided on 2026-12-07 (desk request 859) and its amendment applies. The rest of this record stands.
 
-> **Amendment (proposed 2026-12-09, not in force).** DEC-XXXXXM would amend this record at Decision 4 and realization (c): for a known instant, admission resolves the legal-entity binding at midnight on the start date in the earlier zone. FND-ERR-022 (open) holds the Foundation texts. Until DEC-XXXXXM is decided, this record stands as written.
+> **Amendment (proposed 2026-12-09, not in force).** DEC-3b5831 would amend this record at Decision 4 and realization (c): for a known instant, admission resolves the legal-entity binding at midnight on the start date in the earlier zone. FND-ERR-022 (open) holds the Foundation texts. Until DEC-3b5831 is decided, this record stands as written.
 
 ## Rationale (summary)
 

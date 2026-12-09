@@ -1,5 +1,5 @@
 ---
-uid: DEC-XXXXXL
+uid: DEC-47eff5
 title: "A metric contract version becomes active only when its demo evidence shows two different matching values"
 description: "The owner's answers L.1 to L.4 of 2026-12-08 and 2026-12-09: Demoed records agreement with the locked reference; activation also requires eligible demo evidence with at least two different values that agree with the locked reference, and no 'not tested by the demo data' mark. The same holds for a derived metric. Later demo evidence for the same version may supply the second value. Amends DEC-afedb9, DEC-fea2a6 and DEC-025bfc. With FND-ERR-021."
 status: proposed
@@ -17,7 +17,7 @@ related_adrs: [DEC-e99811, DEC-e48fde, DEC-79b62f, DEC-c48b0f]
 
 # A metric contract version becomes active only when its demo evidence shows two different matching values
 
-*Proposed by the PRG-10 controller (unit SES-6f9a4d, TSK-1e431b), 2026-12-09. DEC-XXXXXL is a placeholder: the DevHub allocator assigns the uid and the D-number when the controller records this decision. Draft wording: barecount-devhub branch claude/rules-missing-ten, `artifacts/chief/rules-missing-ten-2026-12-08/FOUNDATION-AMENDMENTS-L-M.md` at `d2df882e` (amendment L unchanged since `e64c3dcf`), and the owner's answers in `DECISIONS.md` of the same folder.*
+*Proposed by the PRG-10 controller (unit SES-6f9a4d, TSK-1e431b), 2026-12-09. Recorded in DevHub as DEC-47eff5 (D720) on 2026-12-09. Draft wording: barecount-devhub branch claude/rules-missing-ten, `artifacts/chief/rules-missing-ten-2026-12-08/FOUNDATION-AMENDMENTS-L-M.md` at `d2df882e` (amendment L unchanged since `e64c3dcf`), and the owner's answers in `DECISIONS.md` of the same folder.*
 
 **Proposed, not in force.** This record takes effect only when the owner decides it in his own grant on the bc-exchange desk. Until then the earlier records stand as written.
 

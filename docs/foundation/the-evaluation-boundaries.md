@@ -54,7 +54,7 @@ The platform produces authoritative state at exactly four evaluation boundaries.
 
 | Boundary | Primary inputs | Progression output | Governed artifacts applied | Proof emitted |
 |---|---|---|---|---|
-| Admission | Observed external state | Source Object | Source Contract as structural reference; Admission Contract; Observation Contract; where required, the legal-entity binding, the currency, the fiscal calendar assignment and the time zone of the legal entity (DEC-e48fde; new ADR) | Evidence, Lineage |
+| Admission | Observed external state | Source Object | Source Contract as structural reference; Admission Contract; Observation Contract; where required, the legal-entity binding, the currency, the fiscal calendar assignment and the time zone of the legal entity (DEC-e48fde; DEC-3b5831) | Evidence, Lineage |
 | Canonical | One or more Source Objects (tier 1), or Canonical Objects of other entities, under the exact pinned Canonical Contract versions (tier 2, derived) | Canonical Object | Canonical Contract version; for tier 1, the Source-Canonical Contract Map version of the source type (DEC-47c3fb, DEC-b53011, DEC-69b802; FND-ERR-013, FND-ERR-014) | Evidence, Lineage |
 | Metric | One or more Canonical Object versions; any governed upstream Metric Snapshot references for secondary evaluation | Metric Snapshot | Metric Contract | Evidence, Lineage |
 | Action | One or more Metric Snapshots | Action Object | Intervention Contract | Evidence, Lineage |

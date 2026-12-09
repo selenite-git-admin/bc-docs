@@ -5,14 +5,14 @@ status: open
 authority: authoritative
 affected: The Evaluation Boundaries (Boundary inventory, Admission row; Admission boundary, Purpose and Inputs; Metric evaluation boundary, Corrected result; Canonical evaluation boundary, Inputs); The Contract Grammar (Admission Contract, Body elements); The Object Model (Source Object, Behavior); The Invariants (Invariant I, Behavior)
 temporary_governance:
-  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-XXXXXM
-target_resolution: the four chapters take the replacement texts in the landing of DEC-XXXXXM, under the owner's own grant on the bc-exchange desk, and this erratum closes then
+  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-3b5831
+target_resolution: the four chapters take the replacement texts in the landing of DEC-3b5831, under the owner's own grant on the bc-exchange desk, and this erratum closes then
 opened: 2026-12-09
 ---
 
 # FND-ERR-022 — Foundation on the time zone of a legal entity
 
-*Filed with DEC-XXXXXM (TSK-1e431b, unit SES-6f9a4d). Proposed, not in force. FND-ERR-022 is the next free number after FND-ERR-021, checked against bc-docs main `42c7e69` and the open bc-docs pull requests on 2026-12-09.*
+*Filed with DEC-3b5831 (TSK-1e431b, unit SES-6f9a4d). Proposed, not in force. FND-ERR-022 is the next free number after FND-ERR-021, checked against bc-docs main `42c7e69` and the open bc-docs pull requests on 2026-12-09.*
 
 ## Contradiction summary
 
@@ -29,7 +29,7 @@ This entry corrects Foundation against the owner's answers. Current platform beh
 
 ## Temporary governance
 
-Foundation at `42c7e69` governs until the owner's grant. DEC-XXXXXM and the replacement texts in this pull request are pending. Once the owner decides DEC-XXXXXM, it governs, and this erratum closes in the same landing.
+Foundation at `42c7e69` governs until the owner's grant. DEC-3b5831 and the replacement texts in this pull request are pending. Once the owner decides DEC-3b5831, it governs, and this erratum closes in the same landing.
 
 ## Resolution state
 
@@ -171,7 +171,7 @@ The writing rules RL-114 (at most 25 words in a sentence) and RL-115 (passive vo
 
 ## At the landing
 
-M-1 cites "(DEC-e48fde; new ADR)", as agreed. At the landing, "new ADR" becomes the uid that the DevHub allocator assigns to DEC-XXXXXM, like the other placeholders.
+M-1 cited "(DEC-e48fde; new ADR)", as agreed. "new ADR" is now DEC-3b5831, the uid the DevHub allocator assigned (D721), like the other placeholders.
 
 ## Not in bc-docs
 
@@ -179,5 +179,5 @@ The Glossary changes live in DevHub and change in a separate act: a new term "ti
 
 ## References
 
-- DEC-XXXXXM; DEC-e48fde, DEC-e98827, DEC-c05551, DEC-bacbf5, DEC-7a8cbc (amended).
+- DEC-3b5831; DEC-e48fde, DEC-e98827, DEC-c05551, DEC-bacbf5, DEC-7a8cbc (amended).
 - barecount-devhub `artifacts/chief/rules-missing-ten-2026-12-08/DECISIONS.md`, entries "The time zone of a legal entity", M.1, M.2, M.4 and U.2.
