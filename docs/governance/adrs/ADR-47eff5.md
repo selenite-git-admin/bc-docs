@@ -2,7 +2,7 @@
 uid: DEC-47eff5
 title: "A metric contract version becomes active only when its demo evidence shows two different matching values"
 description: "The owner's answers L.1 to L.4 of 2026-12-08 and 2026-12-09: Demoed records agreement with the locked reference; activation also requires eligible demo evidence with at least two different values that agree with the locked reference, and no 'not tested by the demo data' mark. The same holds for a derived metric. Later demo evidence for the same version may supply the second value. Amends DEC-afedb9, DEC-fea2a6 and DEC-025bfc. With FND-ERR-021."
-status: proposed
+status: decided
 date: 2026-12-09
 project: bc-docs
 domain: metrics
@@ -19,7 +19,7 @@ related_adrs: [DEC-e99811, DEC-e48fde, DEC-79b62f, DEC-c48b0f]
 
 *Proposed by the PRG-10 controller (unit SES-6f9a4d, TSK-1e431b), 2026-12-09. Recorded in DevHub as DEC-47eff5 (D720) on 2026-12-09. Draft wording: barecount-devhub branch claude/rules-missing-ten, `artifacts/chief/rules-missing-ten-2026-12-08/FOUNDATION-AMENDMENTS-L-M.md` at `d2df882e` (amendment L unchanged since `e64c3dcf`), and the owner's answers in `DECISIONS.md` of the same folder.*
 
-**Proposed, not in force.** This record takes effect only when the owner decides it in his own grant on the bc-exchange desk. Until then the earlier records stand as written.
+**Decided.** The owner decided this record, as written below, on the bc-exchange desk: desk request 872, grant id `2026-12-09T07-40-03-416Z-629810f1`, text sha256 `629810f1db596e2e93518468061e16deec026249d939fb4d6eedc532416e0464`. The same grant approves the corrections of Foundation text in FND-ERR-021 and the changes that FND-ERR-021 lists. The auditor accepted the wording at bc-docs `f71095f750ed4230327197774bb0748bcfebe2ce` on thread gen-0724f7, reply 01.
 
 ## Context
 

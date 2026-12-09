@@ -1,18 +1,18 @@
 ---
 id: FND-ERR-022
 title: "Foundation has no time zone for a legal entity, so a date with a time takes its day from how the source stores it"
-status: open
+status: closed
 authority: authoritative
 affected: The Evaluation Boundaries (Boundary inventory, Admission row; Admission boundary, Purpose and Inputs; Metric evaluation boundary, Corrected result; Canonical evaluation boundary, Inputs); The Contract Grammar (Admission Contract, Body elements); The Object Model (Source Object, Behavior); The Invariants (Invariant I, Behavior)
 temporary_governance:
-  - Foundation at bc-docs main 42c7e69 until the owner's grant; then DEC-3b5831
-target_resolution: the four chapters take the replacement texts in the landing of DEC-3b5831, under the owner's own grant on the bc-exchange desk, and this erratum closes then
+  - DEC-3b5831 (decided 2026-12-09, grant 872)
+target_resolution: applied; the four chapters take the replacement texts in the landing of DEC-3b5831, under the owner's own grant on the bc-exchange desk, and this erratum closes then
 opened: 2026-12-09
 ---
 
 # FND-ERR-022 — Foundation on the time zone of a legal entity
 
-*Filed with DEC-3b5831 (TSK-1e431b, unit SES-6f9a4d). Proposed, not in force. FND-ERR-022 is the next free number after FND-ERR-021, checked against bc-docs main `42c7e69` and the open bc-docs pull requests on 2026-12-09.*
+*Filed with DEC-3b5831 (TSK-1e431b, unit SES-6f9a4d). Closed in the same landing, under the owner's grant on the bc-exchange desk: request 872, grant id `2026-12-09T07-40-03-416Z-629810f1`, text sha256 `629810f1db596e2e93518468061e16deec026249d939fb4d6eedc532416e0464`. FND-ERR-022 is the next free number after FND-ERR-021, checked against bc-docs main `42c7e69` and the open bc-docs pull requests on 2026-12-09.*
 
 ## Contradiction summary
 
@@ -33,7 +33,7 @@ Foundation at `42c7e69` governs until the owner's grant. DEC-3b5831 and the repl
 
 ## Resolution state
 
-Open. The owner agreed the wording in chat (M.4). The grant, the auditor's review and the landing remain. The platform will not follow the new text until a separate software and database change. M.3 (a source time without an offset) and the date fields beyond the business date stay open.
+Closed. The owner decided it by grant 872, and the auditor accepted the wording on thread gen-0724f7, reply 01. The owner agreed the wording in chat (M.4). The platform will not follow the new text until a separate software and database change. M.3 (a source time without an offset) and the date fields beyond the business date stay open.
 
 ## Current and replacement texts
 
