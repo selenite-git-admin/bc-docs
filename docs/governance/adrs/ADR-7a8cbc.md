@@ -20,6 +20,8 @@ focus: identity
 
 > **Amendment (decided 2026-12-07).** DEC-e98827 amends this record at this point. Decision 4 and realization (c), as DEC-e48fde amended them: admission resolves the legal-entity binding by business date. The business date is the date that the admission contract declares for the record kind, and the posting date for an accounting posting. DEC-e98827 was decided on 2026-12-07 (desk request 859) and its amendment applies. The rest of this record stands.
 
+> **Amendment (proposed 2026-12-09, not in force).** DEC-XXXXXM would amend this record at Decision 4 and realization (c): for a known instant, admission resolves the legal-entity binding at midnight on the start date in the earlier zone. FND-ERR-022 (open) holds the Foundation texts. Until DEC-XXXXXM is decided, this record stands as written.
+
 ## Rationale (summary)
 
 DEC-a57eb8 requires the complete source key, including the company component, while d617-068 requires the canonical issuer value to be the resolved legal_entity_code, not the source key. Neither of DEC-a57eb8's realizations (a) or (b) satisfies both, and today the Journal Entry grain resolves nothing. The raw key as identity carrier plus the resolved code as payload is the smallest governed rule that satisfies both. It is bounded to the one admitted binding mechanism on the primary leg, never a blanket derived-identity exemption. Rejected alternatives: demoting the concept's identity role (restating meaning to fit the machinery); a direct company_id mapping (source key as canonical value, contradicting d617-068); carrier subsumption under the document number (falsely claims entry numbers are unique across companies); dedup by resolved code (merges records the source keeps distinct).
