@@ -12,7 +12,7 @@ opened: 2026-12-10
 
 # FND-ERR-023 — Foundation on the business date at a time-zone change and on a company's move
 
-*Filed with DEC-3b5831 Amendment 1 (TSK-181682, unit SES-734be6). Closed in the same landing, under the owner's grant on the bc-exchange desk: request 901, grant id `2026-12-10T10-50-50-991Z-32b5202b`, text sha256 `32b5202b7f4db16d9e994c547d3b0610984507904df6d4195808bf47c73de255`. FND-ERR-023 is the next free number after FND-ERR-022, checked against bc-docs main and the open bc-docs pull requests.*
+*Filed with DEC-3b5831 Amendment 1 (TSK-181682, unit SES-734be6). Closed in the same landing, under the owner's grant on the bc-exchange desk: request 901, grant id `2026-12-10T10-50-50-991Z-32b5202b`, text sha256 `32b5202b7f4db16d9e994c547d3b0610984507904df6d4195808bf47c73de255`. FND-ERR-023 is the next free number after FND-ERR-022. Read at 2026-12-10T11:41Z: `git ls-tree --name-only origin/main docs/governance/errata/ | grep FND-ERR-` at bc-docs main `5ff3f7c527aba957dc31a22e6742119558202598` lists 22 files, the last FND-ERR-022. `gh pr list -R selenite-git-admin/bc-docs --state open --limit 200 --json number,files` lists 18 open pull requests, and only this one (PR 315) has a file named FND-ERR-023.*
 
 ## Contradiction summary
 
