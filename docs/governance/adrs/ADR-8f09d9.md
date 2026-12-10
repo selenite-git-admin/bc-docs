@@ -2,7 +2,8 @@
 uid: DEC-8f09d9
 title: "Restore Computation Grain to Metric Contract Body"
 description: "Add explicit grain[] to MC body — always required, same structure as CC grain, derived by constructor at generation time"
-status: implemented
+status: superseded
+superseded_by: DEC-e14211
 subdomain: metric-architecture
 focus: grain-declaration
 date: 2026-04-02

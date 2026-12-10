@@ -12,6 +12,8 @@ focus: grammar
 
 # Aggregation-currency declaration for amount metrics
 
+> **Amendment (decided 2026-12-10).** Amendment 1 at the end of this record replaces the default currency policy (RL-40, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
+
 ## Context
 
 Three-way-corroborated research (Codex 47 rows + Gemini 38 rows + Claude verified 24 claims) confirmed currency-mixed aggregation as the #2 platform risk after sign semantics. Live probe on pilot1 showed 642 EUR + 1,074 INR COs on the same slice, with SUM producing a meaningless mixed total. The gap is masked only by SDG wrbtr==dmbtr. Foundation gate analysis places the fix at repair location B (contract grammar) — the MC must declare currency semantics; lower layers cannot compensate for an underspecified contract. The three-policy design (document_currency / single_currency_required / local_currency) covers the spectrum from per-currency reporting through fail-safe enforcement to pre-normalized amounts, with a safe default and a clear extension path for consolidation.
@@ -89,3 +91,9 @@ The `local_currency` policy requires OC to map DMBTR→`local_currency_amount` a
 - **Consolidation/group-level currency** (EUR+INR→USD at a declared rate): requires FX-rate reference data, a `normalize_currency` derivation function, and the `local_currency` policy. That is a separate, larger design problem — this ADR establishes the grammar slot it will plug into.
 - **Sign semantics** (TSK-04e6df): orthogonal — amounts can be correctly currency-partitioned but still sign-incorrect if SHKZG is unhandled.
 - **Historical FX rates**: the `local_currency` policy uses pre-converted amounts from the source (DMBTR), not a BareCount-maintained rate table. Rate-based conversion is out of scope.
+
+## Amendment 1 (2026-12-10): a metric contract has no default currency policy
+
+*Decided by the owner on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 4). Draft: barecount-devhub PRG-10 M6.1 plan at `05864f5856cf19ffa9bbab298693b3fc844548fc`, C-21.*
+
+RL-40 governs the currency policy of a metric contract. Every metric contract states its policy, and there is no default. Authoring and the database refuse a metric contract version that states no policy. The line "Default for new metrics" no longer holds. The backfill line records what was done to the metrics of its date.

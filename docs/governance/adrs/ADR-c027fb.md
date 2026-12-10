@@ -12,6 +12,8 @@ focus: identity-hash
 
 # Identity tuple v3: aggregation currency policy is a metric identity element
 
+> **Amendment (decided 2026-12-10).** Amendment 1 at the end of this record changes point 1: an unset policy is no longer read as document currency (RL-40, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
+
 ## Context
 
 The identity tuple's purpose is one-live-contract-per-meaning. A declaration the runtime consults during evaluation is part of meaning (Invariant I: meaning is evaluated once, at its declared boundary). The rehearsal produced the disconfirming datum: a semantically-corrected successor that the substrate treated as identical to the contract it corrects. Option B (version succession under the same MC) was considered and deferred — doctrinally attractive but diverges from the shipped corrective pattern (production __tacorr_* successors are separate MCs) and requires a new M4 write path; it does not conflict with this amendment. Backward-compatible form chosen over a clean 8-element retuple because service-side dedup compares raw hash strings across versions and a byte-incompatible bump would silently blind it for the whole existing corpus.
@@ -31,3 +33,9 @@ The metric identity tuple (hash authority D-M7-8 §10.2, as amended by D470/DEC-
 5. TRIGGER. Discovered by the first clone dress-rehearsal of the D540/D520 currency-semantics corrective path (bc_platform_cert_r2, 2026-08-02): a corrective successor whose ONLY delta is aggregation_currency_code ('document_currency' → 'not_applicable', the D520 count-vocabulary correction) produced an identity tuple byte-identical to its live predecessor and was refused by idx_mcf_mc_identity_active. The currency corrective is the first whose entire delta lies outside the v2 tuple; the temporal/unit siblings avoided collision only because their deltas changed the binding set hash. Without this amendment every one of the 43 currency-cohort corrective runs halts at hash stamping.
 
 6. WHAT THIS IS NOT. Not a restamp (forbidden), not a driver-side dodge (rejected as compensation at the implementation layer for a declaration-layer gap, per the DEC-c48b0f design-plane question), and not the long-term successor-shape question (whether a corrective successor should be a new MCV under the same MC rather than a new MC — that remains open as a separate architectural track and is not blocked by this amendment).
+
+## Amendment 1 (2026-12-10): a metric contract has no default currency policy
+
+*Decided by the owner on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 4). Draft: barecount-devhub PRG-10 M6.1 plan at `05864f5856cf19ffa9bbab298693b3fc844548fc`, C-21.*
+
+Point 1 no longer turns an unset policy into document currency. RL-40 refuses a metric contract version with no policy, so every version states one. The rest of point 1 stands: the policy joins the identity tuple only when it differs from document currency.

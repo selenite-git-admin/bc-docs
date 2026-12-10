@@ -12,6 +12,8 @@ focus: temporal-gate
 
 # period_aggregate anchor_field — event-date period membership for flow metrics (temporal grammar ADR #2)
 
+> **Amendment (decided 2026-12-10, owner ruling of 2026-12-10).** The metric run reads the fiscal calendar at a pinned version as a run parameter and records the value in its evidence. The arithmetic never reads the calendar (RL-42, RL-110). Decided under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 6).
+
 ## Context
 
 SES-b54f06 audited all 82 active finance MCVs and independently recomputed values: metrics declaring clearing-date-in-period semantics evaluate on posting fiscal_period because period_aggregate has no way to say which date defines membership — the engine comment itself names this the deferred ADR #2. The grammar fix is minimal (one optional param, symmetric with as_of's existing anchor vocabulary), the engine seam already exists (period bounds returned by the fiscal calendar; scoping isolated in CoCandidateReader), and the default preserves every existing MC bit-for-bit. Alternatives rejected: (1) stamping a second clearing-fiscal_period column on COs (E-layer compensation, meaning moves out of the contract); (2) per-metric read filters (F, prohibited); (3) D400-style per-variable input_selection (heavier; this defect is per-METRIC population membership, not per-variable frames — D400 remains the balance-metric arc). Recorded as proposed for operator lock; engine implementation and the M15 re-mint wave follow separately.

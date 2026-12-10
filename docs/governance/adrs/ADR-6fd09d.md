@@ -14,6 +14,8 @@ focus: evaluation-context-inputs
 
 # Evaluation-context inputs: metric variables that take governed fiscal-calendar facts (calendar_context), and fiscal-period rolling windows
 
+> **Amendment (decided 2026-12-10, owner ruling of 2026-12-10).** The metric run reads the fiscal calendar at a pinned version as a run parameter and records the value in its evidence. The arithmetic never reads the calendar (RL-42, RL-110). Decided under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 6).
+
 ## Context
 
 DEC-fa7c63 (D631, decided, N = 3) requires DSO = ar_balance / billed(W) × days(W), with days(W) from the governed calendar and never a literal. Today's grammar cannot say that: mcf.metric_variable_binding admits only input / output / constant / metric_input, so a day count can only be a constant (the forbidden literal), and a rolling window in fiscal periods throws ("period-ordinal window predicate pending declaration"). Having a metric snapshot carry calendar facts for another metric to read was rejected as a hidden derivation (Invariant IV). Foundation placement: B (contract grammar) plus D (the evaluation boundary resolves the calendar; the engine compares stamped ordinals only). It is a design act (DEC-c48b0f). The DB change is minimal and reversible: one nullable column and two widened CHECKs. Proven on a throwaway copy of the live table (740 rows validate; the rollback restores byte-identical constraints; the ledger goes applied → rolled_back). Arc PLN-c96901, W9 U9.3b (TSK-b1e89a).
