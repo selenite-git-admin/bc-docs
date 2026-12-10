@@ -89,7 +89,7 @@ AI owns the calling of vendors, the rosters, the seats' prompts and the run reco
 | A5 | Calibrate a certification roster | the part (phase 4) |
 | R1 | Report vendor spend | carried to phase 11 |
 | R2 | Record a panel run's cost in the ledger | carried to phase 11 |
-| R3 | Replay the ABC reasoning panel | carried to phase 11 |
+| R3 | Replay the ABC reasoning panel | retired by ruling G22 (2026-12-10) |
 
 The expected list named "the certification panel decision" as one act. This definition splits that route: the panel run is AI's (A3) and the decision it feeds is L6's (section 5), because the decision's code is written from the deterministic gate alone (`certification-decision-writer.ts:190`), not from the panel. Acts A1 to A5 are the acts a metric of the spine passes through: a concept it binds is authored by A1, the metric by A2, its certification calls A3, and A3 refuses without a registered roster (`lane.ts:159-161`), which A4 writes from the evidence A5 produces. The rest serves cost and an unused panel, which no step of phases 4 to 8 reads.
 

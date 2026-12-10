@@ -16,6 +16,8 @@ supersedes:
 
 # MCF-native readiness projection replaces the legacy metric funnel, dials, and Landscape source — F-021/F-023 disposition
 
+> **Amendment (decided 2026-12-10, desk request 914).** DEC-b049f6 amends itself at Amendment 1, below: the routes that point 2 left answering 410 Gone are deleted, so they answer "not found". The projection (point 1), the supersessions (point 3) and the seed-ledger reconcile (point 4) stand as decided.
+
 ## Context
 
 The funnel preserved a vocabulary that no longer matches the substrate; a crash-only fix would satisfy availability while leaving the authority defect intact (Codex). A projection over SSOTs cannot drift the way the funnel did — every number is a GROUP BY, and substrate changes break it loudly at review time rather than silently at verdict time. Closing F-021 and F-023 together is the both-or-neither condition of the ratification.
@@ -35,3 +37,17 @@ F-021/F-023 DISPOSITION (ratified fast-lane; design memo DESIGN-MEMO-dial-repair
 5. WHAT THIS IS NOT. Not a new lifecycle authority (a projection may never verdict); not a Phase 2/3 expansion; no production data mutation; counts in the memo (271/85/55) are memo-provided pending implementation-review evidence (Codex evidence basis).
 
 Build flow: this ADR → scoped bc-core branch/PR (Codex review) → operator merge → bc-admin follow-up PR → ledger E-9 closes F-021/F-023.
+
+## Amendment 1 (2026-12-10): retired routes are deleted, not kept as 410 refusals
+
+The original text above stays as decided and is not rewritten.
+
+**What the operator decided.** In chat on 2026-12-10, the operator said: "Yes, delete the 410 routes and amend DEC-b049f6." Desk request 914 records the grant for this amendment and for the auditor's merge of the pull request that amends it.
+
+**What changes.** Point 2 kept the legacy funnel, readiness-dial and tenant-metrics endpoints as explicit 410 Gone refusals (the M17 and D547 pattern) because "today it consumes a surface that throws; 410 is an improvement in the interim". The interim is over. No caller in bc-admin or bc-portal uses these routes, and a route that only answers 410 is code that every change must still carry and check. Those routes are deleted and a caller now gets "not found". Rule 2 of the original text no longer calls for 410 refusals; it calls for deletion.
+
+**Routes deleted by this amendment** (the engine change, bc-core unit R12 of PRG-63): `GET /admin/readiness/catalog`, `GET /admin/readiness/tenant`, `GET /admin/readiness/tenant/:slug/binding-candidates`, `POST /admin/readiness/tenant/:slug/bind`, `GET /admin/readiness/tenant/:slug/formula-token-audit`, `GET /admin/tenant-metrics/tenants`, `GET /admin/tenant-metrics/snapshot` and `GET /admin/registry/funnel-ladder`, with the other stubs of the same kind that answer 410 for the retired metric corpus (the metric display-name rename, member knowledge, the three retired MLS gate routes and the two legacy test-bench routes).
+
+**What stays for now.** `GET /registry/metric-readiness/resolve-definition/:mcId` and `GET /registry/metric-readiness/chain-detail/:mcId` still answer 410 because bc-admin calls both (`ContractRedirect.tsx` and `formula-audit.ts`). They are deleted in the pull request that moves those two bc-admin calls to `GET /api/registry/mcf/chain-status`.
+
+**What this is not.** It changes no stored value and no contract. Replacements are as in the original text: the platform view is `GET /api/registry/mcf/readiness-projection`, and chain detail is `GET /api/registry/mcf/chain-status`.
