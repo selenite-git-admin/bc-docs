@@ -268,3 +268,29 @@ The D9 successor must also settle physical old-row timestamps and the alias-inte
    - **Deferred program (D9):** the opaque-id mint and re-key (`dim_legal_entity`, families, xref, calendars, tax registration, CO LE values on new major CC versions), bukrs retirement, and a fresh tenant.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — opaque LE ids and LE-axis work in bc-core (le-c1/le-c2 commits, 1146 legal_entity_id refs); bc-db 0044/0045. Left: D9 cutover replaced by DEC-ffbc24; full cutover not confirmed.*
+
+## Amendment 1 (2026-12-10): a legal entity's currency and time zone get their own dated families (D10)
+
+*Decided by the owner on the bc-exchange desk: request 901, grant id `2026-12-10T10-50-50-991Z-32b5202b`, text sha256 `32b5202b7f4db16d9e994c547d3b0610984507904df6d4195808bf47c73de255` (point 1, Q3, "Yes, separate tables"; point 2, Q4, the four starting versions). Proposed by the PRG-10 controller (unit SES-734be6, TSK-181682). Draft: barecount-devhub PR 595, `artifacts/prg10/PART-B-AMENDMENT-DEC-4aa1ff-D10-DRAFT.md` at `8789cb9491f0fc26639e00c9afe1797d60e9951c`.*
+
+**D10, the first-level bullet "Every descriptive field is an LE attribute…": the profile sub-bullet is replaced and one is added:**
+
+> - `legal_entity_profile_revision` (single-valued): country, posture, `reporting_standard_code`, LEI, legal name, registration number;
+> - **two dated families of their own**, because each is a tenant fact with its own corrections and its own consequences for admission again (DEC-3b5831):
+>   - `legal_entity_currency_version`: one functional currency per legal entity from a stated date, pointing at the platform currency list (`master.dim_currency`);
+>   - `legal_entity_time_zone_version`: one time zone per legal entity from a stated date, pointing at the platform time-zone list (`master.dim_time_zone`), with no default (DEC-3b5831 decision 1).
+>
+>   Both are insert-only. A version applies from its start date until the next standing version of the same legal entity. A correction is a new version that names the version it corrects; each version can be corrected only once, and a correction may change the start date as well as the value. Neither table has an end-date column, so no row is ever updated.
+
+**D10, "Reconciliation": one bullet is added:**
+
+> - The functional currency leaves `legal_entity_profile_revision`; its one source of truth is `legal_entity_currency_version`. The undated `dim_legal_entity.currency_code` on the demo plane (its row is already insert-only under bc-db 0048) is retired in this order: backfill; readers read by date; the declaration refuses a currency code; the column is dropped after one proven run.
+
+**Starting versions (point 2 of the grant), written only at a later window under its own grant, through the version writers:** KAVERI-IN on the demo plane, INR and Asia/Kolkata from 2023-04-01; DEMO-US-EAST, USD and America/New_York from 2000-01-01; DEMO-US-WEST, USD and America/Los_Angeles from 2000-01-01; KGE, EUR and Europe/Berlin from 2023-04-01.
+
+**Said openly:**
+- DB rule 9 names `effective_from` and `effective_to`. These two families keep `effective_from` only, so every row is insert-only; two live binding-revision tables already work this way.
+- These families are built on the demo plane first. The same families in a live tenant's own database are later work, for when a live tenant needs them.
+- This amendment authorizes no schema change, migration, database write or live apply.
+
+**Unchanged:** the core legal entity stays minimal; each attribute is still a published BCF concept bound by an attribute registry row; metrics read these facts as of a date through the legal-entity key and never copy them into Canonical Objects; `tax_registration` is unchanged.
