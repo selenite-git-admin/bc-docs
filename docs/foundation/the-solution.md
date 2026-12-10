@@ -2,16 +2,14 @@
 id: the-solution
 order: 2
 title: "The Solution"
-status: drafting
+status: locked
 authority: authoritative
 depends_on: [the-problem]
 governing_sources:
-  - Patent Abstract
-  - Patent §1 Technical Field and System Overview
-  - Patent §2 Problem Statement and Limitations of Existing Systems
-  - Foundation (scope and non-negotiability)
+  - "Foundation: Overview"
+  - The Authority Model
 governing_adrs:
-  - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
+  - DEC-47c3fb (N:1 Source Object to Canonical Object cardinality, carried from DEC-97bb94)
 errata_referenced:
   - FND-ERR-004
 v2_sources:
@@ -25,7 +23,7 @@ word_target: 1800
 
 ## Scope
 
-This chapter names the platform's response to the three failure classes identified in The Problem and describes the structural moves that prevent each class. It introduces the architectural posture before the formal definitions land. It does not enumerate the invariants, the object model, the contract grammar, the evaluation boundaries, or the authority ladder in full. Those definitions are provided in The Invariants through The Authority Model. The reader leaves with a sentence-level account of how meaning is fixed, how proof is preserved, and how reference is bound, together with a roadmap to the Foundation chapters that formalize each move.
+This chapter names the platform's response to the three failure classes identified in The Problem and describes the structural moves that prevent each class. It introduces the architectural posture before the formal definitions land. It does not enumerate the invariants, the object model, the contract grammar, the evaluation boundaries, or the authority ladder in full. The Invariants through The Governed Selection give those definitions. The reader leaves with a sentence-level account of how meaning is fixed, how proof is preserved, and how reference is bound, together with a roadmap to the Foundation chapters that formalize each move.
 
 ## Summary
 
@@ -33,7 +31,7 @@ The platform applies one structural response to each failure class. Each respons
 
 | Failure class | Response | Operational effect | Where formalized |
 |---|---|---|---|
-| Meaning drift after observation | Business meaning is produced once, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects. | Consumers read preserved semantic state. No component reinterprets meaning at read time. | The Invariants; The Object Model; The Evaluation Boundaries |
+| Meaning drift after observation | Canonical evaluation produces business meaning once. It applies a Canonical Contract to Source Objects, or a Derived Canonical Contract to the Canonical Objects it pins. | Consumers read preserved semantic state. No component reinterprets meaning at read time. | The Invariants; The Object Model; The Evaluation Boundaries |
 | Reconstruction-based audit | Evidence and Lineage are emitted at the same evaluation act that produces authoritative state, and are preserved indefinitely. | Audit reads preserved proof. The platform does not assemble historical answers from logs and replays. | The Invariants; The Evaluation Boundaries |
 | Implicit reference | Every reference identifies object type, identity, and version. Resolutions such as head-version-at-read are not admitted. | Two consumers issuing nominally identical requests receive the same value. Decisions are traceable to specific historical state. | The Invariants; The Object Model |
 
@@ -41,7 +39,7 @@ The three responses are interdependent. Each prevents one failure class. None is
 
 ## Meaning is produced at one boundary
 
-The platform admits external state through the admission boundary, which produces Source Objects. Source Objects carry observed values. They do not carry business meaning. Business meaning is produced by canonical evaluation: a separate, governed act that reads one or more Source Objects, applies a Canonical Contract, and emits a Canonical Object together with its proof.
+The platform admits external state through the admission boundary, which produces Source Objects. Source Objects carry observed values. They do not carry business meaning. Canonical evaluation produces business meaning in a separate, governed act. The act reads Source Objects, or, for a Derived Canonical Contract, the Canonical Objects it pins. It applies the Canonical Contract and emits a Canonical Object together with its proof.
 
 Two properties of canonical evaluation address meaning drift directly.
 
@@ -51,13 +49,13 @@ The second is determinism. A Canonical Object version expresses what it meant wh
 
 These two properties together remove the conditions that produce meaning drift. Meaning has one author, expressed once, preserved as state. Disputes about meaning are resolved by reading preserved state, not by reconstructing prior interpretation.
 
-The Invariants formalizes the singularity of canonical evaluation. The Object Model defines Source Objects, Canonical Objects, and the cardinality between them. The Evaluation Boundaries describes admission and canonical evaluation as separate non-skippable boundaries. The Contract Grammar defines the Canonical Contract and its supporting Canonical Mapping schema.
+The Invariants formalizes the singularity of canonical evaluation. The Object Model defines Source Objects, Canonical Objects, and the cardinality between them. The Evaluation Boundaries describes admission and canonical evaluation as separate non-skippable boundaries. The Contract Grammar defines the Canonical Contract and its Source-Canonical Contract Map.
 
-**Governing source.** Foundation. Cardinality governed by DEC-97bb94 and FND-ERR-004.
+**Governing source.** Foundation. Cardinality governed by DEC-47c3fb and FND-ERR-004.
 
 ## Proof is emitted at the act that produces state
 
-The platform emits Evidence and Lineage at every evaluation boundary as part of the act that produces an authoritative object. Evidence records per-record outcomes, including admitted, rejected, warned, and logged outcomes. Lineage records the references that bind the produced object to its predecessors. Both are immutable and append-only, preserved in a tenant-scoped evidence chain.
+The platform emits Evidence and Lineage at every evaluation boundary as part of the act that produces an authoritative object. Evidence records per-record outcomes, including admitted, rejected, warned, and logged outcomes. Lineage records the references that bind the produced object to its predecessors. Both are immutable and append-only. The evidence chain of the Plane that ran the act preserves them: the Tenant Plane of that tenant, or the Demo Plane.
 
 The synchronous emission of proof is the move that addresses reconstruction-based audit. Reconstruction is required when proof is missing. When proof is preserved at production time, audit reads the preserved record and does not need to replay the original act. Inputs may change. Logic may change. Configuration may change. The preserved Evidence and Lineage describe the act as it was performed; they do not depend on later state to be reread.
 
@@ -73,11 +71,11 @@ The platform admits no implicit reference. Every reference to an authoritative o
 
 Explicit reference is the move that addresses the failure class at its most subtle point. Two systems can preserve identical state and still produce divergent answers if their consumers resolve references at read time to whichever version each system treats as current. Stable historical answers require stable references.
 
-Two properties extend this constraint to historical state. The first is immutability of authoritative objects. Once produced, an authoritative object is never altered in place. A correction is a new version with a distinct identity. The prior version remains addressable. The second is version coexistence. No version is considered overwritten, invalidated, or erased within the execution model. Supersession is a governance act. It changes which version subsequent acts use; it does not modify the retired version or remove it from the addressable history.
+Two properties extend this constraint to historical state. The first is immutability of authoritative objects. Once produced, an authoritative object is never altered in place. A correction is a new version with a distinct identity. The prior version remains addressable. The second is version coexistence. No version is considered overwritten, invalidated, or erased within the execution model. Supersession is a governance act. It changes which version subsequent acts use; it does not modify the superseded version or remove it from the addressable history.
 
 A reference, once written, resolves to the same value indefinitely. Decisions recorded against an explicit reference are traceable to the state on which they were made.
 
-The Invariants formalizes immutability and explicit reference as conditions every governed evaluation must satisfy. The Object Model defines version identity and coexistence. The Authority Model describes supersession as a governance act and the Errata Ledger as the governed mechanism for recording adopted contradictions.
+The Invariants formalizes immutability and explicit reference as conditions every governed evaluation must satisfy. The Object Model defines version identity and coexistence. The Authority Model describes supersession as a governance act and the ledger of Foundation Errata, which records each contradiction and its state.
 
 **Governing source.** Foundation.
 
@@ -95,9 +93,11 @@ The remaining Foundation chapters formalize the responses described above. Each 
 |---|---|
 | The Invariants | Six invariants encode the responses as conditions every governed evaluation must satisfy. The set is interdependent. |
 | The Object Model | Four authoritative progression objects, two orthogonal proof objects, and the boundary sequence that orders their production. |
-| The Contract Grammar | The governed grammar artifacts (contract families, supporting schema, primitives) that govern evaluation acts. |
+| The Contract Grammar | The governed grammar artifacts: the contract families, the Source-Canonical Contract Map, the vocabulary and the Metric Directory. Only the contract families govern evaluation acts. |
 | The Evaluation Boundaries | The four boundaries at which authoritative state is produced and the rule that read access never triggers evaluation. |
-| The Authority Model | The three-rung authority ladder, the Errata Ledger mechanism, and the rule that no silent override is permitted. |
+| The Authority Model | The five-level authority ladder, the ledger of Foundation Errata, and the rule that no silent override is permitted. |
+| The Dual-Layer Interaction Model | The two surfaces, Conversation and Trust, with their two trust models for human and agent actors. |
+| The Governed Selection | The governed selection artifact, the one non-fixed reference form that Invariant IV admits. |
 
 Each chapter assumes the responses described in this chapter and adds the operational definitions on which they depend.
 
@@ -106,11 +106,14 @@ Each chapter assumes the responses described in this chapter and adds the operat
 - Patent Abstract
 - Patent §1: Technical Field and System Overview
 - Patent §2: Problem Statement and Limitations of Existing Systems
-- Foundation: Scope and Non-Negotiability
+- Foundation: Overview
+- The Authority Model
 - The Problem: The Problem
 - The Invariants: The Invariants
 - The Object Model: The Object Model
 - The Contract Grammar: The Contract Grammar
 - The Evaluation Boundaries: The Evaluation Boundaries
 - The Authority Model: The Authority Model
-- Errata: Errata Ledger
+- The Dual-Layer Interaction Model: The Dual-Layer Interaction Model
+- The Governed Selection: The Governed Selection
+- Foundation Errata: the ledger of Foundation Errata
