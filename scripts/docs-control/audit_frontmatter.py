@@ -46,6 +46,7 @@ KIND_RULES: dict[str, tuple[str, set[str]]] = {
     "chapter": ("any", {"drafting", "reviewing", "locked", "superseded", "retired"}),
     "adr": ("absent", {"proposed", "decided", "in_progress", "implemented", "superseded", "reversed", "cancelled"}),
     "erratum": ("any", {"open", "adopted", "rejected", "deferred", "closed"}),
+    "amendment": ("any", {"open", "closed"}),
     "docket": ("reference", {"draft", "published", "retired"}),
     "generated": ("generated", {"generated"}),
     "evidence": ("evidentiary", {"drafting", "locked", "superseded", "retired"}),
@@ -80,6 +81,8 @@ def classify(rel: str) -> str | None:
         return "adr" if name.startswith("ADR-") else None
     if rel.startswith("governance/errata/"):
         return "erratum" if "-ERR-" in name else None
+    if rel.startswith("governance/amendments/"):
+        return "amendment" if "-AMD-" in name else None
     if name == "README.md":
         return None
     if rel.startswith("archive/"):

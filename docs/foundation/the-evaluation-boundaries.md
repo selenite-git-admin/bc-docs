@@ -141,6 +141,8 @@ After a correction to a time-zone version, the platform admits each affected rec
 
 **All or none (DEC-e48fde, FND-ERR-019, amends DEC-c7762c).** A canonical evaluation run writes all of its Canonical Objects or none. A **fault** is an error in a declaration or a failure in the system that prevents a run from finishing. A defect of an admitted source record is never the cause. A run that meets a fault stops, writes no Canonical Object and records the fault as durable Evidence. If the platform cannot write that Evidence, the run halts as an infrastructure failure. No run guesses a value, maps a value to a neighbouring value or stores a value as empty.
 
+**The sign of an amount (DEC-3d5070, RL-17, FND-AMD-001).** Canonical evaluation applies the sign of each amount exactly once. The sign comes from the signs that the pinned Canonical Contract version holds for its canonical values. Only an amount concept declared unsigned magnitude takes that sign. The Canonical Contract declares as signed an amount that the source records with its sign, and that amount keeps its sign. Metric evaluation never applies a sign.
+
 **Disallowed behaviors.**
 - A Canonical Object is produced outside this boundary.
 - A canonical evaluation run judges, filters or drops an admitted source record (DEC-e48fde).
