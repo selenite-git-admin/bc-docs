@@ -21,6 +21,8 @@ focus: identity
 > **Amendment (decided 2026-12-07).** DEC-e98827 amends this record at this point. Decision 4 and realization (c), as DEC-e48fde amended them: admission resolves the legal-entity binding by business date. The business date is the date that the admission contract declares for the record kind, and the posting date for an accounting posting. DEC-e98827 was decided on 2026-12-07 (desk request 859) and its amendment applies. The rest of this record stands.
 
 > **Amendment (decided 2026-12-09, grant 872).** DEC-3b5831 amends this record at Decision 4 and realization (c): for a known instant, admission resolves the legal-entity binding at midnight on the start date in the earlier zone. FND-ERR-022 (closed) holds the Foundation texts.
+>
+> DEC-3b5831 Amendment 1 (2026-12-10, grant 901): a source company's move between legal entities is the source's fact; the midnight rule applies to a legal entity's change of time zone only.
 
 ## Rationale (summary)
 
