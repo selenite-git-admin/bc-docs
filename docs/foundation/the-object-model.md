@@ -2,7 +2,7 @@
 id: the-object-model
 order: 4
 title: "The Object Model"
-status: drafting
+status: locked
 authority: authoritative
 depends_on: [the-invariants]
 governing_sources:
@@ -13,7 +13,7 @@ governing_sources:
 governing_adrs:
   - DEC-0e3c64 (Observation Contract)
   - DEC-136a23 (Reader Observation Schema)
-  - DEC-97bb94 (N:1 Source Object to Canonical Object cardinality)
+  - DEC-47c3fb (N:1 Source Object to Canonical Object cardinality, carried from DEC-97bb94)
   - DEC-02f5a9 (Business Concept Registry — supersedes the BF/BO/CF vocabulary model)
   - DEC-e48fde (Records keep their own identity; admission makes every check; a final result is never recalculated)
 errata_referenced:
@@ -33,7 +33,7 @@ word_target: 4000
 
 ## Scope
 
-This chapter defines the authoritative object types produced by the platform and the sequence in which they are produced. It distinguishes four progression objects (Source Object, Canonical Object, Metric Snapshot, and Action Object) from two orthogonal proof objects (Evidence Object and Lineage Object). It describes the role, identity, cardinality, lifecycle, and consumption discipline of each object type. It does not define contract grammar (The Contract Grammar), evaluation boundary semantics (The Evaluation Boundaries), governance and supersession policy (The Authority Model), or runtime component implementations (Sources and the Catalog through Chain Completeness and Verdict).
+This chapter defines the authoritative object types produced by the platform and the sequence in which they are produced. It distinguishes four progression objects (Source Object, Canonical Object, Metric Snapshot, and Action Object) from two orthogonal proof objects (Evidence Object and Lineage Object). It describes the role, identity, cardinality, lifecycle, and consumption discipline of each object type. It does not define contract grammar (The Contract Grammar), evaluation boundary semantics (The Evaluation Boundaries), governance and supersession policy (The Authority Model), or runtime component implementations (Sources and the Catalog through Chain Status).
 
 ![Object Model · four progression objects (SO, CO, Metric Snapshot, AO) and two proof objects (Evidence, Lineage), with governing contracts and store locations per object.](/docs/assets/diagrams/DG-object-model.svg)
 
@@ -44,8 +44,8 @@ The platform produces six authoritative object types. Four form a non-skippable 
 | Object | Role | Produced by boundary | Cardinality relative to predecessor |
 |---|---|---|---|
 | Source Object (SO) | Preserved observation of external state | Admission | N per admitted observation batch |
-| Canonical Object (CO) | Business-meaningful state derived from one or more SOs | Canonical | N:1 (N SOs feed one CO version) |
-| Metric Snapshot | Numeric assertion over one or more CO versions | Metric | N:1 (N CO versions feed one snapshot) |
+| Canonical Object (CO) | Business-meaningful state derived from one or more SOs (tier 1), or from COs of other entities (tier 2, derived) | Canonical | N:1 (N SOs feed one CO version) |
+| Metric Snapshot | Numeric assertion over one or more CO versions, or, for a Derived Metric, over pinned Metric Snapshots | Metric | N:1 (N CO versions feed one snapshot) |
 | Action Object (AO) | Declared intent bound to one or more Metric Snapshots | Action | N:1 (N snapshots feed one AO) |
 | Evidence Object (EV) | Record of what occurred at an evaluation boundary | Any boundary | One or more per boundary act |
 | Lineage Object (LO) | Record of reference relationships established at an evaluation boundary | Any boundary | One or more per boundary act |
@@ -66,38 +66,38 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 
 **Statement.** A Source Object is an immutable record of external state from a named source system at a specific point in time. Source Objects are the only authoritative objects that directly reference external systems.
 
-**Behavior.** The admission boundary applies governed admission and observation definitions to external state and emits one Source Object per admitted observation. The Source Object preserves the observed payload as received, captures source-specific structure, and records the observation context required for later interpretation. Where the record kind requires a legal entity, the Source Object records the business date, the legal entity, its currency and its fiscal calendar. It names the versions of the legal-entity binding, time zone, currency and fiscal calendar assignment that admission used. Each Source Object records its source time (The Evaluation Boundaries). The payload keeps the values of the source, also where admission translates a value (DEC-e48fde). Consumer components may read Source Objects as inputs to canonical evaluation. They do not modify them.
+**Behavior.** The admission boundary applies governed admission and observation definitions to external state and emits one Source Object per admitted observation. The Source Object preserves the observed payload as received, captures source-specific structure, and records the observation context required for later interpretation. Where the record kind requires a legal entity, the Source Object records what admission assigned and the versions it used (RL-37, RL-42, RL-133, RL-142). Each Source Object records its source time (The Evaluation Boundaries). The payload keeps the values of the source, also where admission translates a value (DEC-e48fde). Consumer components may read Source Objects as inputs to canonical evaluation. They do not modify them.
 
-**Identity.** Three parts identify each Source Object: its source record, its observation timestamp and its admission act. A **source record** is one record of one Connection and source object type, under the key by which the source tells its records apart. Where that key has a governed key domain, the key domain is part of the key. The source table or API endpoint is provenance, not part of this identity. A new version of a contract of any kind leaves this identity unchanged. A business number that can repeat is a value, not an identity (DEC-e48fde). Identity is preserved permanently.
+**Identity.** Three parts identify each Source Object: its source record, its observation timestamp and its admission act. A **source record** is one record of one Connection and Source Table, under the key by which the source tells its records apart. Where that key has a governed key domain, the key domain is part of the key. The source table or API endpoint is provenance, not part of this identity. A new version of a contract of any kind leaves this identity unchanged. A business number that can repeat is a value, not an identity (DEC-e48fde). Identity is preserved permanently.
 
-**Cardinality.** An admission boundary act admits one batch of external state and emits one Source Object per admitted observation in the batch. Rejected observations emit Evidence but do not emit Source Objects.
+**Cardinality.** An admission run admits one batch of external state. Each admitted observation is one admission act and one Source Object. An Observation Rejected emits Evidence and no Source Object.
 
 **Lifecycle.** Source Objects are append-only. They are never updated, merged, reinterpreted, or reclassified. A correction in the source system is admitted as a new observation with a later timestamp. The earlier observation remains in preserved state unchanged.
 
-**Provenance metadata.** Each Source Object records the metadata required to locate and interpret its observation. This includes source system identifier, source table or API, extraction method (batch, event, or polled snapshot), extraction timestamp, source entity scope, and the boundary context recorded at admission. Provenance is stored with the object and does not rely on external logs for preservation.
+**Provenance metadata.** Each Source Object records the metadata required to locate and interpret its observation. This includes source system identifier, source table or API, extraction method (batch, event, or polled snapshot), extraction timestamp, Source Table scope, and the boundary context recorded at admission. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*. Provenance is stored with the object and does not rely on external logs for preservation.
 
 **Disallowed behaviors.**
 - A component admits external state outside the admission boundary.
 - A service updates a Source Object in place to reflect a change in the source system.
 - A consumer infers canonical meaning from a Source Object without canonical evaluation.
-- An admission act omits Evidence emission for a rejected observation.
+- An admission act omits Evidence emission for an Observation Rejected.
 - A Source Object is produced without recording its observation timestamp.
 
 **Governing source.** Foundation (semantic admission); Foundation (admission inputs to canonical evaluation); DEC-0e3c64 and DEC-136a23 for Observation Contract and Reader Observation Schema.
 
 ### Canonical Object
 
-**Statement.** A Canonical Object represents business-meaningful state derived from one or more Source Objects by applying a Canonical Contract at the canonical evaluation boundary. Canonical Objects are the authoritative objects that carry business meaning.
+**Statement.** A Canonical Object represents business-meaningful state that a Canonical Contract derives at the canonical evaluation boundary. It derives from one or more Source Objects or, for a Derived Canonical Contract, from Canonical Objects of other entities under pinned Canonical Contract versions. Canonical Objects are the authoritative objects that carry business meaning.
 
 **Behavior.** Canonical evaluation reads Source Objects, applies the Canonical Contract (The Contract Grammar), resolves semantic state, and emits a Canonical Object together with its Evidence and Lineage. The evaluation is non-replayable (Invariant V) and the Canonical Object is immutable (Invariant III). Reads, queries, and consumer access do not trigger evaluation. Contract changes do not alter prior Canonical Object versions.
 
-**Identity.** Four parts identify each Canonical Object: its type, its subject, the pinned Canonical Contract version and the evaluation timestamp. The **subject** is one source record, one declared combination or, for a derived entity, one canonical grain value. Two source records with the same business keys give two Canonical Objects (DEC-e48fde). Identity is deterministic from the recorded inputs and the governed contract version.
+**Identity.** Four parts identify each Canonical Object: its type, its subject, the pinned Canonical Contract version and the evaluation timestamp. The **subject** is one source record, one declared combination or, for a derived entity, one canonical grain value. Source records with the same business keys stay distinct Canonical Objects (RL-10). Identity is deterministic from the recorded inputs and the governed contract version.
 
-**Cardinality.** One Canonical Object version is produced per canonical evaluation act. A single evaluation act may read N Source Objects of the same or different types. This N:1 cardinality (FND-ERR-004, DEC-97bb94) supersedes Foundation's earlier linear framing. Multiple Canonical Object versions coexist across time; no version invalidates another.
+**Cardinality.** One Canonical Object version is produced per canonical evaluation act. A single evaluation act may read N Source Objects of the same or different types. This N:1 cardinality (FND-ERR-004, DEC-47c3fb) supersedes Foundation's earlier linear framing. Multiple Canonical Object versions coexist across time; no version invalidates another.
 
 **Lifecycle.** Canonical Objects are append-only and version-coexistent. Corrections are expressed as new versions with distinct identity and preserved provenance. Supersession is a governance act (The Authority Model) that changes future use. It does not modify or remove the superseded version.
 
-**Field mapping.** Each Canonical Contract declares a field mapping from Source Object payloads to canonical Business Concepts. Under DEC-02f5a9 (Business Concept Registry) the Canonical Mapping *identity* layer is eliminated: the Canonical Contract binds Business Concepts directly. Until the greenfield cutover (DEC-02f5a9 §6), Canonical Mapping persists physically and each Canonical Object version records the Canonical Mapping version applied; mapping changes produce new Canonical Object versions going forward and do not alter prior versions.
+**Wiring.** The Observation Contract maps source fields to Business Concepts. For tier 1, the Source-Canonical Contract Map supplies the wiring, and each Canonical Object records its pinned Canonical Contract version and map version. A tier 2 Canonical Object records its input Canonical Object versions (RL-31, RL-107). Canonical Mapping is superseded (DEC-02f5a9, DEC-47c3fb).
 
 **Disallowed behaviors.**
 - A service emits a Canonical Object outside the canonical evaluation boundary.
@@ -106,21 +106,21 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 - A component modifies a Canonical Object to correct an admission-time error in its inputs.
 - A Canonical Object is produced without recording the contract versions that produced its fields.
 
-**Governing source.** Foundation (canonical evaluation); FND-ERR-004 and DEC-97bb94 for N:1 cardinality.
+**Governing source.** Foundation (canonical evaluation); FND-ERR-004 and DEC-47c3fb for N:1 cardinality.
 
 ### Metric Snapshot
 
-**Statement.** A Metric Snapshot represents a numeric assertion over one or more Canonical Object versions, produced by applying a Metric Contract at the metric evaluation boundary.
+**Statement.** A Metric Snapshot represents a numeric assertion, produced by applying a Metric Contract at the metric evaluation boundary. For a base metric, the assertion is over one or more Canonical Object versions.
 
-**Behavior.** Metric evaluation references one or more Canonical Object versions, applies the Metric Contract (Metric Evaluation), computes the numeric value, and emits a Metric Snapshot together with its Evidence and Lineage. The snapshot captures the resolved value, the referenced Canonical Object versions, the contract version, and the evaluation context. Dashboards, queries, and consumer reads do not trigger metric evaluation.
+**Behavior.** For a base metric, metric evaluation references one or more Canonical Object versions and applies the Metric Contract (Metric Evaluation). It then evaluates the numeric value and emits a Metric Snapshot with its Evidence and Lineage. For a base metric, the snapshot captures the resolved value, the referenced Canonical Object versions, the contract version and the evaluation context. Dashboards, queries, and consumer reads do not trigger metric evaluation.
 
 **Identity.** Each Metric Snapshot is identified by metric identity, contract version, referenced Canonical Object versions, and evaluation timestamp.
 
 **Cardinality.** One snapshot is produced per evaluation act. A single evaluation may reference N Canonical Object versions across one or more canonical contracts. This N:1 cardinality (FND-ERR-003) supersedes Foundation's earlier linear framing, which implied one Metric Snapshot per one Canonical Object.
 
-**Lifecycle.** Metric Snapshots are append-only. They are never rewritten, recomputed in place, or deleted. A later evaluation over the same period, the same referenced objects, or preserved historical inputs is permitted only as a distinct metric evaluation act. That act produces a new Metric Snapshot version with its own Evidence and Lineage. It does not recreate or alter the earlier snapshot. The new Metric Snapshot may name the earlier Metric Snapshot as replaced. That reference decides only which Metric Snapshot a read returns (The Evaluation Boundaries, DEC-e48fde).
+**Lifecycle.** Metric Snapshots are append-only. They are never rewritten, evaluated again in place, or deleted. A later evaluation over the same period, the same referenced objects, or preserved historical inputs is permitted only as a distinct metric evaluation act. That act produces a new Metric Snapshot version with its own Evidence and Lineage. It does not recreate or alter the earlier snapshot. While the result is open, the new Metric Snapshot may name the earlier one as replaced. Only a corrected result after a recorded mistake replaces a final result. That reference decides only which Metric Snapshot a read returns (The Evaluation Boundaries, DEC-e48fde).
 
-**Primary and secondary snapshots.** A Metric Snapshot is primary when its Lineage references only Canonical Objects. A Metric Snapshot is secondary when its Lineage references at least one other Metric Snapshot in addition to Canonical Objects. Secondary snapshots form a directed acyclic graph of metric dependencies. The graph is descriptive only. Traversal reads preserved Lineage; it does not trigger recomputation of any snapshot in the chain.
+**Primary and secondary snapshots.** A Metric Snapshot is primary when its Lineage references only Canonical Objects. A Metric Snapshot is secondary when its Lineage references the Metric Snapshots of its pinned inputs and no Canonical Objects (RL-33, DEC-67f399). Secondary snapshots form a directed acyclic graph of metric dependencies. The graph is descriptive only. Traversal reads preserved Lineage and never triggers a new evaluation of any snapshot in the chain.
 
 **Disallowed behaviors.**
 - A consumer reconstructs a Metric Snapshot value by querying Canonical Objects directly.
@@ -133,15 +133,15 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 
 ### Action Object
 
-**Statement.** An Action Object represents a declared intent bound at creation time to one or more Metric Snapshots. It records what was decided, on what basis, and with what outcome.
+**Statement.** An Action Object represents a declared intent bound at creation time to one or more Metric Snapshots. It records what was decided and on what basis. A later outcome-resolution act records the outcome against it.
 
-**Behavior.** Action evaluation references one or more Metric Snapshots, applies an Intervention Contract (Action Evaluation), records the declared intent, resolves outcome conditions, and emits an Action Object together with its Evidence and Lineage. Outcome resolution compares declared conditions against preserved snapshots. It does not re-evaluate metric logic or reference newer state.
+**Behavior.** Action evaluation references one or more Metric Snapshots and applies an Intervention Contract (Action Evaluation). It records the declared intent and emits an Action Object together with its Evidence and Lineage. A later governed outcome-resolution act compares declared conditions against preserved snapshots. It does not re-evaluate metric logic or reference newer state.
 
-**Identity.** Each Action Object is identified by action definition identity, contract version, referenced Metric Snapshot versions, baseline binding timestamp, and outcome resolution timestamp.
+**Identity.** Four parts identify each Action Object: its action definition identity, its Intervention Contract version, the referenced Metric Snapshot versions and the baseline binding timestamp.
 
 **Cardinality.** One Action Object is produced per action evaluation act. The action references N Metric Snapshots at creation time. These references are immutable for the life of the Action Object.
 
-**Lifecycle.** Action Objects progress to a terminal state. The platform prohibits open-ended, indefinitely pending, or retroactively closed actions. If closure conditions are not met by the declared threshold, the Action Object records non-closure explicitly.
+**Lifecycle.** Each Action Object reaches a terminal state through a governed outcome-resolution act. That act records closure or non-closure as Evidence and Lineage against the preserved Action Object. The platform prohibits open-ended, indefinitely pending, or retroactively closed actions. If closure conditions are not met by the declared threshold, the outcome-resolution act records non-closure explicitly.
 
 **Disallowed behaviors.**
 - A service rebinds an Action Object to newer Metric Snapshots after creation.
@@ -153,7 +153,7 @@ Invariant II (the Invariant II. Object ordering is fixed section of The Invarian
 
 ## Orthogonal proof objects
 
-Evidence Objects and Lineage Objects are emitted at every evaluation boundary. They are authoritative proof objects, not progression objects. They do not carry business meaning and they do not participate in progression ordering. Their absence does not change the semantic value already recorded in progression objects, but it removes authoritative proof of the boundary act. Under Invariant VI, an evaluation without preserved Evidence and Lineage on the authoritative evidence chain is not treated as an authoritatively proved boundary act for audit.
+Evidence Objects and Lineage Objects are emitted at every evaluation boundary. They are authoritative proof objects, not progression objects. They do not carry business meaning and they do not participate in progression ordering. A boundary act writes its result with its Evidence and Lineage in one transaction. Without them the act fails and no result stands (Invariant VI, RL-51).
 
 ### Evidence Object
 
@@ -161,9 +161,9 @@ Evidence Objects and Lineage Objects are emitted at every evaluation boundary. T
 
 **Behavior.** At every evaluation boundary the platform emits at least one Evidence Object. The record captures evaluation type, inputs, outputs, evaluation context, outcome, and timestamp. Evidence is immutable and append-only. Evidence describes the boundary act. It does not influence later evaluation. One bounded use exists. Metric evaluation withholds a total while a refusal or a fault stands (The Evaluation Boundaries). This use never changes a value (DEC-e48fde).
 
-**Emission boundaries.** Evidence is emitted at Source Object admission, including rejected admissions, Canonical Object evaluation, Metric Snapshot materialization, Action Object creation, and Action outcome resolution. Evidence is not emitted during read access, query execution, visualization, or consumer consumption.
+**Emission boundaries.** Evidence is emitted at Source Object admission, including rejected admissions, Canonical Object evaluation, Metric Snapshot evaluation, Action Object creation, and Action outcome resolution. Evidence is not emitted during read access, query execution, visualization, or consumer consumption.
 
-**Consequence.** If no Evidence Object exists on the authoritative evidence chain for a boundary act, the platform does not treat that boundary act as authoritatively proved. Audit does not reconstruct missing Evidence from logs, surrounding state, or replayed operations.
+**Consequence.** If no Evidence Object exists on the authoritative evidence chain for a boundary act, the platform treats that boundary act as not having occurred (Invariant VI, RL-51). Audit does not reconstruct missing Evidence from logs, surrounding state, or replayed operations.
 
 **Disallowed behaviors.**
 - A consumer component synthesizes an Evidence Object post hoc from application logs.
@@ -171,13 +171,13 @@ Evidence Objects and Lineage Objects are emitted at every evaluation boundary. T
 - An evaluation boundary act omits Evidence because the produced authoritative object is considered trivial.
 - A retention policy removes Evidence from the authoritative evidence chain while continuing to represent the boundary act as authoritatively auditable.
 
-**Governing source.** Foundation and §8.4.
+**Governing source.** The Invariants (Invariant VI) and The Evaluation Boundaries.
 
 ### Lineage Object
 
 **Statement.** A Lineage Object records an explicit reference relationship between authoritative objects. It identifies what referenced what, and when.
 
-**Behavior.** Lineage is emitted at every evaluation or binding act. It records the direct relationships between produced and referenced objects: Canonical Objects evaluated from Source Objects, Metric Snapshots evaluated from Canonical Object versions, Action Objects bound to Metric Snapshots, and cross-references between Evidence and the objects it documents. Lineage is immutable and append-only.
+**Behavior.** Lineage is emitted at every evaluation or binding act. It records the direct relationships between produced and referenced objects: Canonical Objects evaluated from Source Objects, Metric Snapshots evaluated from Canonical Object versions, Action Objects bound to Metric Snapshots, and cross-references between Evidence and the objects it documents. Lineage also records derived Canonical Objects evaluated from Canonical Objects, and derived Metric Snapshots evaluated from Metric Snapshots. Lineage is immutable and append-only.
 
 **Scope.** Lineage records direct relationships only. It does not compute transitive dependency graphs. The platform does not traverse Lineage to infer causality or trigger further evaluation.
 
@@ -189,7 +189,7 @@ Evidence Objects and Lineage Objects are emitted at every evaluation boundary. T
 - Lineage is modified to reflect a correction in the referenced object.
 - Lineage emission is deferred past the boundary act that produced the referenced object.
 
-**Governing source.** Foundation and §8.6.
+**Governing source.** The Invariants (Invariant VI) and The Evaluation Boundaries.
 
 ### The proof chain
 
@@ -199,7 +199,7 @@ Evidence and Lineage together form the proof chain for each authoritative object
 |---|---|---|
 | Demonstrate that a boundary act occurred | Evidence Object | Boundary type, context, outcome, and timestamp are preserved. |
 | Demonstrate what the boundary act referenced | Lineage Object | Direct references between produced and consumed objects are preserved. |
-| Demonstrate both occurrence and ancestry | Evidence Object and Lineage Object | The boundary act is auditable without replay, recomputation, or inference. |
+| Demonstrate both occurrence and ancestry | Evidence Object and Lineage Object | The boundary act is auditable without replay, a second evaluation, or inference. |
 
 The proof chain is preserved on the authoritative evidence chain, a storage concept defined in Evidence and Lineage. Audit reads the preserved proof chain. Audit does not replay the evaluation, re-evaluate inputs, or infer missing steps. Invariant VI therefore constrains audit to preserved proof rather than reconstruction.
 
@@ -224,7 +224,8 @@ The following table distinguishes authoritative objects from adjacent constructs
 | Lineage Object | Authoritative object (proof) | Yes |
 | Source Contract, Admission Contract, Observation Contract, Canonical Contract, Metric Contract, Intervention Contract | Grammar | No |
 | Canonical Mapping | Supporting grammar schema (superseded — DEC-02f5a9) | No |
-| Business Concept Registry — Entity, Property, Business Concept (supersedes Business Object / Business Field / Canonical Field — DEC-02f5a9) | Grammar vocabulary | No |
+| Source-Canonical Contract Map | Wiring between a source type and a Canonical Contract (DEC-47c3fb) | No |
+| Business Concept Registry — Entity, Concept Property, Business Concept (supersedes Business Object / Business Field / Canonical Field — DEC-02f5a9) | Grammar vocabulary | No |
 | Contract Binding (tenant-scoped) | Grammar instance | No |
 | Evaluation act | Boundary operation | No |
 | Activity Log entry | Operational record | No |
@@ -265,7 +266,7 @@ This chapter has defined the six authoritative object types, their cardinality, 
 - Contract grammar and the fifteen-artifact taxonomy, extended from twelve by DEC-5a9dee (The Contract Grammar).
 - Evaluation boundary semantics and the once-only guarantee at each boundary (The Evaluation Boundaries).
 - The authority model and how objects relate to the governance ladder (The Authority Model).
-- Runtime component descriptions for Readers, Canonical evaluators, Metric evaluators, and Action processors (Sources and the Catalog through Action Evaluation).
+- Runtime component descriptions for Readers, Canonical evaluators, Metric evaluators, and Action evaluators (Sources and the Catalog through Action Evaluation).
 - Evidence and Lineage service implementation (Evidence and Lineage).
 
 ## References
@@ -277,15 +278,15 @@ This chapter has defined the six authoritative object types, their cardinality, 
 - Foundation: Action binding and Action Object production
 - Foundation: Evidence and Lineage emission
 - Patent §1.3: Contract-governed execution
-- FND-ERR-003: N:1 Metric Snapshot cardinality clarification (Errata)
-- FND-ERR-004: N:1 Source Object to Canonical Object cardinality (Errata)
-- FND-ERR-005: Object count clarification (Errata)
+- FND-ERR-003: N:1 Metric Snapshot cardinality clarification (Foundation Erratum)
+- FND-ERR-004: N:1 Source Object to Canonical Object cardinality (Foundation Erratum)
+- FND-ERR-005: Object count clarification (Foundation Erratum)
 - DEC-0e3c64: Observation Contract (Decisions, upon migration)
 - DEC-136a23: Reader Observation Schema (Decisions, upon migration)
-- DEC-97bb94: N:1 canonical evaluation (Decisions, upon migration)
+- DEC-47c3fb: N:1 canonical evaluation (Decisions)
 - DEC-02f5a9: Business Concept Registry — supersedes the BF/BO/CF vocabulary model (Decisions)
 - DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
-- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Errata)
+- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Foundation Erratum)
 - The Invariants: The Invariants
 - The Contract Grammar: The Contract Grammar
 - The Evaluation Boundaries: The Evaluation Boundaries

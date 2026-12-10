@@ -2,12 +2,12 @@
 id: the-governed-selection
 order: 9
 title: "The Governed Selection"
-status: drafting
+status: locked
 authority: authoritative
 depends_on: [the-invariants, the-object-model, the-evaluation-boundaries]
 governing_sources:
-  - Foundation §5.5 (references; governed selection)
-  - Foundation §6 (metric evaluation)
+  - The Invariants (Invariant IV)
+  - The Evaluation Boundaries
   - The Invariants — Invariant IV (governed selection artifact, reserved → defined here)
 governing_adrs:
   - DEC-483f1e (the General Metric Runtime; cited in a Governing source footer, TSK-ab351b)
@@ -27,7 +27,7 @@ This chapter defines the governed selection — the artifact Invariant IV reserv
 
 This chapter does not redefine the metric boundary (The Evaluation Boundaries) or the Metric Snapshot (The Object Model). It defines the selection a metric evaluation performs over its inputs.
 
-**Governing source.** The Invariants — Invariant IV; The Evaluation Boundaries; Foundation §5.5.
+**Governing source.** The Invariants — Invariant IV; The Evaluation Boundaries.
 
 ## What a governed selection is
 
@@ -39,15 +39,15 @@ A fixed binding (Invariant IV) names one version directly. A governed selection 
 
 ## Why the model requires it
 
-The object progression is event-native. Each authoritative object records something that occurred: an admission, a canonical evaluation, a metric snapshot. A flow metric selects the objects whose event falls within a declared window and aggregates them; the window is a property of the objects.
+The object progression is event-native. Each authoritative object records something that occurred: an admission, a canonical evaluation, a metric snapshot. A metric over a period selects the objects whose event falls within a declared window and aggregates them; the window is a property of the objects.
 
 A **state-at-P** — a balance, a stock, an outstanding position, an aging band — is not such an object and not such a window. It is the derived consequence of every state-changing event up to a selection point P: the position at P is what remains once all events effective at or before P are accounted for. No single object carries it; it is read by selecting the objects that, at P, still constitute it.
 
-**A starting position (DEC-e48fde).** The declared scope of a legal entity can begin after the first events of its source companies. A source company can also pass to a legal entity from another legal entity. In both cases, a **starting position** names one or more source companies and a **start day**. The starting position accounts for every event of those source companies before the start day. A starting position consists of admitted source records, never of figures entered by hand. The tenant confirms the starting position in a tenant declaration. In a state on or after the start day, those events count only through the starting position. Those events count only for the legal entity that holds the starting position. Where more than one starting position names a source company, a state uses the latest start day that is not after P. Until the tenant confirms the starting position, that legal entity has no value for a state on or after the start day. A confirmed starting position stands as a final result does. Only a recorded mistake corrects a confirmed starting position.
+**A starting position (DEC-e48fde).** The declared scope of a legal entity can begin after the first events of its source companies. A source company can also pass to a legal entity from another legal entity. In both cases, a **starting position** names one or more source companies and a **start day**. It accounts for every event of those source companies before the start day, from admitted source records only (RL-138). In a state on or after the start day, those events count only through the confirmed starting position. They count only for the legal entity that holds it. Where more than one starting position names a source company, a state uses the latest start day that is not after P. A confirmed starting position stands as a final result does (RL-138).
 
 The model must produce this class without violating its invariants, and the naive constructions all do violate them. Invariant IV names them as disallowed: resolving to a read-time head value, inferring a result from time without a declared rule, or running an unrepresented query. Each is the same error — answering a question about P from ungoverned knowledge-time state. The governed selection is the construction that answers it from the declared rule and the stamped facts instead.
 
-**Governing source.** The Problem; The Invariants — Invariant IV; Foundation §6.
+**Governing source.** The Problem; The Invariants — Invariant IV; The Evaluation Boundaries.
 
 ## The shape of a governed selection
 
@@ -72,7 +72,7 @@ A governed selection holds the following, each an invariant applied to selection
 | I. Meaning once | The selection is performed once, at the evaluation boundary, as the input-selection of an evaluation act. Reads and consumers do not perform it; they read the recorded result. |
 | III. Immutable | The recorded result of an evaluation is never altered. |
 | IV. Explicit reference | The selection rule is itself a versioned artifact; an evaluation names the rule version it applied. The resolved set — which object versions were selected at P — is recorded in Lineage. |
-| V. Non-replayable | An evaluation of (rule version, parameter) produces exactly one result version. Evaluating the same rule version and parameter again, when more facts are known, is a distinct act producing a distinct version. Audit reads the version it requires; it does not rerun the selection to reconstruct a past result. |
+| V. Non-replayable | An evaluation of (rule version, parameter) produces exactly one result version. Evaluating the same rule version and parameter again, when more facts are known, is a distinct act producing a distinct version while the result is open. A final result changes only through a corrected result. Audit reads the version it requires; it does not rerun the selection to reconstruct a past result. |
 | VI. Evidence emitted | The resolved set is emitted as evidence with the evaluation, not inferred afterward. If no record of a selection exists, the selection did not occur. |
 
 The disallowed behaviors of Invariant IV hold by construction. Membership in a state at P is derived from the predicate applied to stamped facts at P. It is never read from a stored status. A stored status reflects the moment it was written — knowledge time — and using it to answer a question about an arbitrary P silently misclassifies every other P. The governed selection carries no such value; it derives membership each time it is evaluated, from the dates the objects carry.
@@ -83,7 +83,7 @@ The disallowed behaviors of Invariant IV hold by construction. Membership in a s
 
 A metric that reports a state is two steps: a governed selection of the object set at P, then an aggregation over the resolved set. The selection is the input step; the aggregation is the formula. The result is an ordinary Metric Snapshot. The governed selection introduces no new object type; it is a contract-level mechanism exercised within metric evaluation.
 
-The governed selection is performed at the metric boundary and is subject to the boundary-independent rules: it reads stamped state and does not trigger upstream evaluation, and it emits Evidence and Lineage with its result. The metric-grammar surface of the governed selection is the temporal-gate of a Metric Contract; the as-of and cumulative-to-date temporal-gate shapes are governed selections expressed in the metric grammar.
+The governed selection is performed at the metric boundary and is subject to the boundary-independent rules: it reads stamped state and does not trigger evaluation at an earlier boundary, and it emits Evidence and Lineage with its result. The metric-grammar surface of the governed selection is the temporal-gate of a Metric Contract; the as-of and cumulative-to-date temporal-gate shapes are governed selections expressed in the metric grammar.
 
 **Governing source.** The Object Model; The Evaluation Boundaries; The Contract Grammar.
 
@@ -95,19 +95,19 @@ Invariant IV reserves the governed selection artifact in the context of resolvin
 
 ## Generalization to all metric selection
 
-The worked examples in this chapter are state metrics — a balance, an outstanding position, an aging band — but the governed selection is not specific to state. Every metric, flow or state, is a governed selection over the candidate objects followed by an aggregation; the two differ only in the predicate. A flow metric's predicate is interval membership on an event time: the objects whose stamped event falls within the declared window or period. A state metric's predicate is openness relative to P: the objects open at P. Both are declared, versioned rules over stamped fields and the reporting point P; both record the resolved set in Lineage; both are forbidden read-time head values and unrepresented query shortcuts equally.
+The worked examples in this chapter are state metrics — a balance, an outstanding position, an aging band — but the governed selection is not specific to state. Every metric other than a Derived Metric is a governed selection over the candidate objects, followed by an aggregation. A Derived Metric reads the Metric Snapshots of its pinned inputs (RL-33). A metric over a period and a metric at a point P differ only in the predicate. The predicate of a metric over a period is interval membership on an event time: the objects whose stamped event falls within the declared window or period. A state metric's predicate is openness relative to P: the objects open at P. Both are declared, versioned rules over stamped fields and the reporting point P; both record the resolved set in Lineage; both are forbidden read-time head values and unrepresented query shortcuts equally.
 
-The governed selection is therefore the metric-selection primitive — one artifact, one predicate per the metric's declared temporal-gate shape — and a metric evaluation is one path: a governed selection, then an aggregation over the resolved set. The single-reference-to-single-version resolution of the section above, the per-shape selection of a flow or state metric here, and the single-version degenerate case are the same construction at different cardinalities over different predicates.
+The governed selection is therefore the metric-selection primitive — one artifact, one predicate per the metric's declared temporal-gate shape — and the evaluation of a metric other than a Derived Metric is one path: a governed selection, then an aggregation over the resolved set. The single-reference-to-single-version resolution of the section above, the per-shape selection of a metric over a period or at a point P here, and the single-version degenerate case are the same construction at different cardinalities over different predicates.
 
 **Governing source.** The Invariants — Invariant IV; The General Metric Runtime (DEC-483f1e); DEC-c4c742.
 
 ## Knowledge time
 
-A state at P is taken with the facts known at the moment of evaluation. Where the evaluation names a cut-off (The Evaluation Boundaries), the state takes the facts from observations up to the cut-off. The state takes a starting position as the tenant confirmed the position (DEC-e48fde). Later evaluation of the same state at the same P, when more facts are known, is a distinct act under Invariant V and produces a distinct result version. The two results — selection point P under one knowledge-time record, and selection point P under a later knowledge-time record — both exist and are both preserved. Neither result alters the other result. The Evaluation Boundaries says which result a read returns (DEC-e48fde).
+Every evaluation names its Evaluation Cut-Off (The Evaluation Boundaries). A state at P takes the facts from observations up to that cut-off. The state takes a starting position as the tenant confirmed the position (DEC-e48fde). While the result is open, a later evaluation of the same state at the same P is a distinct act under Invariant V. It produces a distinct result version. The two results — selection point P under one knowledge-time record, and selection point P under a later knowledge-time record — both exist and are both preserved. Neither result alters the other result. The Evaluation Boundaries says which result a read returns (DEC-e48fde).
 
 The base model evaluates a state at the knowledge available when the evaluation runs. The accumulation of result versions across evaluations is the record of how the answer to "the state at P" was known over time; it is read, not reconstructed. An evaluation uses no other earlier knowledge time (DEC-e48fde). A mechanism for querying a state at P under a freely chosen earlier knowledge-time record is not introduced here; the immutable record that would support it is a consequence of Invariant V regardless.
 
-**Governing source.** The Invariants — Invariant V; Foundation §6.5.
+**Governing source.** The Invariants — Invariant V; The Evaluation Boundaries.
 
 ## Constraints
 
@@ -126,11 +126,11 @@ The base model evaluates a state at the knowledge available when the evaluation 
 
 | Failure | Detection point | Treatment |
 |---|---|---|
-| A selection resolves membership from a stored status flag rather than from a predicate over stamped dates | Metric Contract authoring | Rejected. The flag answers a write-time status question; the selection must declare a predicate over stamped effective times. |
+| A selection resolves membership from a stored status flag rather than from a predicate over stamped dates | Metric Contract authoring | Rejected. An evaluation run reads only pinned versions, admitted data and run parameters (RL-110). The selection declares a predicate over stamped effective times. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*. |
 | The selection parameter is taken from the system clock or a read-time "current" value | Metric Contract authoring | Rejected. The parameter is a declared evaluation input; read-time head values are disallowed by Invariant IV. |
 | The predicate resolves a fiscal or calendar value at evaluation rather than comparing stamped values | Metric evaluation | Rejected. The boundary does not resolve fiscal time; it compares stamped fields (consistent with the fiscal-time discipline). |
 | The resolved set is not recorded in Lineage | Metric evaluation | The result is not authoritative. With no record of which objects were selected, the selection is treated as not having occurred (Invariant VI). |
-| A past as-of result is recomputed for audit by re-running the selection against preserved inputs | Audit | Disallowed. Audit reads the preserved result version; it does not rerun the selection (Invariant V). |
+| A past as-of result is evaluated again for audit by re-running the selection against preserved inputs | Audit | Disallowed. Audit reads the preserved result version; it does not rerun the selection (Invariant V). |
 
 **Governing source.** The Invariants; The Evaluation Boundaries.
 
@@ -144,4 +144,4 @@ The base model evaluates a state at the knowledge available when the evaluation 
 - DEC-c4c742: defining the governed selection artifact
 - DEC-83fda0: Route B — the as-of/state selection that motivated this definition
 - DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
-- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Errata)
+- FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Foundation Erratum)

@@ -2,14 +2,12 @@
 id: the-problem
 order: 1
 title: "The Problem"
-status: drafting
+status: locked
 authority: authoritative
 depends_on: []
 governing_sources:
-  - Patent Abstract
-  - Patent §1 Technical Field and System Overview
-  - Patent §2 Problem Statement and Limitations of Existing Systems
-  - Foundation (scope and non-negotiability)
+  - "Foundation: Overview"
+  - The Authority Model
 v2_sources:
   - system/foundation/patent/sections/intro.md
   - system/foundation/patent/sections/section-01.md
@@ -75,7 +73,7 @@ The three failure classes compound.
 - Reconstruction-based audit makes implicit reference tolerable because historical state is already being reassembled from fragments.
 - Implicit reference makes meaning drift harder to detect because different resolutions appear as ordinary variation rather than as violations of a stable fact.
 
-Correcting one class in isolation does not correct the others. A platform can centralize definitions and still depend on replay for audit. A platform can preserve logs and still allow implicit reference. A platform can require explicit reference and still permit downstream reinterpretation.
+Correcting one class in isolation does not correct the others. A platform can centralize definitions and still depend on replay for audit. A platform can preserve logs and still allow implicit reference. A platform can require explicit reference and still permit reinterpretation at the point that surfaces the meaning.
 
 ## Why procedural controls are insufficient
 
@@ -97,11 +95,11 @@ The execution model applies one constraint to each failure class. These constrai
 
 | Failure class | Constraint | Operational effect |
 |---|---|---|
-| Meaning drift after observation | Business meaning is produced once per Canonical Object version at the canonical evaluation boundary. | Downstream components read preserved semantic state rather than recomputing meaning. |
+| Meaning drift after observation | Business meaning is produced once per Canonical Object version at the canonical evaluation boundary. | Components that surface results read preserved semantic state rather than evaluating meaning again. |
 | Reconstruction-based audit | Evidence and Lineage are emitted synchronously with each evaluation boundary. | Audit reads preserved proof rather than replaying prior operations. |
 | Implicit reference | Every reference identifies object type, identity, and version. | Consumers bind to stable historical state rather than to whichever version is selected at read time. |
 
-The Invariants formalizes these constraints as invariants. Sources and the Catalog through Chain Completeness and Verdict describe the runtime components that satisfy them.
+The Invariants formalizes these constraints as invariants. Sources and the Catalog through Chain Status describe the runtime components that satisfy them.
 
 ## Chapter boundaries
 
@@ -112,7 +110,8 @@ This chapter has described the problem space and the corresponding execution-mod
 - Patent Abstract
 - Patent §1: Technical Field and System Overview
 - Patent §2: Problem Statement and Limitations of Existing Systems
-- Foundation: Scope and Non-Negotiability
+- Foundation: Overview
+- The Authority Model
 - The Invariants: The Invariants
 - Evidence and Lineage: Evidence and Lineage
-- Errata: Errata Ledger
+- Foundation Errata: the ledger of Foundation Errata
