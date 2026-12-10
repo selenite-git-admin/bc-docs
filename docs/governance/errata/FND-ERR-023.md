@@ -37,6 +37,6 @@ Closed. The owner decided it by grant 901. The platform will not follow the new 
 
 Replacement text:
 
-> For this selection, a change of the legal entity’s time zone takes effect at midnight on the start date in the earlier zone. Before that instant the earlier zone applies. From that instant the new zone applies. The business date is the date that the applicable zone gives for the known instant. If that date is earlier than the start date of the zone version in force, the business date is that start date, and admission records the date the zone gave and that the start date set the business date (DEC-3b5831, decision 5). A source company’s move to another legal entity is recorded by its system of record: admission takes the legal entity that each source record carries, and BareCount never infers or re-dates a move.
+> For this selection, a change of the legal entity’s time zone takes effect at midnight on the start date in the earlier zone. Before that instant the earlier zone applies. From that instant the new zone applies. The business date is the date that the applicable zone gives for the known instant. If that date is earlier than the start date of the zone version in force, the start date is the business date. Admission records the date the zone gave and that the start date set the business date (DEC-3b5831, decision 5). A source company’s system of record records its move to another legal entity. Admission takes the legal entity that each source record carries. BareCount never infers or re-dates a move.
 
 The rest of the paragraph is unchanged.
