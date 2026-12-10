@@ -16,7 +16,7 @@ supersedes:
 
 # MCF-native readiness projection replaces the legacy metric funnel, dials, and Landscape source — F-021/F-023 disposition
 
-> **Amendment (decided 2026-12-10, desk request 914).** DEC-b049f6 amends itself at Amendment 1, below: the routes that point 2 left answering 410 Gone are deleted, so they answer "not found". The projection (point 1), the supersessions (point 3) and the seed-ledger reconcile (point 4) stand as decided.
+> **Amendment (decided 2026-12-10, desk request 914, grant `2026-12-10T13-39-31-310Z-adc62c98`, text SHA-256 `adc62c989d2a855aa9c5aa238d33d07b4765713d2ff0284a092e851c9feb88b1`).** DEC-b049f6 amends itself at Amendment 1, below: the routes that point 2 left answering 410 Gone are deleted, so they answer "not found". The projection (point 1), the supersessions (point 3) and the seed-ledger reconcile (point 4) stand as decided.
 
 ## Context
 
@@ -42,7 +42,7 @@ Build flow: this ADR → scoped bc-core branch/PR (Codex review) → operator me
 
 The original text above stays as decided and is not rewritten.
 
-**What the operator decided.** In chat on 2026-12-10, the operator said: "Yes, delete the 410 routes and amend DEC-b049f6." Desk request 914 records the grant for this amendment and for the auditor's merge of the pull request that amends it.
+**What the operator decided.** In chat on 2026-12-10, the operator said: "Yes, delete the 410 routes and amend DEC-b049f6." Grant `2026-12-10T13-39-31-310Z-adc62c98` (text SHA-256 `adc62c989d2a855aa9c5aa238d33d07b4765713d2ff0284a092e851c9feb88b1`), on desk request 914, covers this amendment and the auditor's merge of the pull request that amends it.
 
 **What changes.** Point 2 kept the legacy funnel, readiness-dial and tenant-metrics endpoints as explicit 410 Gone refusals (the M17 and D547 pattern) because "today it consumes a surface that throws; 410 is an improvement in the interim". The interim is over. No caller in bc-admin or bc-portal uses these routes, and a route that only answers 410 is code that every change must still carry and check. Those routes are deleted and a caller now gets "not found". Rule 2 of the original text no longer calls for 410 refusals; it calls for deletion.
 
