@@ -2,12 +2,13 @@
 uid: DEC-e8c6ed
 title: "The chain-status checks: one list of every check that makes chain status read blocked or refuses an activation"
 description: "One short list of the checks that make chain status read blocked or refuse an activation, with the owner's ruling that a Directory member is certified only while its chain status is not blocked; a check not on the list blocks nothing."
-status: proposed
+status: decided
 date: 2026-12-02T03:58:32.991Z
 project: bc-docs
 domain: metrics
 subdomain: chain-status
 focus: the one list of chain-status and activation checks (RL-44)
+supersedes: DEC-a7f3d2
 ---
 
 # The chain-status checks: one list of every check that makes chain status read blocked or refuses an activation
@@ -37,6 +38,10 @@ Rule RL-44 (RUL-8dfacf) needs one in-force ADR that lists every check that can m
    - DEC-542722 (decided) calls the chain-declaration proof check PE-MC-11 the sole chain coupling at activation. The code at the commit above also refuses on the items listed above in this decision. This record does not change DEC-542722.
 4. **Certified state.** The owner ruled (from RL-45, merged into RL-44, 2026-11-30) that a Metric Directory member shows as certified only while the chain status of its metric contract version is not blocked.
 5. **The rule that follows.** A check that this record does not list blocks no metric contract version and refuses no activation once this record is decided. A new check enters the list in the same change that adds it.
+6. **What this record supersedes and amends.** This record supersedes DEC-a7f3d2. It amends DEC-542722: PE-MC-11 is one check of this list, not the sole chain coupling. It amends DEC-ca8943 D3: certification reads the chain status of the metric contract version, as Decision 4 states. RL-44 cites this record.
+7. **What becomes of DEC-a7f3d2.** The business concept uniqueness check of observation contracts holds its INV-O1 in changed form (bc-core `assertUniqueConcepts`, keyed on the business concept since D431). RL-146 and RL-147 restate its INV-O3 and INV-X3 (grant 907, part D). Its other invariants name retired tables.
+
+Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, items 1 and 6). The two open points below stay open. Deciding this record does not decide them.
 
 ## Open points for the owner
 
@@ -52,4 +57,4 @@ Rule RL-44 (RUL-8dfacf) needs one in-force ADR that lists every check that can m
 
 ## Provenance
 
-The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The approval is relayed by the Chief. No recorded grant exists yet. This record stays `proposed`. It authorizes no code, database or rule change.
+The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The Chief relayed that approval. The owner then decided the record under grant 907 (see Decisions 6 and 7). It authorizes no code, database or rule change.

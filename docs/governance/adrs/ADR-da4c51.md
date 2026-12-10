@@ -2,7 +2,8 @@
 uid: DEC-da4c51
 title: "Contract Trust Chain — Lifecycle Stages with Upward Trust Propagation"
 description: "Lifecycle stages across source/canonical/metric layers with upward trust propagation and deterministic validation gates"
-status: decided
+status: superseded
+superseded_by: DEC-e14211
 subdomain: lifecycle
 focus: governance
 date: 2026-04-05T02:27:16.321Z

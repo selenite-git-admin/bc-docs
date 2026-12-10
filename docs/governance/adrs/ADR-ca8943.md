@@ -12,6 +12,8 @@ focus: governance
 
 # The metric directory is refactored in place and every member version passes a deterministic definitional entry gate (G1–G5) before it can be realized or certified
 
+> **Amendment (decided 2026-12-10).** DEC-e8c6ed amends D3, second bullet: a Metric Directory member is certified only while the chain status of its metric contract version is not blocked. DEC-e8c6ed was decided under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, items 1 and 6).
+
 ## Summary
 
 The directory model is sound and append-only. What fails is content (a generator template naming undeclared date bases) and the absence of any deterministic check that a definition's structured declarations match its contract and can bind. Moving that structured check to the declaration boundary (location A/B) stops mechanically detectable defects before certification. Judging whether written prose faithfully and unambiguously expresses those declarations remains the certification panel's job (D2). Invariants I, III, IV and VI.

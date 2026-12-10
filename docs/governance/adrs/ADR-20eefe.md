@@ -20,6 +20,8 @@ migrated_from: legacy-v2-archive
 
 # Evidence as Structural Lineage — per-run summaries in RDS, detailed archive on S3
 
+> **Amendment (decided 2026-12-10).** The Amendment at the end of this record states what a failed write of the per-run summary does (RL-51, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
+
 ## Context
 
 Per-row evidence is 5x write amplification with zero information gain — every field duplicates what's on the business object. But dropping evidence entirely removes defense in depth. Per-run evidence summaries (1 row per run, not per record) plus S3 archive (detailed WORM backup) provides the same audit safety at 1/10000th the RDS write cost. Redundancy preserved where it matters (S3 WORM), eliminated where it's waste (per-row RDS duplication).
@@ -127,3 +129,9 @@ D213 will tighten the foundation text to match this model.
 ## Consequences
 
 N/A
+
+## Amendment (2026-12-10): a failed evidence write fails the act
+
+*Decided by the owner on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 5). Draft: barecount-devhub PRG-10 M6.1 plan at `05864f5856cf19ffa9bbab298693b3fc844548fc`, C-22.*
+
+The per-run evidence summary is evidence of its act. A failed write of the summary fails the act, and no result, evidence or lineage of the act stands (RL-51). In a reader run, each chunk commits as its own act. A failed write of the reader run's summary marks the reader run failed, and the committed chunks stand.

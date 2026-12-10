@@ -2,7 +2,8 @@
 uid: DEC-01df6b
 title: "Metric Catalog Tables are Derived from contract_json — JSON Authored, Catalog Decomposed"
 description: "contract_json is authored, catalog tables (metric_formula, metric_formula_variable, metric_binding) are derived by decomposition. No direct writes to catalog tables. Evaluator reads JSON only. UI reads catalog only. Rebuild-safe."
-status: implemented
+status: superseded
+superseded_by: DEC-e14211
 subdomain: metric-architecture
 focus: json-authored-derived
 date: 2026-04-02T05:06:59.159Z

@@ -12,6 +12,8 @@ focus: temporality-and-inspector
 
 # Metric Temporality Class & Inspector — close the semantic gap and lock a first-class trust surface
 
+> **Amendment (decided 2026-12-10).** The Amendment at the end of this record replaces the D-5 dependency block: a failed evidence write fails the act (RL-51, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
+
 ## Context
 
 After a long chain-build arc landed structurally sound on a demo tenant, a finance-flavoured metric labeled "Total AR Balance" was observed on the monitor page rendering a value that — to a finance reader — reads as a balance at a point in time, but was in fact computed as `SUM(<amount>) GROUP BY fiscal_period` over the open-items source: a **flow** shape labeled with a **stock** semantic. The contract model expressed the formula identically to a legitimate flow metric (e.g. monthly billing volume); no audit caught the mismatch because the platform has no representation of metric *temporality class*.
@@ -231,3 +233,9 @@ This evidence motivates the ADR. Stages 1–5 describe the structural fixes; the
 | 2026-04-28 | User verdict pass (Q1–Q6) | Q4 amendment: rewrote the D-5 dependency block with explicit non-throwing-vs-not-green distinction. The Inspector section remains renderable on degraded proof (no hard-fail, no 404), but degraded proof is **not** green — it cannot contribute to `chain_verdict='complete'` and rolls up to `'partial'` with `reason_code='proof_degraded'`. Q5 flip: status `proposed` → `decided` after Q4 wording landed. D386 is decided as of this entry. Q6 sequencing: strict-serial — D386 Stage 1 (TSK-9a0d7b) runs before D387 Stage 1; both Stage 1 tasks remain `parked` until explicit user authorization. |
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — metric.metric_definition.temporality_kind live + master.master_metric_temporality; bc-docs commit cites it. Left: BALANCE_AS_OF primitive and inspector semantic checks not found beyond admin-inspection.*
+
+## Amendment (2026-12-10): a failed evidence write fails the act
+
+*Decided by the owner on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 5). Draft: barecount-devhub PRG-10 M6.1 plan at `05864f5856cf19ffa9bbab298693b3fc844548fc`, C-22.*
+
+The D-5 dependency block on DEC-ebb3cd no longer holds. DEC-48d222 retired the proof status marker. Local Evidence and Lineage are written in the same transaction as the act they prove. A failed evidence write fails the act (RL-51). The rest of D-5 stands.
