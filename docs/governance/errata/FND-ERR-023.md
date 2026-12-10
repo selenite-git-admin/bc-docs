@@ -19,7 +19,7 @@ opened: 2026-12-10
 | What Foundation says | What the owner ruled | Edit |
 |---|---|---|
 | The applicable zone gives the business date, "with the start date as the earliest day", as a fact assumed. At a change to a zone behind the earlier one, the new zone gives a date before the start date (Asia/Tokyo to America/Los_Angeles effective 2024-01-02 gives 2024-01-01 at the changeover instant). | Q9, "keep it" (M.2 kept): the start date sets the business date, and admission records the date the zone gave. | N-1 |
-| A source company's move to another legal entity takes effect at midnight on the start date in the earlier zone, so BareCount dates the move. | BareCount only observes the source: the system of record records the move, admission takes the legal entity each source record carries, and BareCount never infers or re-dates a move. | N-1 |
+| A source company's move to another legal entity takes effect at midnight on the start date in the earlier zone, so BareCount dates the move. | BareCount only observes the source: the system of record records the move, admission resolves each source record's legal entity through the declared binding of the source company that the record carries, the record's instant selects that binding (DEC-3b5831, decision 4), and BareCount never infers or re-dates a move. | N-1 |
 
 ## Implementation behavior
 
@@ -37,6 +37,6 @@ Closed. The owner decided it by grant 901. The platform will not follow the new 
 
 Replacement text:
 
-> For this selection, a change of the legal entity’s time zone takes effect at midnight on the start date in the earlier zone. Before that instant the earlier zone applies. From that instant the new zone applies. The business date is the date that the applicable zone gives for the known instant. If that date is earlier than the start date of the zone version in force, the start date is the business date. Admission records the date the zone gave and that the start date set the business date (DEC-3b5831, decision 5). A source company’s system of record records its move to another legal entity. Admission takes the legal entity that each source record carries. BareCount never infers or re-dates a move.
+> For this selection, a change of the legal entity’s time zone takes effect at midnight on the start date in the earlier zone. Before that instant the earlier zone applies. From that instant the new zone applies. The business date is the date that the applicable zone gives for the known instant. If that date is earlier than the start date of the zone version in force, the start date is the business date. Admission records the date the zone gave and that the start date set the business date (DEC-3b5831, decision 5). A source company’s system of record records its move to another legal entity. Admission resolves each source record’s legal entity through the declared binding of the source company that the record carries. The record’s instant selects that binding (DEC-3b5831, decision 4). BareCount never infers or re-dates a move: if the source system reassigns a company, its records carry what it assigned.
 
 The rest of the paragraph is unchanged.

@@ -18,7 +18,7 @@ related_adrs: [DEC-79b62f, DEC-c48b0f, DEC-485cd0, DEC-97bb94, DEC-b30e9b]
 
 > **Amendment (decided 2026-12-09, grant 872).** DEC-3b5831 amends this record at Decision 2, first and second bullets, R3 and item (e) of the amendment by DEC-e98827: the time zone of the legal entity is a fourth dated tenant fact, and a known instant in the declared business-date field takes its date from it, with a move or zone change starting at midnight in the earlier zone. R4: a time-zone correction admits affected records again from their saved originals. Decision 6: a recorded mistake can be in one of four tenant facts. FND-ERR-022 (closed) holds the Foundation texts.
 >
-> DEC-3b5831 Amendment 1 (2026-12-10, grant 901): a source company's move between legal entities is the source's fact; the midnight rule applies to a legal entity's change of time zone only.
+> DEC-3b5831 Amendment 1 (2026-12-10, grant 901): a source company's move between legal entities is the source's fact. Admission resolves each source record's legal entity through the declared binding of the source company that the record carries. The record's instant selects that binding (DEC-3b5831, decision 4). The midnight rule applies to a legal entity's change of time zone only.
 
 *Recorded in DevHub as D718 by the Chief (unit SES-b8164e), 2026-12-07, status decided. Draft: barecount-devhub commit `463e9fe76383a6e03fd7040fb854b93a4c32a2e9`, folder `artifacts/chief/foundation-amend-2026-12-07` (ADR-DRAFT.md, sha256 `01b8d890cffa903b3e70ceaa4cf43440e9d584443e2382c7595a11c6f4277cd7`), accepted by the auditor on thread gen-d87a8d, reply 01.*
 
