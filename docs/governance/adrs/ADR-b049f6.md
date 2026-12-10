@@ -44,10 +44,21 @@ The original text above stays as decided and is not rewritten.
 
 **What the operator decided.** In chat on 2026-12-10, the operator said: "Yes, delete the 410 routes and amend DEC-b049f6." Grant `2026-12-10T13-39-31-310Z-adc62c98` (text SHA-256 `adc62c989d2a855aa9c5aa238d33d07b4765713d2ff0284a092e851c9feb88b1`), on desk request 914, covers this amendment and the auditor's merge of the pull request that amends it.
 
-**What changes.** Point 2 kept the legacy funnel, readiness-dial and tenant-metrics endpoints as explicit 410 Gone refusals (the M17 and D547 pattern) because "today it consumes a surface that throws; 410 is an improvement in the interim". The interim is over. No caller in bc-admin or bc-portal uses these routes, and a route that only answers 410 is code that every change must still carry and check. Those routes are deleted and a caller now gets "not found". Rule 2 of the original text no longer calls for 410 refusals; it calls for deletion.
+**What changes.** Point 2 kept the legacy funnel, readiness-dial and tenant-metrics endpoints as explicit 410 Gone refusals (the M17 and D547 pattern) because "today it consumes a surface that throws; 410 is an improvement in the interim". The interim is over. No caller in bc-admin or bc-portal uses these routes (the search is under "Evidence" below), and a route that only answers 410 is code that every change must still carry and check. Those routes are deleted and a caller now gets "not found". Rule 2 of the original text no longer calls for 410 refusals; it calls for deletion.
 
 **Routes deleted by this amendment** (the engine change, bc-core unit R12 of PRG-63): `GET /admin/readiness/catalog`, `GET /admin/readiness/tenant`, `GET /admin/readiness/tenant/:slug/binding-candidates`, `POST /admin/readiness/tenant/:slug/bind`, `GET /admin/readiness/tenant/:slug/formula-token-audit`, `GET /admin/tenant-metrics/tenants`, `GET /admin/tenant-metrics/snapshot` and `GET /admin/registry/funnel-ladder`, with the other stubs of the same kind that answer 410 for the retired metric corpus (the metric display-name rename, member knowledge, the three retired MLS gate routes and the two legacy test-bench routes).
 
 **What stays for now.** `GET /registry/metric-readiness/resolve-definition/:mcId` and `GET /registry/metric-readiness/chain-detail/:mcId` still answer 410 because bc-admin calls both (`ContractRedirect.tsx` and `formula-audit.ts`). They are deleted in the pull request that moves those two bc-admin calls to `GET /api/registry/mcf/chain-status`.
 
 **What this is not.** It changes no stored value and no contract. Replacements are as in the original text: the platform view is `GET /api/registry/mcf/readiness-projection`, and chain detail is `GET /api/registry/mcf/chain-status`.
+
+**Evidence for "no caller".** The route set it covers is the one listed under "Routes deleted by this amendment" and nothing else: the five `/admin/readiness` routes, the two `/admin/tenant-metrics` routes, `/admin/registry/funnel-ladder`, the display-name rename, the member knowledge route, the three retired MLS gate and backfill routes and the two legacy test-bench routes. The command, run in each repository's `src` folder at the pinned commit:
+
+`git grep -n -E "mls/gate|signature-hash-backfill|admin/readiness|admin/tenant-metrics|admin/test-bench|funnel-ladder|metric-contracts/[^ ]*/display-name|members/[^ ]*/knowledge|dispatch-ready-for-tenant|evaluate-mc-for-tenant" <commit> -- src`
+
+| Repository | Commit | Matches |
+|---|---|---|
+| bc-admin | `aa092783deb4c0f10686693f250c0f75d15d5e8b` | 0 |
+| bc-portal | `1400f9ac80643f7d39fb11101831bef5f76bfd93` | 0 |
+
+The two `metric-readiness` routes are not in that set because bc-admin calls them; they are named under "What stays for now".
