@@ -54,6 +54,7 @@ A run that reads the registry at its head gives a metric a meaning that no revie
 - **R3.** An observation contract version carries the translation of each source code it maps into a code concept. The observation contract, which belongs to one source, declares the code translation; the Source-Canonical Contract Map names those observation contract versions.
 - **R4.** A metric contract version names its inputs by pinned concept and entity versions and carries the governed values and typing of every concept version it pins.
 - **R5.** Canonical evaluation checks a value against the allowed values its pinned canonical contract version declares.
+- **R6.** Canonical evaluation applies the sign of each amount exactly once. It takes the sign from the canonical values of its pinned canonical contract version. An amount concept version declared `unsigned_magnitude` names, at authoring, the code concept version that gives its sign. The canonical contract version copies that sign source and the signs of its values. An amount declared `signed` names no sign source and keeps the sign the source records. A metric contract version never applies a sign.
 
 The rules files are not written by this landing (register unit U1, DEC-53dc2d).
 
