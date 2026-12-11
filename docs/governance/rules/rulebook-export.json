@@ -1,89 +1,94 @@
 {
   "export_version": 1,
   "manifest": {
-    "count": 67,
-    "set_sha256": "a7374e9269964794e3a788608586f254d3c91d701a509dc8c609ecf868b3136a"
+    "count": 77,
+    "set_sha256": "503326a68bed5588fc4b4615f019fb370a77be4b32f40c54930dfda7774a5aff"
   },
   "rules": [
     {
       "code": "RL-01",
-      "content_sha256": "a6f82c82b8b973b3fbb97f45bf2503562663d39ced6faa9e7200284d279b4132",
+      "content_sha256": "9426f8c9b7ad85b6b2cea7166b1c522a11c416a042b41b0c82edc40d17524b5f",
       "enforcement": [
         {
-          "check_target": "bc-db `tools/check-layer-references.sh` + `scope/layer-reference-allowlist.json` on a CI head apply",
+          "check_target": "bc-db:tools/check-layer-references.sh",
           "location": "database",
           "proving_test": ""
         },
         {
-          "check_target": "the same query in each proof",
+          "check_target": "bc-db:tools/check-layer-references.sh",
           "location": "restore_proof",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core `src/__architecture__/layer-references.spec.ts` (shrink-only)",
+          "check_target": "bc-core:src/__architecture__/layer-references.spec.ts",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "a planted `.ts` file with a source name and a source-code literal in a scanned folder of either scope fails the gate as new"
         },
         {
-          "check_target": "the \"Layer references\" landing line",
+          "check_target": "none yet: TSK-3a0b24",
           "location": "auditor",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "6b3625bc-ec36-4b06-8622-4944f5033a38",
+      "rule_version_id": "1ede9b7f-71e3-4080-b371-46b98ef942e8",
       "status": "in_force",
       "title": "Source references stay below the canonical layer",
       "uid": "RUL-3f9a21",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-02",
-      "content_sha256": "b4da09d8319b3b3746ccc764362e50fa6dc4826a971fca2bafd14da560c9e426",
+      "content_sha256": "1c94b9f3a466f6abea8e4d5ea1d56f730fea0285dbdab13d1051cf191b12614b",
       "enforcement": [
         {
-          "check_target": "the version-pin migration 0103 (to build), checked by RL-01's assertion",
+          "check_target": "bc-db:migrations/0128_group_version_pins.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "bc-db:tools/tests/platform-0128-restore-proof.sh"
         },
         {
-          "check_target": "E3",
+          "check_target": "bc-core:src/__architecture__/rl02-directory-pins-versions-only.spec.ts",
           "location": "ci",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "6e06d1ea-ca10-4c91-a3e9-d359b401d369",
+      "rule_version_id": "d84721ed-b441-49c5-844b-61e044ba2a32",
       "status": "in_force",
       "title": "Directory groups pin entity and concept versions",
       "uid": "RUL-35fbb7",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-03",
-      "content_sha256": "ed6529a1a6f9cf969da6c7a11c9b5aa747c01b16897c43a2a8586ee349b8defd",
+      "content_sha256": "67fd5c3d2372b3948e4cbdf787c1c0503125bf27f2a138c392e8fbb3860400bb",
       "enforcement": [
         {
-          "check_target": "B2 revision 2's realization assert",
+          "check_target": "metric contract version authoring and activation refuse a metric contract version with an unpinned input, filter, dimension or Metric Grain, a field that the pinned canonical contract version does not declare, or a business concept or entity reference (to build with the batch D split: bc-db U7 guards, bc-core U5)",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "a draft metric contract version with one input whose field the pinned canonical contract version does not declare, and one that carries a business concept id, are each refused"
         },
         {
-          "check_target": "a bc-core spec",
+          "check_target": "bc-core architecture gate: no metric evaluation path selects a canonical Contract Version in Force or current canonical contract version or joins the Business Concept Registry; it reads the pinned canonical contract version only (to build; it replaces rl03-metric-schema-no-canonical-contract.spec.ts, which enforces the opposite; shrink-only baseline until the split)",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "a Contract Version in Force selection planted in a real evaluation-path file fails the gate as new"
+        },
+        {
+          "check_target": "metric evaluation refuses a canonical contract version that its metric contract version does not pin, and records the canonical contract versions it read as evidence (to build, bc-core U5)",
+          "location": "runtime",
+          "proving_test": "an Evaluation Run whose metric contract version pins canonical contract version N, offered only Canonical Objects of version N+1, is refused with a refusal evidence row"
         }
       ],
-      "rule_version_id": "ddeb26d8-b532-4221-9e49-0533f6faba13",
+      "rule_version_id": "1cdad48f-14f8-4488-9e46-133e55ee0800",
       "status": "in_force",
-      "title": "Metric contracts select canonical objects by meaning",
+      "title": "A metric contract version pins canonical contract versions and fields it reads",
       "uid": "RUL-133ad6",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-04",
-      "content_sha256": "16cfe15c891278398e2af44300403e2cfe2493b9a7b29639c2ff29f1af867d8d",
+      "content_sha256": "a6676f378116fa4f671ef7fc6c01abaf281840d8966dcab1c990c9143d07debb",
       "enforcement": [
         {
-          "check_target": "the realization assert of B2 revision 2",
+          "check_target": "the Metric Realization assert of B2 revision 2",
           "location": "runtime",
           "proving_test": ""
         },
@@ -91,13 +96,18 @@
           "check_target": "an E3 variant with a second binding that lacks a part",
           "location": "ci",
           "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-4e07ff",
+          "location": "runtime",
+          "proving_test": "Planned: metric evaluation refuses Canonical Objects from an unproven Source-Canonical Contract Map version, and gives no value where the map version lacks a pinned canonical field"
         }
       ],
-      "rule_version_id": "cd658372-9bc4-4704-8bd5-ab68f309e561",
+      "rule_version_id": "81abe59f-ddcb-4e83-bc12-1e8c39216f80",
       "status": "in_force",
-      "title": "A metric is proven per Source-Canonical Contract Map",
+      "title": "A metric is proven once, and each map version has its own proof",
       "uid": "RUL-3a3522",
-      "version_number": 1
+      "version_number": 5
     },
     {
       "code": "RL-05",
@@ -133,7 +143,7 @@
     },
     {
       "code": "RL-07",
-      "content_sha256": "478be83fafe59b8182890dfea6caca76374f09b6db5d205331a5ba71b3948107",
+      "content_sha256": "c9ded3c17cd1183b67eea1781a624f06381b3823a35b66fc05a16d186b4d5534",
       "enforcement": [
         {
           "check_target": "canonical-v2 meta-schema (`src/registry/meta-schemas/canonical-v2.schema.json#/properties/body`)",
@@ -146,15 +156,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "c65f1bca-e40c-445f-ab14-06638325a279",
+      "rule_version_id": "2ed4518f-1c2b-455e-ae30-722c70e7ff6f",
       "status": "in_force",
       "title": "Canonical contracts hold the evaluation map in concepts",
       "uid": "RUL-fe535d",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-08",
-      "content_sha256": "04a2d912ae7ede7d9c1d3b20a9bcbb99977c6edfa5328f4d837b7a8f3f102a9c",
+      "content_sha256": "f5647ff9ba83dc80e56a228cb0d601e3cbcd4f6d6fc40156ff60906df6eb2efd",
       "enforcement": [
         {
           "check_target": "the binding meta-schema (new)",
@@ -167,11 +177,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "a5bb119f-608f-4e37-b5d5-9fc825354f35",
+      "rule_version_id": "55a76fec-b4c0-4c39-a3ec-fea86c6854cc",
       "status": "in_force",
       "title": "A Source-Canonical Contract Map carries wiring only",
       "uid": "RUL-103d92",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-09",
@@ -191,23 +201,33 @@
     },
     {
       "code": "RL-10",
-      "content_sha256": "8c04cfa08068e4357208e373d627bcf778d4cdaf00c76e98c5e79df2e45d4cb2",
+      "content_sha256": "f13640a398455db25b074a31ba5baf93c039528ef361ce2d0ec11b8ca176fdc9",
       "enforcement": [
         {
-          "check_target": "the canonical contract validation gate (`src/registry/contracts/contract.service.ts`, category canonical) and the resolver reading `grain[]`; baseline 21",
+          "check_target": "bc-core:src/registry/contracts/contract.service.ts",
           "location": "runtime",
           "proving_test": ""
+        },
+        {
+          "check_target": "partial. Built: bc-core:src/boundary/admission-required-fields.ts in admission-batch.service.ts `judgeRecord`. Not in force: admission contract successors that require the company identifier on each business record kind",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-f11ebd",
+          "location": "runtime",
+          "proving_test": "Planned: canonical evaluation gives one Canonical Object per source record unless the pinned canonical contract version declares a combination"
         }
       ],
-      "rule_version_id": "da251d7f-4a5d-4617-9900-834368a41d39",
+      "rule_version_id": "c3eb5b10-2e6c-4b5d-8be1-96e8d355bfa9",
       "status": "in_force",
       "title": "Canonical meaning keys name concepts only",
       "uid": "RUL-f79cea",
-      "version_number": 1
+      "version_number": 4
     },
     {
       "code": "RL-102",
-      "content_sha256": "5e90883a8d29af3b9702e54ef60812107cb6335e61dc47a358cdf750f0f683db",
+      "content_sha256": "3805868b69633eac69a26c777afed1c6fdc19e1217d52ffc0da725c8300dadb3",
       "enforcement": [
         {
           "check_target": "bc-core src/__architecture__ gate: no metric_directory reads on evaluation paths",
@@ -215,15 +235,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "c7c1ea29-e4c1-466d-96e6-afa20d41c189",
+      "rule_version_id": "8678bd62-1fa3-44c6-83ca-fc62c820de1b",
       "status": "in_force",
       "title": "The Metric Directory is reference only",
       "uid": "RUL-961a00",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-104",
-      "content_sha256": "c7a32abe10c479aa22d1334ac46b8b4e36c0171dcf855bc86e4fa4e072a8e038",
+      "content_sha256": "4ff00fcb7605b08f5c7a85d7280cffe73bfc40d29a1fb3e4d948b1f99a9954c2",
       "enforcement": [
         {
           "check_target": "bc-core src/__architecture__/rl104-no-concept-registry-reads.spec.ts: no concept_registry reads on evaluation paths (shrink-only per-file baseline, 14 occurrences in 5 files at bc-core 386457fb; in review as PR 1129)",
@@ -231,15 +251,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "2ced2e62-30e7-40d7-b45d-edab543d55f2",
+      "rule_version_id": "b9fa5cfe-50b3-40a7-a459-75a660ab2493",
       "status": "in_force",
-      "title": "The Business Concept Registry is never read at run time",
+      "title": "The Business Concept Registry is never read during an Evaluation Run",
       "uid": "RUL-40cb96",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-105",
-      "content_sha256": "368135b7d4aec01ee37d0c6d9000aedd0024e0dd61522c6c8cd3d59688441c4d",
+      "content_sha256": "5c25462472332f92c4bfd1d13e2f62993d5c60d9fab2180006d751ba2efb3c88",
       "enforcement": [
         {
           "check_target": "canonical contract validation gate",
@@ -252,15 +272,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "1f5046f5-2966-4d9b-bd09-6b88fd0b6e5d",
+      "rule_version_id": "e82b588d-5c86-4ce6-9b58-7ea84cf76f7d",
       "status": "in_force",
       "title": "The canonical contract declares how its inputs converge",
       "uid": "RUL-0b0323",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-107",
-      "content_sha256": "cadd6079a49c71637b71d0e377e8211663b6fee48fa40c35e3c7f8e9908c7e18",
+      "content_sha256": "db434b912ae5c8361c10a7ad24ca37f83421e0de3cecfaa1d3c7c10da8ecc1ee",
       "enforcement": [
         {
           "check_target": "canonical contract validation gate (cycle and pin check)",
@@ -268,10 +288,26 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "d04be1a1-f408-4828-bc2a-71743bf1e6ac",
+      "rule_version_id": "c4c678bd-0050-4273-9209-c8a921a91102",
       "status": "in_force",
       "title": "Derived canonical contracts form an acyclic graph",
       "uid": "RUL-0d1d04",
+      "version_number": 2
+    },
+    {
+      "code": "RL-108",
+      "content_sha256": "23366b297d64a2569b15a4896b67f389240fb859665a2f687fc7497aea362c03",
+      "enforcement": [
+        {
+          "check_target": "correction act",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "30460d3b-d6ae-4d2d-9470-b3e615c11e4f",
+      "status": "in_force",
+      "title": "A correction cascades through derived canonical contracts",
+      "uid": "RUL-698341",
       "version_number": 1
     },
     {
@@ -297,7 +333,7 @@
     },
     {
       "code": "RL-11",
-      "content_sha256": "f6cf9f603cf466a9ce7b39ec18594392b78e8a2cd0de163a1244013f08defc78",
+      "content_sha256": "7545ae749b55165da5439ad632bfe66f1a7fc83bede85d726dcdbcab4e516633",
       "enforcement": [
         {
           "check_target": "E2 extended per layer",
@@ -305,73 +341,78 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "f4e16c4b-9839-41cb-901c-4a1373ab141b",
+      "rule_version_id": "1da48a68-6be0-4116-9b0f-058a67f8bea7",
       "status": "in_force",
       "title": "Each layer reads only declared earlier inputs",
       "uid": "RUL-eecf66",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-110",
-      "content_sha256": "74f5838b36ccb522a424b4b7577ef41a4b9da88b8f63d814b7c80e7f2befe16f",
+      "content_sha256": "55347a74e2d4e7a92446de2465278611ec6e1c816039d77201b10c3516dcae3b",
       "enforcement": [
         {
-          "check_target": "bc-core src/__architecture__ gate: evaluation paths read only pinned contract versions, admitted data and declared run parameters (shrink-only baseline, to build)",
+          "check_target": "bc-core:src/__architecture__/rl110-run-reads-only-pinned-inputs.spec.ts",
           "location": "ci",
           "proving_test": ""
         },
         {
-          "check_target": "a determinism check: the same pinned versions, data and parameters give the same value (to build)",
+          "check_target": "bc-core:src/boundary/demo-commit-determinism.ts",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "bc-core:src/boundary/demo-commit-determinism.spec.ts"
         }
       ],
-      "rule_version_id": "8bcb9e0e-834b-41b8-9dfc-ea511e15afce",
+      "rule_version_id": "ca2a0fea-99dd-4e22-ae0f-e5271d83875c",
       "status": "in_force",
-      "title": "A run reads only pinned contract versions, admitted data and run parameters",
+      "title": "An evaluation run reads only pinned versions, admitted data and run parameters",
       "uid": "RUL-b88e53",
-      "version_number": 1
+      "version_number": 5
     },
     {
       "code": "RL-12",
-      "content_sha256": "70fa0d7c689f3b96cc7ff01866b29df1c941638d82583917d6032414387569cd",
+      "content_sha256": "ac1f042c319bb3d6dab356c98afd82707a199d322f6e6e57d5ac074c6b699cab",
       "enforcement": [
         {
-          "check_target": "observation contract validation (code_lookup with unmapped_policy reject) and the resolver refusal `src/boundary/code-lookup-refusal.ts`; baseline: the six direct mappings listed in the technical scope (to build: validation and activation gates)",
-          "location": "runtime",
-          "proving_test": ""
-        }
-      ],
-      "rule_version_id": "f12ce610-4903-438a-bcd9-e3b998357c3e",
-      "status": "in_force",
-      "title": "Source values enter only through a translation to canonical values",
-      "uid": "RUL-a89634",
-      "version_number": 1
-    },
-    {
-      "code": "RL-123",
-      "content_sha256": "5efb230c172acd3b7173f8c5b509a62a1b95a8d6e38c5207eaa79cff9fd0b61b",
-      "enforcement": [
-        {
-          "check_target": "Reader and Connection validation: the run-definition fields (to build)",
+          "check_target": "observation contract validation (code_lookup with unmapped_policy reject); baseline: the six direct mappings listed in the technical scope",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core CI check: no @Cron constant or BC_SCHEDULE_* variable defines a read run (to build; baseline: the scheduler service)",
+          "check_target": "none yet: TSK-8b905e",
+          "location": "runtime",
+          "proving_test": "Planned: the translation check of bc-core:src/boundary/code-lookup-refusal.ts moves into admission-batch.service.ts `judgeRecord`, with one recorded refusal per record"
+        }
+      ],
+      "rule_version_id": "8ba753c8-070d-48ca-96c8-739f18683852",
+      "status": "in_force",
+      "title": "Source values enter only through a translation to canonical values",
+      "uid": "RUL-a89634",
+      "version_number": 3
+    },
+    {
+      "code": "RL-123",
+      "content_sha256": "f6680c951b41e1873619fe07ed63623525b96c3d3838118535be84cc92c78b43",
+      "enforcement": [
+        {
+          "check_target": "Reader and Connection validation: the Source Reading definition fields (to build)",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "bc-core CI check: no @Cron constant or BC_SCHEDULE_* variable defines a Source Reading (to build; baseline: the scheduler service)",
           "location": "ci",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "c4f1cc94-fe56-44b4-a75b-42eccde448ae",
+      "rule_version_id": "efc87bcb-1375-4cfd-8c00-aa333f3bea9b",
       "status": "in_force",
-      "title": "A run definition comes only from its Reader and its Connection",
+      "title": "A Source Reading definition comes only from its Reader and its Connection",
       "uid": "RUL-25d33f",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-124",
-      "content_sha256": "125021ad73b189536e7651df650d146235d37f2b36f05a2449b106d05fe80fcf",
+      "content_sha256": "71f283b30bd4c97524a1e922532ca6cd7e304bc3189d5bfbc05c25fb6e47c998",
       "enforcement": [
         {
           "check_target": "shared eslint config rule against literal business-value lists (to build); bc-db migration review check for CHECK lists (to build)",
@@ -379,47 +420,52 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "8adff2de-04ef-44a5-a6ab-6315a7dc52d6",
+      "rule_version_id": "a53026e8-5d6e-4117-81c3-9ea8f0160161",
       "status": "in_force",
       "title": "A list of business values comes only from its master list",
       "uid": "RUL-5ee60a",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-125",
-      "content_sha256": "fc7ce81aa3ea936949ff14c842e560826b55fbf69a7acfc1028de76ccfca1496",
+      "content_sha256": "4fae5f8abe45938e3713cf4371e220699a7755c3b1b0fa418792b55c25340ffa",
       "enforcement": [
         {
-          "check_target": "tenant version move: refused unless the critical notice is recorded for every allowed recipient (to build)",
+          "check_target": "none yet: TSK-22a4b7",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-9c9a42",
           "location": "runtime",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "56f2508e-c828-4259-89fa-43ca5e1f00df",
+      "rule_version_id": "e6d9a8ac-1fb5-4a3a-8540-d914e9c5affa",
       "status": "in_force",
       "title": "A change that alters a metric value is announced to the tenant",
       "uid": "RUL-018cff",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-128",
-      "content_sha256": "ac291c76dae39fd36b121a3c4a7994ec2c14218d92be3f0f28a243f5b9be8949",
+      "content_sha256": "e03a94801664d319f8e9a0daa67408803b8cef0aed5c3da745e6b65265e83f48",
       "enforcement": [
         {
-          "check_target": "bc-docs ADR audit ruleCitationIssues (to build)",
+          "check_target": "bc-docs Architecture Decision Record audit ruleCitationIssues (to build)",
           "location": "ci",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "7eb1b01f-0cf7-4a28-9c02-47057106fa08",
+      "rule_version_id": "9ad36b02-83cd-4da2-9d69-6780b1f1e9db",
       "status": "in_force",
       "title": "Each platform rule has one copy, in the platform rulebook",
       "uid": "RUL-1aad88",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-129",
-      "content_sha256": "76a21044136f13404cc6456770c9c05769a3dd03be81c45806f461d86154e971",
+      "content_sha256": "58be1fd165e063a90c1336914f19aca8b6064c233700a3b97ea92f813c59dff7",
       "enforcement": [
         {
           "check_target": "bc-core src/__architecture__/rulebook-boundary.spec.ts",
@@ -427,18 +473,18 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "4124e5de-c940-4bd8-b41a-33682446d36b",
+      "rule_version_id": "95b7142d-811a-4501-897d-80ee3f97030f",
       "status": "in_force",
       "title": "The platform cites rules in evidence and never consults them to decide",
       "uid": "RUL-5135a8",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-13",
-      "content_sha256": "8fefd63c2a2418c52602b19e116a18616076106a5ff6822f8a5724e2ad91e437",
+      "content_sha256": "661f50ba3551b2d94b39c29bab89a25e5cf0717d9adc1264e809c7d6488dfbb6",
       "enforcement": [
         {
-          "check_target": "`src/boundary` evaluation-time check",
+          "check_target": "partial. Built: bc-core:src/registry/contracts/canonical-v3-acts.ts `checkValues`. Planned: the same check at the map activation, bc-core:src/registry/contracts/canonical-v3-map-acts.ts (not wired to an act today)",
           "location": "runtime",
           "proving_test": ""
         },
@@ -448,78 +494,272 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "cc307834-85c6-4259-9e92-eaea9e2d5b44",
+      "rule_version_id": "9913b296-49b1-40e5-b7cf-3c1c6bd70e47",
       "status": "in_force",
-      "title": "Canonical evaluation accepts only pinned canonical values",
+      "title": "Only pinned canonical values reach canonical evaluation",
       "uid": "RUL-40d601",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-130",
-      "content_sha256": "35d0b17f1f5e032f2b34e92507e2e38c9eb5523d6507a82167403d3265674874",
+      "content_sha256": "09b371721c1d6ad5ba76bba1b844c36de5f4e5b53598c64b17c3fbb0a9774c66",
       "enforcement": [
         {
-          "check_target": "before each act, the auditor confirms `grant_id` and `text_sha256` in bc-exchange `GET /api/grants-list`, independently of the caller; after the act, the auditor reads the rulebook and compares it with the granted manifest",
+          "check_target": "none yet: TSK-3a0b24",
           "location": "auditor",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core POST /api/rulebook/acts: text hash, manifest quote and act kind checks (`assertGrantText`), and the decided-ADR check; not proof of recording",
+          "check_target": "bc-core:src/rulebook/rulebook-act.checks.ts",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "desk signature: bc-exchange signs each recorded grant and the route verifies it (to build, TSK-ca792b, before any second person or unattended agent holds the operator role)",
+          "check_target": "none yet: TSK-ca792b",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "bc-db 0102 triggers `RBK_IMMUTABLE` and `RBK_PRIMARY_NOT_ADR`",
+          "check_target": "bc-db:migrations/0102_rulebook.sql",
           "location": "database",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "9aad69aa-ba38-411c-bd0a-74b289ed895c",
+      "rule_version_id": "9023166a-d4da-4a3c-bd8b-4b7ac29cbdea",
       "status": "in_force",
       "title": "A platform rule is locked only by the governed rulebook act",
       "uid": "RUL-138d4e",
-      "version_number": 1
+      "version_number": 4
     },
     {
       "code": "RL-131",
-      "content_sha256": "82456c347480a6d00533c324cc8d664c3f58eead576f088f70d3a79da4b80060",
+      "content_sha256": "69630357f073a34d5976b87cd5583d6cc1f082d3872087f540b277c4746652da",
       "enforcement": [
         {
-          "check_target": "bc-db and bc-core checks on verdict values (to build)",
+          "check_target": "bc-db and bc-core checks on chain status values (to build)",
           "location": "ci",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "69fa3e4d-2b46-4a43-98e0-6fec8d69de84",
+      "rule_version_id": "1e8a34f0-4cdf-4035-a902-80e6c3e6118e",
       "status": "in_force",
       "title": "Chain status is a word, never a colour",
       "uid": "RUL-3123e8",
-      "version_number": 1
+      "version_number": 2
     },
     {
-      "code": "RL-14",
-      "content_sha256": "a29cf22effc050bdf95d5142e2a90b615f22a28f868090ece38e525702027e05",
+      "code": "RL-133",
+      "content_sha256": "67281b76b3649c83913ce07bee42332064da344837da9e561797ead5d08836a5",
       "enforcement": [
         {
-          "check_target": "`code-lookup-refusal.ts` (PR 1124, served at 99fd52cf)",
+          "check_target": "currency assignment versions: no overwrite; a correction names its predecessor",
+          "location": "database",
+          "proving_test": ""
+        },
+        {
+          "check_target": "admission: refuse a business record with no applicable currency version, or a required local currency that is missing or differs",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "metric evaluation: refuse a single local-currency sum across currencies",
           "location": "runtime",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "d41d70d2-f078-4719-8a1e-60d5b08f0e93",
+      "rule_version_id": "43d09b41-e041-4a69-a979-18f3c193f29c",
       "status": "in_force",
-      "title": "A source value without a translation refuses the whole run",
-      "uid": "RUL-7f4741",
+      "title": "Admission checks each business record against the currency of its legal entity",
+      "uid": "RUL-f0334c",
       "version_number": 1
     },
     {
+      "code": "RL-134",
+      "content_sha256": "d150fde0d5e44af231453354645a76c3a310bb975e4b968b6399e57914fc4071",
+      "enforcement": [
+        {
+          "check_target": "remark: required with the write of a source change that touches a final result; no update or delete of the remark or the final result",
+          "location": "database",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "de52f882-92ef-4d32-842d-84dcbf64560b",
+      "status": "in_force",
+      "title": "A later source change to a final result is recorded as a remark",
+      "uid": "RUL-3ba872",
+      "version_number": 1
+    },
+    {
+      "code": "RL-136",
+      "content_sha256": "ac8bed6d05f1e0c942a47bfdeb24628ea966e2a95c59c107d50db6ba3ad5ae74",
+      "enforcement": [
+        {
+          "check_target": "metric evaluation: refuse finalization of a period without a complete reading of each source that can feed the total, or with a withheld total",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "88d63584-0796-4a19-b7b3-d47325095a48",
+      "status": "in_force",
+      "title": "A period closes only on complete readings and a complete total",
+      "uid": "RUL-4033e5",
+      "version_number": 1
+    },
+    {
+      "code": "RL-137",
+      "content_sha256": "591aa20c8f51b50a9ec96f23aebd35c09d65fd07128ec945a03ac6054dbc6039",
+      "enforcement": [
+        {
+          "check_target": "admission: refuse an exit without a proved observation",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "canonical evaluation: refuse an exit row that is not an empty replacement row",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "03fd8fff-6080-4ffb-8db3-a2bf2f284fee",
+      "status": "in_force",
+      "title": "An exit is recorded only from a proved observation",
+      "uid": "RUL-afcca5",
+      "version_number": 1
+    },
+    {
+      "code": "RL-138",
+      "content_sha256": "ec31654a075c459023db14be9836baf707554bac6507e2115e82c81fe326274f",
+      "enforcement": [
+        {
+          "check_target": "starting position confirmation: refuse while a needed record is unread or refused; no overwrite of a confirmed position",
+          "location": "database",
+          "proving_test": ""
+        },
+        {
+          "check_target": "metric evaluation: withhold a state on or after the start day until the starting position is confirmed",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "b7c0009b-5067-4afe-b491-a0fde7d53018",
+      "status": "in_force",
+      "title": "A confirmed starting position is built from admitted records only",
+      "uid": "RUL-630e49",
+      "version_number": 1
+    },
+    {
+      "code": "RL-139",
+      "content_sha256": "724c459429d69a2388f16daf1852792e30ee827de948110f99ff17ebc5762095",
+      "enforcement": [
+        {
+          "check_target": "realization write: refuse when the bindings differ from the member's grounded parts, role by role",
+          "location": "database",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "80b40c68-a1f9-4add-8a3d-4dab10159568",
+      "status": "in_force",
+      "title": "A metric contract version realizes a member only with its grounded parts",
+      "uid": "RUL-da80e1",
+      "version_number": 2
+    },
+    {
+      "code": "RL-14",
+      "content_sha256": "900d4ea08ad06713c6543fa7f5127c09f83e3ba1fc406934c77e12ed1899cf80",
+      "enforcement": [
+        {
+          "check_target": "interim: `code-lookup-refusal.ts` (PR 1124), until RL-12 row 2 is served",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-8b905e",
+          "location": "runtime",
+          "proving_test": "Planned: one transaction per canonical evaluation run in ccv2-canonical-resolver.service.ts, proved by a forced failure in the last group that leaves no Canonical Object"
+        },
+        {
+          "check_target": "none yet: TSK-8b905e",
+          "location": "ci",
+          "proving_test": "Planned: a bc-core src/__architecture__ check that no canonical evaluation code path skips or refuses a single Source Object"
+        }
+      ],
+      "rule_version_id": "240fc3bc-3fce-4e52-93f4-2b0682f6b0ee",
+      "status": "in_force",
+      "title": "A canonical evaluation run writes all or none and judges no source record",
+      "uid": "RUL-7f4741",
+      "version_number": 2
+    },
+    {
+      "code": "RL-140",
+      "content_sha256": "b69284598dda5392cd3771d9478abad803e766eaf7d2d48f244c035f3c650ebd",
+      "enforcement": [
+        {
+          "check_target": "admission: compare each source date and time presented to admission with the value about to be preserved in the Source Object payload, before the write; refuse and emit refusal evidence when they differ",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "dfb806fa-3e52-4c4a-9aa6-e2587a5a03d2",
+      "status": "in_force",
+      "title": "Admission keeps each source date and time as supplied",
+      "uid": "RUL-104ee3",
+      "version_number": 1
+    },
+    {
+      "code": "RL-141",
+      "content_sha256": "c1d1bc08b20d00649c0f1392b2e9e5427a90c535e2ad28c5336c48973581e344",
+      "enforcement": [
+        {
+          "check_target": "metric contract version activation: before the version becomes active, read the Metric Demoed declaration, proof currency, eligible demo evidence (two different values agreeing with the locked reference, no-value months and cross-currency pairs excluded) and the derived not-tested mark; refuse and record the refusal otherwise",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "bbec20ab-4fe9-459b-a734-b1bd54924e64",
+      "status": "in_force",
+      "title": "A metric contract version goes active only on two different matching demo values",
+      "uid": "RUL-ba5b81",
+      "version_number": 2
+    },
+    {
+      "code": "RL-142",
+      "content_sha256": "ae6e7eb6b222220dae10858a267b7d2b41774d1e838f8fac0057c2c4a76f3306",
+      "enforcement": [
+        {
+          "check_target": "time-zone version write: refuse a version without a start date, a default zone, or a correction that does not name and preserve the version it corrects",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "Reader, before its source request or an onboarding sample: refuse when a legal entity in scope has no time zone set",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "admission: keep a date given on its own; for a known instant record the business date and zone version under the earlier-zone midnight rule; refuse otherwise",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "metric evaluation: withhold a total that still needs affected records admitted again",
+          "location": "runtime",
+          "proving_test": ""
+        },
+        {
+          "check_target": "original result write: refuse a change to an original result; a corrected result uses the original cut-off and records the reason and date",
+          "location": "runtime",
+          "proving_test": ""
+        }
+      ],
+      "rule_version_id": "2411abb7-58f2-4055-b9f3-cba9a8ca5a24",
+      "status": "in_force",
+      "title": "Each legal entity has a dated time zone before its records are read",
+      "uid": "RUL-88dc41",
+      "version_number": 3
+    },
+    {
       "code": "RL-16",
-      "content_sha256": "af9da294c58d73f5d4c4651d985aadec8a69c7bf5c76d79913e9a4358dd44fe7",
+      "content_sha256": "563a85411c6771d853f4b31d82408dfef5d7510c063123e4fc94ef176abd6e8f",
       "enforcement": [
         {
           "check_target": "the Q4 restore proof",
@@ -532,15 +772,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "b6ed5a96-9513-41aa-9777-58ee1e25732b",
+      "rule_version_id": "8b11bfdf-3efe-40e7-9fb2-76a1f31278dd",
       "status": "in_force",
       "title": "A canonical value in use changes only by a coordinated set of new versions",
       "uid": "RUL-06fd5a",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-17",
-      "content_sha256": "3b70dfeff15369403a87a07ff3d2ac6321fb782758ec304f8a146d11a5344bb0",
+      "content_sha256": "bbda26f9160fb758815b7b4d08a8b5dbee12fc23be57d1a5f0e65804e266ba5e",
       "enforcement": [
         {
           "check_target": "the evaluator at the chosen boundary",
@@ -553,47 +793,52 @@
           "proving_test": "a sign application planted in a non-evaluator file fails the gate as new"
         }
       ],
-      "rule_version_id": "abb70066-ae0a-4dc4-a304-099e45553f13",
+      "rule_version_id": "f2c8d757-0739-4182-bbe5-0a291a09f9c5",
       "status": "in_force",
       "title": "An amount's sign is applied once, at canonical evaluation",
       "uid": "RUL-95ae67",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-18",
-      "content_sha256": "d1019e7f087880fc093bf9d2910b7a3a847a5136e006db14c8afe64e81000781",
+      "content_sha256": "0902913ef3d62325ec099a51fedcb37999b2470dfdf85b62e683a1cd4ba82ad4",
       "enforcement": [
         {
-          "check_target": "canonical evaluation records concept versions; metric evaluation compares them (option c of C-01)",
+          "check_target": "canonical evaluation records concept versions; the Metric Realization assert of B2 revision 2 compares, role by role, the concept version the member version pins with the one the pinned canonical contract version records",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "a Metric Realization whose member version pins concept version v2 against a canonical contract version that records v1 is refused, and the refusal is recorded as evidence"
         }
       ],
-      "rule_version_id": "7956b2c4-ca67-4acd-9880-38427211f170",
+      "rule_version_id": "44a53905-d48e-4d47-8d8d-d6410ad0b508",
       "status": "in_force",
-      "title": "A canonical contract pins the concept versions it uses",
+      "title": "A canonical contract version pins the concept versions it uses",
       "uid": "RUL-f581a9",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-19",
-      "content_sha256": "7e5f27fb2d46963310097fff0b5c3c80d79e2f4d9aa0280170a80412519c5c2e",
+      "content_sha256": "1a95c2a24900ac8de44fa0cca112b2563836e994ba0459ca59543436cb72988b",
       "enforcement": [
         {
-          "check_target": "`mcv-chain-status.service.ts` `bindings_resolve`",
+          "check_target": "`mcv-chain-status.service.ts` `bindings_resolve` and `grain_cc_active`, recast on the pinned canonical contract version (to build, bc-core batch D U8)",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "a metric contract version whose pinned canonical contract version is put into handing over reads out of date; a concept successor in the registry leaves it ready"
+        },
+        {
+          "check_target": "bc-core:src/registry/mcf/admit-bridge-cc-certifiable.ts",
+          "location": "runtime",
+          "proving_test": "bc-core:src/registry/mcf/admit-bridge-cc-certifiable.integration.spec.ts; bc-core:src/registry/mcf/admit-bridge-cc-certifiable.acts.integration.spec.ts"
         }
       ],
-      "rule_version_id": "c7ceed11-1c51-44e6-8e86-e35c0d3e38be",
+      "rule_version_id": "59e68b36-1671-4758-ac38-55259f399442",
       "status": "in_force",
-      "title": "Chain status marks a metric bound to an out-of-date concept",
+      "title": "Chain status marks a metric contract version whose pinned version is replaced",
       "uid": "RUL-95dc6b",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-20",
-      "content_sha256": "d36f58c783e3ab57aa0976b94982c20c414b17fd62d26b3da64cd95b4ab608b7",
+      "content_sha256": "b7392ad62419a765ecf0ee214abc49618a4be576e7e09c7a3c7dfe730e0931c5",
       "enforcement": [
         {
           "check_target": "a partial unique index on `contract.canonical_contract_version (canonical_contract_id) WHERE governance_state_code='active'` (a bc-db migration, owner's DB yes)",
@@ -606,31 +851,36 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "a79353d5-fb69-43e2-ba3e-cd29af6c8ab8",
+      "rule_version_id": "69f565f5-9fac-4e22-b71a-fa79913fc320",
       "status": "in_force",
-      "title": "A canonical contract has one active version",
+      "title": "A canonical contract has one Contract Version in Force",
       "uid": "RUL-1d3488",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-21",
-      "content_sha256": "e2c630f8fa17a65bfa6c350ebce662c52350d9e985bd223516b2287f66c9847b",
+      "content_sha256": "e8658597667e655be7a01993ce66b5dc240e4b574aaa8a6432ee03027514fd1b",
       "enforcement": [
         {
-          "check_target": "canonical chapter check 2; database after the split gives the canonical contract an entity column",
+          "check_target": "bc-docs:docs/onboarding/canonical-contract-creation.md",
           "location": "procedure",
           "proving_test": ""
+        },
+        {
+          "check_target": "bc-core:src/registry/contracts/canonical-v3-facts.ts",
+          "location": "runtime",
+          "proving_test": "a second canonical contract for an entity held by an `active` or a `pending_provisioning` contract is refused at activation (`src/registry/contracts/canonical-v3-facts.spec.ts`)"
         }
       ],
-      "rule_version_id": "ffb0456b-e6f3-46b6-a04d-9c9a119fd789",
+      "rule_version_id": "84798b12-b524-4b5a-87e2-aa29c95a4b13",
       "status": "in_force",
       "title": "An entity has exactly one canonical contract",
       "uid": "RUL-7549b0",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-22",
-      "content_sha256": "5284ee5ef4bdb77ca359f9acc390c3b3ed1ef2a9fdd902c70e467baabee9ff1c",
+      "content_sha256": "7d40d9fb63488deca5287910d06d8cf0c2588630a7096b9e905d56d36500734c",
       "enforcement": [
         {
           "check_target": "a guard across `mcf.metric_contract_version` by realized member",
@@ -638,15 +888,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "b6fcff5d-b632-4c10-976e-c8c915828bc3",
+      "rule_version_id": "e7354921-afa1-43e8-8d34-2d8371f815cc",
       "status": "in_force",
       "title": "One active metric contract version per directory member",
       "uid": "RUL-32f01d",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-23",
-      "content_sha256": "7129b2589bf44d19ca2b3d09d7e723acc921f4c3fc68166c3c663f97d3b31e09",
+      "content_sha256": "5794a10753711036889efa81b457d19b6d2809afcfce9d26c3d389dcc4468195",
       "enforcement": [
         {
           "check_target": "trigger `trg_member_legacy_pointer` (function `metric_directory.fn_legacy_pointer_freeze`) refuses a write that sets `realized_metric_contract_uid` (present); the legacy column is removed when retired (to build)",
@@ -654,41 +904,46 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "b35ac2a8-53a5-4a6a-90c2-44d2e2be1d22",
+      "rule_version_id": "ebfa635e-1e1e-49a4-b1af-3b168924890a",
       "status": "in_force",
-      "title": "The realized state of a member is derived, never stored",
+      "title": "The Directory Member Realized state of a member is derived, never stored",
       "uid": "RUL-fc139f",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-24",
-      "content_sha256": "0e8bbe3446b5496d280d150b129cecbac6b24ee195ddc6b85ffd132ee66e821c",
+      "content_sha256": "bf429071dddb9bde89390bebd815d0e8b4d4632174c68133200caa9b94fd4b89",
       "enforcement": [
         {
-          "check_target": "`co-candidate-reader.ts` selects the unreplaced row per business identity and period, never the newest version table (to build)",
+          "check_target": "none yet: TSK-b6229f",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "a successor-history spec with the corrected-value, history and two-legal-entity vectors (to build)",
+          "check_target": "none yet: TSK-b6229f",
           "location": "ci",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core architecture gate rl24-no-new-per-version-table.spec.ts, no new per-version Source Object, Canonical Object or Metric Snapshot table name is derived or written (shrink-only baseline, enrolled in the growth check)",
+          "check_target": "bc-core:src/__architecture__/rl24-no-new-per-version-table.spec.ts",
           "location": "ci",
           "proving_test": "a derivation call, a literal per-version name and a hand-built name planted in real files each fail the gate as new"
+        },
+        {
+          "check_target": "none yet: TSK-bea604",
+          "location": "database",
+          "proving_test": ""
         }
       ],
-      "rule_version_id": "97d0855f-a749-4baa-830a-7efc0247dee2",
+      "rule_version_id": "07522fdf-d2c3-45c0-a893-fe6a895ccc41",
       "status": "in_force",
       "title": "One table per kind, with replacement rows",
       "uid": "RUL-7e6ca7",
-      "version_number": 2
+      "version_number": 5
     },
     {
       "code": "RL-27",
-      "content_sha256": "e67be48fec8848724392ae8a161812f0172bdd2227e155142178ccf1bfd59fc7",
+      "content_sha256": "2bcfec0450ccc73e7366a5f6c25927898e8d4b432a09ecab69fe7ec3c93ce8a2",
       "enforcement": [
         {
           "check_target": "the candidate read (`fact-reader.service.ts:160-170`)",
@@ -696,20 +951,25 @@
           "proving_test": ""
         },
         {
-          "check_target": "a Canonical Object version identity",
+          "check_target": "a Canonical Object version identity on the source record, the canonical contract version and the map version",
           "location": "database",
           "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-f11ebd",
+          "location": "runtime",
+          "proving_test": "Planned: bc-core:src/boundary/leg-scoped-resolution.ts selects the latest eligible Source Object per source record, proved with newer-then-older and older-then-newer admissions"
         }
       ],
-      "rule_version_id": "b550514b-64d6-46fa-a4f7-c6585d8b5516",
+      "rule_version_id": "626b5173-df64-4e32-9497-312b73be36f5",
       "status": "in_force",
-      "title": "A corrected business record counts once",
+      "title": "A corrected source record counts once",
       "uid": "RUL-99bb59",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-28",
-      "content_sha256": "9c54a05f06045fdb6431cdd22310386831cf4f1f8acfcd60ab2ff2dbcee0889d",
+      "content_sha256": "c3a68ca864a78b0f876295f2bad4d84a2fcff5787a3f3b51e300fc646dd730cb",
       "enforcement": [
         {
           "check_target": "trigger `concept_registry.tg_business_concept_meaning_immutable` on `concept_registry.business_concept` (unit, data_type, representation_term)",
@@ -717,15 +977,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "ef7a452b-6f0b-4138-9e88-69f66c7d8b6c",
+      "rule_version_id": "03a1ef65-0a1c-4272-8cca-828a76c65a53",
       "status": "in_force",
       "title": "The unit and data type of a business concept never change in place",
       "uid": "RUL-988b4a",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-29",
-      "content_sha256": "8fd6f8c29b92cc0b1c2ef9bf0215c7fd6b1a6559469279cd44ac8157a5dee9eb",
+      "content_sha256": "7b5dc6758c4b3f82674b218e708fd8cbca9549a37f3f7573722d2d1128534511",
       "enforcement": [
         {
           "check_target": "the withdrawal and archive doors; the group door checks that the grain entity is active",
@@ -733,15 +993,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "8354da94-26a1-4558-98a5-6f4bb475e71c",
+      "rule_version_id": "a8295da0-6b76-40af-8fbb-9c7699eae33c",
       "status": "in_force",
       "title": "An archive states the fate of every record that pins its subject",
       "uid": "RUL-0ce275",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-30",
-      "content_sha256": "a8fa8633626395c8754dd3ed412939a9997da0d16e92fe123d456a527a4caf59",
+      "content_sha256": "144a64fca7f5e36899d4ac55bef2f8c7634d2f799b53b31f77212d121ec86b67",
       "enforcement": [
         {
           "check_target": "the canonical contract activation gate checks every active metric contract version that reads it",
@@ -754,11 +1014,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "6ef34602-1eed-49bd-a5c8-39a7d069584d",
+      "rule_version_id": "66264b33-e9b8-499a-a589-e322a65bb9f8",
       "status": "in_force",
       "title": "Serve only what was proven",
       "uid": "RUL-77f051",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-31",
@@ -809,54 +1069,59 @@
     },
     {
       "code": "RL-33",
-      "content_sha256": "ad90d3586de994d6f2d583b9897f6d7ab650013bfa89d8db2c87233b53bb2ae2",
+      "content_sha256": "26f4eb91b771f85f6e3fde955c97eb304b70b85bfedbb6fbfafcc46c34f4d5d2",
       "enforcement": [
         {
-          "check_target": "derived metric contract activation refuses an input version that is not proven and active, or a value that differs from the locked reference (to build; replaces `refuseCompositeOnDemoPlane`, `composite-metric-evaluation.service.ts:218-223`)",
+          "check_target": "none yet: TSK-ed2823",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "chain status marks a derived metric out of date when a pinned input version is superseded (to build)",
+          "check_target": "none yet: TSK-ed2823",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core gate that refuses input selection by `is_current` in composite code (to build; served breach at `composite-metric-evaluation.service.ts:536` and `:545`)",
+          "check_target": "bc-core:src/__architecture__/rl33-no-is-current-in-composite.spec.ts",
           "location": "ci",
+          "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-48777a",
+          "location": "runtime",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "7e23055a-2034-42f6-8903-9beaab34a0e5",
+      "rule_version_id": "9872529a-a032-4578-b90a-d7ba99051d9b",
       "status": "in_force",
       "title": "A derived metric reads the snapshots of its pinned inputs",
       "uid": "RUL-3f51aa",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-34",
-      "content_sha256": "2d2f7765a92b108efb5e191ac24c8f4654d04d1006181b285c1cb3566fed72e9",
+      "content_sha256": "928409e4c1859aac89cbd6f88715ae48dd8b8690130c2b31055dc41fb0bd5acf",
       "enforcement": [
         {
-          "check_target": "bc-core Demoed proof checker",
+          "check_target": "bc-core Metric Demoed proof checker",
           "location": "runtime",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "45d1f45a-e008-4305-be75-b2429df2554a",
+      "rule_version_id": "56f4bdb0-a68a-4a8b-bc69-403dfe618f61",
       "status": "in_force",
       "title": "A proof evaluates from Canonical Objects, not from stored snapshots",
       "uid": "RUL-e5b82d",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-35",
-      "content_sha256": "c29f42ae4d74e5e38f94ec989f44ef7181f65dec2d892b1a00812e76dfc2c69e",
+      "content_sha256": "3841e68c8a41f406eef38cc9a097517d26594ad6908436bf2670e4450e0c0e05",
       "enforcement": [
         {
-          "check_target": "FK + guard function",
+          "check_target": "bc-db:migrations/0125_certification_record_subject_keys.sql; bc-db:migrations/0126_proof_pin_metric_contract_version.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "bc-db:tools/tests/platform-0125-restore-proof.sh; bc-db:tools/tests/platform-0126-restore-proof.sh"
         },
         {
           "check_target": "the consumer's refusal code",
@@ -864,31 +1129,36 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "dc3ad72b-bce5-402e-aaf9-e38a99b7fdf1",
+      "rule_version_id": "3fe9b12b-8a9d-4455-99e9-5d70e027c520",
       "status": "in_force",
       "title": "Proof artifacts name their exact subject",
       "uid": "RUL-704df6",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-37",
-      "content_sha256": "bdaeab575c56de41de9d51a4f3bff4cc2961433f42c9fcee47ea71a3709412ad",
+      "content_sha256": "675288af590c2474884789cb9c28b80a4ef4fc3147f3d1e88bc775631cf00d9b",
       "enforcement": [
         {
-          "check_target": "the stamp; the binding meta-schema (RL-08)",
+          "check_target": "none yet: TSK-24a29a",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "Planned: bc-core:src/boundary/admission-batch.service.ts sets the legal entity ID and legal-entity binding version by business date and refuses a business record with no legal-entity binding on that date; `resolveDeclaredBinding` leaves the canonical resolver"
+        },
+        {
+          "check_target": "to be moved to the admission contract. On main today: bc-core:src/registry/contracts/posting-state.ts, which reads the posted values from the source contract",
+          "location": "runtime",
+          "proving_test": "bc-core:src/registry/contracts/contract.service.activate.spec.ts"
         }
       ],
-      "rule_version_id": "b87d406a-13a0-47ea-9e21-781581c888bf",
+      "rule_version_id": "d7370ea3-2cb3-4442-8383-2d501b4022f6",
       "status": "in_force",
-      "title": "Every Canonical Object carries our own legal entity",
+      "title": "A business record gets its legal entity at admission",
       "uid": "RUL-c74518",
-      "version_number": 1
+      "version_number": 6
     },
     {
       "code": "RL-38",
-      "content_sha256": "af52ceb68245304352bcea4aa3c6a6764e843eadeafd1700b435bcb52fd39d3e",
+      "content_sha256": "ba2069fd4adfba508274e0320d90722efaa40d63b031b06fbe6e21d1740fb95d",
       "enforcement": [
         {
           "check_target": "no `tenant_id` on `contract.*` (live holds)",
@@ -896,41 +1166,41 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "75f83cbb-516f-4fce-82d9-8bf6549ebdec",
+      "rule_version_id": "db8fb721-ea91-4e1a-9124-46af2bd6e5e8",
       "status": "in_force",
       "title": "Admission contracts are scoped to the platform",
       "uid": "RUL-baf887",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-40",
-      "content_sha256": "b814cdc51aeb34ca9e999062ca9beb6c1215d0b07904188224b2a16956e8aecd",
+      "content_sha256": "228970c7aa42c19caa84273ef155b5f8a3fce611f72fa3a1040ac8ae6634d034",
       "enforcement": [
         {
-          "check_target": "metric contract authoring refuses every version that states no currency policy, with or without an amount (to build)",
+          "check_target": "bc-core:src/registry/mcf/mcf-cert-writer.service.ts",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "bc-core:src/registry/mcf/mcf-cert-writer.service.spec.ts; bc-core:src/registry/mcf/mcf-cert-writer.definition-reference-0086.integration.spec.ts; bc-core:src/registry/mcf/__tests__/a7-version-correction.integration.spec.ts"
         },
         {
-          "check_target": "`mcf.metric_contract_version.aggregation_currency_code` stays NOT NULL and loses its default, so an insert without a policy is refused (bc-db migration under the owner's database yes; to build)",
+          "check_target": "bc-db:migrations/0124_mcv_aggregation_currency_no_default.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "bc-db:tools/tests/platform-0124-restore-proof.sh"
         },
         {
-          "check_target": "bc-core check that no reader applies a default currency policy (to build)",
+          "check_target": "bc-core:src/__architecture__/rl40-no-default-currency-policy.spec.ts",
           "location": "ci",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "ebaae45e-f630-49cd-bd33-42f0b4fd4f05",
+      "rule_version_id": "0ed09f0d-f7d5-40d0-aded-839eab38ff74",
       "status": "in_force",
       "title": "Every metric contract states its currency policy",
       "uid": "RUL-1cfae5",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-41",
-      "content_sha256": "b9e84c537a81bce5c069b8d6e225feb31c86b41d16fd91bc5207fdc229f1d9a2",
+      "content_sha256": "90fd3a92817a8ea27403642c692be59f7f9030bd6e2e051517572db673cdc900",
       "enforcement": [
         {
           "check_target": "bc-core metric contract authoring refuses a declared currency conversion (to build)",
@@ -943,36 +1213,46 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "dfc5ef63-b93d-449d-96c1-b4fa48e03530",
+      "rule_version_id": "2903876a-a22a-4a6a-9632-7e78f130a18b",
       "status": "in_force",
       "title": "BareCount never converts currency on its own authority",
       "uid": "RUL-f4bb0b",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-42",
-      "content_sha256": "9ee9fde20a377fcf9d7ac7ef7da1be9f9325896384e3c9e208c7d30bf5beab32",
+      "content_sha256": "c7df1ddd1f75e33016aa4015ea03c051f9c30f7fb3bced21b3801b397b073a35",
       "enforcement": [
         {
-          "check_target": "bc-db triggers refuse UPDATE and DELETE on master.dim_fiscal_calendar and master.dim_fiscal_period (to build; the tenant-plane organization.fiscal_calendar_config follows later)",
+          "check_target": "bc-db:migrations/0107_master_fiscal_calendar_frozen.sql",
           "location": "database",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core src/__architecture__ check: no metric arithmetic file reads the fiscal calendar (to build)",
+          "check_target": "bc-core:src/__architecture__/rl42-metric-arithmetic-no-fiscal-calendar.spec.ts",
           "location": "ci",
           "proving_test": ""
+        },
+        {
+          "check_target": "none yet: TSK-24a29a",
+          "location": "runtime",
+          "proving_test": "Planned: bc-core:src/boundary/admission-batch.service.ts records the calendar code and the assignment used, and refuses a business record whose legal entity has no calendar on its business date"
+        },
+        {
+          "check_target": "none yet: TSK-24a29a",
+          "location": "runtime",
+          "proving_test": "Planned: compare the date field of the canonical contract with the business date of the admission contract"
         }
       ],
-      "rule_version_id": "ff0b71b4-4ae5-4c47-925e-70912decb8b5",
+      "rule_version_id": "1d68d8aa-f0cb-48c5-a264-9907c282f50d",
       "status": "in_force",
       "title": "A fiscal calendar never changes in place",
       "uid": "RUL-03171b",
-      "version_number": 1
+      "version_number": 4
     },
     {
       "code": "RL-43",
-      "content_sha256": "ad51d9e3da05ee018d1dce542d75ab725cb8cc058dbea123ed9055fc25d7211e",
+      "content_sha256": "f1d0c346d329a43d228de3837d29ef4766e8bc23e8a84c914325b952e6447e18",
       "enforcement": [
         {
           "check_target": "reviewer refuses, at source contract review: a full-schema check that also fails when every source contract is projected (to build)",
@@ -980,31 +1260,31 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "86c47d3a-1ab8-44d1-b1ab-1d0d3f35747e",
+      "rule_version_id": "158909c4-d0b2-4055-84b2-9b2643f49d00",
       "status": "in_force",
       "title": "A source contract declares the full source schema",
       "uid": "RUL-585be6",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-44",
-      "content_sha256": "a427aab2ffc04a5bcee4befa9acdc0dfab1dfd3ec89056364c99a10c961ecf8d",
+      "content_sha256": "9a803257a00acd27b9ce5f0349a3cf60ad155e99903d0742a813278490965e63",
       "enforcement": [
         {
-          "check_target": "reviewer compares the in-force ADR's list of chain-status and activation checks with mcv-chain-status.service.ts and the activation gate, one for one",
+          "check_target": "reviewer compares the in-force Architecture Decision Record's list of chain-status and activation checks with mcv-chain-status.service.ts and the activation gate, one for one",
           "location": "procedure",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "46025704-224b-4f9f-83c1-4673db892a35",
+      "rule_version_id": "93264cdd-e25f-4ce1-8c74-6d2d9f5a5517",
       "status": "in_force",
-      "title": "One ADR lists what chain status checks and blocks",
+      "title": "One Architecture Decision Record lists what chain status checks and blocks",
       "uid": "RUL-8dfacf",
-      "version_number": 1
+      "version_number": 4
     },
     {
       "code": "RL-46",
-      "content_sha256": "c43e6572d11ab90359e1f6f9b5a79cc81f73230b2f24bd03bdc789e2cfde9cb6",
+      "content_sha256": "07d335da2be8c28c68541b75fd728c71dd5a844f8e6359d87c796eb0fd046952",
       "enforcement": [
         {
           "check_target": "unique index `uq_reader_obs_binding__active` (reader_id, flavor_id, source_entity, environment_code) WHERE unbound_at IS NULL (present)",
@@ -1017,11 +1297,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "1fc74227-c500-48a0-9ad8-7525bb0bbd9d",
+      "rule_version_id": "d04eaaf7-c535-4011-92cf-0d97bd54cfd5",
       "status": "in_force",
-      "title": "An observation contract is coupled to a Reader only by its binding",
+      "title": "An observation contract is coupled to a Reader only by its Reader Binding",
       "uid": "RUL-b6430c",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-47",
@@ -1041,7 +1321,7 @@
     },
     {
       "code": "RL-48",
-      "content_sha256": "5fb95f7ccdd9d5cfddad4413cf64858c92dac54e5cca7ab64cba9605000b9831",
+      "content_sha256": "698fa28107cf9f0c79d2781d261f973ac789bc507c808cead2184b71ad486a98",
       "enforcement": [
         {
           "check_target": "every write of a non-empty `tenant.contract_binding.override_json` is refused, and the slot is emptied (bc-db migration under the owner's database yes; to build)",
@@ -1049,11 +1329,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "8d45cce6-13fb-4c61-9695-7c1843026917",
+      "rule_version_id": "727ec9ff-fbb9-4e60-89a5-cf12d34e983b",
       "status": "in_force",
-      "title": "No tenant record changes what a contract means",
+      "title": "No tenant record changes what a canonical or metric contract means",
       "uid": "RUL-2742d4",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-49",
@@ -1078,7 +1358,7 @@
     },
     {
       "code": "RL-50",
-      "content_sha256": "16dfb241309b69682c10cd96c984520372248b6a8339ae1c474ac4eaebf4b8d8",
+      "content_sha256": "89a6744f9d0ceb6ab757520690fb55f17402f047ca8c7194a6691072128733cd",
       "enforcement": [
         {
           "check_target": "bc-core `route-scope-roles.metadata.spec.ts` (extend)",
@@ -1091,68 +1371,68 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "858c1db1-cc1f-479b-b87b-c66a863dbaaa",
+      "rule_version_id": "06ec75db-ab06-418c-b763-9fec6beb3886",
       "status": "in_force",
       "title": "Platform routes refuse unknown tenant keys",
       "uid": "RUL-598ce4",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-51",
-      "content_sha256": "bc90efc867ecd98ad93878f82e50dd79cd64ddd0d930502d30ec087bc04ea9d1",
+      "content_sha256": "499a30268786839bb7d0e0284b06d5916e8df169a4a94000ff205b2907a07d7d",
       "enforcement": [
         {
-          "check_target": "admission, canonical, metric and action evaluation write the result and its evidence (including the per-run summary and refusal evidence) in one transaction; a failed evidence write fails the act (to build; today `ccv2-canonical-resolver.service.ts` and `metric-evaluation-orchestrator.service.ts` catch a failed per-run evidence write and continue)",
+          "check_target": "bc-core:src/__architecture__/rl51-evidence-write-fails-act.spec.ts",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "bc-core:src/boundary/campaign-evaluation.evidence-act.spec.ts; bc-core:src/boundary/ccv2-canonical-resolver.run-evidence-reference.spec.ts; bc-core:src/boundary/admission-batch-atomicity.integration.spec.ts"
         }
       ],
-      "rule_version_id": "ebd726b3-c0c5-47d9-9dff-a3fb4178d2fe",
+      "rule_version_id": "04c5b026-4b0d-4f60-adc2-0f8e6d20eefe",
       "status": "in_force",
       "title": "A failed evidence write fails the act",
       "uid": "RUL-1eb779",
-      "version_number": 1
+      "version_number": 6
     },
     {
       "code": "RL-53",
-      "content_sha256": "ce0faf388086adc53fa3c7c83f09cb9b150b4b5f7c2b6620a28ce7227f5631ac",
+      "content_sha256": "a0a5af0c1feeea59a32296e130d507d5b8d5f44f484fbf4931c13b9da2e73487",
       "enforcement": [
         {
-          "check_target": "`contract.fn_cv_immutable_gov_check`, `fn_reject_mutation`, `tg_reject_version_mutation`, the D575 triggers; restore_proof; bc-db `baseline-ddl-guards.test.sh`",
+          "check_target": "bc-db:migrations/0120_contract_version_frozen_after_approval.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "bc-db:tools/tests/rl53-0120-guards-probe.sh"
         }
       ],
-      "rule_version_id": "a72d06ae-cdbd-45cb-9eaa-ed97da56da35",
+      "rule_version_id": "5fb3ef51-5526-49e5-9683-d1a625190377",
       "status": "in_force",
       "title": "Served logins cannot rewrite governed rows",
       "uid": "RUL-b2552f",
-      "version_number": 1
+      "version_number": 4
     },
     {
       "code": "RL-54",
-      "content_sha256": "676bf242e13dc1a6511544088b9939326f75487cdf6570a87af6f95fb3df7474",
+      "content_sha256": "366014bc62b9c92799a673fe9f3a15de43a6a5fea48f2269b3d6e5e9ea7e4219",
       "enforcement": [
         {
-          "check_target": "trigger or CHECK",
+          "check_target": "bc-db:migrations/0127_contract_version_state_legality.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "bc-db:tools/tests/platform-0127-restore-proof.sh"
         },
         {
-          "check_target": "a bc-core `src/__architecture__/` route-to-table writer gate (new, built on `routes.snapshot.json`)",
+          "check_target": "bc-core:src/__architecture__/rl54-state-writers-have-db-guard.spec.ts",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "a planted writer of a governed table with no guard turns the gate red as new"
         }
       ],
-      "rule_version_id": "626081a4-fcb5-47f3-a53c-21f479b8378f",
+      "rule_version_id": "237ece9a-f372-4be7-b30f-d0b046c5461b",
       "status": "in_force",
       "title": "State rules on governed tables are enforced in the database",
       "uid": "RUL-2a0a41",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-55",
-      "content_sha256": "3550cdaea3f6bff899bedfc489e65558a5f1bb64403b496087a4d08410c347f5",
+      "content_sha256": "42ab54ecf6c7be5cf505eee9edd783e0bc197b69c50f9064a1c6ba650bfa306e",
       "enforcement": [
         {
           "check_target": "constraint or lock",
@@ -1165,78 +1445,83 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "505a9864-f6ae-4a4c-b8e2-eb8f2482f627",
+      "rule_version_id": "edbb12e5-b839-48d0-9956-4e39233af0d7",
       "status": "in_force",
       "title": "A read-then-write runs in one locked transaction",
       "uid": "RUL-397cbb",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-56",
-      "content_sha256": "8aff019d4cdc6eb425095b052548e3c319bb15983a57c09728ca909dffb5bd7c",
+      "content_sha256": "27348edcd8cd3b50e345b0b8aea0239cd637d12171e3a024ae86c22f9d623feb",
       "enforcement": [
         {
-          "check_target": "a bc-core dry-run wrapper (to build)",
+          "check_target": "none yet: TSK-591f67",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "a unique act id (to build)",
+          "check_target": "none yet: TSK-591f67",
           "location": "database",
-          "proving_test": ""
-        }
-      ],
-      "rule_version_id": "0607780b-10ee-4bba-985e-57226e0abf32",
-      "status": "in_force",
-      "title": "Dry runs are read-only; governed writes are idempotent",
-      "uid": "RUL-78c5f2",
-      "version_number": 1
-    },
-    {
-      "code": "RL-57",
-      "content_sha256": "f0f201a6bb1d35215f501c374f35da2688e1e5f3440bcec88a21153f7e54a6da",
-      "enforcement": [
-        {
-          "check_target": "bc-db `check-layout.sh` (to build)",
-          "location": "ci",
           "proving_test": ""
         },
         {
-          "check_target": "a reader-side check that fails on a planted JSON query, with a shrink-only baseline (to build)",
-          "location": "ci",
-          "proving_test": ""
+          "check_target": "none yet: TSK-591f67",
+          "location": "runtime",
+          "proving_test": "a rehearsal of each Metric Certification act and of the reclassification leaves every written table unchanged"
         }
       ],
-      "rule_version_id": "4213edb0-358d-412e-ad58-897dd25bf9c7",
+      "rule_version_id": "fe16b055-903a-4d19-97d5-3692851d3b37",
       "status": "in_force",
-      "title": "Every column has a named reader",
+      "title": "Dry runs are read-only; governed writes are idempotent",
+      "uid": "RUL-78c5f2",
+      "version_number": 3
+    },
+    {
+      "code": "RL-57",
+      "content_sha256": "e5bb61ddec2342e6cb64ef3de7d9572118aa758c79a3ec76b8841632d1f84b2c",
+      "enforcement": [
+        {
+          "check_target": "bc-db:tools/check-migration-review.sh",
+          "location": "ci",
+          "proving_test": "a fixture migration after the cutoff that adds a jsonb column with no `jsonb-reader` line is refused (`tools/tests/check-migration-review.test.sh`)"
+        },
+        {
+          "check_target": "bc-core:src/__architecture__/rl57-no-new-json-queries.spec.ts",
+          "location": "ci",
+          "proving_test": "a planted `contract_json->>'cron'` query fails as new"
+        }
+      ],
+      "rule_version_id": "c48f7b49-4380-42d9-88be-c2fb17a32a4f",
+      "status": "in_force",
+      "title": "Every jsonb column has a named reader",
       "uid": "RUL-75cc96",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-58",
-      "content_sha256": "e053810a5b2c131226dfd0e556876dd83f9cbf2c49dd417e76f85a7c31f33bad",
+      "content_sha256": "72b02a342523ff7ca1e070fe1d9f705c25dcf38d9a14eb9fffe3819720bf7bbd",
       "enforcement": [
         {
-          "check_target": "reviewer of a read path checks that no GET route or read-model service reaches the canonical resolver or a metric evaluation service",
+          "check_target": "none yet: TSK-133e13",
           "location": "procedure",
           "proving_test": ""
         },
         {
-          "check_target": "bc-core src/__architecture__ import check: no GET route or read-model service reaches the canonical resolver or a metric evaluation service (to build)",
+          "check_target": "bc-core:src/__architecture__/rl58-reads-never-evaluate.spec.ts",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "a planted GET handler that calls a non-read method of an evaluating service, and a planted read-model import of the canonical resolver, each fail the gate (the spec's self-tests)"
         }
       ],
-      "rule_version_id": "049711ed-260f-4037-9b56-2569acdf03ab",
+      "rule_version_id": "f620aaf9-b1af-44e2-9223-513a6f2b1f0b",
       "status": "in_force",
       "title": "Reading a record never starts an evaluation",
       "uid": "RUL-a8301e",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-60",
-      "content_sha256": "0064c8e09f9243d43792105086ab9cc69be9b9c3d5eff7c0c8110136ccfd5d59",
+      "content_sha256": "46b00808ccc062f4ff3d0d413980c9fda4829b2a90bdf5924016b4a4990bc50a",
       "enforcement": [
         {
           "check_target": "the bc-core BCF and MCF panel service",
@@ -1244,15 +1529,15 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "c415ebd0-404e-49dd-aee5-23c40fa7a5f1",
+      "rule_version_id": "6f0e0536-6dc9-4999-8448-d0425c36e830",
       "status": "in_force",
-      "title": "Panels refuse an unchanged candidate after a semantic park",
+      "title": "Panels refuse an unchanged proposal after a referral on semantic grounds",
       "uid": "RUL-c0d132",
-      "version_number": 1
+      "version_number": 3
     },
     {
       "code": "RL-61",
-      "content_sha256": "fe9cbd298b1790c0ba5a64a24c8e0d586ccdafe44489dc12a025df82e02c655e",
+      "content_sha256": "abf724406c5268703440582864b55d6a7e7a4bd3012d2837eea9b7c88ab7224e",
       "enforcement": [
         {
           "check_target": "bc-docs, a generated-section diff",
@@ -1260,27 +1545,27 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "00dd8a9a-6e10-4228-9d4b-1949f2f6a9ab",
+      "rule_version_id": "8a4b86b1-5d74-4775-95b4-b78135e6d24d",
       "status": "in_force",
       "title": "Foundation counts and states are generated, not typed",
       "uid": "RUL-6a041f",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-63",
-      "content_sha256": "17071121f077bc96230b204d004fd5f92dc8f9c664571873bfe44073a8848fdd",
+      "content_sha256": "38e853d28a759b3dd82a8c231a50b54551ee67cf95d18f9df17d7ac2e47ea7a1",
       "enforcement": [
         {
-          "check_target": "the metric evaluation services read standing refusals; the canonical resolver records `cosFailed` as a refusal",
+          "check_target": "none yet: TSK-8b905e",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "Planned: the metric evaluation services read stopped and due Canonical Evaluation Runs, the coverage of the readings and standing admission refusals (demo: `demo.so_admission_refusal`, bc-db 0137, branch only, not applied)"
         }
       ],
-      "rule_version_id": "99c67eb4-faf1-4c10-882c-28c4244eed6b",
+      "rule_version_id": "79a56888-199e-4701-8e96-8a5d25b83fa9",
       "status": "in_force",
-      "title": "A metric refuses a period whose canonical evaluation is incomplete",
+      "title": "A metric withholds a total until the total is complete",
       "uid": "RUL-c5de37",
-      "version_number": 1
+      "version_number": 3
     }
   ]
 }
