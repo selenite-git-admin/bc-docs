@@ -112,7 +112,7 @@ The fallback applies to each **new** `pick-runner` decision. Switching the MacBo
 2. The launcher:
    - verifies the token (RS256 against GitHub's keys; issuer, audience, time, repository, that repository's `ci.yml`, event);
    - confirms the run with GitHub;
-   - reserves the repository's **fixed** set of slots in one DynamoDB transaction (table `bcp-dev-aps1-cir-alloc`: once per run attempt; at most 20 machines at once and 400 a day; all or nothing);
+   - reserves the repository's **fixed** set of slots in one DynamoDB transaction (table `bcp-dev-aps1-cir-alloc`: once per run attempt; at most 20 machines at once and 1500 a day (raised from 400 on 2026-12-02, bc-infra#105); all or nothing);
    - only then registers single-job runners and launches the machines from pinned launch templates.
    A failure part-way rolls everything back.
 3. `pick-runner` waits up to 3 minutes for the 5 runners (about 65–75 s in practice), then routes the jobs to labels `self-hosted, Linux, ARM64|X64, bc-ec2, run-<run>-<attempt>`. If EC2 refuses, errors or times out, the MacBook/hosted rules apply.
