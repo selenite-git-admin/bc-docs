@@ -823,6 +823,8 @@ The hash is the SHA-256 of the manifest of the kept copy, as the Definition, sec
 
 ## The reference run
 
+> **Retired on 2026-12-14** (ruling G59; DevHub task TSK-f5a0e9). No check reads a reference-run record: bc-infra `ops/serve-move/checks.mjs` (`checkHeldFiles`, lines 209 to 239 at bc-infra `74365515`) refuses every move that changes a held file unless the move's grant carries the owner's exception line, and `git grep -l -i -E 'reference.run' 2bf0e327 -- scripts .github` in bc-core finds no file, so `engine-hold` has no reader of one either. From that date a change to a file under the hold on the engine, at its merge and at its serve move, needs the owner's recorded exception that names the commit and the files; nothing else passes it. The text below is kept as the record of what was designed and built. Its command (barecount-devhub `scripts/reference-run`) and the runtime guard (bc-infra `ops/reference-runtime`) are removed under the same task.
+
 **What it is.** One command that evaluates a fixed set of metrics through the real engine on a fixed copy of the databases, and fails on any difference from recorded values (Program, "The method"). Its fixed input, its set in two tiers, its ten steps and its limits are the Definition, section 9. It is kept in the DevHub repository, so that a change to the engine cannot change the thing that checks it. Operations owns it. It runs on the development machine.
 
 **Its states.** For a commit of the engine the reference run is not run, passed, failed or unresolved. A pass belongs to one commit and one copy. An unresolved run is not a pass.
@@ -1274,7 +1276,7 @@ It is a list of known places, not a search of every text. A new place that decla
 - Item 2 is done: one real move and one return, 2026-11-18. A failed live move, and a live return after a failure, have not happened.
 - Item 3, the chapter rewritten: not done. `docs/operations/serve-moves-and-live-windows.md` still describes the twin trees and the rehearsal with a forced failure, which ruling G14 retired. The committed tools for the older procedure removed: not done. They are still on barecount-devhub's main branch at `5614f134`, in `artifacts/serve-move/toolkit/` and `artifacts/w9-serve-move-4/tools/`. Pull request 400 did not remove them: it removed the host installer and the host sources, which are another thing.
 - The auditor's separate clearance of each serve move is still required.
-- A move that changes a file under the hold on the engine cannot be made by the command until a reference run has passed on its commit and the command has a reader of that record. A move that changes no file under the hold is not refused for source changes; it is refused while any merged platform migration of bc-db is not applied.
+- A move that changes a file under the hold on the engine cannot be made by the command unless the move's grant carries the owner's exception line for that commit and those files. (Until 2026-12-14 this also allowed a passed reference run, which the command could never read; the reference run is retired, ruling G59.) A move that changes no file under the hold is not refused for source changes; it is refused while any merged platform migration of bc-db is not applied.
 - The Definition gives one procedure for every service. Only a move of `bc-core` has been made.
 
 **Section 4, settings and secrets.**
