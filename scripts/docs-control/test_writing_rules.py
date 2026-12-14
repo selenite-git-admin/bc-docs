@@ -15,6 +15,13 @@ class WritingRules(unittest.TestCase):
         text = 'The reader runs `process` in a loop.\n\n```\nsource pipeline flow\n```\n\nThe term "pipeline" is quoted here.'
         self.assertEqual([f for f in c.findings_for(text) if f[0] == 'RL-117'], [])
 
+    def test_rl117_business_term_is_exempt_but_the_bare_word_is_refused(self):
+        rl117 = lambda s: [f for f in c.findings_for(s) if f[0] == 'RL-117']
+        self.assertEqual(rl117('The tenant reports its cash flow for the month.'), [])
+        self.assertEqual(rl117('The tenant reports its Cash Flows for the year.'), [])
+        self.assertEqual(len(rl117('The rows flow into the resolver.')), 1)
+        self.assertEqual(len(rl117('The cash flow job runs at night.')), 1)
+
     def test_a_new_finding_in_a_file_fails_and_a_lower_count_is_stale(self):
         base = {r: {} for r in c.RULES}
         new, stale = c.diff({'RL-117': {'docs/a.md': 1}}, base)

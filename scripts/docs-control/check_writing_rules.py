@@ -124,6 +124,21 @@ def load_business_exemptions(exempt_path=None):
     return out
 
 
+_BUSINESS_TERM_RE = []
+
+
+def without_business_terms(text):
+    """RL-117 business-term exemption (owner ruling 2026-12-14, TSK-880689): a forbidden word that is part of
+    a Glossary business term (docs-control/rl103-business-exempt.txt, the list RL-103 uses), such as the
+    "flow" of "cash flow", is not a breach. The term's span, with an optional plural s, is blanked first."""
+    if not _BUSINESS_TERM_RE:
+        terms = load_business_exemptions()
+        parts = [r'\s+'.join(re.escape(w) for w in term.split()) + r's?' for term in sorted(set(terms), key=lambda s: -len(s))]
+        _BUSINESS_TERM_RE.append(re.compile(r'\b(?:' + '|'.join(parts) + r')\b', re.I) if parts else None)
+    rx = _BUSINESS_TERM_RE[0]
+    return rx.sub(' ', text) if rx else text
+
+
 def _merge_rule_meta(bucket, key, base, replacement):
     if key not in bucket:
         bucket[key] = {'phrase': base, 'replacement': replacement, '_repls': [replacement] if replacement else []}
@@ -433,7 +448,7 @@ def _prose_findings_for(source):
                 found.append(('RL-114', sent_raw))
             if CONTRACTION.search(sent) or PRONOUN.search(sent) or PRONOUN_I.search(sent):
                 found.append(('RL-116', sent))
-            if re.search(r'\b' + FORBIDDEN + r'\b', sent, re.I):
+            if re.search(r'\b' + FORBIDDEN + r'\b', without_business_terms(sent), re.I):
                 found.append(('RL-117', sent))
             if any(re.search(r'\b' + re.escape(w) + r'\b', sent, re.I) for w in NOT_APPROVED):
                 found.append(('RL-118', sent))
