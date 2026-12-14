@@ -2,7 +2,7 @@
 uid: DEC-1fa08f
 title: "Chain Audit Service (CAS) — read-only verifier with 5-mode lifecycle gating"
 description: "Chain Audit Service (CAS) — read-only verifier with 5-mode lifecycle gating"
-status: in_progress
+status: cancelled
 date: 2026-06-16T00:46:03.486Z
 project: bc-core
 domain: platform
@@ -11,6 +11,15 @@ focus: verification
 ---
 
 # Chain Audit Service (CAS) — read-only verifier with 5-mode lifecycle gating
+
+> **Cancelled on 2026-12-14.** The owner ruled in chat on 2026-12-14 to retire chain-audit (TSK-939187, from the code study of aborted programs, TSK-1ca874). The status change is recorded under desk grant 2026-12-14T08-14-05-603Z-f0e89641 (text_sha256 f0e896411e0fb5ea5536b853174b24d0d4f3a70c932ea003614291b8949ff956).
+>
+> Why:
+> - The weekly sweep never runs on the served bc-core: `BC_SCHEDULER_ENABLED` and `BC_SCHEDULE_REGRESSION_AUDIT` are both unset there.
+> - `mcf.chain_audit_evidence` holds only two rows, both from 2026-07-10.
+> - No code outside the chain-audit module reads them.
+>
+> The code and the bc-admin "Audit evidence" tab are removed in their own reviewed pull requests. The table and its rows stay as history.
 
 ## Context
 

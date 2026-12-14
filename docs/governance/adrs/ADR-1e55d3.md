@@ -2,7 +2,7 @@
 uid: DEC-1e55d3
 title: "Post-Activation Integrity Audit — CAS regression_audit build-out, BCF-subject lens, invariant-tagged findings, SSOT split with mcv_chain_status"
 description: "Extends DEC-1fa08f: build the deferred CAS regression_audit mode as THE post-activation audit of record (BCF+MCF+cross-framework), add BCF subjects as first-class audit targets, tag every finding with the Foundation invariant it defends, and lock the two-surface SSOT split (mcv_chain_status = fast live traffic-light; CAS regression = rigorous signed verifier). Response model: advisory + auto-spawn owning task — never auto-blocks, never auto-unbinds."
-status: in_progress
+status: cancelled
 date: 2026-07-10T01:17:39.976Z
 project: bc-core
 domain: governance
@@ -11,6 +11,15 @@ focus: post-activation-audit
 ---
 
 # Post-Activation Integrity Audit — CAS regression_audit build-out, BCF-subject lens, invariant-tagged findings, SSOT split with mcv_chain_status
+
+> **Cancelled on 2026-12-14.** The owner ruled in chat on 2026-12-14 to retire chain-audit (TSK-939187, from the code study of aborted programs, TSK-1ca874). The status change is recorded under desk grant 2026-12-14T08-14-05-603Z-f0e89641 (text_sha256 f0e896411e0fb5ea5536b853174b24d0d4f3a70c932ea003614291b8949ff956).
+>
+> Why:
+> - The weekly sweep never runs on the served bc-core: `BC_SCHEDULER_ENABLED` and `BC_SCHEDULE_REGRESSION_AUDIT` are both unset there.
+> - `mcf.chain_audit_evidence` holds only two rows, both from 2026-07-10.
+> - No code outside the chain-audit module reads them.
+>
+> The code and the bc-admin "Audit evidence" tab are removed in their own reviewed pull requests. The table and its rows stay as history.
 
 > **Amendment (decided 2026-12-01).** DEC-24e06e amends this ADR: "per-active-MCV green/amber/red" reads ready, out of date, blocked. What stays: The audit design. The amending record governs the parts it amends; the rest of this ADR's text stands.
 
