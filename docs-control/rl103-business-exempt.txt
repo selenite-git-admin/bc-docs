@@ -1,0 +1,5 @@
+# Business terms exempt from RL-103 (one phrase per line, case-insensitive).
+# Any prohibited-form match contained within one of these phrases is skipped.
+cash flow
+sales pipeline
+working capital

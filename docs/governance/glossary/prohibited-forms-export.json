@@ -1,0 +1,1544 @@
+{
+  "export_version": 1,
+  "source": "DevHub /api/glossary/prohibited (locked Glossary mirror)",
+  "exported_at": "2026-12-14T16:34:53Z",
+  "count": 192,
+  "items": [
+    {
+      "phrase": "ABC reasoning panel",
+      "replacement": "Contract Chain Panel",
+      "context_rule": false,
+      "term_uid": "TRM-36fdf5",
+      "term_name": "Contract Chain Panel",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "accepted (alone)",
+      "replacement": "Evaluation Accepted",
+      "context_rule": true,
+      "term_uid": "TRM-41b43b",
+      "term_name": "Evaluation Accepted",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "accurate (as a status)",
+      "replacement": "for the Demo Plane, \"Demoed at (version)\"",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Action Contract",
+      "replacement": "Intervention Contract",
+      "context_rule": false,
+      "term_uid": "TRM-464d95",
+      "term_name": "Intervention Contract",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "activated",
+      "replacement": "metric certified (platform); metric subscribed or metric enabled, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "activated (bare)",
+      "replacement": "the word with its subject",
+      "context_rule": true,
+      "term_uid": "TRM-2ad2a9",
+      "term_name": "State Word",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "activation plane",
+      "replacement": "what is meant: an act of the platform, or an act of the tenant",
+      "context_rule": true,
+      "term_uid": "TRM-27f6d9",
+      "term_name": "Plane",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "active (as a status people say)",
+      "replacement": "metric certified",
+      "context_rule": false,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "active (bare)",
+      "replacement": "the word with its subject: Tenant active, Contract Version in force, metric certified",
+      "context_rule": true,
+      "term_uid": "TRM-2ad2a9",
+      "term_name": "State Word",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "active (of a reader flavor)",
+      "replacement": "Reader Flavor in force",
+      "context_rule": false,
+      "term_uid": "TRM-a95af5",
+      "term_name": "Reader Flavor",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "active (of a reader)",
+      "replacement": "Reader in force",
+      "context_rule": false,
+      "term_uid": "TRM-3d0941",
+      "term_name": "Reader",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "active certified",
+      "replacement": "metric certified",
+      "context_rule": false,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "active on (tenant)",
+      "replacement": "metric subscribed, metric enabled for (Tenant), or metric reporting, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-5d2f58",
+      "term_name": "Metric Enabled",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Admission and Observation",
+      "replacement": "Admission",
+      "context_rule": false,
+      "term_uid": "TRM-e4151d",
+      "term_name": "Admission",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "admitted (alone)",
+      "replacement": "Observation Admitted",
+      "context_rule": true,
+      "term_uid": "TRM-799c3e",
+      "term_name": "Observation Admitted",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "admitted (of a version)",
+      "replacement": "metric certified; or name the act: observation admitted, proposal approved by the admission panel",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "ADR (Architecture Decision Record)",
+      "replacement": "Architecture Decision Record",
+      "context_rule": false,
+      "term_uid": "TRM-7e47b9",
+      "term_name": "Architecture Decision Record",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "AI panel (for the conversation surface)",
+      "replacement": "Conversation Panel",
+      "context_rule": false,
+      "term_uid": "TRM-8dedf3",
+      "term_name": "AI Panel",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "amber (as a chain status)",
+      "replacement": "out of date",
+      "context_rule": true,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "AO (in text for the operator)",
+      "replacement": "Action Object",
+      "context_rule": false,
+      "term_uid": "TRM-598ff3",
+      "term_name": "Action Object",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "approved (of a panel draft)",
+      "replacement": "panel approved for draft",
+      "context_rule": false,
+      "term_uid": "TRM-cbcbcd",
+      "term_name": "Panel Approved for Draft",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "approved for draft (alone)",
+      "replacement": "Panel Approved for Draft",
+      "context_rule": true,
+      "term_uid": "TRM-cbcbcd",
+      "term_name": "Panel Approved for Draft",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "archived (bare)",
+      "replacement": "the word with its subject: Tenant archived, metric retired, metric abandoned",
+      "context_rule": true,
+      "term_uid": "TRM-2ad2a9",
+      "term_name": "State Word",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "archived (of a metric)",
+      "replacement": "retired or abandoned",
+      "context_rule": true,
+      "term_uid": "TRM-22a25b",
+      "term_name": "Metric Retired",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "audited (as a product claim)",
+      "replacement": "integrity-assured, or state the actual assertion: definitional validity through the integrity bar, findings based on the supplied data",
+      "context_rule": true,
+      "term_uid": "TRM-99bb48",
+      "term_name": "Integrity Assurance",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "available (bare)",
+      "replacement": "the word with its subject: metric available, Connector available",
+      "context_rule": true,
+      "term_uid": "TRM-2ad2a9",
+      "term_name": "State Word",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "awaiting certification (alone)",
+      "replacement": "Metric Awaiting Certification",
+      "context_rule": true,
+      "term_uid": "TRM-3cc00a",
+      "term_name": "Metric Awaiting Certification",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "bc-ai",
+      "replacement": "the Registry Authoring Panel, in bc-core",
+      "context_rule": false,
+      "term_uid": "TRM-e051ae",
+      "term_name": "Registry Authoring Panel",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "BCF",
+      "replacement": "Business Concept Framework",
+      "context_rule": false,
+      "term_uid": "TRM-58490c",
+      "term_name": "Business Concept Framework",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "binding (alone)",
+      "replacement": "the binding with what it ties: Source Binding, Contract Binding, Reader Binding, Legal-Entity Binding",
+      "context_rule": true,
+      "term_uid": "TRM-f004a1",
+      "term_name": "Contract Binding",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "blocked (alone)",
+      "replacement": "metric certification blocked; metric blocked in the directory",
+      "context_rule": true,
+      "term_uid": "TRM-390e38",
+      "term_name": "Metric Certification Blocked",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "bound (a metric to a tenant)",
+      "replacement": "metric enabled for (Tenant)",
+      "context_rule": false,
+      "term_uid": "TRM-5d2f58",
+      "term_name": "Metric Enabled",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Business Context Framework",
+      "replacement": "Business Concept Registry, or Business Concept Framework",
+      "context_rule": true,
+      "term_uid": "TRM-58490c",
+      "term_name": "Business Concept Framework",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "business field",
+      "replacement": "Business Concept",
+      "context_rule": false,
+      "term_uid": "TRM-3a93ad",
+      "term_name": "Business Field",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Business Field code",
+      "replacement": "Business Concept",
+      "context_rule": false,
+      "term_uid": "TRM-3a93ad",
+      "term_name": "Business Field",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "business object",
+      "replacement": "entity",
+      "context_rule": false,
+      "term_uid": "TRM-19235c",
+      "term_name": "Business Object",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "calibration (alone)",
+      "replacement": "Panel Model Calibration",
+      "context_rule": true,
+      "term_uid": "TRM-d63c04",
+      "term_name": "Panel Model Calibration",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "candidate (alone)",
+      "replacement": "Metric Seed Candidate",
+      "context_rule": true,
+      "term_uid": "TRM-30e38f",
+      "term_name": "Metric Seed Candidate",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "canonical field",
+      "replacement": "Business Concept",
+      "context_rule": false,
+      "term_uid": "TRM-8ac7db",
+      "term_name": "Canonical Field",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Canonical Mapping",
+      "replacement": "Source-Canonical Contract Map",
+      "context_rule": false,
+      "term_uid": "TRM-a1fc08",
+      "term_name": "Canonical Mapping",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "canonical run",
+      "replacement": "the canonical evaluations of one resolution, with its evidence",
+      "context_rule": false,
+      "term_uid": "TRM-a31af3",
+      "term_name": "Canonical Evaluation",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "catalog status",
+      "replacement": "Source Catalog Entry Status",
+      "context_rule": false,
+      "term_uid": "TRM-4694b5",
+      "term_name": "Source Catalog Entry Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "certification (of a registry act)",
+      "replacement": "Registry Certification Record",
+      "context_rule": false,
+      "term_uid": "TRM-7b2860",
+      "term_name": "Metric Certification Decision",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "certification blocked (alone)",
+      "replacement": "Metric Certification Blocked",
+      "context_rule": true,
+      "term_uid": "TRM-390e38",
+      "term_name": "Metric Certification Blocked",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "certification decision (alone)",
+      "replacement": "Metric Certification Decision",
+      "context_rule": true,
+      "term_uid": "TRM-7b2860",
+      "term_name": "Metric Certification Decision",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "certified (alone)",
+      "replacement": "Metric Certified",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "certified (as a product claim)",
+      "replacement": "integrity-assured, or state the actual assertion: definitional validity through the integrity bar, findings based on the supplied data",
+      "context_rule": true,
+      "term_uid": "TRM-99bb48",
+      "term_name": "Integrity Assurance",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "certified (of a concept)",
+      "replacement": "concept active",
+      "context_rule": false,
+      "term_uid": "TRM-eca380",
+      "term_name": "Concept Active",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "chain complete",
+      "replacement": "chain status ready",
+      "context_rule": false,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Chain Completeness",
+      "replacement": "Chain Status",
+      "context_rule": false,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "chain verdict",
+      "replacement": "Chain Status",
+      "context_rule": false,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "characteristic (alone)",
+      "replacement": "Concept Characteristic",
+      "context_rule": true,
+      "term_uid": "TRM-fa809f",
+      "term_name": "Concept Characteristic",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "CO (in text for the operator)",
+      "replacement": "Canonical Object",
+      "context_rule": false,
+      "term_uid": "TRM-021301",
+      "term_name": "Canonical Object",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "CO bindings",
+      "replacement": "Contract Binding, or Metric Variable, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-f004a1",
+      "term_name": "Contract Binding",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "code concept",
+      "replacement": "Business Concept with Canonical Values",
+      "context_rule": false,
+      "term_uid": "TRM-aa1453",
+      "term_name": "Canonical Values",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "complete",
+      "replacement": "chain status ready",
+      "context_rule": false,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "composition metric",
+      "replacement": "Derived Metric",
+      "context_rule": false,
+      "term_uid": "TRM-6c1bd2",
+      "term_name": "Derived Metric",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "concept input",
+      "replacement": "Metric Canonical Object Input",
+      "context_rule": false,
+      "term_uid": "TRM-01501f",
+      "term_name": "Metric Canonical Object Input",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "consensus",
+      "replacement": "the judge's holding",
+      "context_rule": false,
+      "term_uid": "TRM-70b3b3",
+      "term_name": "Panel Seat",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "contract",
+      "replacement": "name the kind: source, admission, observation, canonical, metric or intervention contract",
+      "context_rule": true,
+      "term_uid": "TRM-959108",
+      "term_name": "Contract Kind",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "control plane",
+      "replacement": "the Platform Database",
+      "context_rule": false,
+      "term_uid": "TRM-27f6d9",
+      "term_name": "Plane",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "customer tenant",
+      "replacement": "Kaveri or Demo Tenant; for another tenant, name it",
+      "context_rule": false,
+      "term_uid": "TRM-a2c651",
+      "term_name": "Demo Tenant",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "D-code",
+      "replacement": "Decision Number",
+      "context_rule": false,
+      "term_uid": "TRM-739438",
+      "term_name": "Decision Number",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "data plane",
+      "replacement": "a Tenant Database",
+      "context_rule": false,
+      "term_uid": "TRM-27f6d9",
+      "term_name": "Plane",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "de-realized",
+      "replacement": "Metric Realization revoked",
+      "context_rule": false,
+      "term_uid": "TRM-760dff",
+      "term_name": "Metric Realization Revoked",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "DEC-UID",
+      "replacement": "Decision Identifier",
+      "context_rule": false,
+      "term_uid": "TRM-8318ff",
+      "term_name": "Decision Identifier",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "defect code (alone)",
+      "replacement": "Panel Defect Code",
+      "context_rule": true,
+      "term_uid": "TRM-acbdeb",
+      "term_name": "Panel Defect Code",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "deferred (metric run)",
+      "replacement": "Metric Run Deferred",
+      "context_rule": false,
+      "term_uid": "TRM-a4a34a",
+      "term_name": "Metric Run Deferred",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "deferred (without saying what was deferred)",
+      "replacement": "metric run deferred, or Metric Seed deferred, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-a4a34a",
+      "term_name": "Metric Run Deferred",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "degraded (of a panel)",
+      "replacement": "panel vendor failure, and the outcome of the run",
+      "context_rule": true,
+      "term_uid": "TRM-5ee34b",
+      "term_name": "Panel Vendor Failure",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Demoed (alone)",
+      "replacement": "Metric Demoed",
+      "context_rule": true,
+      "term_uid": "TRM-e2142f",
+      "term_name": "Metric Demoed",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "deprecated (of a contract version)",
+      "replacement": "superseded",
+      "context_rule": false,
+      "term_uid": "TRM-6225da",
+      "term_name": "Contract Version Superseded",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "design plane",
+      "replacement": "what is meant: declaring a thing, or running it",
+      "context_rule": true,
+      "term_uid": "TRM-27f6d9",
+      "term_name": "Plane",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "disabled (alone)",
+      "replacement": "Metric Disabled",
+      "context_rule": true,
+      "term_uid": "TRM-d621b8",
+      "term_name": "Metric Disabled",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "dissent",
+      "replacement": "the judge's holding",
+      "context_rule": false,
+      "term_uid": "TRM-70b3b3",
+      "term_name": "Panel Seat",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "done (alone)",
+      "replacement": "Metric Done",
+      "context_rule": true,
+      "term_uid": "TRM-b2f27c",
+      "term_name": "Metric Done",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "downstream",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-5b64f9",
+      "term_name": "Downstream",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "enabled (alone)",
+      "replacement": "Metric Enabled",
+      "context_rule": true,
+      "term_uid": "TRM-5d2f58",
+      "term_name": "Metric Enabled",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "enrolled (a metric to a tenant)",
+      "replacement": "metric enabled for (Tenant)",
+      "context_rule": false,
+      "term_uid": "TRM-736fa1",
+      "term_name": "Metric Subscribed",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "entitled (as a status)",
+      "replacement": "metric subscribed",
+      "context_rule": false,
+      "term_uid": "TRM-736fa1",
+      "term_name": "Metric Subscribed",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Errata",
+      "replacement": "Foundation Erratum",
+      "context_rule": false,
+      "term_uid": "TRM-0d0838",
+      "term_name": "Foundation Erratum",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Evaluation Boundaries",
+      "replacement": "Evaluation Boundary",
+      "context_rule": false,
+      "term_uid": "TRM-caed6b",
+      "term_name": "Evaluation Boundary",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "field role",
+      "replacement": "Concept Semantic Role (of a Concept Version) or Metric Variable (of a metric)",
+      "context_rule": true,
+      "term_uid": "TRM-4f168e",
+      "term_name": "Concept Semantic Role",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "first customer",
+      "replacement": "Kaveri or Demo Tenant; for another tenant, name it",
+      "context_rule": false,
+      "term_uid": "TRM-a2c651",
+      "term_name": "Demo Tenant",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "flow",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-3b2127",
+      "term_name": "Flow",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "gate (for the third seat)",
+      "replacement": "judge (DEC-149ab2 retired \"gate\" for this seat)",
+      "context_rule": true,
+      "term_uid": "TRM-70b3b3",
+      "term_name": "Panel Seat",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "grain (alone)",
+      "replacement": "Canonical Grain or Metric Grain, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-0b9394",
+      "term_name": "Canonical Grain",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "green (as a chain status)",
+      "replacement": "ready",
+      "context_rule": true,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Handing over (alone)",
+      "replacement": "Canonical Contract Version Handing Over",
+      "context_rule": true,
+      "term_uid": "TRM-249383",
+      "term_name": "Canonical Contract Version Handing Over",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "has a value",
+      "replacement": "metric reporting, or metric reporting for (period)",
+      "context_rule": false,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "has data",
+      "replacement": "metric reporting, or metric reporting for (period)",
+      "context_rule": false,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "hidden (alone)",
+      "replacement": "Metric Hidden",
+      "context_rule": true,
+      "term_uid": "TRM-24ad2b",
+      "term_name": "Metric Hidden",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "identity-bearing and descriptive concept",
+      "replacement": "Concept Identity Role",
+      "context_rule": false,
+      "term_uid": "TRM-dfa13d",
+      "term_name": "Concept Identity Role",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "in force (alone)",
+      "replacement": "Contract Version in Force",
+      "context_rule": true,
+      "term_uid": "TRM-e1cb1c",
+      "term_name": "Contract Version in Force",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "ingest",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-6eb7f2",
+      "term_name": "Ingest",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "ingested",
+      "replacement": "admitted or evaluated, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-6eb7f2",
+      "term_name": "Ingest",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "job",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-5e8c99",
+      "term_name": "Job",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "landed",
+      "replacement": "recorded",
+      "context_rule": false,
+      "term_uid": "TRM-fa981a",
+      "term_name": "Source Object",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "live (as a metric status)",
+      "replacement": "metric certified (platform) or metric reporting (Tenant)",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "live (of a connection)",
+      "replacement": "connected, or the connection's other state",
+      "context_rule": false,
+      "term_uid": "TRM-b38d9d",
+      "term_name": "Connection",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "live (of a contract or a version)",
+      "replacement": "Contract Version in force",
+      "context_rule": false,
+      "term_uid": "TRM-e1cb1c",
+      "term_name": "Contract Version in Force",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "materialize",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-7ce005",
+      "term_name": "Materialize",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "materialized (for a fact row)",
+      "replacement": "recorded",
+      "context_rule": false,
+      "term_uid": "TRM-7ce005",
+      "term_name": "Materialize",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "metric binding",
+      "replacement": "Metric Variable, or Contract Binding, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-f004a1",
+      "term_name": "Contract Binding",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Metric Catalog",
+      "replacement": "Metric Directory",
+      "context_rule": true,
+      "term_uid": "TRM-bd0888",
+      "term_name": "Metric Catalog",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "metric input",
+      "replacement": "Metric Value Input",
+      "context_rule": false,
+      "term_uid": "TRM-a47529",
+      "term_name": "Metric Value Input",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "MS (in text for the operator)",
+      "replacement": "Metric Snapshot",
+      "context_rule": false,
+      "term_uid": "TRM-f45f8d",
+      "term_name": "Metric Snapshot",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "NC (Non-Conformity Record)",
+      "replacement": "Non-Conformity Record",
+      "context_rule": false,
+      "term_uid": "TRM-c53805",
+      "term_name": "Non-Conformity Record",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Nullification (alone)",
+      "replacement": "Sentinel Nullification",
+      "context_rule": true,
+      "term_uid": "TRM-3ee381",
+      "term_name": "Sentinel Nullification",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "onboarded (a metric to a tenant)",
+      "replacement": "metric enabled for (Tenant)",
+      "context_rule": false,
+      "term_uid": "TRM-5d2f58",
+      "term_name": "Metric Enabled",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "onboarded (of a tenant)",
+      "replacement": "tenant active, or infrastructure active",
+      "context_rule": true,
+      "term_uid": "TRM-f4e4e5",
+      "term_name": "Tenant Active",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "operator-direct entry",
+      "replacement": "Operator-Direct Registry Entry",
+      "context_rule": false,
+      "term_uid": "TRM-69b7cc",
+      "term_name": "Operator-Direct Registry Entry",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "package (alone)",
+      "replacement": "Subscription Package",
+      "context_rule": true,
+      "term_uid": "TRM-d84dd2",
+      "term_name": "Subscription Package",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "park",
+      "replacement": "Panel Run sent to operator review, or registry act waiting for operator confirmation, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-485a62",
+      "term_name": "Panel Run Sent to Operator Review",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "parked (of a panel outcome)",
+      "replacement": "Panel Run sent to operator review, or registry act waiting for operator confirmation, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-485a62",
+      "term_name": "Panel Run Sent to Operator Review",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "pending provisioning (as a contract state)",
+      "replacement": "no replacement: not a Foundation state; name the actual state of the Contract Version",
+      "context_rule": false,
+      "term_uid": "TRM-21bd89",
+      "term_name": "Contract Version State",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "PII Tier Model",
+      "replacement": "Personal-Data Tier",
+      "context_rule": false,
+      "term_uid": "TRM-bf8633",
+      "term_name": "Personal-Data Tier",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "pilot",
+      "replacement": "Demo Tenant, or Kaveri",
+      "context_rule": false,
+      "term_uid": "TRM-a2c651",
+      "term_name": "Demo Tenant",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "pilot tenant",
+      "replacement": "Demo Tenant, or Kaveri",
+      "context_rule": false,
+      "term_uid": "TRM-a2c651",
+      "term_name": "Demo Tenant",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "pipeline",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-23bf0d",
+      "term_name": "Pipeline",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "Platform DB",
+      "replacement": "Platform Database",
+      "context_rule": false,
+      "term_uid": "TRM-9a1422",
+      "term_name": "Platform Database",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "platform ready",
+      "replacement": "name the fact: metric certified, chain status ready, metric enabled for (Tenant), metric reporting",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "platform side (alone)",
+      "replacement": "Platform Side of a Metric",
+      "context_rule": true,
+      "term_uid": "TRM-0df3dd",
+      "term_name": "Platform Side of a Metric",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "process",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-19ed40",
+      "term_name": "Process",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "processed",
+      "replacement": "admitted or evaluated, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-19ed40",
+      "term_name": "Process",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "producing",
+      "replacement": "metric reporting, or metric reporting for (period)",
+      "context_rule": false,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "property (alone)",
+      "replacement": "Concept Property",
+      "context_rule": true,
+      "term_uid": "TRM-32f17b",
+      "term_name": "Concept Property",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "proven (alone)",
+      "replacement": "Production Route Proven",
+      "context_rule": true,
+      "term_uid": "TRM-0a326b",
+      "term_name": "Production Route Proven",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "proven (for one metric)",
+      "replacement": "metric done for (Tenant)",
+      "context_rule": false,
+      "term_uid": "TRM-b2f27c",
+      "term_name": "Metric Done",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "provisioned (of a tenant)",
+      "replacement": "tenant active, or infrastructure active",
+      "context_rule": true,
+      "term_uid": "TRM-f4e4e5",
+      "term_name": "Tenant Active",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "published (of a metric)",
+      "replacement": "metric certified",
+      "context_rule": false,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "queued, published (of a metric)",
+      "replacement": "the status of the metric: metric registered, metric draft, metric certified",
+      "context_rule": true,
+      "term_uid": "TRM-56be68",
+      "term_name": "Metric Seed on the Retired Route",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "quorum",
+      "replacement": "the judge's holding",
+      "context_rule": false,
+      "term_uid": "TRM-70b3b3",
+      "term_name": "Panel Seat",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "re-run (alone)",
+      "replacement": "Panel Re-Run",
+      "context_rule": true,
+      "term_uid": "TRM-027f5f",
+      "term_name": "Panel Re-Run",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "ready",
+      "replacement": "name the fact: metric certified, chain status ready, metric enabled for (Tenant), metric reporting",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Realization (alone)",
+      "replacement": "Metric Realization",
+      "context_rule": true,
+      "term_uid": "TRM-8acb12",
+      "term_name": "Metric Realization",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "realization revoked (alone)",
+      "replacement": "Metric Realization Revoked",
+      "context_rule": true,
+      "term_uid": "TRM-760dff",
+      "term_name": "Metric Realization Revoked",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "realized (alone)",
+      "replacement": "Directory Member Realized",
+      "context_rule": true,
+      "term_uid": "TRM-43d5d3",
+      "term_name": "Directory Member Realized",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "realized (to mean certified)",
+      "replacement": "Directory Member realized, and metric certified, each read from its own record",
+      "context_rule": false,
+      "term_uid": "TRM-43d5d3",
+      "term_name": "Directory Member Realized",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "recompute",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-823116",
+      "term_name": "Recompute",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "red (as a chain status)",
+      "replacement": "blocked",
+      "context_rule": true,
+      "term_uid": "TRM-b9e7be",
+      "term_name": "Chain Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "refresh",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-d6cc0a",
+      "term_name": "Refresh",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "registered (alone)",
+      "replacement": "Metric Registered",
+      "context_rule": true,
+      "term_uid": "TRM-e09239",
+      "term_name": "Metric Registered",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "registered, blocked in the directory",
+      "replacement": "Metric Blocked in the Directory",
+      "context_rule": false,
+      "term_uid": "TRM-8e4e58",
+      "term_name": "Metric Blocked in the Directory",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "rejected observation",
+      "replacement": "Observation Rejected",
+      "context_rule": false,
+      "term_uid": "TRM-5f0812",
+      "term_name": "Observation Rejected",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "reporting (alone)",
+      "replacement": "Metric Reporting",
+      "context_rule": true,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "reporting grain",
+      "replacement": "Metric Grain",
+      "context_rule": false,
+      "term_uid": "TRM-d475cd",
+      "term_name": "Metric Grain",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "retired-route seed status",
+      "replacement": "Metric Seed on the Retired Route",
+      "context_rule": false,
+      "term_uid": "TRM-56be68",
+      "term_name": "Metric Seed on the Retired Route",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "roster (alone)",
+      "replacement": "Panel Roster",
+      "context_rule": true,
+      "term_uid": "TRM-f03633",
+      "term_name": "Panel Roster",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "run (alone)",
+      "replacement": "Evaluation Run",
+      "context_rule": true,
+      "term_uid": "TRM-35d326",
+      "term_name": "Evaluation Run",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "run state (alone)",
+      "replacement": "Evaluation Run State",
+      "context_rule": true,
+      "term_uid": "TRM-279e5e",
+      "term_name": "Evaluation Run State",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "runtime-live",
+      "replacement": "metric reporting, or metric reporting for (period)",
+      "context_rule": false,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "runtime-ready",
+      "replacement": "name the fact: metric certified, chain status ready, metric enabled for (Tenant), metric reporting",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "seat (alone)",
+      "replacement": "Panel Seat",
+      "context_rule": true,
+      "term_uid": "TRM-70b3b3",
+      "term_name": "Panel Seat",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "second tenant",
+      "replacement": "Kaveri or Demo Tenant; for another tenant, name it",
+      "context_rule": false,
+      "term_uid": "TRM-a2c651",
+      "term_name": "Demo Tenant",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "seed (alone)",
+      "replacement": "Metric Seed",
+      "context_rule": true,
+      "term_uid": "TRM-736975",
+      "term_name": "Metric Seed",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "seed deferred (alone)",
+      "replacement": "Metric Seed Deferred",
+      "context_rule": true,
+      "term_uid": "TRM-23d44d",
+      "term_name": "Metric Seed Deferred",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "seed rejected (alone)",
+      "replacement": "Metric Seed Rejected",
+      "context_rule": true,
+      "term_uid": "TRM-598bee",
+      "term_name": "Metric Seed Rejected",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "seeded",
+      "replacement": "Metric Seed",
+      "context_rule": false,
+      "term_uid": "TRM-736975",
+      "term_name": "Metric Seed",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "semantic input",
+      "replacement": "Metric Canonical Object Input",
+      "context_rule": false,
+      "term_uid": "TRM-01501f",
+      "term_name": "Metric Canonical Object Input",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "semantic role (alone)",
+      "replacement": "Concept Semantic Role",
+      "context_rule": true,
+      "term_uid": "TRM-4f168e",
+      "term_name": "Concept Semantic Role",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "sent to operator review (alone)",
+      "replacement": "Panel Run Sent to Operator Review",
+      "context_rule": true,
+      "term_uid": "TRM-485a62",
+      "term_name": "Panel Run Sent to Operator Review",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "set up (a metric for a tenant)",
+      "replacement": "metric enabled for (Tenant)",
+      "context_rule": false,
+      "term_uid": "TRM-5d2f58",
+      "term_name": "Metric Enabled",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "snapshot-backed",
+      "replacement": "metric reporting, or metric reporting for (period)",
+      "context_rule": false,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "SO (in text for the operator)",
+      "replacement": "Source Object",
+      "context_rule": false,
+      "term_uid": "TRM-fa981a",
+      "term_name": "Source Object",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "source mapping",
+      "replacement": "Source-Canonical Contract Map",
+      "context_rule": true,
+      "term_uid": "TRM-067811",
+      "term_name": "Source-Canonical Contract Map",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "source mapping",
+      "replacement": "Source-Canonical Contract Map",
+      "context_rule": true,
+      "term_uid": "TRM-a69a8e",
+      "term_name": "Source Mapping",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "source object (meaning a catalog entry)",
+      "replacement": "Source Table",
+      "context_rule": false,
+      "term_uid": "TRM-fa981a",
+      "term_name": "Source Object",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "stage",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-c7ff6d",
+      "term_name": "Stage",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "state word with its subject",
+      "replacement": "State Word",
+      "context_rule": false,
+      "term_uid": "TRM-2ad2a9",
+      "term_name": "State Word",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "subscribed (alone)",
+      "replacement": "Metric Subscribed",
+      "context_rule": true,
+      "term_uid": "TRM-736fa1",
+      "term_name": "Metric Subscribed",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "succeeded (for an act)",
+      "replacement": "evaluation accepted",
+      "context_rule": false,
+      "term_uid": "TRM-41b43b",
+      "term_name": "Evaluation Accepted",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "Tenant DB",
+      "replacement": "Tenant Database",
+      "context_rule": false,
+      "term_uid": "TRM-671be4",
+      "term_name": "Tenant Database",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "tenant side (alone)",
+      "replacement": "Tenant Side of a Metric",
+      "context_rule": true,
+      "term_uid": "TRM-6c5542",
+      "term_name": "Tenant Side of a Metric",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "the external assessor",
+      "replacement": "External Assessor",
+      "context_rule": false,
+      "term_uid": "TRM-d81cb9",
+      "term_name": "External Assessor",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "the metric audit service",
+      "replacement": "Metric Audit Service",
+      "context_rule": false,
+      "term_uid": "TRM-fa10b1",
+      "term_name": "Metric Audit Service",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "transform",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-aa214e",
+      "term_name": "Transform",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "Truth Surface",
+      "replacement": "Trust Surface",
+      "context_rule": false,
+      "term_uid": "TRM-8f4547",
+      "term_name": "Trust Surface",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "un-realized",
+      "replacement": "Metric Realization revoked",
+      "context_rule": false,
+      "term_uid": "TRM-760dff",
+      "term_name": "Metric Realization Revoked",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "unverified (of a panel)",
+      "replacement": "panel vendor failure, and the outcome of the run",
+      "context_rule": true,
+      "term_uid": "TRM-5ee34b",
+      "term_name": "Panel Vendor Failure",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "up (of a connection)",
+      "replacement": "connected, or the connection's other state",
+      "context_rule": false,
+      "term_uid": "TRM-b38d9d",
+      "term_name": "Connection",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "upstream",
+      "replacement": "observe, admit, evaluate, resolve, preserve, record, reference, bind, finalize or surface: pick the one that says what happens",
+      "context_rule": false,
+      "term_uid": "TRM-1581e2",
+      "term_name": "Upstream",
+      "term_kind": "prohibited_word"
+    },
+    {
+      "phrase": "validated (alone)",
+      "replacement": "for the Demo Plane, \"Demoed at (version)\"; a tenant's own check against its source is not a platform word",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "validation status (alone)",
+      "replacement": "Source Catalog Entry Validation Status",
+      "context_rule": true,
+      "term_uid": "TRM-1344be",
+      "term_name": "Source Catalog Entry Validation Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "value set",
+      "replacement": "Canonical Values",
+      "context_rule": false,
+      "term_uid": "TRM-aa1453",
+      "term_name": "Canonical Values",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "vendor failure (alone)",
+      "replacement": "Panel Vendor Failure",
+      "context_rule": true,
+      "term_uid": "TRM-5ee34b",
+      "term_name": "Panel Vendor Failure",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "verdict (alone)",
+      "replacement": "Panel Verdict, chain status, or Metric Certification Decision, whichever is meant",
+      "context_rule": true,
+      "term_uid": "TRM-d3f38a",
+      "term_name": "Panel Verdict",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "verification status (alone)",
+      "replacement": "Source Catalog Entry Verification Status",
+      "context_rule": true,
+      "term_uid": "TRM-064050",
+      "term_name": "Source Catalog Entry Verification Status",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "verified (as a status)",
+      "replacement": "for the Demo Plane, \"Demoed at (version)\"",
+      "context_rule": true,
+      "term_uid": "TRM-fb1fb6",
+      "term_name": "Metric Certified",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "visible (alone)",
+      "replacement": "Metric Visible",
+      "context_rule": true,
+      "term_uid": "TRM-547bb9",
+      "term_name": "Metric Visible",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "waiting for operator confirm (alone)",
+      "replacement": "Registry Act Waiting for Operator Confirmation",
+      "context_rule": true,
+      "term_uid": "TRM-5df7a8",
+      "term_name": "Registry Act Waiting for Operator Confirmation",
+      "term_kind": "term"
+    },
+    {
+      "phrase": "working",
+      "replacement": "metric reporting, or metric reporting for (period)",
+      "context_rule": false,
+      "term_uid": "TRM-37e330",
+      "term_name": "Metric Reporting",
+      "term_kind": "term"
+    }
+  ]
+}

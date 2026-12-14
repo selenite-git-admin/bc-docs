@@ -38,11 +38,12 @@ jobs:
         env:
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: python scripts/docs-control/check_errata_ids.py
-      - name: Writing rules RL-111 to RL-121, mechanical parts (shrink-only baseline; refusing probe per rule)
+      - name: Writing rules RL-103 and RL-111 to RL-121, mechanical parts (shrink-only baseline; refusing probe per rule)
         run: |
           python scripts/docs-control/check_writing_rules.py --self-test
           python scripts/docs-control/check_writing_rules.py
           python -m unittest discover -s scripts/docs-control -p 'test_writing_rules.py'
+          python -m unittest discover -s scripts/docs-control -p 'test_rl103_prohibited.py'
       - name: Writing rules baseline only shrinks against the base branch (a raised count fails)
         if: github.event_name == 'pull_request'
         run: python scripts/docs-control/check_writing_rules.py --against-base "origin/${{ github.base_ref }}"
