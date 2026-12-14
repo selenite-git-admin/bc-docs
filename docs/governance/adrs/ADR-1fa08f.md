@@ -14,12 +14,20 @@ focus: verification
 
 > **Cancelled on 2026-12-14.** The owner ruled in chat on 2026-12-14 to retire chain-audit (TSK-939187, from the code study of aborted programs, TSK-1ca874). The status change is recorded under desk grant 2026-12-14T08-14-05-603Z-f0e89641 (text_sha256 f0e896411e0fb5ea5536b853174b24d0d4f3a70c932ea003614291b8949ff956).
 >
-> Why:
-> - The weekly sweep never runs on the served bc-core: `BC_SCHEDULER_ENABLED` and `BC_SCHEDULE_REGRESSION_AUDIT` are both unset there.
-> - `mcf.chain_audit_evidence` holds only two rows, both from 2026-07-10.
-> - No code outside the chain-audit module reads them.
+> Why, with the reads behind each claim:
+> - **No evidence since July.** `SELECT count(*), min(computed_at), max(computed_at), now() FROM mcf.chain_audit_evidence` on bc_platform_dev, read 2026-12-14T08:20:12Z, returned 2 rows, computed 2026-07-10T05:21:05Z and 2026-07-10T05:21:20Z.
+> - **Nothing outside the module reads it.** `git grep -l -E "chain_audit_evidence|chainAuditEvidence|pre_m13_audit" 3fab8c73 -- src` in bc-core, outside `src/registry/mcf/chain-audit/`, returned 5 files, the full list:
+>   - the Drizzle table definition and its schema index (`src/database/schema/mcf/chain-audit-evidence.ts`, `src/database/schema/mcf/index.ts`);
+>   - 3 SQL test fixtures under `src/registry/mcf/__fixtures__/`.
 >
-> The code and the bc-admin "Audit evidence" tab are removed in their own reviewed pull requests. The table and its rows stay as history.
+>   None of them reads the evidence to gate anything.
+> - **The weekly sweep needs two switches.** It runs only with `BC_SCHEDULER_ENABLED=1` and `BC_SCHEDULE_REGRESSION_AUDIT=1` (`src/boundary/runtime-scheduler.service.ts` at 3fab8c73). Both default off.
+>
+> **Still present at this date, removed later as separate planned acts under TSK-939187:**
+> - the chain-audit code and its scheduler step in bc-core;
+> - the "Audit evidence" tab of bc-admin's Chain Health page.
+>
+> The table and its rows stay as history.
 
 ## Context
 
