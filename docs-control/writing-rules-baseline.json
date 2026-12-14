@@ -1152,7 +1152,7 @@
    "docs/operating-model/chain-completeness-and-verdict.md": 1,
    "docs/operating-model/connectors-and-readers.md": 1,
    "docs/operating-model/evidence-and-lineage.md": 3,
-   "docs/operating-model/finance-core-vocabulary-manifest.md": 14,
+   "docs/operating-model/finance-core-vocabulary-manifest.md": 8,
    "docs/operating-model/fiscal-time-and-temporal-gates.md": 1,
    "docs/operating-model/gl-vocabulary-enrichment-design.md": 3,
    "docs/operating-model/mcf-legacy-bridge.md": 4,
