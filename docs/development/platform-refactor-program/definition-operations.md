@@ -109,7 +109,7 @@ Operations does not decide what a tenant is or who may sign in (S1, S2, S3), wha
 **The definition.**
 - A **build** is one commit of a repository's main branch, built once in a tree of its own, identified by the commit and by the hash of the list of its built files. A build is **built**, then **served**, then **previous** (kept as the return build), then **removed**.
 - A **serve move** changes the build a service runs. There is one procedure, for every service, performed by one command:
-  1. **Check.** The commit is on the main branch. The build tree is clean and its hash is the one stated. Its settings file has the same names as the served one and holds no database address. The build needs no schema change that is not applied. If the build changes a file under the hold on the engine, the reference run has passed on that exact commit. The operator's grant for this move is recorded and names the commit and the hash.
+  1. **Check.** The commit is on the main branch. The build tree is clean and its hash is the one stated. Its settings file has the same names as the served one and holds no database address. The build needs no schema change that is not applied. If the build changes a file under the hold on the engine, the owner's recorded exception names that commit and those files (until 2026-12-14 this read "the reference run has passed on that exact commit"; ruling G59). The operator's grant for this move is recorded and names the commit and the hash.
   2. **Record before.** The supervisor's definition of the service and what the running server reports are saved.
   3. **Do.** The service's definition is changed through the supervisor, for that service alone. No other service restarts.
   4. **Verify.** The verification reads **the running server**, never the file: the directory it runs from, the commit of that directory, the hash of its built files, its readiness check, and the database login it holds. A fixed read of one known value answers as before.
@@ -222,6 +222,8 @@ Operations does not decide what a tenant is or who may sign in (S1, S2, S3), wha
 **If ruling G15 goes the other way** (the three definitions are removed): they are deleted from bc-infra and kept in its history, and the chapter says so.
 
 ## 9. The reference run
+
+> **Retired on 2026-12-14.** The owner retired the reference run in chat that day ("Retire all three"; DevHub task TSK-f5a0e9). No reference run ever passed: the first, on 2026-11-18, failed, and none was made after it. Every move of a held file was made under the owner's recorded exception (ruling of 2026-11-23), never a passed run. From that date a change to a file under the hold on the engine, at its merge and at its serve move, needs the owner's recorded exception that names the commit and the files; nothing else passes it (ruling G59). The text below is kept as the record of what was designed and built. Its command (barecount-devhub `scripts/reference-run`) and the runtime guard (bc-infra `ops/reference-runtime`) are removed under the same task.
 
 The program requires one command that evaluates a fixed set of metrics through the real engine on a fixed copy of the databases, and fails on any difference from recorded values. When this definition was written nothing of it was built; the command has since been written in the DevHub repository and made its first real run on 2026-11-18, which failed (see "The first run, 2026-11-18, and ruling B2" below). This section is its design and its limits.
 
