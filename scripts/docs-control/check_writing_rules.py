@@ -20,14 +20,21 @@ Each rule below is checked only in the part a machine can judge; the judgement r
 Scope: markdown under the section folders listed in SCOPE_DIRS (plus docs/governance/adrs/ for RL-103 only). Generated
 references, the archive, evidence, other governance files, and the vocabulary and glossary pages are out of scope (they quote
 the words the rules forbid).
-Shrink-only baseline: docs-control/writing-rules-baseline.json holds the count per rule and file. A count above its baseline
-is NEW and fails; a count below is STALE and fails until the baseline is lowered with --write-baseline (which refuses a raise).
-A scan that reads fewer than MIN_FILES files fails (RL-65), and a missing, unparsable, or empty RL-103 export fails at once.
+Shrink-only baseline: docs-control/writing-rules-baseline.json holds counts per rule and file, plus RL-103 hit ids
+under "rl103_hits" (<form>|<sha1(source-line)[:10]>|<occurrence>, stable across unrelated line shifts).
+For RL-103, any live id absent from the baseline is NEW and fails, and any baseline id no longer live is STALE and
+fails until lowered with --write-baseline; swapping one hit for another in the same file yields both NEW and STALE.
+For RL-111 to RL-120, a count above its baseline is NEW and fails; a count below is STALE and fails until lowered.
+--write-baseline refuses any raised count or unbaselined RL-103 hit id (a legacy baseline without "rl103_hits"
+migrates only when no live count exceeds the old count). A scan that reads fewer than MIN_FILES files fails (RL-65),
+and a missing, unparsable, or empty RL-103 export fails at once.
 Pure stdlib.
 
 Usage: check_writing_rules.py [--write-baseline] [--self-test] [--list RULE] [--against-base REF] [--check FILE ...] [--warnings]
---against-base REF compares the committed baseline with the one at REF and fails on any raised or new count, so a hand edit of the JSON cannot raise it.
+--against-base REF compares the committed baseline with the one at REF and fails on any raised or new count, or any
+RL-103 hit id absent from REF when REF tracks "rl103_hits", so a hand edit of the JSON cannot raise or swap it.
 """
+import hashlib
 import json
 import re
 import subprocess
@@ -43,6 +50,7 @@ SCOPE_DIRS = ['overview', 'foundation', 'operating-model', 'implementation', 'ai
 EXTRA_SCOPE = ['reference/runbooks']
 MIN_FILES = 50
 RULES = ['RL-103', 'RL-111', 'RL-112', 'RL-113', 'RL-114', 'RL-115', 'RL-116', 'RL-117', 'RL-118', 'RL-119', 'RL-120']
+RL103_EXTRA_PROBES = 5
 TRAILING_PAREN = re.compile(r'\s*\([^)]*\)\s*$')
 _RL103_CACHE = {}
 
@@ -268,6 +276,28 @@ def blocks_with_lines(source):
     return out
 
 
+def _norm_key(text):
+    return ' '.join(str(text).split()).lower()
+
+
+def _hash_source_line(line_text):
+    return hashlib.sha1(_norm_key(line_text).encode('utf-8')).hexdigest()[:10]
+
+
+def assign_rl103_hit_ids(hits, source):
+    """Attach stable hit ids (<form>|<sha1(source-line)[:10]>|<occurrence>) in source order."""
+    source_lines = source.split('\n')
+    seen = {}
+    for hit in hits:
+        line_no = hit['line']
+        line_text = source_lines[line_no - 1] if 1 <= line_no <= len(source_lines) else ''
+        base = f"{_norm_key(hit['phrase'])}|{_hash_source_line(line_text)}"
+        occ = seen.get(base, 0)
+        seen[base] = occ + 1
+        hit['id'] = f'{base}|{occ}'
+    return hits
+
+
 def rl103_findings_for(source, path='<input>'):
     """Return (hits, warnings) for RL-103 in one markdown source."""
     rules = load_rl103_rules()
@@ -283,7 +313,7 @@ def rl103_findings_for(source, path='<input>'):
                 if any(a <= m.start() and m.end() <= b for a, b in exempt_spans):
                     continue
                 hard_spans.append((m.start(), m.end()))
-                key = ' '.join(m.group(0).split()).lower()
+                key = _norm_key(m.group(0))
                 meta = hard_meta[key]
                 hits.append({
                     'rule': 'RL-103',
@@ -299,7 +329,7 @@ def rl103_findings_for(source, path='<input>'):
                     continue
                 if any(a < m.end() and m.start() < b for a, b in hard_spans):
                     continue
-                key = ' '.join(m.group(0).split()).lower()
+                key = _norm_key(m.group(0))
                 meta = ctx_meta[key]
                 warnings.append({
                     'rule': 'RL-103-review',
@@ -309,6 +339,7 @@ def rl103_findings_for(source, path='<input>'):
                     'matched': m.group(0),
                     'replacement': meta['replacement'],
                 })
+    assign_rl103_hit_ids(hits, source)
     return hits, warnings
 
 
@@ -500,10 +531,73 @@ def scan(files):
     return counts, read
 
 
+def _read_baseline_doc(path=None):
+    target = Path(path) if path is not None else BASELINE
+    try:
+        raw = target.read_text(encoding='utf-8')
+    except OSError as exc:
+        raise ProhibitedExportError(f'check_writing_rules: baseline missing or unreadable: {target} ({exc})') from exc
+    try:
+        doc = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ProhibitedExportError(f'check_writing_rules: baseline is unparsable JSON: {target}: {exc}') from exc
+    if not isinstance(doc, dict) or not isinstance(doc.get('counts'), dict):
+        raise ProhibitedExportError(f'check_writing_rules: baseline must contain a "counts" object: {target}')
+    return doc
+
+
+def _validate_file_hit_ids(path, ids):
+    if not isinstance(ids, list):
+        raise ProhibitedExportError(f'check_writing_rules: baseline rl103_hits for {path} must be a list of strings')
+    seen = set()
+    for hit_id in ids:
+        if not isinstance(hit_id, str) or not hit_id:
+            raise ProhibitedExportError(f'check_writing_rules: baseline rl103_hits for {path} must contain non-empty strings')
+        if hit_id in seen:
+            raise ProhibitedExportError(f'check_writing_rules: baseline rl103_hits for {path} contains duplicate id: {hit_id}')
+        seen.add(hit_id)
+
+
+def _validate_rl103_hits(doc, source_label):
+    if 'rl103_hits' not in doc:
+        raise ProhibitedExportError(
+            f'check_writing_rules: baseline is missing "rl103_hits" (legacy counts-only format); run --write-baseline to migrate: {source_label}'
+        )
+    hits = doc['rl103_hits']
+    if not isinstance(hits, dict):
+        raise ProhibitedExportError(f'check_writing_rules: baseline must contain an "rl103_hits" object: {source_label}')
+    for path, ids in hits.items():
+        _validate_file_hit_ids(path, ids)
+    rl103_counts = doc['counts'].get('RL-103', {})
+    if not isinstance(rl103_counts, dict):
+        raise ProhibitedExportError(f'check_writing_rules: baseline counts["RL-103"] must be an object: {source_label}')
+    for path in sorted(set(rl103_counts) | set(hits)):
+        count = rl103_counts.get(path)
+        ids = hits.get(path)
+        if ids is None or not isinstance(count, int) or isinstance(count, bool) or count != len(ids):
+            hit_len = len(ids) if isinstance(ids, list) else 'missing'
+            raise ProhibitedExportError(
+                f'check_writing_rules: baseline counts["RL-103"] and rl103_hits disagree for {path} (count={count}, hits={hit_len})'
+            )
+    return hits
+
+
 def load_baseline():
     if not BASELINE.exists():
         return {r: {} for r in RULES}
-    return json.loads(BASELINE.read_text())['counts']
+    return _read_baseline_doc(BASELINE)['counts']
+
+
+def load_rl103_hits():
+    if not BASELINE.exists():
+        return {}
+    doc = _read_baseline_doc(BASELINE)
+    return _validate_rl103_hits(doc, BASELINE)
+
+
+def rl103_hit_ids_by_file(rl103_hits):
+    """Map each file path with RL-103 hits to its sorted list of hit ids."""
+    return {path: sorted(h['id'] for h in hits) for path, hits in sorted(rl103_hits.items()) if hits}
 
 
 def baseline_raises(head, base):
@@ -523,18 +617,33 @@ def baseline_raises(head, base):
     return out
 
 
+def baseline_rl103_id_raises(head_hits, base_hits):
+    """RL-103 hit ids in head that are absent from base; returns [] when base is legacy (None)."""
+    if base_hits is None:
+        return []
+    out = []
+    for path, ids in sorted(head_hits.items()):
+        base_set = set(base_hits.get(path, []))
+        for hit_id in sorted(ids):
+            if hit_id not in base_set:
+                out.append(f'RAISED RL-103 {path}: id {hit_id} not in base')
+    return out
+
+
 def base_baseline(ref):
-    """The baseline counts at REF, or None when REF holds no baseline file (the gate's first landing)."""
+    """Return (counts, rl103_hits_or_none) at REF, or None when REF holds no baseline file."""
     try:
         raw = subprocess.check_output(['git', 'show', f'{ref}:docs-control/writing-rules-baseline.json'], cwd=ROOT, stderr=subprocess.DEVNULL)
     except subprocess.CalledProcessError:
         return None
-    return json.loads(raw)['counts']
+    doc = json.loads(raw)
+    rl103_hits = _validate_rl103_hits(doc, f'{ref}:docs-control/writing-rules-baseline.json') if 'rl103_hits' in doc else None
+    return doc['counts'], rl103_hits
 
 
-def diff(counts, base):
+def diff(counts, base, rules=None):
     new, stale = [], []
-    for rule in RULES:
+    for rule in (RULES if rules is None else rules):
         cur, old = counts.get(rule, {}), base.get(rule, {})
         for path in sorted(set(cur) | set(old)):
             a, b = cur.get(path, 0), old.get(path, 0)
@@ -543,6 +652,34 @@ def diff(counts, base):
             elif a < b:
                 stale.append(f'STALE {rule} {path}: {a} (baseline {b}); lower it with --write-baseline')
     return new, stale
+
+
+def diff_rl103_hits(live_ids, base_ids):
+    """Compare live and baseline RL-103 hit id lists per file, returning (new_items, stale_items)."""
+    new_items, stale_items = [], []
+    for path in sorted(set(live_ids) | set(base_ids)):
+        cur = live_ids.get(path, [])
+        old = base_ids.get(path, [])
+        cur_set, old_set = set(cur), set(old)
+        new_ids = sorted(i for i in cur if i not in old_set)
+        stale_ids = sorted(i for i in old if i not in cur_set)
+        if new_ids:
+            new_items.append({
+                'path': path,
+                'live': len(cur),
+                'base': len(old),
+                'ids': new_ids,
+                'line': f'NEW   RL-103 {path}: {len(cur)} (baseline {len(old)})',
+            })
+        if stale_ids:
+            stale_items.append({
+                'path': path,
+                'live': len(cur),
+                'base': len(old),
+                'ids': stale_ids,
+                'line': f'STALE RL-103 {path}: {len(cur)} (baseline {len(old)}); lower it with --write-baseline',
+            })
+    return new_items, stale_items
 
 
 # ---- probes: each rule has a sample that must be refused and the nearest valid sample that must pass ----
@@ -562,6 +699,32 @@ PROBES = {
 }
 
 
+def _rl103_identity_probes():
+    bad = []
+    swap_a, _ = rl103_findings_for('The operator authored an Action Contract.', 'docs/probe.md')
+    swap_b, _ = rl103_findings_for('The operator authored a business object.', 'docs/probe.md')
+    if len(swap_a) != 1 or len(swap_b) != 1 or swap_a[0]['id'] == swap_b[0]['id']:
+        bad.append('RL-103: swap probe must yield distinct hit ids for different prohibited forms')
+    else:
+        swap_new, swap_stale = diff_rl103_hits({'docs/probe.md': [swap_b[0]['id']]}, {'docs/probe.md': [swap_a[0]['id']]})
+        if len(swap_new) != 1 or len(swap_stale) != 1:
+            bad.append('RL-103: swap probe must yield both NEW and STALE')
+    unshifted, _ = rl103_findings_for('The operator authored an Action Contract.', '<probe>')
+    shifted, _ = rl103_findings_for('\n\nThe operator authored an Action Contract.', '<probe>')
+    if len(unshifted) != 1 or len(shifted) != 1 or unshifted[0]['id'] != shifted[0]['id']:
+        bad.append('RL-103: hit id must stay stable when blank lines are prepended')
+    dup, _ = rl103_findings_for('The operator authored an Action Contract.\nThe operator authored an Action Contract.', '<probe>')
+    dup_ok = (
+        len(dup) == 2
+        and dup[0]['id'].endswith('|0')
+        and dup[1]['id'].endswith('|1')
+        and dup[0]['id'][:-1] == dup[1]['id'][:-1]
+    )
+    if not dup_ok:
+        bad.append('RL-103: two identical lines must receive occurrence indexes 0 and 1')
+    return bad
+
+
 def self_test():
     load_rl103_rules()
     bad = []
@@ -578,6 +741,7 @@ def self_test():
     biz_hits, biz_warns = rl103_findings_for('Free cash flow improved across the quarter.')
     if biz_hits or biz_warns:
         bad.append('RL-103: business-term probe ("cash flow") must pass without hits or warnings')
+    bad.extend(_rl103_identity_probes())
     return bad
 
 
@@ -609,28 +773,106 @@ def _emit_rl103_warnings(rl103_warnings, show_all):
     return total
 
 
+def _write_raises(counts, live_rl103_ids):
+    if not BASELINE.exists():
+        return []
+    doc = _read_baseline_doc(BASELINE)
+    old_counts = doc['counts']
+    raises = []
+    if 'rl103_hits' in doc:
+        old_hits = _validate_rl103_hits(doc, BASELINE)
+        for path, ids in sorted(live_rl103_ids.items()):
+            old_set = set(old_hits.get(path, []))
+            for hit_id in ids:
+                if hit_id not in old_set:
+                    raises.append(f'RL-103 {path}: {hit_id}')
+        count_rules = [r for r in RULES if r != 'RL-103']
+    else:
+        count_rules = RULES
+    for rule in count_rules:
+        if rule not in old_counts:
+            continue
+        for path, n in sorted(counts[rule].items()):
+            old_n = old_counts[rule].get(path, 0)
+            if n > old_n:
+                raises.append(f'{rule} {path}: {n} (baseline {old_n})')
+    return raises
+
+
+def _write_baseline(counts, rl103_hits):
+    live_rl103_ids = rl103_hit_ids_by_file(rl103_hits)
+    raises = _write_raises(counts, live_rl103_ids)
+    if raises:
+        print('refused: the baseline may only shrink; these items would raise it:\n  ' + '\n  '.join(raises[:20]), file=sys.stderr)
+        return 1
+    payload = {
+        '_comment': 'Shrink-only baseline of writing-rule findings per rule and file (check_writing_rules.py). RL-103 tracks hit identity; other rules track counts. Findings may only shrink.',
+        'counts': {r: dict(sorted(counts[r].items())) for r in RULES},
+        'rl103_hits': {path: list(ids) for path, ids in sorted(live_rl103_ids.items())},
+    }
+    BASELINE.parent.mkdir(parents=True, exist_ok=True)
+    BASELINE.write_text(json.dumps(payload, indent=1) + '\n', encoding='utf-8')
+    print('baseline written:', {r: sum(counts[r].values()) for r in RULES})
+    return 0
+
+
+def _run_against_base(ref):
+    if not ref:
+        print('check_writing_rules: --against-base given an empty ref; nothing was compared', file=sys.stderr)
+        return 2
+    base = base_baseline(ref)
+    if base is None:
+        print(f'check_writing_rules: {ref} holds no baseline; the baseline is new, nothing to compare')
+        return 0
+    base_counts, base_rl103_hits = base
+    raises = baseline_raises(load_baseline(), base_counts)
+    if base_rl103_hits is not None:
+        raises.extend(baseline_rl103_id_raises(load_rl103_hits(), base_rl103_hits))
+    elif BASELINE.exists() and 'rl103_hits' in _read_baseline_doc(BASELINE):
+        load_rl103_hits()
+    for line in raises:
+        print(line)
+    print(f'check_writing_rules: baseline compared with {ref}; {len(raises)} raised item(s)')
+    return 1 if raises else 0
+
+
+def _run_check_diff(counts, read, rl103_hits, rl103_warnings, show_warnings):
+    base_counts = load_baseline()
+    base_rl103_ids = load_rl103_hits()
+    live_rl103_ids = rl103_hit_ids_by_file(rl103_hits)
+    rl103_new, rl103_stale = diff_rl103_hits(live_rl103_ids, base_rl103_ids)
+    other_new, other_stale = diff(counts, base_counts, rules=[r for r in RULES if r != 'RL-103'])
+    for item in rl103_new:
+        print(item['line'])
+        new_set = set(item['ids'])
+        for hit in rl103_hits.get(item['path'], []):
+            if hit['id'] in new_set:
+                print(f"  new id: {hit['id']}  {format_rl103_hit(hit)}")
+    for line in other_new:
+        print(line)
+    for item in rl103_stale:
+        print(item['line'])
+        for hit_id in item['ids']:
+            print(f'  gone id: {hit_id}')
+    for line in other_stale:
+        print(line)
+    total_new = len(rl103_new) + len(other_new)
+    total_stale = len(rl103_stale) + len(other_stale)
+    warn_total = _emit_rl103_warnings(rl103_warnings, show_warnings)
+    print(f'check_writing_rules: {read} files read; {sum(sum(c.values()) for c in counts.values())} findings; {total_new} new, {total_stale} stale; {warn_total} RL-103-review warning(s)')
+    return 1 if total_new or total_stale else 0
+
+
 def main(argv):
     try:
         if '--self-test' in argv:
             bad = self_test()
             for b in bad:
                 print(b, file=sys.stderr)
-            print(f'check_writing_rules self-test: {len(PROBES)} rule probes, {len(bad)} failure(s)')
+            print(f'check_writing_rules self-test: {len(PROBES)} rule probes + {RL103_EXTRA_PROBES} RL-103 probes, {len(bad)} failure(s)')
             return 1 if bad else 0
         if '--against-base' in argv:
-            ref = argv[argv.index('--against-base') + 1]
-            if not ref:
-                print('check_writing_rules: --against-base given an empty ref; nothing was compared', file=sys.stderr)
-                return 2
-            base = base_baseline(ref)
-            if base is None:
-                print(f'check_writing_rules: {ref} holds no baseline; the baseline is new, nothing to compare')
-                return 0
-            raises = baseline_raises(load_baseline(), base)
-            for line in raises:
-                print(line)
-            print(f'check_writing_rules: baseline compared with {ref}; {len(raises)} raised count(s)')
-            return 1 if raises else 0
+            return _run_against_base(argv[argv.index('--against-base') + 1])
         if '--check' in argv:
             idx = argv.index('--check')
             targets = [a for a in argv[idx + 1:] if not a.startswith('--')]
@@ -651,27 +893,8 @@ def main(argv):
                 print(n, path)
             return 0
         if '--write-baseline' in argv:
-            old = load_baseline()
-            raises = [f'{r} {p}' for r in RULES if r in old for p, n in counts[r].items() if n > old[r].get(p, 0)] if BASELINE.exists() else []
-            if raises:
-                print('refused: the baseline may only shrink; these counts would rise:\n  ' + '\n  '.join(raises[:20]), file=sys.stderr)
-                return 1
-            BASELINE.write_text(json.dumps({'_comment': 'Shrink-only baseline of writing-rule findings per rule and file (check_writing_rules.py). Counts may only fall.',
-                                            'counts': {r: dict(sorted(counts[r].items())) for r in RULES}}, indent=1) + '\n')
-            print('baseline written:', {r: sum(counts[r].values()) for r in RULES})
-            return 0
-        new, stale = diff(counts, load_baseline())
-        for line in new:
-            print(line)
-            if line.startswith('NEW   RL-103 '):
-                path = line[len('NEW   RL-103 '):].split(':', 1)[0]
-                for hit in rl103_hits.get(path, []):
-                    print('  ' + format_rl103_hit(hit))
-        for line in stale:
-            print(line)
-        warn_total = _emit_rl103_warnings(rl103_warnings, '--warnings' in argv)
-        print(f'check_writing_rules: {read} files read; {sum(sum(c.values()) for c in counts.values())} findings; {len(new)} new, {len(stale)} stale; {warn_total} RL-103-review warning(s)')
-        return 1 if new or stale else 0
+            return _write_baseline(counts, rl103_hits)
+        return _run_check_diff(counts, read, rl103_hits, rl103_warnings, '--warnings' in argv)
     except ProhibitedExportError as exc:
         print(str(exc), file=sys.stderr)
         return 1
