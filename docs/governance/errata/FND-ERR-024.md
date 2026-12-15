@@ -55,7 +55,16 @@ On 2026-12-15 (06:27 UTC) the trigger `trg_cv_transition_legal` of migration 012
 
 **Worked example (live transition tables, 2026-12-15).** Read-only, 2026-12-15 06:27 UTC. Each version's path is its recorded transitions in order of `transition_seq`, grouped with `string_agg(coalesce(from_state_code,'(none)')||'>'||to_state_code, ', ' order by transition_seq)` over `contract.canonical_contract_version_transition` and `contract.observation_contract_version_transition`, one group per (contract id, version code).
 
-- Observation contract versions: 18 versions have recorded transitions. One went `draft → active` directly. Eleven went `draft → review → approved → active`, two of them later `active → superseded`. Three show only `active → superseded` and one stops at `approved`.
+- Observation contract versions: 18 versions have recorded transitions. Read again 2026-12-15 06:33 UTC with `with p as (select observation_contract_id, version_code, string_agg(coalesce(from_state_code,'(none)')||'>'||to_state_code, ', ' order by transition_seq) as path from contract.observation_contract_version_transition group by 1,2) select path, count(*) as versions from p group by path order by 2 desc, 1`. Five groups, disjoint, summing to 18:
+
+  | Path | Versions |
+  |---|---|
+  | `draft>review, review>approved, approved>active` | 11 |
+  | `active>superseded` (no earlier row) | 3 |
+  | `draft>review, review>approved, approved>active, active>superseded` | 2 |
+  | `draft>active` (direct) | 1 |
+  | `draft>review, review>approved` (stops at approved) | 1 |
+  | Total | 18 |
 - Canonical contract versions: 25 versions exist; 14 have recorded transitions (44 transition rows) and 11 have none. Ten of the 14 passed through `approved → pending_provisioning`: four went on to `active` and then `superseded` (each `draft → review → approved → pending_provisioning → active → superseded`), two stand at `active` after `draft → review → approved → pending_provisioning → active`, one has `approved → pending_provisioning → active` with no earlier row, and three stand at `pending_provisioning` (the three that hold the state). Three show only `active → superseded` and one stops at `approved`. No canonical contract version went `draft → active` or `draft → pending_provisioning`.
 
 ## Resolution state
