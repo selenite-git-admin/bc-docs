@@ -51,3 +51,27 @@ jobs:
       - name: Writing rules baseline only shrinks against the base branch (a raised count fails)
         if: github.event_name == 'pull_request'
         run: python scripts/docs-control/check_writing_rules.py --against-base "origin/${{ github.base_ref }}"
+      - name: Cross-repo read available (RL-61; the secret is absent in fork PRs)
+        id: crossrepo
+        env:
+          HAS_TOKEN: ${{ secrets.BCCORE_BCDB_READ_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "pin=$(python -c "import json;print(json.load(open('docs-control/foundation-facts/pin.json'))['code-facts.json']['source_commit'])")" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=RL-61 SKIPPED::BCCORE_BCDB_READ_TOKEN is absent (fork PR or secret removed). The Foundation facts source check against bc-core at the pinned commit did NOT run."
+          fi
+      - name: Checkout bc-core at the pinned commit (read-only token; a failure here fails the run)
+        if: steps.crossrepo.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: selenite-git-admin/bc-core
+          ref: ${{ steps.crossrepo.outputs.pin }}
+          token: ${{ secrets.BCCORE_BCDB_READ_TOKEN }}
+          path: .xrepo/bc-core
+          persist-credentials: false
+      - name: Foundation facts source check (RL-61; code-facts.json must equal governanceMachine at the pinned bc-core commit)
+        if: steps.crossrepo.outputs.available == 'true'
+        run: python scripts/docs-control/foundation_facts.py verify-source --bc-core .xrepo/bc-core

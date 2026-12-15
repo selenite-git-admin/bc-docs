@@ -19,6 +19,9 @@ Sources (all read here; none is a live database):
 Subcommands (--root DIR runs on a copy of the repository, for the tests):
   write   write the two generated files
   pin     write pin.json from the current snapshots
+  verify-source --bc-core DIR
+          the cross-repo check: reads governanceMachine from the bc-core checkout at the commit pinned
+          in pin.json and refuses a code-facts.json that differs. Exit 0 clean, 1 drift, 2 unreadable.
   check   the CI check; writes nothing. Exit 0 clean, 1 refused (one line per finding), 2 a source
           that cannot be read or parsed.
 """
@@ -26,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import subprocess
 import importlib.util
 import json
 import re
@@ -470,13 +474,76 @@ def run_pin(root: Path) -> int:
     return 0
 
 
+# ── cross-repo source check (CI reads bc-core at the pinned commit) ─────────────────────────────
+
+MACHINE_RE = re.compile(r"const\s+governanceMachine\s*=\s*new\s+StateMachine<[A-Za-z]+>\(\{(.*?)\n\}\);", re.S)
+MEMBER_RE = re.compile(r"^\s*([a-z_]+):\s*\[([^\]]*)\],\s*$")
+TARGET_RE = re.compile(r"^\s*'([a-z_]+)'\s*$")
+
+
+def parse_machine(text: str, source_path: str) -> dict:
+    """Strict read of the governanceMachine object literal: refuses anything that is not
+    'state: [string literals],' per line (comment lines allowed), and refuses no edge."""
+    found = MACHINE_RE.search(text)
+    if not found:
+        raise SourceError(f"governanceMachine not found in {source_path}")
+    states: list[str] = []
+    edges: list[dict] = []
+    for line in found.group(1).splitlines():
+        if not line.strip() or line.strip().startswith("//"):
+            continue
+        member = MEMBER_RE.match(line)
+        if not member:
+            raise SourceError(f"governanceMachine has a line that is not 'state: [targets],': {line.strip()!r}")
+        states.append(member.group(1))
+        for target in filter(None, (t.strip() for t in member.group(2).split(","))):
+            literal = TARGET_RE.match(target)
+            if not literal:
+                raise SourceError(f"governanceMachine.{member.group(1)} has a target that is not a string literal")
+            edges.append({"from_state_code": member.group(1), "to_state_code": literal.group(1)})
+    if not edges:
+        raise SourceError("governanceMachine yields no edge")
+    return {"states": states, "edges": edges}
+
+
+def run_verify_source(root: Path, bc_core: Path) -> int:
+    pin = load_json(root, "pin.json")["code-facts.json"]
+    snapshot = load_json(root, "code-facts.json")
+    commit = pin.get("source_commit")
+    if not commit or commit != snapshot.get("source_commit"):
+        raise SourceError("pin.json and code-facts.json disagree on source_commit")
+    try:
+        text = subprocess.run(["git", "-C", str(bc_core), "show", f"{commit}:{snapshot['source_path']}"],
+                              check=True, capture_output=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SourceError(f"cannot read {snapshot['source_path']} at {commit} in {bc_core}: {exc}") from exc
+    found = []
+    if hashlib.sha256(text).hexdigest() != snapshot["source_sha256"]:
+        found.append("source-drift: source_sha256 differs from the file at the pinned commit")
+    if parse_machine(text.decode("utf-8"), snapshot["source_path"]) != snapshot["contract_family_machine"]:
+        found.append("source-drift: contract_family_machine differs from governanceMachine at the pinned commit")
+    for line in found:
+        print(line)
+    if found:
+        print(f"foundation-facts verify-source: REFUSED ({len(found)} finding(s)) at bc-core {commit[:8]}")
+        return 1
+    print(f"foundation-facts verify-source: OK (bc-core {commit[:8]}, "
+          f"{len(snapshot['contract_family_machine']['edges'])} edges, sha256 matches)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="RL-61 Foundation facts: write, pin, check.")
-    ap.add_argument("command", choices=("write", "pin", "check"))
+    ap.add_argument("command", choices=("write", "pin", "check", "verify-source"))
+    ap.add_argument("--bc-core", type=Path, help="bc-core checkout for verify-source")
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     args = ap.parse_args(argv)
     actions = {"write": run_write, "pin": run_pin, "check": run_check}
     try:
+        if args.command == "verify-source":
+            if not args.bc_core:
+                raise SourceError("verify-source needs --bc-core DIR")
+            return run_verify_source(args.root.resolve(), args.bc_core.resolve())
         return actions[args.command](args.root.resolve())
     except SourceError as exc:
         print(f"foundation-facts: source error: {exc}", file=sys.stderr)
