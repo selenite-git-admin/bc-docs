@@ -187,5 +187,193 @@ class RL103ProhibitedForms(unittest.TestCase):
         self.assertEqual(len(c.baseline_raises(raised, base_with_103)), 1)
 
 
+class RL103HitIdentity(unittest.TestCase):
+    def _run_main(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = c.main(argv)
+        return rc, out.getvalue(), err.getvalue()
+
+    @contextlib.contextmanager
+    def _fixture_tree(self, files_map):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            rel_paths = sorted(files_map)
+            for rel, body in files_map.items():
+                target = root / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_text(body, encoding='utf-8')
+            baseline = root / 'docs-control' / 'writing-rules-baseline.json'
+            saved = (c.ROOT, c.BASELINE, c.tracked_files, c.MIN_FILES)
+            c.ROOT = root
+            c.BASELINE = baseline
+            c.tracked_files = lambda: list(rel_paths)
+            c.MIN_FILES = 1
+            try:
+                yield root, baseline
+            finally:
+                c.ROOT, c.BASELINE, c.tracked_files, c.MIN_FILES = saved
+
+    def test_blank_line_shift_keeps_hit_id_and_warnings_have_no_id(self):
+        hits_a, warns_a = c.rl103_findings_for(
+            'The operator authored an Action Contract.\nThe metric is activated.\n',
+            'docs/foundation/a.md',
+        )
+        hits_b, _ = c.rl103_findings_for(
+            '\n\nThe operator authored an Action Contract.\n',
+            'docs/foundation/a.md',
+        )
+        self.assertEqual(len(hits_a), 1)
+        self.assertEqual(len(hits_b), 1)
+        self.assertEqual(hits_a[0]['line'], 1)
+        self.assertEqual(hits_b[0]['line'], 3)
+        self.assertEqual(hits_a[0]['id'], hits_b[0]['id'])
+        parts = hits_a[0]['id'].split('|')
+        self.assertEqual(len(parts), 3)
+        self.assertEqual(parts[0], 'action contract')
+        self.assertEqual(len(parts[1]), 10)
+        self.assertEqual(parts[2], '0')
+        self.assertTrue(warns_a)
+        self.assertNotIn('id', warns_a[0])
+
+    def test_two_identical_lines_get_occurrence_indexes_0_and_1(self):
+        src = 'The operator authored an Action Contract.\nThe operator authored an Action Contract.\n'
+        hits, _ = c.rl103_findings_for(src, 'docs/foundation/a.md')
+        self.assertEqual(len(hits), 2)
+        self.assertTrue(hits[0]['id'].endswith('|0'))
+        self.assertTrue(hits[1]['id'].endswith('|1'))
+        self.assertEqual(hits[0]['id'][:-1], hits[1]['id'][:-1])
+        out_of_range = [{'phrase': 'Action Contract', 'line': 99}]
+        c.assign_rl103_hit_ids(out_of_range, 'single line')
+        self.assertTrue(out_of_range[0]['id'].startswith('action contract|'))
+        self.assertTrue(out_of_range[0]['id'].endswith('|0'))
+
+    def test_swap_in_one_file_fails_with_new_and_stale_printing_only_new_hits(self):
+        rel = 'docs/foundation/a.md'
+        initial = 'The operator authored an Action Contract.\nThe pilot tenant joined on Monday.\n'
+        with self._fixture_tree({rel: initial}) as (root, _):
+            rc_w, _, err_w = self._run_main(['--write-baseline'])
+            self.assertEqual(rc_w, 0, err_w)
+            (root / rel).write_text(
+                'The operator authored an Action Contract.\nThe operator authored a business object.\n',
+                encoding='utf-8',
+            )
+            rc, out, _ = self._run_main([])
+        self.assertEqual(rc, 1)
+        self.assertIn(f'NEW   RL-103 {rel}: 2 (baseline 2)', out)
+        self.assertIn(f'STALE RL-103 {rel}: 2 (baseline 2); lower it with --write-baseline', out)
+        self.assertIn('  new id: business object|', out)
+        self.assertNotIn('  new id: action contract|', out)
+        self.assertIn('  gone id: pilot tenant|', out)
+
+    def test_write_baseline_refuses_swap(self):
+        rel = 'docs/foundation/a.md'
+        with self._fixture_tree({rel: 'The operator authored an Action Contract.\n'}) as (root, baseline):
+            rc_w, _, err_w = self._run_main(['--write-baseline'])
+            self.assertEqual(rc_w, 0, err_w)
+            before = baseline.read_text(encoding='utf-8')
+            (root / rel).write_text('The operator authored a business object.\n', encoding='utf-8')
+            rc_refuse, _, err_refuse = self._run_main(['--write-baseline'])
+            after = baseline.read_text(encoding='utf-8')
+        self.assertEqual(rc_refuse, 1)
+        self.assertIn('refused: the baseline may only shrink;', err_refuse)
+        self.assertEqual(before, after)
+
+    def test_pure_removal_is_stale_then_write_baseline_lowers_and_passes(self):
+        rel = 'docs/foundation/a.md'
+        initial = 'The operator authored an Action Contract.\nThe operator authored a business object.\n'
+        with self._fixture_tree({rel: initial}) as (root, baseline):
+            rc_w, _, _ = self._run_main(['--write-baseline'])
+            self.assertEqual(rc_w, 0)
+            (root / rel).write_text('The operator authored an Action Contract.\n', encoding='utf-8')
+            rc_stale, out_stale, _ = self._run_main([])
+            self.assertEqual(rc_stale, 1)
+            self.assertNotIn('NEW   RL-103', out_stale)
+            self.assertIn(f'STALE RL-103 {rel}: 1 (baseline 2)', out_stale)
+            self.assertIn('  gone id: business object|', out_stale)
+            rc_lower, _, _ = self._run_main(['--write-baseline'])
+            self.assertEqual(rc_lower, 0)
+            rc_pass, _, _ = self._run_main([])
+            self.assertEqual(rc_pass, 0)
+            doc = json.loads(baseline.read_text(encoding='utf-8'))
+            self.assertEqual(doc['counts']['RL-103'][rel], 1)
+            self.assertEqual(len(doc['rl103_hits'][rel]), 1)
+
+    def test_legacy_baseline_accepted_only_for_bootstrap_write(self):
+        rel = 'docs/foundation/a.md'
+        with self._fixture_tree({rel: 'The operator authored an Action Contract.\n'}) as (root, baseline):
+            baseline.parent.mkdir(parents=True, exist_ok=True)
+            legacy = {'counts': {r: {} for r in c.RULES}}
+            legacy['counts']['RL-103'] = {rel: 1}
+            baseline.write_text(json.dumps(legacy, indent=1) + '\n', encoding='utf-8')
+            rc_check, _, err_check = self._run_main([])
+            self.assertEqual(rc_check, 1)
+            self.assertIn('rl103_hits', err_check)
+            (root / rel).write_text(
+                'The operator authored an Action Contract.\nThe operator authored a business object.\n',
+                encoding='utf-8',
+            )
+            rc_raise, _, err_raise = self._run_main(['--write-baseline'])
+            self.assertEqual(rc_raise, 1)
+            self.assertIn('refused: the baseline may only shrink;', err_raise)
+            (root / rel).write_text('The operator authored an Action Contract.\n', encoding='utf-8')
+            rc_migrate, _, err_migrate = self._run_main(['--write-baseline'])
+            self.assertEqual(rc_migrate, 0, err_migrate)
+            doc = json.loads(baseline.read_text(encoding='utf-8'))
+            self.assertIn('rl103_hits', doc)
+            self.assertEqual(len(doc['rl103_hits'][rel]), 1)
+            rc_after, _, _ = self._run_main([])
+            self.assertEqual(rc_after, 0)
+
+    def test_load_rl103_hits_validates_key_duplicates_types_and_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            baseline = Path(d) / 'baseline.json'
+            saved = c.BASELINE
+            c.BASELINE = baseline
+            try:
+                cases = [
+                    {'counts': {'RL-103': {'docs/a.md': 1}}},
+                    {'counts': {'RL-103': {'docs/a.md': 2}}, 'rl103_hits': {'docs/a.md': ['a|0123456789|0', 'a|0123456789|0']}},
+                    {'counts': {'RL-103': {'docs/a.md': 1}}, 'rl103_hits': {'docs/a.md': [123]}},
+                    {'counts': {'RL-103': {'docs/a.md': 2}}, 'rl103_hits': {'docs/a.md': ['a|0123456789|0']}},
+                ]
+                for doc in cases:
+                    baseline.write_text(json.dumps(doc), encoding='utf-8')
+                    with self.assertRaises(c.ProhibitedExportError):
+                        c.load_rl103_hits()
+            finally:
+                c.BASELINE = saved
+
+    def test_against_base_id_raises_flags_new_id_and_handles_legacy_base(self):
+        id_a = 'action contract|aaaaaaaaaa|0'
+        id_b = 'business object|bbbbbbbbbb|0'
+        self.assertEqual(c.baseline_rl103_id_raises({'docs/a.md': [id_a]}, {'docs/a.md': [id_a]}), [])
+        self.assertEqual(c.baseline_rl103_id_raises({'docs/a.md': [id_a]}, None), [])
+        raises = c.baseline_rl103_id_raises({'docs/a.md': [id_b]}, {'docs/a.md': [id_a]})
+        self.assertEqual(raises, [f'RAISED RL-103 docs/a.md: id {id_b} not in base'])
+
+        with tempfile.TemporaryDirectory() as d:
+            baseline = Path(d) / 'baseline.json'
+            head_counts = {r: {} for r in c.RULES}
+            head_counts['RL-103'] = {'docs/a.md': 1}
+            baseline.write_text(
+                json.dumps({'counts': head_counts, 'rl103_hits': {'docs/a.md': [id_b]}}),
+                encoding='utf-8',
+            )
+            saved_base = (c.BASELINE, c.base_baseline)
+            c.BASELINE = baseline
+            try:
+                c.base_baseline = lambda _ref: (head_counts, {'docs/a.md': [id_a]})
+                rc_swap, out_swap, _ = self._run_main(['--against-base', 'BASE'])
+                self.assertEqual(rc_swap, 1)
+                self.assertIn(f'RAISED RL-103 docs/a.md: id {id_b} not in base', out_swap)
+
+                c.base_baseline = lambda _ref: (head_counts, None)
+                rc_legacy, _, _ = self._run_main(['--against-base', 'BASE'])
+                self.assertEqual(rc_legacy, 0)
+            finally:
+                c.BASELINE, c.base_baseline = saved_base
+
+
 if __name__ == '__main__':
     unittest.main()
