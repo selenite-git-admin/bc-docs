@@ -42,3 +42,9 @@ Foundation names states; enforcement detail lives where it is generated from fac
 - DEC-5a9dee — family-scoped lifecycle + states-plus-delegation
 - DEC-d9fa49 — legacy activation retirement (D547)
 - Lifecycle authority study register F-032 + amendment ledger E-8
+
+## Correction 1 (2026-12-15)
+
+The sections above are kept as written. Their scope is wrong. The looser edges `review → draft` and `draft → active` are not confined to the frozen legacy metric contract family. They are live today in the contract state machine of bc-core (`src/registry/contracts/contract.service.ts`, `governanceMachine`). Database trigger `trg_cv_transition_legal` of bc-db migration 0127 enforces the same nine edges on the source, admission, observation, canonical and AI contract version tables. The machine also allows `draft → pending_provisioning`.
+
+FND-ERR-024 records the correction, names the nine live edges and the `pending_provisioning` state, and closes with the corrected chapter text. The owner ruled that `review → draft` stays. Closing `draft → active` and `draft → pending_provisioning` is design task TSK-a0aa1f, which returns to the owner (owner, 2026-12-15, Q3).
