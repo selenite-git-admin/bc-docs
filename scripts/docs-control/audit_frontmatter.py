@@ -34,8 +34,8 @@ CHAPTER_SECTIONS = (
 )
 GENERATED_PATHS = (
     "reference/data-dictionary/", "reference/code-index/", "reference/api/",
-    "reference/schemas/", "reference/lifecycle-map.md",
-    "reference/enforcement-surface-map.md",
+    "reference/schemas/", "reference/foundation-facts.md",
+    "reference/lifecycle-map.md", "reference/enforcement-surface-map.md",
 )
 GENERATED_REQUIRED_KEYS = ("generator", "source_repo", "source_commit", "generated_at")
 

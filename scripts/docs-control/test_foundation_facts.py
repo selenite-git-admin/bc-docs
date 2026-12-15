@@ -1,0 +1,290 @@
+#!/usr/bin/env python3
+"""Unit tests for scripts/docs-control/foundation_facts.py (RL-61).
+
+Each test builds an isolated copy of the snapshots, generator, frontmatter
+audit script, generated reference files, and four locked Foundation chapters
+inside a temporary directory, then invokes `foundation_facts.py check --root`
+and asserts the exit code and failure reason.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+COPIED_FILES = (
+    "scripts/docs-control/audit_frontmatter.py",
+    "scripts/docs-control/foundation_facts.py",
+    "docs/reference/foundation-facts.md",
+    "docs/reference/lifecycle-map.md",
+    "docs/foundation/the-invariants.md",
+    "docs/foundation/the-object-model.md",
+    "docs/foundation/the-evaluation-boundaries.md",
+    "docs/foundation/the-contract-grammar.md",
+)
+BEGIN_RE = re.compile(r"^<!-- BEGIN GENERATED foundation-facts id=([A-Za-z0-9._-]+) -->$")
+END_RE = re.compile(r"^<!-- END GENERATED foundation-facts id=([A-Za-z0-9._-]+) -->$")
+
+
+def copy_work_tree(dest: Path) -> None:
+    """Copy the RL-61 inputs and generated reference files into dest."""
+    shutil.copytree(
+        REPO_ROOT / "docs-control" / "foundation-facts",
+        dest / "docs-control" / "foundation-facts",
+    )
+    for rel in COPIED_FILES:
+        src = REPO_ROOT / rel
+        target = dest / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src, target)
+
+
+def run_facts_cli(root: Path, command: str) -> subprocess.CompletedProcess[str]:
+    """Run foundation_facts.py as a separate command against root."""
+    script = root / "scripts" / "docs-control" / "foundation_facts.py"
+    return subprocess.run(
+        [sys.executable, str(script), command, "--root", str(root)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def find_block_spans(lines: list[str]) -> list[tuple[str, int, int]]:
+    """Return (section_id, first_body_index, end_marker_index) for each block."""
+    spans: list[tuple[str, int, int]] = []
+    open_id: str | None = None
+    start_idx = -1
+    for idx, line in enumerate(lines):
+        bm = BEGIN_RE.match(line)
+        if bm:
+            open_id = bm.group(1)
+            start_idx = idx + 1
+            continue
+        em = END_RE.match(line)
+        if em and open_id == em.group(1):
+            spans.append((open_id, start_idx, idx))
+            open_id = None
+    return spans
+
+
+def flip_one_char(line: str) -> str:
+    """Return a copy of line with one character altered."""
+    if not line:
+        return "X"
+    replacement = "X" if line[0] != "X" else "Y"
+    return replacement + line[1:]
+
+
+class FoundationFactsTests(unittest.TestCase):
+    """RL-61 acceptance and planted-breach tests."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self._tmp.name)
+        copy_work_tree(self.root)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def test_01_unchanged_copy_passes(self) -> None:
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+        self.assertIn("foundation-facts: OK", res.stdout)
+
+    def test_02_planted_breach_in_every_section_id(self) -> None:
+        ff_path = self.root / "docs" / "reference" / "foundation-facts.md"
+        original_bytes = ff_path.read_bytes()
+        lines = original_bytes.decode("utf-8").splitlines()
+        spans = find_block_spans(lines)
+        self.assertGreaterEqual(len(spans), 13)
+        for sec_id, body_start, body_end in spans:
+            with self.subTest(section_id=sec_id):
+                self.assertLess(body_start, body_end)
+                mutated = list(lines)
+                mutated[body_start] = flip_one_char(mutated[body_start])
+                ff_path.write_text("\n".join(mutated) + "\n", encoding="utf-8", newline="\n")
+                bad = run_facts_cli(self.root, "check")
+                self.assertEqual(bad.returncode, 1, msg=bad.stdout + bad.stderr)
+                self.assertIn(f"drift id={sec_id}", bad.stdout)
+                ff_path.write_bytes(original_bytes)
+                restored = run_facts_cli(self.root, "check")
+                self.assertEqual(restored.returncode, 0, msg=restored.stdout + restored.stderr)
+
+    def test_03_edit_outside_blocks_fails_with_file_drift(self) -> None:
+        ff_path = self.root / "docs" / "reference" / "foundation-facts.md"
+        text = ff_path.read_text(encoding="utf-8")
+        self.assertIn("# Foundation facts (generated)\n", text)
+        ff_path.write_text(
+            text.replace("# Foundation facts (generated)\n", "# Foundation facts (generated) edited\n", 1),
+            encoding="utf-8",
+            newline="\n",
+        )
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift file=docs/reference/foundation-facts.md", res.stdout)
+        self.assertNotIn("drift id=", res.stdout)
+
+    def test_04_edit_lifecycle_map_fails_with_file_drift(self) -> None:
+        lm_path = self.root / "docs" / "reference" / "lifecycle-map.md"
+        text = lm_path.read_text(encoding="utf-8")
+        lm_path.write_text(text + "Hand edit.\n", encoding="utf-8", newline="\n")
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift file=docs/reference/lifecycle-map.md", res.stdout)
+
+    def test_05_stale_after_code_and_db_edge_addition(self) -> None:
+        code_path = self.root / "docs-control" / "foundation-facts" / "code-facts.json"
+        schema_path = self.root / "docs-control" / "foundation-facts" / "schema-facts.json"
+        code = json.loads(code_path.read_text(encoding="utf-8"))
+        code["contract_family_machine"]["edges"].append(
+            {"from_state_code": "superseded", "to_state_code": "active"}
+        )
+        code_path.write_text(json.dumps(code, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        contract_edges = [
+            e for e in schema["transition_edges"]
+            if e["function_name"] == "fn_contract_version_transition_legal"
+        ]
+        schema["transition_edges"].append({
+            "schema_name": "contract",
+            "function_name": "fn_contract_version_transition_legal",
+            "body_md5": contract_edges[0]["body_md5"],
+            "edge_ordinal": len(contract_edges) + 1,
+            "from_state_code": "superseded",
+            "to_state_code": "active",
+            "hard_closed_flag": False,
+        })
+        schema_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        pin_res = run_facts_cli(self.root, "pin")
+        self.assertEqual(pin_res.returncode, 0, msg=pin_res.stdout + pin_res.stderr)
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=contract.transitions", res.stdout)
+        self.assertNotIn("code-db-disagree", res.stdout)
+
+    def test_06_stale_after_schema_state_addition(self) -> None:
+        schema_path = self.root / "docs-control" / "foundation-facts" / "schema-facts.json"
+        code_path = self.root / "docs-control" / "foundation-facts" / "code-facts.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        matched = False
+        for row in schema["state_checks"]:
+            if row["table_name"] == "canonical_contract_version":
+                row["constraint_def"] = row["constraint_def"].replace(
+                    "'superseded'::text])",
+                    "'superseded'::text, 'handing_over'::text])",
+                )
+                matched = True
+        self.assertTrue(matched)
+        schema_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        code = json.loads(code_path.read_text(encoding="utf-8"))
+        code["contract_family_machine"]["states"].append("handing_over")
+        code_path.write_text(json.dumps(code, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+        pin_res = run_facts_cli(self.root, "pin")
+        self.assertEqual(pin_res.returncode, 0, msg=pin_res.stdout + pin_res.stderr)
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=contract.states", res.stdout)
+
+    def test_07_snapshot_edited_without_repin_fails_pin(self) -> None:
+        sql_path = self.root / "docs-control" / "foundation-facts" / "schema-facts.sql"
+        sql_path.write_text(
+            sql_path.read_text(encoding="utf-8") + "-- unpinned edit\n",
+            encoding="utf-8",
+            newline="\n",
+        )
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("pin:", res.stdout)
+
+    def test_08_code_only_edge_fails_code_db_disagree(self) -> None:
+        code_path = self.root / "docs-control" / "foundation-facts" / "code-facts.json"
+        code = json.loads(code_path.read_text(encoding="utf-8"))
+        code["contract_family_machine"]["edges"].append(
+            {"from_state_code": "superseded", "to_state_code": "active"}
+        )
+        code_path.write_text(json.dumps(code, indent=2) + "\n", encoding="utf-8", newline="\n")
+        pin_res = run_facts_cli(self.root, "pin")
+        self.assertEqual(pin_res.returncode, 0, msg=pin_res.stdout + pin_res.stderr)
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("code-db-disagree:", res.stdout)
+
+    def test_09_new_state_column_table_fails_unlisted_family(self) -> None:
+        schema_path = self.root / "docs-control" / "foundation-facts" / "schema-facts.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        schema["state_columns"].append({
+            "schema_name": "contract",
+            "table_name": "unlisted_example_version",
+            "column_name": "governance_state_code",
+        })
+        schema_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8", newline="\n")
+        pin_res = run_facts_cli(self.root, "pin")
+        self.assertEqual(pin_res.returncode, 0, msg=pin_res.stdout + pin_res.stderr)
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("unlisted-family: contract.unlisted_example_version", res.stdout)
+
+    def test_10_added_adr_status_fails_adr_drift(self) -> None:
+        fm_path = self.root / "scripts" / "docs-control" / "audit_frontmatter.py"
+        text = fm_path.read_text(encoding="utf-8")
+        needle = '"cancelled"})'
+        self.assertIn(needle, text)
+        fm_path.write_text(
+            text.replace(needle, '"cancelled", "deferred"})', 1),
+            encoding="utf-8",
+            newline="\n",
+        )
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=adr.status-set", res.stdout)
+
+    def test_11_added_object_inventory_row_fails_counts_drift(self) -> None:
+        obj_path = self.root / "docs" / "foundation" / "the-object-model.md"
+        text = obj_path.read_text(encoding="utf-8")
+        anchor = "| Lineage Object (LO) |"
+        idx = text.index(anchor)
+        eol = text.index("\n", idx)
+        updated = (
+            text[: eol + 1]
+            + "| Extra Object (XO) | Added test row | Admission | 1:1 |\n"
+            + text[eol + 1 :]
+        )
+        obj_path.write_text(updated, encoding="utf-8", newline="\n")
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=foundation.counts", res.stdout)
+
+    def test_12_removed_end_marker_fails_marker(self) -> None:
+        ff_path = self.root / "docs" / "reference" / "foundation-facts.md"
+        text = ff_path.read_text(encoding="utf-8")
+        marker = "<!-- END GENERATED foundation-facts id=adr.status-set -->\n"
+        self.assertIn(marker, text)
+        ff_path.write_text(text.replace(marker, "", 1), encoding="utf-8", newline="\n")
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("marker:", res.stdout)
+
+    def test_13_removed_invariants_heading_exits_2(self) -> None:
+        inv_path = self.root / "docs" / "foundation" / "the-invariants.md"
+        text = inv_path.read_text(encoding="utf-8")
+        heading = "## Invariant summary\n"
+        self.assertIn(heading, text)
+        inv_path.write_text(text.replace(heading, "", 1), encoding="utf-8", newline="\n")
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 2, msg=res.stdout + res.stderr)
+        self.assertIn("Invariant summary", res.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

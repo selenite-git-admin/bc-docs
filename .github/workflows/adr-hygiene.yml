@@ -28,6 +28,10 @@ jobs:
         run: python -m unittest discover -s scripts/docs-control -p 'test_rulebook_*.py'
       - name: Zero-scan guards (RL-65; each docs-control check fails when it scans nothing)
         run: python -m unittest discover -s scripts/docs-control -p 'test_zero_scan_*.py'
+      - name: Foundation facts tests (RL-61; planted breach per generated section)
+        run: python -m unittest discover -s scripts/docs-control -p 'test_foundation_facts.py'
+      - name: Foundation facts check (RL-61; refuses a stale or hand-edited generated section)
+        run: python scripts/docs-control/foundation_facts.py check
       - name: ADR supersession-pair audit (merge-blocking on supersessionIssues)
         run: python scripts/docs-control/audit_adrs.py
       - name: Frontmatter vocabulary audit (merge-blocking on offenders outside the shrink-only baseline; DEC-e0a8ca)

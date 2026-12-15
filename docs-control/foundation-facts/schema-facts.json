@@ -1,0 +1,407 @@
+{
+  "source_database": "bc_platform_dev",
+  "read_on": "2026-12-15",
+  "reader": "bc-postgres MCP pg_query (SELECT only), catalog reads only",
+  "queries_file": "docs-control/foundation-facts/schema-facts.sql",
+  "note": "Each key holds the rows of the query of the same name in schema-facts.sql, in that query's order.",
+  "state_columns": [
+    {
+      "schema_name": "concept_registry",
+      "table_name": "business_concept",
+      "column_name": "lifecycle_state"
+    },
+    {
+      "schema_name": "concept_registry",
+      "table_name": "characteristic",
+      "column_name": "lifecycle_state"
+    },
+    {
+      "schema_name": "concept_registry",
+      "table_name": "entity",
+      "column_name": "lifecycle_state"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "admission_contract_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "ai_contract_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "canonical_contract_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "canonical_mapping_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "observation_contract_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "source_canonical_contract_map_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "source_contract_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "mcf",
+      "table_name": "metric_contract_version",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "metric",
+      "table_name": "intentional_reuse_pattern",
+      "column_name": "governance_state_code"
+    },
+    {
+      "schema_name": "metric_directory",
+      "table_name": "member",
+      "column_name": "intent_state_code"
+    },
+    {
+      "schema_name": "metric_directory",
+      "table_name": "member_feasibility_result",
+      "column_name": "intent_state_code"
+    }
+  ],
+  "state_checks": [
+    {
+      "schema_name": "concept_registry",
+      "table_name": "business_concept",
+      "column_name": "lifecycle_state",
+      "constraint_name": "business_concept_lifecycle_chk",
+      "constraint_def": "CHECK ((lifecycle_state = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'active'::text, 'superseded'::text, 'archived'::text])))"
+    },
+    {
+      "schema_name": "concept_registry",
+      "table_name": "characteristic",
+      "column_name": "lifecycle_state",
+      "constraint_name": "characteristic_lifecycle_chk",
+      "constraint_def": "CHECK ((lifecycle_state = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'active'::text, 'superseded'::text, 'archived'::text])))"
+    },
+    {
+      "schema_name": "concept_registry",
+      "table_name": "entity",
+      "column_name": "lifecycle_state",
+      "constraint_name": "entity_lifecycle_chk",
+      "constraint_def": "CHECK ((lifecycle_state = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "admission_contract_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "admission_contract_version_governance_state_code_check",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "ai_contract_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "ai_contract_version_governance_state_code_check",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "canonical_contract_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "canonical_contract_version_governance_state_code_check",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "canonical_mapping_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "canonical_mapping_version_governance_state_code_check",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "source_canonical_contract_map_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "ck_scc_map_version_state",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "source_contract_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "source_contract_version_governance_state_code_check",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
+    },
+    {
+      "schema_name": "mcf",
+      "table_name": "metric_contract_version",
+      "column_name": "governance_state_code",
+      "constraint_name": "mcv_governance_state_chk",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'active'::text, 'superseded'::text, 'audit_pending'::text, 'audit_blocked'::text])))"
+    },
+    {
+      "schema_name": "metric",
+      "table_name": "intentional_reuse_pattern",
+      "column_name": "governance_state_code",
+      "constraint_name": "intentional_reuse_pattern_governance_state_code_check",
+      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'active'::text, 'retired'::text])))"
+    },
+    {
+      "schema_name": "metric_directory",
+      "table_name": "member",
+      "column_name": "intent_state_code",
+      "constraint_name": "chk_member_intent",
+      "constraint_def": "CHECK ((intent_state_code = ANY (ARRAY['planned'::text, 'blocked'::text])))"
+    },
+    {
+      "schema_name": "metric_directory",
+      "table_name": "member_feasibility_result",
+      "column_name": "intent_state_code",
+      "constraint_name": "ck_member_feasibility_result_intent",
+      "constraint_def": "CHECK ((intent_state_code = ANY (ARRAY['planned'::text, 'blocked'::text])))"
+    }
+  ],
+  "transition_edges": [
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 1,
+      "from_state_code": "draft",
+      "to_state_code": "review",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 2,
+      "from_state_code": "draft",
+      "to_state_code": "active",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 3,
+      "from_state_code": "draft",
+      "to_state_code": "pending_provisioning",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 4,
+      "from_state_code": "review",
+      "to_state_code": "approved",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 5,
+      "from_state_code": "review",
+      "to_state_code": "draft",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 6,
+      "from_state_code": "approved",
+      "to_state_code": "active",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 7,
+      "from_state_code": "approved",
+      "to_state_code": "pending_provisioning",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 8,
+      "from_state_code": "pending_provisioning",
+      "to_state_code": "active",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "contract",
+      "function_name": "fn_contract_version_transition_legal",
+      "body_md5": "5bb6dc5d7515f29cb64a482a061821d7",
+      "edge_ordinal": 9,
+      "from_state_code": "active",
+      "to_state_code": "superseded",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 1,
+      "from_state_code": "draft",
+      "to_state_code": "review",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 2,
+      "from_state_code": "review",
+      "to_state_code": "approved",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 3,
+      "from_state_code": "approved",
+      "to_state_code": "audit_pending",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 4,
+      "from_state_code": "audit_pending",
+      "to_state_code": "active",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 5,
+      "from_state_code": "audit_pending",
+      "to_state_code": "audit_blocked",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 6,
+      "from_state_code": "active",
+      "to_state_code": "audit_blocked",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 7,
+      "from_state_code": "active",
+      "to_state_code": "audit_pending",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 8,
+      "from_state_code": "audit_blocked",
+      "to_state_code": "audit_pending",
+      "hard_closed_flag": true
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 9,
+      "from_state_code": "superseded",
+      "to_state_code": "audit_pending",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "mcf",
+      "function_name": "fn_mcv_state_transition_check",
+      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "edge_ordinal": 10,
+      "from_state_code": "active",
+      "to_state_code": "superseded",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "metric",
+      "function_name": "fn_intentional_reuse_pattern_transition_legal",
+      "body_md5": "b0591e5d3bbed4df9b3853b36ca9fdd3",
+      "edge_ordinal": 1,
+      "from_state_code": "draft",
+      "to_state_code": "active",
+      "hard_closed_flag": false
+    },
+    {
+      "schema_name": "metric",
+      "function_name": "fn_intentional_reuse_pattern_transition_legal",
+      "body_md5": "b0591e5d3bbed4df9b3853b36ca9fdd3",
+      "edge_ordinal": 2,
+      "from_state_code": "active",
+      "to_state_code": "retired",
+      "hard_closed_flag": false
+    }
+  ],
+  "transition_triggers": [
+    {
+      "schema_name": "contract",
+      "table_name": "admission_contract_version",
+      "trigger_name": "trg_cv_transition_legal",
+      "function_name": "contract.fn_contract_version_transition_legal"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "ai_contract_version",
+      "trigger_name": "trg_cv_transition_legal",
+      "function_name": "contract.fn_contract_version_transition_legal"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "canonical_contract_version",
+      "trigger_name": "trg_cv_transition_legal",
+      "function_name": "contract.fn_contract_version_transition_legal"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "observation_contract_version",
+      "trigger_name": "trg_cv_transition_legal",
+      "function_name": "contract.fn_contract_version_transition_legal"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "source_contract_version",
+      "trigger_name": "trg_cv_transition_legal",
+      "function_name": "contract.fn_contract_version_transition_legal"
+    },
+    {
+      "schema_name": "mcf",
+      "table_name": "metric_contract_version",
+      "trigger_name": "trg_mcf_mcv_state_transition",
+      "function_name": "mcf.fn_mcv_state_transition_check"
+    },
+    {
+      "schema_name": "metric",
+      "table_name": "intentional_reuse_pattern",
+      "trigger_name": "trg_intentional_reuse_pattern_transition_legal",
+      "function_name": "metric.fn_intentional_reuse_pattern_transition_legal"
+    }
+  ]
+}
