@@ -2,15 +2,18 @@
 uid: DEC-23d95a
 title: "BareCount supplies no public reference data: observe only the tenant's own source systems (drop ECB, FRED and Open Exchange Rates)"
 description: "No platform-supplied public data; FX reference rates come only from the tenant's own ERP. When decided, supersedes DEC-5dfee7 and closes DEC-7bccf6's open item (a)."
-status: proposed
+status: decided
 date: 2026-12-11T16:33:24.000Z
 project: bc-core
 domain: contracts
 subdomain: sources
 focus: public-reference-data
+supersedes: DEC-5dfee7
 ---
 
 # BareCount supplies no public reference data: observe only the tenant's own source systems (drop ECB, FRED and Open Exchange Rates)
+
+> **Decided 2026-12-15.** The owner approved this decision in chat on 2026-12-15, recorded as desk grant 2026-12-15T02-43-21-603Z-a0521521 (text sha256 a05215213862b213fdca272dbc3cea77c2fa13055a02d383bcca703b5a6cee2f). It follows the owner's chat decision of 2026-12-11 to drop public FX. The code removal landed in bc-core pull request 1256 (merge 9701c6adcc29048a5057d6dabac652029b09d7f2). This record supersedes DEC-5dfee7.
 
 ## Context
 
