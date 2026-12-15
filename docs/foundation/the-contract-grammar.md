@@ -40,6 +40,7 @@ errata_referenced:
   - FND-ERR-014
   - FND-ERR-015
   - FND-ERR-019
+  - FND-ERR-024
 v2_sources:
   - system/foundation/contract-schemas/index.md
   - system/foundation/contract-schemas/common-header.md
@@ -138,7 +139,7 @@ Two header fields govern relationships between this contract and other artifacts
 
 `bindings[].relation` uses the enum `extracts_from`, `structured_by`, `validates`, `consumed_by`, `maps_from`, `measures`, `responds_to`, or `references`.
 
-`governance.state` uses the DDL-enforced lifecycle. Five states are common to every family: `draft`, `review`, `approved`, `active`, `superseded`. The metric contract family adds `audit_pending` and `audit_blocked`. Legacy states such as `deprecated` and `retired` do not appear at the version level. The Lifecycle and deprecation policy section maps those legacy terms to the governing lifecycle.
+`governance.state` uses the DDL-enforced lifecycle. Five states are common to every family: `draft`, `review`, `approved`, `active`, `superseded`. A further state, `pending_provisioning`, comes before `active` for commanded provisioning (DEC-3f6b1b, owner, 2026-12-15, Q2, FND-ERR-024). In that state activation has fired and the declaration is frozen, but the version is not yet globally active. Read on 2026-12-15, the state CHECK allows it on five tables: `source_contract_version`, `admission_contract_version`, `canonical_contract_version`, `canonical_mapping_version` and `ai_contract_version`. The AI Contract stays a provisional family outside the six contract kinds (owner, 2026-12-15, Q1). The metric contract family adds `audit_pending` and `audit_blocked`. Legacy states such as `deprecated` and `retired` do not appear at the version level. The Lifecycle and deprecation policy section maps those legacy terms to the governing lifecycle. It also names the code and the migration that enforce the edges between states.
 
 ## Active contract families
 
@@ -409,19 +410,24 @@ authority that holds its transition detail; it does not embed transition matrice
 enforced in substrate and canonically rendered by the generated enforcement-surface map
 (`docs/reference/enforcement-surface-map.md`), regenerated after every substrate change.
 
-### Legacy contract-family envelope (frozen)
+### Contract-family envelope (source, admission, observation, canonical, AI)
 
-The `governance.state` field in the legacy common header uses a five-state linear lifecycle.
-Rollback does not occur within a version. (Historical looseness recorded in FND-ERR-008: the
-implementing state machine additionally allowed `review → draft` and `draft → active`; the family
-is frozen and the text is errata-noted rather than rewritten.)
+The `governance.state` field in the common header uses the six states in the table below.
+Each version of a source, admission, observation, canonical or AI contract follows one state machine of nine edges.
+bc-core enforces it in `src/registry/contracts/contract.service.ts` (`governanceMachine`).
+The database refuses any other edge on those five tables through bc-db migration 0127 (`contract_version_state_legality`).
+The machine allows `review → draft`, which returns a version for rework before approval (owner, 2026-12-15, Q3).
+It also allows `draft → active` and `draft → pending_provisioning`, which skip review and approval.
+Whether to close that skip is an open design task that returns to the owner (TSK-a0aa1f, owner, 2026-12-15, Q3).
+FND-ERR-008 recorded these looser edges as legacy only, and FND-ERR-024 corrects that.
 
 | State | Meaning | Entry rule |
 |---|---|---|
-| `draft` | Authoring in progress | Initial state on creation |
+| `draft` | Authoring in progress | Initial state on creation, or returned from `review` for rework |
 | `review` | Authoring complete and under review | Promoted from `draft` |
 | `approved` | Review complete but not yet active | Promoted from `review` |
-| `active` | In production use at the governed boundary | Promoted from `approved` when it becomes a Contract Version in Force |
+| `pending_provisioning` | Activation has fired and the declaration is frozen, but the version is not yet globally active | Promoted from `approved`, or from `draft` by the skip edge (FND-ERR-024) |
+| `active` | In production use at the governed boundary | Promoted from `approved`, `pending_provisioning` or `draft` when it becomes a Contract Version in Force |
 | `superseded` | Replaced by a later version of the same contract | Promoted from `active` at the recorded end of its hand-over |
 
 Legacy terms such as `deprecated` and `retired` do not apply at the version level. Version-level replacement is represented by `superseded`. Family-level status is represented in the taxonomy in the Artifact classification section.
