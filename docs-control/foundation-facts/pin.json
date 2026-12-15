@@ -1,0 +1,15 @@
+{
+  "code-facts.json": {
+    "path": "docs-control/foundation-facts/code-facts.json",
+    "sha256": "b3eb8fae4731326022e359375138a8e391a3ed74f1091ecc82e77975e63e155f",
+    "source_commit": "92d4ac70e90c5b14715aaf1d3682ca3087b9459d"
+  },
+  "schema-facts.json": {
+    "path": "docs-control/foundation-facts/schema-facts.json",
+    "sha256": "b52973ff6231555bb7a570a8dd91ebd8918036609e6642ec2c947fd71ed31be5"
+  },
+  "schema-facts.sql": {
+    "path": "docs-control/foundation-facts/schema-facts.sql",
+    "sha256": "80ad1cae9ccda2c68920266b74e2d88d63e2a295ab6ab3c8080b5bbbb98b6ed0"
+  }
+}

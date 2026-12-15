@@ -1,0 +1,95 @@
+{
+  "families": [
+    {
+      "id": "contract",
+      "title": "Contract version families (source, admission, observation, canonical, AI)",
+      "tables": [
+        "contract.source_contract_version",
+        "contract.admission_contract_version",
+        "contract.observation_contract_version",
+        "contract.canonical_contract_version",
+        "contract.ai_contract_version"
+      ],
+      "transitions": {
+        "kind": "code+db",
+        "function": "contract.fn_contract_version_transition_legal"
+      }
+    },
+    {
+      "id": "mcf",
+      "title": "MCF Metric Contract family",
+      "tables": [
+        "mcf.metric_contract_version"
+      ],
+      "transitions": {
+        "kind": "db",
+        "function": "mcf.fn_mcv_state_transition_check"
+      }
+    },
+    {
+      "id": "scc_map",
+      "title": "Source-Canonical Contract Map",
+      "tables": [
+        "contract.source_canonical_contract_map_version"
+      ],
+      "transitions": {
+        "kind": "none",
+        "gap_text": "No transition guard in the substrate for this family."
+      }
+    },
+    {
+      "id": "canonical_mapping",
+      "title": "Canonical Mapping (superseded supporting schema)",
+      "tables": [
+        "contract.canonical_mapping_version"
+      ],
+      "transitions": {
+        "kind": "none",
+        "gap_text": "No transition guard in the substrate for this family."
+      }
+    },
+    {
+      "id": "concept_registry",
+      "title": "Business Concept Registry family",
+      "tables": [
+        "concept_registry.entity",
+        "concept_registry.characteristic",
+        "concept_registry.business_concept"
+      ],
+      "transitions": {
+        "kind": "none",
+        "gap_text": "No transition guard in the substrate for this family."
+      }
+    },
+    {
+      "id": "metric_directory",
+      "title": "Metric Directory Member family (intent states)",
+      "tables": [
+        "metric_directory.member",
+        "metric_directory.member_feasibility_result"
+      ],
+      "transitions": {
+        "kind": "none",
+        "gap_text": "No transition guard in the substrate for this family."
+      }
+    },
+    {
+      "id": "reuse_pattern",
+      "title": "Intentional reuse pattern",
+      "tables": [
+        "metric.intentional_reuse_pattern"
+      ],
+      "transitions": {
+        "kind": "db",
+        "function": "metric.fn_intentional_reuse_pattern_transition_legal"
+      }
+    }
+  ],
+  "exclusions": [],
+  "not_in_substrate": [
+    {
+      "subject": "contract.intervention_contract_version",
+      "reason": "Its state is held in status_code, which has no state CHECK in the substrate (design finding F3)."
+    }
+  ]
+}

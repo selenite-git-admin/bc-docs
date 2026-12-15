@@ -1,0 +1,56 @@
+{
+  "source_repo": "bc-core",
+  "source_commit": "92d4ac70e90c5b14715aaf1d3682ca3087b9459d",
+  "source_path": "src/registry/contracts/contract.service.ts",
+  "source_sha256": "cb0f5bd3ba8698f901f74b9ffb2cb018ea601f1f10c0b1f7369e4ee0dea6d829",
+  "declaration": "governanceMachine",
+  "command": "node scripts/docs-control/foundation_facts_code.mjs --bc-core <bc-core checkout> --ref 92d4ac70e90c5b14715aaf1d3682ca3087b9459d",
+  "contract_family_machine": {
+    "states": [
+      "draft",
+      "review",
+      "approved",
+      "pending_provisioning",
+      "active",
+      "superseded"
+    ],
+    "edges": [
+      {
+        "from_state_code": "draft",
+        "to_state_code": "review"
+      },
+      {
+        "from_state_code": "draft",
+        "to_state_code": "active"
+      },
+      {
+        "from_state_code": "draft",
+        "to_state_code": "pending_provisioning"
+      },
+      {
+        "from_state_code": "review",
+        "to_state_code": "approved"
+      },
+      {
+        "from_state_code": "review",
+        "to_state_code": "draft"
+      },
+      {
+        "from_state_code": "approved",
+        "to_state_code": "active"
+      },
+      {
+        "from_state_code": "approved",
+        "to_state_code": "pending_provisioning"
+      },
+      {
+        "from_state_code": "pending_provisioning",
+        "to_state_code": "active"
+      },
+      {
+        "from_state_code": "active",
+        "to_state_code": "superseded"
+      }
+    ]
+  }
+}
