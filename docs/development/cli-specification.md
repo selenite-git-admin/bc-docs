@@ -45,26 +45,89 @@ The split follows owner ruling Q6 (2026-12-15). The five standalone programs sta
 
 ### 3.1 Environment
 
-Every command names its environment and refuses without one: `--env dev`. 1.0 knows only `dev`. Any other value is refused with `environment_not_supported`. In `dev`, the approval marks of section 3.3 apply as a blacklist. Anywhere else the plan calls for an allowlist, which is out of scope for 1.0 (section 8).
+Every command names its environment and refuses without one: `--env dev`. 1.0 knows only `dev`. Any other value is refused with `environment_not_supported`. In `dev`, the marks of section 3.3 apply. The plan calls for an allowlist anywhere else, which is out of scope for 1.0 (section 8).
 
 ### 3.2 Engine version check
 
 At the start, each command reads `GET /api/health` and takes `commit` and `commit_clean` (`src/health/health.controller.ts:22-34@92d4ac70`). Each command declares the engine commit range it supports. Outside the range the tool stops with exit 20 and the refusal `engine_version_unsupported`. The tool records the commit it read in the act record.
 
-### 3.3 Approval marks
+### 3.3 Marks, grants and the identity check
 
-Each command declares one mark:
+Each command, and each verb of a command family, declares one mark. The mark follows the code at bc-core 92d4ac70, not the name of the command.
 
-| Mark | Meaning | Commands |
+| Mark | Meaning | Rule |
 |---|---|---|
-| `read` | Writes nothing. Runs freely. | `version demoed`, `demo evaluate`, every `--status` and `--verify` call |
-| `trial` | The engine rolls the act back. Runs freely. | Any command run with `--trial` |
-| `draft` | Writes a record that does not finish an act. Runs freely in `dev`. | `version declare-demoed`, `version place` and the other command families, `version request-certification`, `version certification-run open` |
-| `grant` | Runs only with `--grant <grant_id>`. | `demo admit`, `demo resolve`, `demo prove`, `version carry-proof`, `version panel-decision`, `version certify` |
+| `read` | Writes nothing durable. | Runs with a token whose role fits. |
+| `trial` | The engine rolls the act back, and its rollback path proves it. | Runs with a token whose role fits. |
+| `act` | Any durable write, including an append-only record. | Needs a matched recorded grant (3.3.1) and a real session identity (3.3.2). |
 
-For a `grant` command the tool reads `GET /api/grants-list` on the exchange desk (`src/server.mjs:429@d8991d8`) and finds the grant by `grant_id`. Three checks follow. The grant must exist. Its recorded text must name this command. Its text hash must equal the hash it records (`src/grants.mjs:140-143@d8991d8`). The tool reports the grant id and the text hash in the act record. A request is never authority. Only a recorded grant is.
+**What carries each mark:**
 
-The first real run of any new act is the owner's, as the plan rules. The mark only checks that a grant exists. It does not judge whether the act is wise.
+- `read`: `version demoed`, `demo evaluate` (it writes a local evidence file and no database row), the `status` and `verify` verbs of the command families, and the eligibility `precheck` of 5.4.
+- `trial`: the `check` verb of each command family. It runs on a dedicated connection that always rolls back (for example `src/registry/mcf/world-place/place-world-metric-version.command.ts:256@92d4ac70`).
+- `trial`: `--trial` on `request-certification` and `certify`. It sends `dryRun: true`, a rollback signal (`src/registry/mcf/mcf-cert-writer.service.ts:2079@92d4ac70`).
+- `act`: the `do` verb of every command family (`declare-demoed`, `place-world-metric-version`, `run-metric-authoring-panel`, `write-faq-entry`, `register-certification-roster`, `calibrate-certification-roster`), `request-certification`, `certification-run open`, `panel-decision`, `certify`, and the five programs (`demo admit`, `demo resolve`, `demo prove`, `version carry-proof`).
+
+`place-world-metric-version do` pins a version and copies expected cells. The pin is immutable. `request-audit` moves a version from `approved` to `audit_pending`. It also writes a certificate, an outbox row and transition evidence. Both are acts. The database and route gates stay in force and do not replace this gate.
+
+#### 3.3.1 The grant must bind the act
+
+The exchange desk keeps recorded grants. A recorded grant holds free text and its hash (`src/grants.mjs:140-143@d8991d8`). The desk does not judge whether a later invocation matches the text. The tool judges that, by exact comparison. A command name inside the text is never enough.
+
+**Form of the grant text.** One line per authorized act, in this form. Keys use hyphens, because the desk refuses underscores in grant text. Open question 10 asks the owner to approve this form.
+
+`AUTHORIZE bc <command> | env=<env> | <key>=<value> | ... | valid-until=<UTC time>`
+
+A grant may add `ends=<grant_id>` to end an earlier grant.
+
+**The intended act.** From its own arguments the tool builds the act key: the command, `env`, and the material keys of its row in this table. The table is the only place that names them.
+
+| Command | Material keys (all required) |
+|---|---|
+| `version declare-demoed` | `version`, `body-sha256` |
+| `command place-world-metric-version do` | `version`, `world`, `supersedes` (a pin id or `none`), `body-sha256` |
+| `command run-metric-authoring-panel do`, `command write-faq-entry do`, `command register-certification-roster do`, `command calibrate-certification-roster do` | `body-sha256` |
+| `version request-certification` | `version`, `cohort` |
+| `version certification-run open` | `version`, `package-snapshot-digest`, `closure-root`, `methodology-digest`, `gate-policy-version` |
+| `version panel-decision` | `version`, `run` |
+| `version certify` | `version` |
+| `demo admit` | `reader`, `world-binding`, `demo-world-version`, `flavor`, `tenant`, `start-period`, `end-period`, `lineage` |
+| `demo resolve` | `database`, `world`, `world-binding`, `canonical-contract`, `tenant` |
+| `demo prove` | `database`, `metric`, `world`, `engine-build`, `scope-sha256` |
+| `version carry-proof` | `version`, `database`, `pin` (a pin ref or `pending`) |
+
+An optional argument that the caller leaves out has the value `none`. The tool sends the defaults of a program explicitly, so the key names the value the program uses. Values are exact: uuids and hashes in lower case, no trailing space. `body-sha256` and `scope-sha256` are the sha256 of the file's bytes.
+
+**The matching rule.** The tool accepts a grant only when every step holds. The first failing step names the refusal and ends the check.
+
+1. **Integrity.** The sha256 of the recorded text equals its recorded hash. When the desk publishes a signing key (`GET /api/grant-signing-key`, `src/server.mjs:433@d8991d8`), the signature must verify. An unsigned grant is refused in that case. Refusal: `grant_integrity`.
+2. **Parse.** Only lines that begin `AUTHORIZE bc ` count. Fields are split on ` | `. Each field after the command is `key=value` with one `=` and a non-empty value. Four faults make the grant ambiguous. They are a repeated key, a wildcard (`*` or `any`), a list (a comma) and a line that does not parse. Refusal: `grant_ambiguous`.
+3. **Command.** The command name equals the intended command, character for character. A grant with several `AUTHORIZE` lines for the intended command is ambiguous.
+4. **Keys.** The key set equals the material keys of the table plus `env` and `valid-until`, and optionally `ends`. A missing key is `grant_scope_missing`. A key outside the set is `grant_ambiguous`.
+5. **Values.** Each value equals the intended value, byte for byte, and `env` equals `--env`. Otherwise `grant_scope_mismatch`, naming the key, the granted value and the intended value.
+6. **Time.** `valid-until` must be an RFC 3339 UTC time later than the tool's clock. The grant's `recorded_at` must not be later than the clock. Otherwise `grant_expired`.
+7. **Not ended.** No recorded grant carries `ends=` with this grant's id. Otherwise `grant_ended`.
+8. **Exactly one.** With `--grant <grant_id>` the tool checks that grant only. Without it the tool checks every recorded grant and needs exactly one that passes. None is `grant_absent`. Two or more is `grant_ambiguous`, and the tool lists the ids and picks none.
+
+A refusal of this check is exit 20 and nothing runs. The desk keeps no use count, so a grant authorizes the act key until `valid-until`. The act record shows each use. Open question 10 asks about single-use grants.
+
+**The matched scope goes into the act record.** The record holds the grant id and the text hash. It also keeps the command, each matched key with its value, and `valid-until`.
+
+**Example.** An operator records a grant for version X:
+
+`AUTHORIZE bc version certify | env=dev | version=5e1c0000-0000-4000-8000-000000000001 | valid-until=2026-12-17T18:00:00Z`
+
+A session runs `bc version certify --env dev --version 5e1c0000-0000-4000-8000-000000000002 --grant <grant_id>` for version Y. Step 5 refuses it:
+
+`grant_scope_mismatch: version: granted 5e1c0000-0000-4000-8000-000000000001, intended 5e1c0000-0000-4000-8000-000000000002` (exit 20, nothing runs).
+
+The same grant passes for version X while the clock is before `valid-until`. After that time it fails at step 6.
+
+#### 3.3.2 The identity must be a real session identity
+
+An `act` runs only when the token names a session identity. The identity is a Cognito login made for sessions, with named roles and never an administrator. The tool decodes the token locally, reads the username, and accepts only a name that carries the session-login prefix (open question 3 proposes `bcs-`). It records the username and the DevHub unit id from `BC_SESSION_ID`. A token of a person, such as the demo tenant user, is refused with `no_session_identity` (exit 20). The five programs hold database logins and no person's token. The tool still requires the session token and unit id for them, and records both.
+
+Until the owner creates that identity, no `act` can run, and only `read` and `trial` commands are usable. The first real run of any new act is the owner's, as the plan rules.
 
 ### 3.4 The act record
 
@@ -74,7 +137,9 @@ Every act writes one record, even a refused one:
 - the session's DevHub unit id (`SES-xxxxxx`), from `BC_SESSION_ID`
 - the engine commit and `commit_clean` from section 3.2
 - `trial` or `real`
-- the grant id and its text hash, for a `grant` command
+- for an `act`, the grant id, its text hash, the matched command, the matched keys with their values and `valid-until`
+- the session login name and the unit id
+- `durable_write`: `true` when the call committed any row, including a refusal's disposition (section 3.5)
 - the exit code and the plain result
 
 The record is one JSON file in the run folder (section 3.6). The tool writes to no database. Open question 4 asks where records live long term.
@@ -88,10 +153,12 @@ The tool defines its own exit codes. They are a proposal until the owner rules o
 | Exit | Meaning |
 |---|---|
 | 0 | Done, or the trial would pass |
-| 10 | Refused by the engine or by a program, with a named code. Nothing was written |
-| 20 | Stopped by the tool before the act: no grant, no environment, engine version outside the range, input that does not parse, a program it cannot find |
+| 10 | Refused by the engine or by a program, with a named code. Nothing was written, with one exception below |
+| 20 | Stopped by the tool before the act: no matched grant, no session identity, no environment, engine version outside the range, input that does not parse, a program it cannot find |
 | 30 | The act failed with nothing named, or a program ended with an unmapped code. The tool says what is left recorded |
 | 40 | The act is partly done: a program ended with its "done with a reservation" code (section 6) |
+
+**The exception to exit 10.** A real `request-audit` call that answers `computable: false` commits a durable preflight disposition (`src/registry/mcf/mcf-cert-writer.service.ts:2502,2576@92d4ac70`). The version stays where it is. A row is still written. A trial rolls that row back (`:2528`). The tool sets `durable_write: true` in the act record and says so in the result.
 
 Section 6 gives, for each program, how its own codes map to these.
 
@@ -101,17 +168,19 @@ Each real or trial run writes into `$BC_CLI_RUNS/<command>/<UTC timestamp>/`: th
 
 ### 3.7 Safe to repeat
 
-An act that is already done says so and does not run twice. For served commands the tool passes an idempotency key where the route takes one (`request-audit` does: `src/registry/mcf/mcf-request-audit.controller.ts:30-38@92d4ac70`) and reads `status` first where a command family has it. The five programs have no idempotency key. The tool refuses a second real run of the same options file in the same run folder. The program's own refusals cover the rest.
+An act that is already done says so and does not run twice. For served commands the tool passes an idempotency key where the route takes one (`request-audit` does: `src/registry/mcf/mcf-request-audit.controller.ts:48-55@92d4ac70`) and reads `status` first where a command family has it. The five programs have no idempotency key. The tool refuses a second real run of the same options file in the same run folder. The program's own refusals cover the rest.
 
 ### 3.8 Trial
 
-Every command accepts `--trial`. Where the engine has no dry run, the tool refuses `--trial` with the code `no_trial_in_engine` and exit 20. That is an engine gap to be filed. The tool never fakes a trial.
+The tool allows `--trial` only when a rollback path leaves nothing behind. That path is the `check` verb, or a `dryRun` flag that the engine honors with a rollback signal. Where the engine has none, the tool refuses `--trial` with `no_trial_in_engine` and exit 20. That is an engine gap to be filed. The tool never fakes a trial.
+
+A read of the same gate is a `precheck`, never a trial. `bc version certification-run open --precheck` is the one case (5.4). It carries the mark `read`, and its output says "precheck, not a trial".
 
 ## 4. Login in detail
 
 ### 4.1 Served commands
 
-The session needs a Cognito access token. Today a session gets one from the DevHub tool `devhub_get_cognito_token`, as a person with the demo tenant user. The plan calls for a session identity of its own, with named roles and never an administrator. That is a credential act of the owner (open question 3). Until then the tool reads the token from `BC_TOKEN` and refuses to start without it. Every served route needs a declared role. The roles used here are `mcf_publisher` and `mcf_author`.
+The session needs a Cognito access token in `BC_TOKEN`. Today a session can get one from the DevHub tool `devhub_get_cognito_token`, as the demo tenant user. That token serves `read` and `trial` commands only. An `act` needs the session identity of 3.3.2, which is a credential act of the owner (open question 3). The tool refuses to start without a token. Every served route needs a declared role. The roles used here are `mcf_publisher` and `mcf_author`.
 
 ### 4.2 Standalone programs
 
@@ -130,7 +199,7 @@ The launcher knows four names (`scripts/dev-secrets/demo-logins.mjs:42-47@92d4ac
 | `demo-commit` | `dist/boundary/demo-commit-cli.js` | `DEMO_PROVER_DATABASE_URL`, `DEMO_DATABASE_URL` |
 | `demoed-bridge` | `dist/registry/mcf/demoed-evidence-bridge-cli.js` | `DEMOED_BRIDGE_WRITER_DATABASE_URL`, `DEMO_DATABASE_URL` |
 
-Two programs have no launcher name: the admission program (`demo-so-admission-cli`, login `DEMO_LOADER_DATABASE_URL`) and the proof-currency attestation program (`demoed-bridge-attest-cli`). The launcher lists the loader login among the demo credential variables (`scripts/dev-secrets/demo-logins.mjs:53-57@92d4ac70`), but no secret or command entry loads it. The tool cannot give admission its login without either a new launcher entry or an operator-set variable. This is open question 2.
+Two programs have no launcher name: the admission program (`demo-so-admission-cli`, login `DEMO_LOADER_DATABASE_URL`) and the proof-currency attestation program (`demoed-bridge-attest-cli`). The launcher lists the loader login among the demo credential variables (`scripts/dev-secrets/demo-logins.mjs:53-57@92d4ac70`), but no secret or command entry loads it. The tool cannot give admission its own login through the launcher. So `bc demo admit` is unavailable in the tool. It refuses with `launcher_entry_absent` and exit 20 until a governed bc-core change adds the entry. An operator who sets the variable by hand takes a separate manual path outside the tool. That path is not the own-login launcher this page specifies. This is open question 2.
 
 The programs that boot the full served graph (`demo-dry-eval`, the bridge) also need the served keys, such as `DATABASE_URL`. The launcher's header documents the way: nest a default-mode run outside it (`scripts/with-dev-secrets.mjs:22-23@92d4ac70`). The tool builds that nesting and does not read either secret.
 
@@ -142,8 +211,8 @@ The tool maps each command to existing routes. The reader took the routes from s
 
 - **Calls:** command family `declare-demoed-version` with four routes: `GET /api/commands/declare-demoed-version/status`, `POST .../check`, `POST .../do` and `GET .../verify` (`src/registry/mcf/demoed-declaration/declare-demoed-version.command.controller.ts:37,47,63,80@92d4ac70`).
 - **Inputs:** `--version <metric contract version uid>` plus the body fields of `DeclareDemoedVersionDto`, passed as a JSON file (`--body file.json`). The actor is never a field. The engine takes it from the identity.
-- **Mark and login:** `draft`. The token needs `mcf_publisher`.
-- **`--trial`:** runs `check`, which writes nothing.
+- **Mark and login:** `check` is a `trial`. `status` and `verify` are `read`. `do` is an `act` that needs a matched grant and a session identity. The token needs `mcf_publisher`.
+- **`--trial`:** runs `check`, which the engine rolls back.
 - **Outputs:** the `do` answer. `reference` is the declaration uid. The tool then calls `verify` and shows its result.
 - **Exit:** 0 done. 10 on a 409 with refusals. 20 on a 400 or a 403. 30 on any other status.
 - **Refusals** the route names (`...controller.ts:23-27`): `declaration_version_unknown`, `declaration_package_not_frozen`, `declaration_package_hash_mismatch`, `declaration_version_state`, `declaration_world_unknown`, `declared_cells_not_answer_sheet`, `declaration_already_exists` and the rest of that list.
@@ -153,17 +222,17 @@ The tool maps each command to existing routes. The reader took the routes from s
 bc version declare-demoed --env dev --version 5e1c0000-0000-4000-8000-000000000001 \
   --body declaration.json --trial
 ```
-The tool calls `check`, prints `allowed: true` and the next step "run again without --trial". A second run without `--trial` calls `do`, then `verify`, and prints the declaration uid.
+The tool calls `check`, prints `allowed: true` and the next step "run again without --trial, with a grant for this version and body". The real run needs a matched grant. It calls `do`, then `verify`, and prints the declaration uid.
 
 ### 5.2 `bc version request-certification`
 
 - **Calls:** `POST /api/mcf/metric-contract-versions/:mcvUid/request-audit` (`src/registry/mcf/mcf-request-audit.controller.ts:105-106@92d4ac70`).
 - **Inputs:** `--version <uid>`, `--cohort <code>` (required), `--rationale <text>`, `--idempotency-key <key>` (the tool generates one when absent).
-- **Mark and login:** `draft`. The token needs `mcf_publisher`.
+- **Mark and login:** `--trial` is a `trial`. The real call is an `act`: it moves the version from `approved` to `audit_pending` and writes a certificate, an outbox row and transition evidence. It needs a matched grant (keys `version`, `cohort`) and a session identity. The token needs `mcf_publisher`.
 - **`--trial`:** sends `dryRun: true`. The engine rolls the act back and answers with `trial: true`.
 - **Outputs:** the typed result. `computable: true` is success. `computable: false` is a refusal with a disposition code, and the version did not move.
-- **Exit:** 0 for `computable: true`. 10 for `computable: false` and for a 422. 20 for a 400 or 403. 30 for a 409 lost race, with the next step "read the version's state and retry".
-- **Example:** `bc version request-certification --env dev --version <uid> --cohort B1 --trial` prints "would move the version to audit_pending, nothing recorded".
+- **Exit:** 0 for `computable: true`. 10 for `computable: false` and for a 422. A real `computable: false` commits a durable preflight disposition (section 3.5), and the act record says so. 20 for a 400 or 403. 30 for a 409 lost race, with the next step "read the version's state and retry".
+- **Example:** `bc version request-certification --env dev --version <uid> --cohort B1 --trial` prints "would move the version to audit_pending, nothing recorded". Without `--trial` and without a matched grant it exits 20 with `grant_absent`.
 
 ### 5.3 `bc version demoed`
 
@@ -178,8 +247,9 @@ The tool calls `check`, prints `allowed: true` and the next step "run again with
 
 - **Calls:** `POST /api/mcf/metric-contract-versions/:mcvUid/certification-runs` (`src/registry/mcf/mcf-reproducibility-reproof.controller.ts:97-99@92d4ac70`).
 - **Inputs:** `--version <uid>`, `--package-snapshot-digest`, `--closure-root`, `--methodology-digest`, `--gate-policy-version` (all four required by the route).
-- **Mark and login:** `draft`. The token needs `mcf_publisher`, held literally.
-- **`--trial`:** the route has no dry run. The tool calls `GET .../certification-eligibility` (`...reproof.controller.ts:74-75`) and reports it, and says so. That is a read of the same gate, not a trial of the act (open question 7).
+- **Mark and login:** `act`: it opens a certification run. It needs a matched grant (all five keys of the table) and a session identity. The token needs `mcf_publisher`, held literally.
+- **`--trial`:** the route has no dry run, so the tool refuses `--trial` with `no_trial_in_engine`.
+- **`--precheck`:** the tool calls `GET .../certification-eligibility` (`...reproof.controller.ts:74-75`), a read-only call. It carries the mark `read` and labels its output "precheck, not a trial". It does not prove that opening the run would succeed (open question 7).
 - **Outputs:** `runUid`, `basis`, `reasons`. 201 is success.
 - **Exit:** 0 on 201. 10 when the version is not eligible. 20 for a missing field or a 403. 30 otherwise. The engine maps no status to an ineligible version. The tool reports the status and message it receives. It exits 10 only when the body names reasons.
 - **Example:** `bc version certification-run open --env dev --version <uid> ...` prints the run uid and the next step "run bc version panel-decision with the run uid".
@@ -188,7 +258,7 @@ The tool calls `check`, prints `allowed: true` and the next step "run again with
 
 - **Calls:** `POST .../:mcvUid/certification-runs/:runUid/panel-decision` (`src/registry/mcf/mcf-certification-panel-decision.controller.ts:44-46@92d4ac70`). The route runs the audit panel, which calls model vendors.
 - **Inputs:** `--version <uid>`, `--run <runUid>`, `--grant <id>`.
-- **Mark and login:** `grant`. The token needs `mcf_publisher`.
+- **Mark and login:** `act`. It needs a matched grant (keys `version`, `run`) and a session identity. The token needs `mcf_publisher`.
 - **`--trial`:** none in the engine. Refused with `no_trial_in_engine`.
 - **Outputs:** the persisted panel decision. On a vendor failure the tool reports what the engine left recorded.
 - **Exit:** 0 on 201. 10 on a named refusal. 20 for no grant or a 403. 30 on a vendor failure.
@@ -198,17 +268,17 @@ The tool calls `check`, prints `allowed: true` and the next step "run again with
 
 - **Calls:** `POST .../:mcvUid/admit` (`src/registry/mcf/mcf-admit.controller.ts:64-65@92d4ac70`). The route `readmit-corrected` (`:126-127`) stays out of 1.0.
 - **Inputs:** `--version <uid>`, `--grant <id>`, and the fields of the admit body.
-- **Mark and login:** `grant`. The token needs `mcf_publisher`.
+- **Mark and login:** `--trial` is a `trial`. The real call is an `act` that needs a matched grant (key `version`) and a session identity. The token needs `mcf_publisher`.
 - **`--trial`:** sends `dryRun: true`. The engine runs the act and every gate in a transaction it rolls back (`mcf-admit.controller.ts:51,75,97`).
 - **Outputs:** the admit result. Certified is the end of the lifecycle. The gap review of 2026-11-28 (G20) dropped the plan's release command.
 - **Exit:** 0 done or trial passes. 10 on a named refusal. 20 for a 400, a 403 or no grant.
-- **Example:** `bc version certify --env dev --version <uid> --trial` needs no grant, prints each gate that passed, and exits 0.
+- **Example:** `bc version certify --env dev --version <uid> --trial` needs no grant, prints each check that passed, and exits 0. The same command without `--trial` and with a grant for another version exits 20 with `grant_scope_mismatch` (section 3.3.1).
 
 ### 5.7 The command families
 
 Five more four-verb families exist, each with the same four routes and the same answer shape: `place-world-metric-version` (role `mcf_publisher`), `run-metric-authoring-panel` (role `mcf_author`), `write-faq-entry`, `register-certification-roster` and `calibrate-certification-roster` (role `mcf_publisher`). Sources: `src/registry/mcf/world-place/place-world-metric-version.command.controller.ts:30`, `src/registry/mcf/metric-authoring/metric-panel-run.command.controller.ts:25,36`, `src/registry/mcf/faq-entry/write-faq-entry.command.controller.ts:29`, `src/registry/mcf/audit-panel/audit-panel-roster.command.controller.ts:22,27` and `.../audit-panel-calibration.command.controller.ts:23,28`, all `@92d4ac70`.
 
-One generic rule covers them: `bc command <name> status|check|do|verify`. `check` is the trial. `do` runs `check` first on the engine side. The mark is `draft` for `place-world-metric-version` and `write-faq-entry`, and `grant` for the two roster commands and the panel run, because the panel run calls vendors. The tool reads the role from the route's own description and holds no copy of it. Whether each family also gets a named alias (`bc version place`) is open question 6.
+One generic form covers them: `bc command <name> status|check|do|verify`. `status` and `verify` are `read`. `check` is a `trial`. The engine always rolls its transaction back. `do` is an `act` for all six families, with the keys of 3.3.1. Placement pins a version immutably and needs an authority reference naming standing grant ead781aa in its body (`src/registry/mcf/world-place/place-world-metric-version.command.ts:68-69@92d4ac70`). The tool never fills that reference. The caller supplies it in the body file, and the body hash binds it to the grant. The panel run also calls vendors. The tool reads the role from the route's own description and holds no copy of it. Whether each family also gets a named alias (`bc version place`) is open question 6.
 
 Example: `bc command place-world-metric-version check --env dev --body placement.json` prints `allowed: false` with each refusal's `code`, `reason` and `cure`, and exits 10.
 
@@ -223,7 +293,7 @@ All five end the way their own code says. The tool reports the program's last st
 - **Program:** `dist/database/demo-loader/demo-so-admission-cli.js` of a built bc-core checkout (`src/database/demo-loader/demo-so-admission-cli.ts:1-28@92d4ac70`).
 - **Invocation:** flags only, with no options file: `--reader <uuid> --world-binding <uuid> [--flavor <uuid>] [--demo-world-version <code>] [--tenant <slug>] [--start-period <s>] [--end-period <s>] [--lineage <code>]` (`:40`). The default lineage is `synthetic_demo_world` (`:39`).
 - **What it does:** reads the source through the registered reader, checks the world's connection, records the run and seals the Source Objects of one admission. It writes to the demo plane.
-- **Mark and login:** `grant`. Login `bc_demo_loader`, variable `DEMO_LOADER_DATABASE_URL`, read only by `demo-loader-database.config.ts`. The launcher has no entry for it (section 4.2).
+- **Mark and login:** `act` (matched grant and session identity). Login `bc_demo_loader`, variable `DEMO_LOADER_DATABASE_URL`, read only by `demo-loader-database.config.ts`. The launcher has no entry for it, so the command is unavailable until one exists (section 4.2).
 - **`--trial`:** none. The program has no dry run, so the tool refuses with `no_trial_in_engine`.
 - **Outputs:** one JSON line to stderr at the start and one at the end (`:110-117`), with the reader's execution summary.
 - **Exit mapping** (program codes at `:27`):
@@ -241,14 +311,14 @@ All five end the way their own code says. The tool reports the program's last st
 ```
 bc demo admit --env dev --reader 7a1f... --world-binding 3c9d... --grant <grant_id>
 ```
-The tool checks the grant and starts the program. It prints "admitted and sealed, 0 rejections", the evidence lines and the next step "run bc demo resolve".
+Today the tool refuses this call with `launcher_entry_absent`. Once the launcher has the entry, the tool checks the grant and starts the program. It prints "admitted and sealed, 0 rejections", the evidence lines and the next step "run bc demo resolve".
 
 ### 6.2 `bc demo resolve`
 
 - **Program:** `dist/demo-resolve/demo-resolve-cli.js` (`src/demo-resolve/demo-resolve-cli.ts:1-15@92d4ac70`), launcher name `demo-resolve`.
 - **Invocation:** one argument, `<opts.json>` (`:11,173-176`). Options: `expectedPlatformDb`, `demoWorldVersion`, `worldBindingId` (all required), and `canonicalContractName` or `canonicalContractId` (one required), `tenantSlug`, `evidenceOutPath` (`:84-93,117-124`). The tool exposes `--database`, `--world`, `--world-binding`, `--canonical-contract`, `--tenant`.
 - **What it does:** it resolves the pinned canonical contract on the demo plane through the one canonical resolver. The demo producer commits each Canonical Object. It never evaluates a metric and never emits a proof (`:8-9`).
-- **Mark and login:** `grant`. Logins `bc_demo_resolver` and `bc_demo_runtime`, held only by this program (`demo-resolver-database.config.ts:4-9`).
+- **Mark and login:** `act` (matched grant and session identity). Logins `bc_demo_resolver` and `bc_demo_runtime`, held only by this program (`demo-resolver-database.config.ts:4-9`).
 - **`--trial`:** none. Refused with `no_trial_in_engine`.
 - **Outputs:** the evidence file (`executed_utc`, `platform_db`, `demo_world_version`, `world_binding_id`, `canonical_contract_id`, `result`) and one `DEMO RESOLVE DONE` line with read, written, skipped and failed counts (`:105-112,164`).
 - **Exit mapping:** program 0 is tool 0. Program 1 is tool 10 when the message names a refusal and tool 30 otherwise. The program has no code 2. A run with failed objects (`cosFailed` above zero) still exits 0 in the program. The tool reads the evidence file and reports 40.
@@ -260,7 +330,7 @@ The tool checks the grant and starts the program. It prints "admitted and sealed
 - **Program:** `dist/boundary/e3-demo-plane-dry-eval-cli.js` (`src/boundary/e3-demo-plane-dry-eval-cli.ts:1-33@92d4ac70`), launcher name `demo-dry-eval`.
 - **Invocation:** one argument, `<opts.json>` (`:29,452-454`). Options: `expectedPlatformDb`, `evidenceOutPath` (required, `:407-409`), and `demoWorldVersion`, `metricContractUid`, `tenantSlug`, `readerId`, `candidateOnly` (`:69-78`).
 - **What it does:** it dry-evaluates one metric on the demo plane for each legal entity and as-of date the world declares. It compares each computed cell with the custody value to the cent. It writes no snapshot and no run row (`:13`). With `candidateOnly` it records the evaluated population without custody (`:31-32`).
-- **Mark and login:** `read`. It uses `bc_demo_runtime` through the launcher. It boots the full served graph, so it needs the served keys too (section 4.2).
+- **Mark and login:** `read`. It writes only a local evidence file. It uses `bc_demo_runtime` through the launcher. It boots the full served graph, so it needs the served keys too (section 4.2).
 - **`--trial`:** not applicable. The program is always dry.
 - **Outputs:** the evidence file with `mode`, `cells` and `overall` (`PASS` or `FAIL`, `:432-442`), one line per cell, and `overall=` on stderr.
 - **Exit mapping:** program 0 is tool 0. Program 2 means FAIL (`:449`) or a candidate run that did not compute every cell (`:401`) and is tool 10 with the failing cells listed. Program 1 is tool 10 for a named `dry-eval refused` message and tool 30 otherwise.
@@ -273,7 +343,7 @@ The tool checks the grant and starts the program. It prints "admitted and sealed
 - **Program:** `dist/boundary/demo-commit-cli.js` (`src/boundary/demo-commit-cli.ts:1-15@92d4ac70`), launcher name `demo-commit`.
 - **Invocation:** one argument, `<opts.json>` (`:10,141-143`). Options: `expectedPlatformDb`, `metricContractUid`, `demoWorldVersion`, `engineBuildId`, a non-empty `scope` of `{legalEntityCode, asOfDate}`, and optional `evidenceOutPath`, `tenantSlug`, `readerId` (`:79-88,108-115`).
 - **What it does:** dry-evaluates the governed scope, builds the proof payload and emits one immutable proof act as the prover login. The program refuses a scope that does not cover the full governed grid (`:12-13`).
-- **Mark and login:** `grant`. Logins `bc_demo_prover` and `bc_demo_runtime` (`demo-prover-database.config.ts:4-9`).
+- **Mark and login:** `act` (matched grant and session identity). Logins `bc_demo_prover` and `bc_demo_runtime` (`demo-prover-database.config.ts:4-9`).
 - **`--trial`:** none. The read-only precursor is `bc demo evaluate`, and `bc demo prove` names it in its next step. Refused with `no_trial_in_engine`.
 - **Outputs:** the evidence file (`executed_utc`, `platform_db`, `metric_contract_uid`, `demo_world_version`, `run_id`, `cells`) and one `DEMO PROOF EMITTED` line (`:132-134`).
 - **Exit mapping:** program 0 is tool 0. Program 1 is tool 10 when stderr carries `REFUSED <code>` (`:147-148`) and tool 30 otherwise. The program has no code 2.
@@ -285,7 +355,7 @@ The tool checks the grant and starts the program. It prints "admitted and sealed
 - **Program:** `dist/registry/mcf/demoed-evidence-bridge-cli.js` (`src/registry/mcf/demoed-evidence-bridge-cli.ts:1-22@92d4ac70`), launcher name `demoed-bridge`. The HTTP route for the same act refuses by design with `bridge_authoring_cli_only` (`src/registry/mcf/demoed-evidence-bridge.controller.ts:38-57@92d4ac70`).
 - **Invocation:** one argument, `<opts.json>` (`:20,89-91`). Options: `mcvUid`, one of `demoProofPinRef` or `completePending: true`, `actor`, `rationale` (40 characters or more), `confirmDatabase`, `receiptOutPath` (`:31-39`).
 - **What it does:** it records the Demoed result of a proof pin, as one transaction with named refusals. With `completePending` it completes every compared pin of the version that has no result yet (`:14-18`). The producer login of the bridge writer writes its record.
-- **Mark and login:** `grant`. Logins `bc_demoed_bridge_writer` and `bc_demo_runtime`. The program takes the writer URL out of its environment before it composes the served graph (`:65-67`).
+- **Mark and login:** `act` (matched grant and session identity). Logins `bc_demoed_bridge_writer` and `bc_demo_runtime`. The program takes the writer URL out of its environment before it composes the served graph (`:65-67`).
 - **`--trial`:** none. Refused with `no_trial_in_engine`.
 - **Outputs:** the receipt file with each pin's outcome (`recorded`, `reconciled` or `refused`) and the list `pinsWithoutResult` (`:80`).
 - **Exit mapping:** program 0 is tool 0. Program 2 means a refused pin or a pin left without a result (`:81`). The tool reports 10 when a refusal code is present and 40 when pins remain. Program 1 is tool 30, including the check that `confirmDatabase` matches the connected database (`:72-73`).
@@ -320,14 +390,16 @@ For one metric version on the demo world: `bc demo admit`, `bc demo resolve`, `b
 Each has an example and a recommendation.
 
 1. **Exit codes.** The plan names "the kits' 0, 3, 10, 20, 30". The reader did not find the kit text, so section 3.5 proposes five codes of its own. Example: a refused admission would exit 10, and a program that ended with record rejections would exit 40. **Recommendation:** accept the table in section 3.5 and drop the reference to the kit.
-2. **Admission and attestation have no launcher entry.** Example: `bc demo admit` needs `DEMO_LOADER_DATABASE_URL`. The launcher loads only four logins. A session cannot start admission unless the operator sets the variable by hand. **Recommendation:** raise a bc-core change that adds `demo-admit` and `demoed-attest` to the launcher map, each with its own secret, through the auditor. Until it lands, `bc demo admit` is operator-run and the tool refuses it without the variable. The attestation program stays out of 1.0.
-3. **The session identity.** Example: a session today signs in as the demo tenant user, so each act names that user. **Recommendation:** create a session login with the roles `mcf_publisher` and `mcf_author` before the first real act through the tool. Until then run only `read`, `trial` and `draft` commands.
+2. **Admission and attestation have no launcher entry.** Example: `bc demo admit` needs `DEMO_LOADER_DATABASE_URL`. The launcher loads only four logins. A session cannot start admission through the launcher. **Recommendation:** raise a bc-core change that adds `demo-admit` and `demoed-attest` to the launcher map, each with its own secret, through the auditor. Until it lands, `bc demo admit` stays unavailable in the tool (`launcher_entry_absent`). The attestation program stays out of 1.0.
+3. **The session identity.** Example: today a request-audit from a session would name the demo tenant user. **Recommendation:** create a session login with the roles `mcf_publisher` and `mcf_author`, with a name that starts `bcs-`, before any `act`. The tool refuses every `act` without it. Until then only `read` and `trial` commands run.
 4. **Where the act records live long term.** Example: a `bc demo prove` record is one JSON file. It sits in the run folder and leaves with the machine. **Recommendation:** keep files in 1.0 and let the session register each one as a DevHub deliverable. A shared table needs a database yes and waits.
 5. **Who the actor is on the bridge.** Example: the options file of `bc version carry-proof` holds `actor`, so a caller could name another person. **Recommendation:** the tool sets it from the session identity and refuses any other value. A later engine change should read it from the program's own login.
 6. **Aliases for the command families.** Example: `bc command place-world-metric-version do` against `bc version place`. **Recommendation:** ship only the generic form in 1.0. Add named aliases for the first path's commands once the board has doors for them.
-7. **The trial of `certification-run open`.** Example: the route has no dry run, so `--trial` could only read the eligibility gate. **Recommendation:** allow it and say so in the output. The route also has no refusal status for an ineligible version (`mcf-reproducibility-reproof.controller.ts:97-115`). File that as an engine gap with a named code.
+7. **The precheck of `certification-run open`.** Example: the route has no dry run, so `--trial` is refused and `--precheck` reads the eligibility gate only. **Recommendation:** keep the precheck, labelled as not a trial. The route also has no refusal status for an ineligible version (`mcf-reproducibility-reproof.controller.ts:97-115`). File that as an engine gap with a named code.
 8. **Does the tenant leg stay in the first path.** Example: `bc tenant value` on the demo tenant after the tenant databases go. **Recommendation:** leave it out of 1.0 and decide when TSK-18aa5c lands.
 9. **Gaps in the programs themselves.** Four of the five have no dry run. The dry evaluation also defaults silently to the AR Balance metric (section 6.3). Example: a run of `bc demo evaluate` with no metric would evaluate AR Balance. **Recommendation:** the tool always sends explicit values, as specified. File each gap as one engine task. Change nothing in the programs here.
+
+10. **The grant text form.** Example: `AUTHORIZE bc version certify | env=dev | version=<uid> | valid-until=2026-12-17T18:00:00Z`, with hyphenated keys and no use count. **Recommendation:** approve the form and the matching rule of 3.3.1, and decide whether each grant is single use. If single use, the desk must record each use, which is a bc-exchange change through the auditor. Without it, keep valid-until short (one day).
 
 ## 10. Build order after this page
 
@@ -335,4 +407,4 @@ Each has an example and a recommendation.
 2. The owner approves the creation of the repository `bc-cli`, a GitHub act.
 3. The thin tool with the served commands of section 5, each with one probe that a wrong input is refused.
 4. The standalone programs of section 6, after question 2.
-5. The session identity and the grant check, before any real act of a session.
+5. The session identity and the grant check of 3.3, before any `act`. The thin tool of step 3 ships its `read` and `trial` commands first.
