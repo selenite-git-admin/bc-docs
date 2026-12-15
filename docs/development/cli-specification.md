@@ -65,7 +65,7 @@ Each command, and each verb of a command family, declares one mark. The mark fol
 
 - `read`: `version demoed`, `demo evaluate` (it writes a local evidence file and no database row), the `status` and `verify` verbs of the command families, and the eligibility `precheck` of 5.4.
 - `trial`: the `check` verb of each command family. It runs on a dedicated connection that always rolls back (for example `src/registry/mcf/world-place/place-world-metric-version.command.ts:256@92d4ac70`).
-- `trial`: `--trial` on `request-certification` and `certify`. It sends `dryRun: true`, a rollback signal (`src/registry/mcf/mcf-cert-writer.service.ts:2079@92d4ac70`).
+- `trial`: `--trial` on `request-certification` and `certify`. It sends `dryRun: true`. The writers throw a rollback signal on it: request-audit at `src/registry/mcf/mcf-cert-writer.service.ts:2654@92d4ac70` and admit at `:2819`.
 - `act`: the `do` verb of every command family (`declare-demoed`, `place-world-metric-version`, `run-metric-authoring-panel`, `write-faq-entry`, `register-certification-roster`, `calibrate-certification-roster`), `request-certification`, `certification-run open`, `panel-decision`, `certify`, and the five programs (`demo admit`, `demo resolve`, `demo prove`, `version carry-proof`).
 
 `place-world-metric-version do` pins a version and copies expected cells. The pin is immutable. `request-audit` moves a version from `approved` to `audit_pending`. It also writes a certificate, an outbox row and transition evidence. Both are acts. The database and route gates stay in force and do not replace this gate.
@@ -84,19 +84,24 @@ A grant may add `ends=<grant_id>` to end an earlier grant.
 
 | Command | Material keys (all required) |
 |---|---|
-| `version declare-demoed` | `version`, `body-sha256` |
+| `version declare-demoed` | `version`, `world`, `body-sha256` |
 | `command place-world-metric-version do` | `version`, `world`, `supersedes` (a pin id or `none`), `body-sha256` |
-| `command run-metric-authoring-panel do`, `command write-faq-entry do`, `command register-certification-roster do`, `command calibrate-certification-roster do` | `body-sha256` |
-| `version request-certification` | `version`, `cohort` |
+| `command run-metric-authoring-panel do` | `queue`, `maker-source`, `allow-retry`, `body-sha256` |
+| `command write-faq-entry do` | `act`, `home`, `member-version`, `version`, `body-sha256` |
+| `command register-certification-roster do` | `calibration-evidence-ref`, `production-target`, `body-sha256` |
+| `command calibrate-certification-roster do` | `harness-commit`, `corpus-sha256`, `service-sha256`, `body-sha256` |
+| `version request-certification` | `version`, `cohort`, `rationale-sha256` |
 | `version certification-run open` | `version`, `package-snapshot-digest`, `closure-root`, `methodology-digest`, `gate-policy-version` |
-| `version panel-decision` | `version`, `run` |
-| `version certify` | `version` |
+| `version panel-decision` | `version`, `run`, `basis` |
+| `version certify` | `version`, `rationale-sha256` |
 | `demo admit` | `reader`, `world-binding`, `demo-world-version`, `flavor`, `tenant`, `start-period`, `end-period`, `lineage` |
-| `demo resolve` | `database`, `world`, `world-binding`, `canonical-contract`, `tenant` |
-| `demo prove` | `database`, `metric`, `world`, `engine-build`, `scope-sha256` |
-| `version carry-proof` | `version`, `database`, `pin` (a pin ref or `pending`) |
+| `demo resolve` | `database`, `world`, `world-binding`, `canonical-contract-id`, `tenant` |
+| `demo prove` | `database`, `metric`, `world`, `engine-build`, `scope-sha256`, `tenant`, `reader` |
+| `version carry-proof` | `version`, `database`, `pin` (a pin ref or `pending`), `rationale-sha256` |
 
-An optional argument that the caller leaves out has the value `none`. The tool sends the defaults of a program explicitly, so the key names the value the program uses. Values are exact: uuids and hashes in lower case, no trailing space. `body-sha256` and `scope-sha256` are the sha256 of the file's bytes.
+For a command that takes a body file, the tool copies the keys that name body fields from the file by field name. It never judges them. `body-sha256` then binds every other field of the body. Section 3.3.3 gives the audit of each row against its code.
+
+An optional argument that the caller leaves out has the value `none`. The tool sends the defaults of a program explicitly, so the key names the value the program uses. Values are exact: uuids and hashes in lower case, no trailing space. `body-sha256`, `scope-sha256` and `rationale-sha256` are the sha256 of the file's bytes or of the rationale text.
 
 **The matching rule.** The tool accepts a grant only when every step holds. The first failing step names the refusal and ends the check.
 
@@ -123,11 +128,59 @@ A session runs `bc version certify --env dev --version 5e1c0000-0000-4000-8000-0
 
 The same grant passes for version X while the clock is before `valid-until`. After that time it fails at step 6.
 
-#### 3.3.2 The identity must be a real session identity
+#### 3.3.2 The identity must be a verified session identity
 
-An `act` runs only when the token names a session identity. The identity is a Cognito login made for sessions, with named roles and never an administrator. The tool decodes the token locally, reads the username, and accepts only a name that carries the session-login prefix (open question 3 proposes `bcs-`). It records the username and the DevHub unit id from `BC_SESSION_ID`. A token of a person, such as the demo tenant user, is refused with `no_session_identity` (exit 20). The five programs hold database logins and no person's token. The tool still requires the session token and unit id for them, and records both.
+A decoded token proves nothing. The tool never reads a name from a token it has not verified. Before any `act`, the tool sends the token to the engine and reads the answer: `GET /api/auth/me` returns the user the engine's own verifier produced (`src/auth/auth.controller.ts:17-23@92d4ac70`). The engine, not the tool, then checks each of these (`src/auth/strategies/cognito-jwt.strategy.ts:77-132@92d4ac70`, the same strategy that `src/auth/verify-bearer-token.ts:1-27@92d4ac70` reuses for command-line tools of bc-core):
 
-Until the owner creates that identity, no `act` can run, and only `read` and `trial` commands are usable. The first real run of any new act is the owner's, as the plan rules.
+- the signature against the pool's keys at `<issuer>/.well-known/jwks.json`, with the algorithm fixed to RS256
+- the issuer, which must name the configured pool
+- the expiry
+- `token_use`, which must be `id`
+- the audience or client, which must be the admin client or the portal client
+- for the admin client, membership of the platform group
+
+`bc-cli` has no copy of this verifier. It cannot import engine code (owner ruling Q7), and a second verifier could drift from the first. The cost is one call to the engine before each act.
+
+The tool then classifies the verified user. A verified identity is a session identity when two things hold. Its `email` starts with the session-login prefix (open question 3 proposes `bcs-`). Its `roles` list holds the role the command needs, for example `mcf_publisher`. The prefix only classifies an identity that the engine has already verified. It is never evidence by itself.
+
+**Worked example of a crafted token.** Someone builds a token whose payload says `"email": "bcs-chief@example"` and signs it with their own key, or leaves it unsigned. The tool sends it to `GET /api/auth/me`. The engine fails the signature check and answers 401 (`token_verification_failed`). The tool exits 20 with `identity_not_verified`, and nothing runs. A genuine ID token of the demo tenant user passes verification but fails the classification, so the tool exits 20 with `no_session_identity`.
+
+**What this proves for the five programs.** The programs hold database logins and never receive the token. The tool verifies the identity once, before it starts the program. It writes the verified user id, the email and the `BC_SESSION_ID` unit id into the act record. For the bridge, the tool sets `actor` from that verified email. The proof stops at the tool. A person who starts a program directly, outside the tool, skips it, and the program does not check the token. The page therefore claims attribution of acts run through the tool, and no more. Section 9 question 3 asks whether the programs should take a verified identity themselves.
+
+The unit id comes from `BC_SESSION_ID`, which the tool cannot verify. The record shows it as declared.
+
+Until the owner creates the session identity, no `act` can run, and only `read` and `trial` commands are usable. The identity is a prerequisite inside 1.0. The first real run of any new act is the owner's, as the plan rules.
+
+#### 3.3.3 Audit of every act's inputs against its code
+
+The rule: an input that can change what the act writes or reads must sit in the key. The table names each input that cannot, with the reason. The reader checked each row against bc-core 92d4ac70.
+
+| Command | Inputs the code accepts | Result |
+|---|---|---|
+| `version declare-demoed` | body fields `metric_contract_version_uid`, `demo_world_version_code`, `cells`, `rationale_text`, `expected_package_signature_hash` (`src/registry/mcf/demoed-declaration/declare-demoed-version.command.ts:59-72`) | Added `world`. `body-sha256` binds the cells, the rationale and the hash. |
+| `command place-world-metric-version do` | `world_label_code`, `metric_contract_version_uid`, `supersedes_metric_pin_id`, `authority_ref_text`, `idempotency_key` (`...place-world-metric-version.command.ts:60-72`) | All bound. The authority text rides in `body-sha256`. The idempotency key replays a recorded receipt and does not change the act, so it stays outside. |
+| `command run-metric-authoring-panel do` | `intake_queue_uid`, `maker_source` (`paid` or `supplied`), `allow_retry`, `supplied_maker` (`metric-panel-run.command.ts:63-67`) | Added `queue`, `maker-source`, `allow-retry`. `body-sha256` binds the supplied maker. `paid` spends vendor calls, so `maker-source` matters. |
+| `command write-faq-entry do` | `act_code`, `home_code`, `entry_kind_code`, `audience_code`, `member_version_uid`, `member_content_hash`, the cited fields, `metric_contract_version_uid` (`write-faq-entry.command.ts:63-96`) | Added `act`, `home`, `member-version`, `version`. `body-sha256` binds the rest. |
+| `command register-certification-roster do` | `calibration_evidence_ref`, `productionApply.target`, `productionApply.rationale` (`audit-panel-roster.command.ts:44-56`) | Added `calibration-evidence-ref` and `production-target` (`none` when absent). `body-sha256` binds the rationale. |
+| `command calibrate-certification-roster do` | `corpus_file`, `service_file`, `harness_commit`, `capability_enabled`, `allowlist`, `asserted_scratch_guard` (`audit-panel-calibration.command.ts:47-67`) | Added `harness-commit`, `corpus-sha256`, `service-sha256`. `body-sha256` binds the flags and the list. |
+| `version request-certification` | `cohortCode`, `rationaleText`, `idempotencyKey`, `dryRun` (`mcf-request-audit.controller.ts:48-55`) | Added `rationale-sha256`, because the text goes into the certificate. The key and `dryRun` stay outside: the key only replays, and `dryRun` makes the call a trial. |
+| `version certification-run open` | the four digests and versions (`mcf-reproducibility-reproof.controller.ts:97-130`) | All four are in the key. Nothing else is accepted. |
+| `version panel-decision` | `basis` (`EXACT_SNAPSHOT`, `EXACT_REPROOF` or `REPRODUCIBLE`) (`mcf-certification-panel-decision.controller.ts:60-70`) | Added `basis`. It decides which exactness arm the panel records. |
+| `version certify` | `idempotencyKey`, `rationaleText`, `dryRun` (`mcf-admit.controller.ts:39-52`) | Added `rationale-sha256`. |
+| `demo admit` | `--reader`, `--world-binding`, `--flavor`, `--demo-world-version`, `--tenant`, `--start-period`, `--end-period`, `--lineage` (`demo-so-admission-cli.ts:40,65-80`) | All eight are in the key. The program has no expected-database check, so the database comes only from its login. This is an engine gap to file. |
+| `demo resolve` | `expectedPlatformDb`, `demoWorldVersion`, `worldBindingId`, `canonicalContractName` or `canonicalContractId`, `tenantSlug`, `evidenceOutPath` (`demo-resolve-cli.ts:84-93`) | The key holds the contract by id only. A name resolves to an id at run time (`:135-141`), so the tool refuses a name with `use_id`. `tenant` carries the default `demo` (`:150`). The evidence path is output only. |
+| `demo prove` | `expectedPlatformDb`, `metricContractUid`, `demoWorldVersion`, `engineBuildId`, `scope`, `evidenceOutPath`, `tenantSlug`, `readerId` (`demo-commit-cli.ts:79-88`) | Added `tenant` (default `demo`) and `reader` (default `demo-commit-service`). Both reach `dryEvaluateMetricForPeriod` (`demo-commit.service.ts:103-104,347-348,425-428`). The tool sends both values explicitly. |
+| `version carry-proof` | `mcvUid`, `demoProofPinRef` or `completePending`, `actor`, `rationale`, `confirmDatabase`, `receiptOutPath` (`demoed-evidence-bridge-cli.ts:31-39`) | Added `rationale-sha256`. `actor` comes from the verified identity (3.3.2), so it is no grant input. |
+
+**State read at run time is not an argument.** The key cannot name three reads:
+
+- `demo prove` reads the metric pin.
+- `carry-proof` completes the pins it finds when `pin` is `pending`.
+- `panel-decision` runs the registered roster.
+
+The evidence file shows each read. A grant cannot cover state that changes after its date.
+
+**Outputs.** `evidenceOutPath` and `receiptOutPath` choose only where a file lands. The tool sets them inside the run folder.
 
 ### 3.4 The act record
 
@@ -154,7 +207,7 @@ The tool defines its own exit codes. They are a proposal until the owner rules o
 |---|---|
 | 0 | Done, or the trial would pass |
 | 10 | Refused by the engine or by a program, with a named code. Nothing was written, with one exception below |
-| 20 | Stopped by the tool before the act: no matched grant, no session identity, no environment, engine version outside the range, input that does not parse, a program it cannot find |
+| 20 | Stopped by the tool before the act: no matched grant, no verified session identity, no environment, engine version outside the range, input that does not parse, a program it cannot find |
 | 30 | The act failed with nothing named, or a program ended with an unmapped code. The tool says what is left recorded |
 | 40 | The act is partly done: a program ended with its "done with a reservation" code (section 6) |
 
@@ -180,7 +233,7 @@ A read of the same gate is a `precheck`, never a trial. `bc version certificatio
 
 ### 4.1 Served commands
 
-The session needs a Cognito access token in `BC_TOKEN`. Today a session can get one from the DevHub tool `devhub_get_cognito_token`, as the demo tenant user. That token serves `read` and `trial` commands only. An `act` needs the session identity of 3.3.2, which is a credential act of the owner (open question 3). The tool refuses to start without a token. Every served route needs a declared role. The roles used here are `mcf_publisher` and `mcf_author`.
+The session needs a Cognito ID token in `BC_TOKEN`. An access token is refused by the engine, because only an ID token carries the roles (`cognito-jwt.strategy.ts:104-106@92d4ac70`). Today a session can get one from the DevHub tool `devhub_get_cognito_token`, as the demo tenant user. That token serves `read` and `trial` commands only. An `act` needs the verified session identity of 3.3.2, which is a credential act of the owner (open question 3). The tool refuses to start without a token. Every served route needs a declared role. The roles used here are `mcf_publisher` and `mcf_author`.
 
 ### 4.2 Standalone programs
 
@@ -211,7 +264,7 @@ The tool maps each command to existing routes. The reader took the routes from s
 
 - **Calls:** command family `declare-demoed-version` with four routes: `GET /api/commands/declare-demoed-version/status`, `POST .../check`, `POST .../do` and `GET .../verify` (`src/registry/mcf/demoed-declaration/declare-demoed-version.command.controller.ts:37,47,63,80@92d4ac70`).
 - **Inputs:** `--version <metric contract version uid>` plus the body fields of `DeclareDemoedVersionDto`, passed as a JSON file (`--body file.json`). The actor is never a field. The engine takes it from the identity.
-- **Mark and login:** `check` is a `trial`. `status` and `verify` are `read`. `do` is an `act` that needs a matched grant and a session identity. The token needs `mcf_publisher`.
+- **Mark and login:** `check` is a `trial`. `status` and `verify` are `read`. `do` is an `act` that needs a matched grant (keys `version`, `world`, `body-sha256`) and a verified session identity. The token needs `mcf_publisher`.
 - **`--trial`:** runs `check`, which the engine rolls back.
 - **Outputs:** the `do` answer. `reference` is the declaration uid. The tool then calls `verify` and shows its result.
 - **Exit:** 0 done. 10 on a 409 with refusals. 20 on a 400 or a 403. 30 on any other status.
@@ -228,7 +281,7 @@ The tool calls `check`, prints `allowed: true` and the next step "run again with
 
 - **Calls:** `POST /api/mcf/metric-contract-versions/:mcvUid/request-audit` (`src/registry/mcf/mcf-request-audit.controller.ts:105-106@92d4ac70`).
 - **Inputs:** `--version <uid>`, `--cohort <code>` (required), `--rationale <text>`, `--idempotency-key <key>` (the tool generates one when absent).
-- **Mark and login:** `--trial` is a `trial`. The real call is an `act`: it moves the version from `approved` to `audit_pending` and writes a certificate, an outbox row and transition evidence. It needs a matched grant (keys `version`, `cohort`) and a session identity. The token needs `mcf_publisher`.
+- **Mark and login:** `--trial` is a `trial`. The real call is an `act`: it moves the version from `approved` to `audit_pending` and writes a certificate, an outbox row and transition evidence. It needs a matched grant (keys `version`, `cohort`, `rationale-sha256`) and a verified session identity. The token needs `mcf_publisher`.
 - **`--trial`:** sends `dryRun: true`. The engine rolls the act back and answers with `trial: true`.
 - **Outputs:** the typed result. `computable: true` is success. `computable: false` is a refusal with a disposition code, and the version did not move.
 - **Exit:** 0 for `computable: true`. 10 for `computable: false` and for a 422. A real `computable: false` commits a durable preflight disposition (section 3.5), and the act record says so. 20 for a 400 or 403. 30 for a 409 lost race, with the next step "read the version's state and retry".
@@ -258,7 +311,7 @@ The tool calls `check`, prints `allowed: true` and the next step "run again with
 
 - **Calls:** `POST .../:mcvUid/certification-runs/:runUid/panel-decision` (`src/registry/mcf/mcf-certification-panel-decision.controller.ts:44-46@92d4ac70`). The route runs the audit panel, which calls model vendors.
 - **Inputs:** `--version <uid>`, `--run <runUid>`, `--grant <id>`.
-- **Mark and login:** `act`. It needs a matched grant (keys `version`, `run`) and a session identity. The token needs `mcf_publisher`.
+- **Mark and login:** `act`. It needs a matched grant (keys `version`, `run`, `basis`) and a verified session identity. The body is `basis`. The token needs `mcf_publisher`.
 - **`--trial`:** none in the engine. Refused with `no_trial_in_engine`.
 - **Outputs:** the persisted panel decision. On a vendor failure the tool reports what the engine left recorded.
 - **Exit:** 0 on 201. 10 on a named refusal. 20 for no grant or a 403. 30 on a vendor failure.
@@ -268,7 +321,7 @@ The tool calls `check`, prints `allowed: true` and the next step "run again with
 
 - **Calls:** `POST .../:mcvUid/admit` (`src/registry/mcf/mcf-admit.controller.ts:64-65@92d4ac70`). The route `readmit-corrected` (`:126-127`) stays out of 1.0.
 - **Inputs:** `--version <uid>`, `--grant <id>`, and the fields of the admit body.
-- **Mark and login:** `--trial` is a `trial`. The real call is an `act` that needs a matched grant (key `version`) and a session identity. The token needs `mcf_publisher`.
+- **Mark and login:** `--trial` is a `trial`. The real call is an `act` that needs a matched grant (keys `version`, `rationale-sha256`) and a verified session identity. The token needs `mcf_publisher`.
 - **`--trial`:** sends `dryRun: true`. The engine runs the act and every gate in a transaction it rolls back (`mcf-admit.controller.ts:51,75,97`).
 - **Outputs:** the admit result. Certified is the end of the lifecycle. The gap review of 2026-11-28 (G20) dropped the plan's release command.
 - **Exit:** 0 done or trial passes. 10 on a named refusal. 20 for a 400, a 403 or no grant.
@@ -293,7 +346,7 @@ All five end the way their own code says. The tool reports the program's last st
 - **Program:** `dist/database/demo-loader/demo-so-admission-cli.js` of a built bc-core checkout (`src/database/demo-loader/demo-so-admission-cli.ts:1-28@92d4ac70`).
 - **Invocation:** flags only, with no options file: `--reader <uuid> --world-binding <uuid> [--flavor <uuid>] [--demo-world-version <code>] [--tenant <slug>] [--start-period <s>] [--end-period <s>] [--lineage <code>]` (`:40`). The default lineage is `synthetic_demo_world` (`:39`).
 - **What it does:** reads the source through the registered reader, checks the world's connection, records the run and seals the Source Objects of one admission. It writes to the demo plane.
-- **Mark and login:** `act` (matched grant and session identity). Login `bc_demo_loader`, variable `DEMO_LOADER_DATABASE_URL`, read only by `demo-loader-database.config.ts`. The launcher has no entry for it, so the command is unavailable until one exists (section 4.2).
+- **Mark and login:** `act` (matched grant and verified session identity). Login `bc_demo_loader`, variable `DEMO_LOADER_DATABASE_URL`, read only by `demo-loader-database.config.ts`. The launcher has no entry for it, so the command is unavailable until one exists (section 4.2).
 - **`--trial`:** none. The program has no dry run, so the tool refuses with `no_trial_in_engine`.
 - **Outputs:** one JSON line to stderr at the start and one at the end (`:110-117`), with the reader's execution summary.
 - **Exit mapping** (program codes at `:27`):
@@ -316,14 +369,14 @@ Today the tool refuses this call with `launcher_entry_absent`. Once the launcher
 ### 6.2 `bc demo resolve`
 
 - **Program:** `dist/demo-resolve/demo-resolve-cli.js` (`src/demo-resolve/demo-resolve-cli.ts:1-15@92d4ac70`), launcher name `demo-resolve`.
-- **Invocation:** one argument, `<opts.json>` (`:11,173-176`). Options: `expectedPlatformDb`, `demoWorldVersion`, `worldBindingId` (all required), and `canonicalContractName` or `canonicalContractId` (one required), `tenantSlug`, `evidenceOutPath` (`:84-93,117-124`). The tool exposes `--database`, `--world`, `--world-binding`, `--canonical-contract`, `--tenant`.
+- **Invocation:** one argument, `<opts.json>` (`:11,173-176`). Options: `expectedPlatformDb`, `demoWorldVersion`, `worldBindingId` (all required), and `canonicalContractName` or `canonicalContractId` (one required), `tenantSlug`, `evidenceOutPath` (`:84-93,117-124`). The tool exposes `--database`, `--world`, `--world-binding`, `--canonical-contract-id` and `--tenant`. It refuses a canonical contract name (`use_id`), because the program resolves a name to an id at run time.
 - **What it does:** it resolves the pinned canonical contract on the demo plane through the one canonical resolver. The demo producer commits each Canonical Object. It never evaluates a metric and never emits a proof (`:8-9`).
-- **Mark and login:** `act` (matched grant and session identity). Logins `bc_demo_resolver` and `bc_demo_runtime`, held only by this program (`demo-resolver-database.config.ts:4-9`).
+- **Mark and login:** `act` (matched grant and verified session identity). Logins `bc_demo_resolver` and `bc_demo_runtime`, held only by this program (`demo-resolver-database.config.ts:4-9`).
 - **`--trial`:** none. Refused with `no_trial_in_engine`.
 - **Outputs:** the evidence file (`executed_utc`, `platform_db`, `demo_world_version`, `world_binding_id`, `canonical_contract_id`, `result`) and one `DEMO RESOLVE DONE` line with read, written, skipped and failed counts (`:105-112,164`).
 - **Exit mapping:** program 0 is tool 0. Program 1 is tool 10 when the message names a refusal and tool 30 otherwise. The program has no code 2. A run with failed objects (`cosFailed` above zero) still exits 0 in the program. The tool reads the evidence file and reports 40.
 - **Refusals** (`:116-142`): `opts.<field> is required`, `opts.canonicalContractName or opts.canonicalContractId is required`, `demo-resolve refuses a production platform DB`, `platform DB is '<x>' but opts.expectedPlatformDb is '<y>'`, and `canonical contract '<name>' resolves to <n> non-archived contracts`.
-- **Example:** `bc demo resolve --env dev --database bc_platform_dev --world lc5-v1 --world-binding 3c9d... --canonical-contract "Customer invoice" --grant <id>` prints the four counts and the evidence path.
+- **Example:** `bc demo resolve --env dev --database bc_platform_dev --world lc5-v1 --world-binding 3c9d... --canonical-contract-id 91b2... --grant <id>` prints the four counts and the evidence path.
 
 ### 6.3 `bc demo evaluate`
 
@@ -341,9 +394,9 @@ Today the tool refuses this call with `launcher_entry_absent`. Once the launcher
 ### 6.4 `bc demo prove`
 
 - **Program:** `dist/boundary/demo-commit-cli.js` (`src/boundary/demo-commit-cli.ts:1-15@92d4ac70`), launcher name `demo-commit`.
-- **Invocation:** one argument, `<opts.json>` (`:10,141-143`). Options: `expectedPlatformDb`, `metricContractUid`, `demoWorldVersion`, `engineBuildId`, a non-empty `scope` of `{legalEntityCode, asOfDate}`, and optional `evidenceOutPath`, `tenantSlug`, `readerId` (`:79-88,108-115`).
+- **Invocation:** one argument, `<opts.json>` (`:10,141-143`). Options: `expectedPlatformDb`, `metricContractUid`, `demoWorldVersion`, `engineBuildId`, a non-empty `scope` of `{legalEntityCode, asOfDate}`, and optional `evidenceOutPath`, `tenantSlug` and `readerId` (`:79-88,108-115`). The last two reach the dry evaluation, so the tool always sends them: `--tenant` (default `demo`) and `--reader` (default `demo-commit-service`), and both sit in the grant key.
 - **What it does:** dry-evaluates the governed scope, builds the proof payload and emits one immutable proof act as the prover login. The program refuses a scope that does not cover the full governed grid (`:12-13`).
-- **Mark and login:** `act` (matched grant and session identity). Logins `bc_demo_prover` and `bc_demo_runtime` (`demo-prover-database.config.ts:4-9`).
+- **Mark and login:** `act` (matched grant and verified session identity). Logins `bc_demo_prover` and `bc_demo_runtime` (`demo-prover-database.config.ts:4-9`).
 - **`--trial`:** none. The read-only precursor is `bc demo evaluate`, and `bc demo prove` names it in its next step. Refused with `no_trial_in_engine`.
 - **Outputs:** the evidence file (`executed_utc`, `platform_db`, `metric_contract_uid`, `demo_world_version`, `run_id`, `cells`) and one `DEMO PROOF EMITTED` line (`:132-134`).
 - **Exit mapping:** program 0 is tool 0. Program 1 is tool 10 when stderr carries `REFUSED <code>` (`:147-148`) and tool 30 otherwise. The program has no code 2.
@@ -355,7 +408,7 @@ Today the tool refuses this call with `launcher_entry_absent`. Once the launcher
 - **Program:** `dist/registry/mcf/demoed-evidence-bridge-cli.js` (`src/registry/mcf/demoed-evidence-bridge-cli.ts:1-22@92d4ac70`), launcher name `demoed-bridge`. The HTTP route for the same act refuses by design with `bridge_authoring_cli_only` (`src/registry/mcf/demoed-evidence-bridge.controller.ts:38-57@92d4ac70`).
 - **Invocation:** one argument, `<opts.json>` (`:20,89-91`). Options: `mcvUid`, one of `demoProofPinRef` or `completePending: true`, `actor`, `rationale` (40 characters or more), `confirmDatabase`, `receiptOutPath` (`:31-39`).
 - **What it does:** it records the Demoed result of a proof pin, as one transaction with named refusals. With `completePending` it completes every compared pin of the version that has no result yet (`:14-18`). The producer login of the bridge writer writes its record.
-- **Mark and login:** `act` (matched grant and session identity). Logins `bc_demoed_bridge_writer` and `bc_demo_runtime`. The program takes the writer URL out of its environment before it composes the served graph (`:65-67`).
+- **Mark and login:** `act` (matched grant and verified session identity). Logins `bc_demoed_bridge_writer` and `bc_demo_runtime`. The program takes the writer URL out of its environment before it composes the served graph (`:65-67`).
 - **`--trial`:** none. Refused with `no_trial_in_engine`.
 - **Outputs:** the receipt file with each pin's outcome (`recorded`, `reconciled` or `refused`) and the list `pinsWithoutResult` (`:80`).
 - **Exit mapping:** program 0 is tool 0. Program 2 means a refused pin or a pin left without a result (`:81`). The tool reports 10 when a refusal code is present and 40 when pins remain. Program 1 is tool 30, including the check that `confirmDatabase` matches the connected database (`:72-73`).
@@ -373,7 +426,7 @@ For one metric version on the demo world: `bc demo admit`, `bc demo resolve`, `b
 
 - **The command list generated from the board.** The plan calls for it. The board's doors are not all on it yet. 1.0 uses this page as the list. Generation is a later step.
 - **The allowlist for any environment but `dev`.**
-- **A session identity of its own.** 1.0 signs in with an existing role (section 4.1).
+- **Acts through a person's login.** 1.0 includes the verified session identity of 3.3.2 as a prerequisite of every `act`. Until the owner creates it, 1.0 ships only `read` and `trial` commands. Nothing here lets an act run under a person's token.
 - **`bc next`, a non-interactive prompt mode beyond `--json`, and shell completion.**
 - **`bc demo check`.** No engine door exists for it (plan against code, section 3).
 - **`bc tenant enable-metric`.** The reader found no route.
@@ -391,7 +444,7 @@ Each has an example and a recommendation.
 
 1. **Exit codes.** The plan names "the kits' 0, 3, 10, 20, 30". The reader did not find the kit text, so section 3.5 proposes five codes of its own. Example: a refused admission would exit 10, and a program that ended with record rejections would exit 40. **Recommendation:** accept the table in section 3.5 and drop the reference to the kit.
 2. **Admission and attestation have no launcher entry.** Example: `bc demo admit` needs `DEMO_LOADER_DATABASE_URL`. The launcher loads only four logins. A session cannot start admission through the launcher. **Recommendation:** raise a bc-core change that adds `demo-admit` and `demoed-attest` to the launcher map, each with its own secret, through the auditor. Until it lands, `bc demo admit` stays unavailable in the tool (`launcher_entry_absent`). The attestation program stays out of 1.0.
-3. **The session identity.** Example: today a request-audit from a session would name the demo tenant user. **Recommendation:** create a session login with the roles `mcf_publisher` and `mcf_author`, with a name that starts `bcs-`, before any `act`. The tool refuses every `act` without it. Until then only `read` and `trial` commands run.
+3. **The session identity and its proof.** Example: today a request-audit from a session would name the demo tenant user. **Recommendation:** create a session login whose email starts `bcs-`, with the roles `mcf_publisher` and `mcf_author`. The tool proves it through `GET /api/auth/me`, so the engine's own verifier does the work, and refuses every `act` without it. Also decide whether the five programs should take a verified identity themselves. As they stand they trust the tool, and a direct start skips the proof. Until the identity exists, only `read` and `trial` commands run.
 4. **Where the act records live long term.** Example: a `bc demo prove` record is one JSON file. It sits in the run folder and leaves with the machine. **Recommendation:** keep files in 1.0 and let the session register each one as a DevHub deliverable. A shared table needs a database yes and waits.
 5. **Who the actor is on the bridge.** Example: the options file of `bc version carry-proof` holds `actor`, so a caller could name another person. **Recommendation:** the tool sets it from the session identity and refuses any other value. A later engine change should read it from the program's own login.
 6. **Aliases for the command families.** Example: `bc command place-world-metric-version do` against `bc version place`. **Recommendation:** ship only the generic form in 1.0. Add named aliases for the first path's commands once the board has doors for them.
