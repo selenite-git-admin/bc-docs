@@ -14,7 +14,7 @@ opened: 2026-12-16
 
 # FND-ERR-025 — The Business Concept Registry is a shared dictionary, not a declaration above the canonical boundary
 
-*Drafted for the Chief (unit SES-4a8cad), task TSK-604c8d (RL-01). Lands with DEC-ef91cc (D724) once the owner's recorded grant exists. Number check, 2026-12-16 after `git fetch origin` in bc-docs: origin/main `2254b11` holds FND-ERR-001 to FND-ERR-024; no open pull request changes a file named FND-ERR-025 or later (each open pull request's file list read with `gh pr view <n> --json files`).*
+*Drafted for the Chief (unit SES-4a8cad), task TSK-604c8d (RL-01). Lands with DEC-ef91cc (D724) once the owner's recorded grant exists. FND-ERR-025 was the next free number; the number check is under "Evidence of the reads", E4.*
 
 ## Contradiction summary
 
@@ -30,13 +30,61 @@ Invariant II is unaffected: it orders the four authoritative object types (`the-
 
 ## Implementation behavior
 
-Read-only, platform database `bc_platform_dev`, 2026-12-16 02:32 UTC, through the read-only `bc-postgres` tool:
+Read-only, platform database `bc_platform_dev`, 2026-12-16 02:46:31 UTC, through the read-only `bc-postgres` tool. The queries and their full counts are under "Evidence of the reads":
 
-- `concept_registry.concept_source_reference` holds 0 rows. Its CHECK `concept_source_reference_advisory_chk` keeps `is_advisory = true`.
-- One view reads it: `metric_directory.v_member_concept_coverage` (its definition contains `concept_source_reference`; column `has_soft_ref`). `metric_directory.v_member_realizability` reads that view (its `soft_ref_concepts` count and the `needs_source` verdict).
+- `concept_registry.concept_source_reference` holds 0 rows (E1). Its CHECK `concept_source_reference_advisory_chk` keeps `is_advisory = true`.
+- Of the 155 views and materialized views in the database, one names it in its definition: `metric_directory.v_member_concept_coverage` (column `has_soft_ref`). Of the 3746 routines, none names it (E2). `metric_directory.v_member_realizability` reads that view (its `soft_ref_concepts` count and the `needs_source` verdict).
 - bc-core origin/main `d27a443d`, `src/registry/metric-directory/metric-directory.service.ts`: `listMemberRealizability` (lines 1533 to 1546) reads `v_member_realizability`, and `getMemberRealizability` (lines 1549 to 1552) reads `v_member_concept_coverage`.
 
 Under the ruling these reads are a breach: a Metric Directory object reads the table. The table itself, its foreign key to `source.source_field` and the authoring writer (`src/registry/concept-registry/source-reference/`) are allowed.
+
+## Evidence of the reads
+
+Each count or completeness claim above carries its command, its full count, and the commit or dated read (RL-66).
+
+**E1, row count.** Database `bc_platform_dev`, 2026-12-16 02:46:31 UTC. Result: 1 row, `count = 0`.
+
+```sql
+select count(*) from concept_registry.concept_source_reference;
+```
+
+**E2, catalog search.** Same database and read. The search covers every schema and has no row limit. Results in order: 155 views and materialized views searched; 1 matching, `metric_directory.v_member_concept_coverage`; 1 view naming that view, `metric_directory.v_member_realizability`; 3746 routines searched; 0 matching. A routine that builds the name at run time would not be found by this search.
+
+```sql
+select count(*) from pg_class where relkind in ('v','m');
+select oid::regclass from pg_class where relkind in ('v','m')
+  and pg_get_viewdef(oid) ilike '%concept_source_reference%';
+select oid::regclass from pg_class where relkind in ('v','m')
+  and pg_get_viewdef(oid) ilike '%v_member_concept_coverage%';
+select count(*) from pg_proc;
+select oid::regprocedure from pg_proc where prosrc ilike '%concept_source_reference%'
+  or coalesce(pg_get_function_sqlbody(oid),'') ilike '%concept_source_reference%';
+```
+
+**E3, bc-core search.** Commit `d27a443d`. Result: 11 files. Six are under `src/registry/concept-registry/source-reference/` or are its schema file; the others are the schema index, `src/app.module.ts`, two `src/__architecture__/` snapshots and one comment in `src/registry/source-catalog/retirement/catalog-retirement.service.ts`. None is a generator.
+
+```sh
+git grep -l -i -E 'concept_source_reference|conceptSourceReference' d27a443d -- \
+  src scripts ':!*__fixtures__*'
+```
+
+**E4, number check.** bc-docs, 2026-12-16 02:46:39 UTC, after `git fetch --prune origin`. origin/main `2254b11` holds 24 files named `FND-ERR-`, 001 to 024. 19 pull requests were open, and all 19 file lists were read (36 file rows). One row matched: this file, in pull request 333. Of the 47 origin branches, one holds a match: this branch.
+
+```sh
+P='errata/FND-ERR-(02[5-9]|0[3-9][0-9]|[1-9][0-9]{2})'
+gh pr list --state open --limit 1000 --json number -q '.[].number' | while read n; do
+  gh api --paginate "repos/selenite-git-admin/bc-docs/pulls/$n/files?per_page=100" \
+    -q '.[].filename' | grep -E "$P"; done
+for b in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v '/HEAD$'); do
+  git ls-tree -r --name-only $b docs/governance/errata | grep -E "$P"; done
+```
+
+**E5, the places below.** bc-docs `2254b11`. Result: 25 rows, each read. The search excludes evidence records, errata and the archive, which are history. Item 3 below was found by reading the registry chapter, not by this search.
+
+```sh
+git grep -n -i -E 'concept_source_reference|concept-registry/source-references|above the canonical boundary|Link a concept to a source field' \
+  2254b11 -- docs ':!docs/evidence' ':!docs/governance/errata' ':!docs/archive'
+```
 
 ## Temporary governance
 
@@ -71,13 +119,13 @@ A Foundation statement that a decided record also states changes through a decis
 
 - The `concept_registry` schema stays in the scanned set, with one allowlisted reference: the foreign key `concept_source_reference.source_field_id` to `source.source_field`. Every other reference from `concept_registry` to a source-bound object is a breach (live today: `concept_registry.supersession_proposal`, constraint `fk_supersession_proposal_observation_contract`).
 - The sentence that leaves `concept_registry.concept_source_reference` "still to be classified" is removed; it is classified as the allowed reference-only link.
-- **New checked row, the read ban.** No view, materialized view, function or trigger body in the `concept_registry`, `metric_directory`, `mcf` or `contract` schemas reads `concept_registry.concept_source_reference`, and no bc-core code under `src/registry/mcf`, `src/registry/metric-directory`, `src/registry/metric-audit`, `src/registry/contracts`, `src/registry/resolvers`, `src/boundary` or the pipeline directories names it. Allowed readers are a closed list: the authoring service under `src/registry/concept-registry/source-reference/` and the authoring generators that propose draft contracts for review (DEC-ddc13e). Database half: a catalog query added to bc-db `tools/check-layer-references.sh`. Code half: a bc-core `src/__architecture__/` gate. Neither half has a baseline or an exception list: any read outside the closed list of allowed readers is refused. No authoring generator exists in bc-core `src` or `scripts` at origin/main `d27a443d`; one joins the list by a reviewed change.
+- **New checked row, the read ban.** No view, materialized view, function or trigger body in the `concept_registry`, `metric_directory`, `mcf` or `contract` schemas reads `concept_registry.concept_source_reference`, and no bc-core code under `src/registry/mcf`, `src/registry/metric-directory`, `src/registry/metric-audit`, `src/registry/contracts`, `src/registry/resolvers`, `src/boundary` or the pipeline directories names it. Allowed readers are a closed list: the authoring service under `src/registry/concept-registry/source-reference/` and the authoring generators that propose draft contracts for review (DEC-ddc13e). Database half: a catalog query added to bc-db `tools/check-layer-references.sh`. Code half: a bc-core `src/__architecture__/` gate. Neither half has a baseline or an exception list: any read outside the closed list of allowed readers is refused. No authoring generator names the table in bc-core `src` or `scripts` at origin/main `d27a443d` (E3); one joins the list by a reviewed change.
 - **Live breach, fixed in the same batch.** `metric_directory.v_member_concept_coverage` reads the table for its `has_soft_ref` column; `metric_directory.v_member_realizability` reads that view (`soft_ref_concepts`, the `needs_source` verdict); bc-core `src/registry/metric-directory/metric-directory.service.ts` `listMemberRealizability` and `getMemberRealizability` (origin/main `d27a443d`, lines 1533 to 1552) serve them. A bc-db migration in the same batch removes the soft-reference leg from both views, under its own database yes, and the service stops reading it. The rule carries no exception: the new row refuses the read, and the read is removed.
 - **Proof requirement (added).** A planted view in `metric_directory` that reads `concept_registry.concept_source_reference` fails the database row; a planted `.ts` file under `src/registry/metric-directory` that names it fails the code row.
 
 ## Places that change together
 
-Each says the registry is above the boundary, or must never name a source, or classifies `concept_source_reference`:
+The search is E5. Each says the registry is above the boundary, or must never name a source, or classifies `concept_source_reference`:
 
 1. `docs/foundation/the-contract-grammar.md`: the two places above (changed in this landing).
 2. `docs/governance/adrs/ADR-47c3fb.md`: Decision 5 and R5, amended by DEC-ef91cc (`docs/governance/adrs/ADR-ef91cc.md`), not edited in place; the amendment note goes on DEC-47c3fb when DEC-ef91cc is decided.
