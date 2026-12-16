@@ -170,6 +170,10 @@ def load_fingerprints(path: str | Path, export: dict) -> dict:
     rules = data.get("rules")
     if not isinstance(rules, dict) or not rules:
         raise invalid("expected a nonempty rules object")
+    export_digest = export.get("manifest", {}).get("set_sha256")
+    if export_digest is not None and data.get("export_set_sha256") != export_digest:
+        raise invalid("made for a different export (export_set_sha256); regenerate the export and "
+                      "the fingerprints together with export_rulebook.py --fingerprints-out")
 
     export_uids = {rule["uid"].lower() for rule in export["rules"]}
     seen_uids: set[str] = set()

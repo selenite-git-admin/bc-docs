@@ -302,11 +302,28 @@ class RulebookExportTests(unittest.TestCase):
         expected = rule_fingerprints({
             locked["uid"]: text1, withdrawn["uid"]: text2, short_locked["uid"]: "Short text.",
         })
-        self.assertEqual(loaded_fp, {"fingerprint_version": 1, "rules": expected})
+        self.assertEqual(loaded_fp, {
+            "export_set_sha256": export["manifest"]["set_sha256"],
+            "fingerprint_version": 1, "rules": expected,
+        })
         self.assertEqual(
             fp_first.read_bytes(),
             (json.dumps(loaded_fp, sort_keys=True, indent=2) + "\n").encode("utf-8"),
         )
+
+    def test_fingerprints_made_for_another_export_are_refused(self):
+        export = self.load_fixture()
+        export["manifest"]["set_sha256"] = "a" * 64
+        fp = self.directory / "fp.json"
+        entry = rule_fingerprints({RULE["uid"]: "Every platform rule must have one authoritative copy in the rulebook."})
+        body = {"fingerprint_version": 1, "rules": entry}
+        fp.write_text(json.dumps({**body, "export_set_sha256": "a" * 64}), encoding="utf-8")
+        self.assertEqual(load_fingerprints(fp, export)["rules"], entry)
+        for stale in (None, "b" * 64):
+            fp.write_text(json.dumps({**body, **({} if stale is None else {"export_set_sha256": stale})}),
+                          encoding="utf-8")
+            with self.assertRaisesRegex(ExportError, "different export"):
+                load_fingerprints(fp, export)
 
     def test_adr_rule_issues_combines_checks(self):
         rule_text = "Every platform rule must have one authoritative copy in the rulebook."

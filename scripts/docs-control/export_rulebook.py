@@ -26,6 +26,7 @@ def build_fingerprints(snapshot: list[dict]) -> dict:
     """Build copy-detection fingerprints for locked and withdrawn snapshot rules."""
     kept = [row for row in snapshot if row["draft_state"] in STATUSES]
     return {
+        "export_set_sha256": build_export(snapshot)["manifest"]["set_sha256"],
         "fingerprint_version": 1,
         "rules": rule_fingerprints(snapshot_rule_texts(kept)),
     }
