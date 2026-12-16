@@ -181,7 +181,7 @@ Steps 2 and 5 each run the paid AI panel; the walk is asked for when it is to be
 | R3 | Amend a characteristic's definition, and its recommendation | `routes.snapshot.json:391-392` | Changes an existing atom |
 | R4 | Withdraw a characteristic, and its recommendation | `routes.snapshot.json:395-396`; DEC-1fbaf1 | Corrects an admission error |
 | R5 | The four correction recommendations (concept, reference, shape, entity) | `routes.snapshot.json:398-400, 407` | Corrects an existing concept |
-| R6 | Link a concept to a source field, `mcf_publisher`; shared with L1 | `routes.snapshot.json:412` | An advisory link; no step of the thread reads it |
+| R6 | Link a concept to a source field, `mcf_publisher`; shared with L1 | `routes.snapshot.json:412` | An advisory, reference-only link; no step of the thread reads it, and no evaluation, run, proof, contract or Metric Directory object may (DEC-ef91cc R3, RL-01) |
 | R7 | Override a rejection-log entry | `routes.snapshot.json:436`; `bc-core:src/registry/framework-approval/rejection-log.controller.ts:50-51`; the registry path writes no such row (`bc-core:src/registry/bcf/panel/registry-authoring-orchestrator.service.ts:34-36`) | Proposed for deletion: dead for the registry **(inferred)** |
 | R8 | Two one-time repair routes | `routes.snapshot.json:406, 411` | Proposed for deletion (`functions-authoring-lanes.md:430`) |
 | R9 | Write a panel record directly, `platform_admin` or `operator` | `routes.snapshot.json:384`; `bc-core:src/registry/panel-output-record.controller.ts:28-29` | A third writer of the record; no caller found in bc-admin or DevHub scripts |

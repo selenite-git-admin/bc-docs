@@ -70,6 +70,15 @@ carries the governed values and typing of the concept versions it pins. A regist
 change reaches a run only through a new, reviewed and proven observation, canonical or metric contract version (The
 Contract Grammar, Vocabulary section).
 
+**A shared dictionary (DEC-ef91cc, FND-ERR-025).** The registry belongs to neither the
+source side nor the canonical side. People author observation, canonical and metric
+contracts against the same concepts. A concept and its versions never name a
+source-bound object. One reference-only table, `concept_source_reference`, may
+relate a concept to a source catalog field (`source.source_field`, per source system
+version), for authoring. No evaluation, scheduled run or proof reads it. No
+observation, canonical, metric or intervention contract and no Metric Directory
+object reads it (RL-01). Adding a source writes no new concept version.
+
 ## 2. The core model
 
 Three constructs:

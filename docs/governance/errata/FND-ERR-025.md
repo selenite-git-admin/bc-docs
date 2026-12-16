@@ -5,15 +5,16 @@ status: open
 authority: authoritative
 affected: The Contract Grammar ("Source agnosticism above the canonical boundary", the list in its first sentence; Vocabulary section, "The registry is a dictionary for authoring"); DEC-47c3fb Decision 5 and R5 (the words "the concept registry" in the list of declarations above the boundary); RL-01 (rule text and technical scope)
 temporary_governance:
+  - DEC-ef91cc (proposed 2026-12-16; amends DEC-47c3fb Decision 5 and R5)
   - the owner's ruling of 2026-12-16, "registry as shared dictionary, amend foundation", not yet in the rulebook (DEC-b7d985 R2)
   - until this erratum closes, the in-force text of The Contract Grammar, DEC-47c3fb and RL-01 governs, and a departure carries a Foundation-gate override (DEC-79b62f item 5)
-target_resolution: applied in the same landing as this erratum, on the owner's recorded grant; the landing also records the decision record that amends DEC-47c3fb Decision 5 and R5 (drafted below), and the rulebook act that amends RL-01 follows under its own recorded grant (RL-130)
+target_resolution: applied in the same landing as this erratum, on the owner's recorded grant; DEC-ef91cc, which amends DEC-47c3fb Decision 5 and R5, is decided under that grant, and the rulebook act that amends RL-01 follows under its own recorded grant (RL-130)
 opened: 2026-12-16
 ---
 
 # FND-ERR-025 — The Business Concept Registry is a shared dictionary, not a declaration above the canonical boundary
 
-*Drafted for the Chief (unit SES-4a8cad), task TSK-604c8d (RL-01). Draft only: not landed, not sent to the auditor, no grant requested. Number check, 2026-12-16 after `git fetch origin` in bc-docs: origin/main `2254b11` holds FND-ERR-001 to FND-ERR-024; no open pull request changes a file named FND-ERR-025 or later (each open pull request's file list read with `gh pr view <n> --json files`).*
+*Drafted for the Chief (unit SES-4a8cad), task TSK-604c8d (RL-01). Lands with DEC-ef91cc (D724) once the owner's recorded grant exists. Number check, 2026-12-16 after `git fetch origin` in bc-docs: origin/main `2254b11` holds FND-ERR-001 to FND-ERR-024; no open pull request changes a file named FND-ERR-025 or later (each open pull request's file list read with `gh pr view <n> --json files`).*
 
 ## Contradiction summary
 
@@ -54,13 +55,13 @@ Until this erratum closes, the in-force text governs (DEC-b7d985 R2). The regist
 >
 > Nothing that evaluates, runs or proves reads that table, and neither does any contract (observation, canonical, metric or intervention) or the Metric Directory (RL-01). Adding a source, or a link to one of its fields, writes no new concept version.
 
-### The decision record (draft, to be recorded with `devhub_decision_record`)
+### The decision record: DEC-ef91cc
 
-A Foundation statement that a decided record also states changes through a decision record (`the-authority-model.md`, the ladder; DEC-b7d985 Decision 5). The draft amendment of DEC-47c3fb:
+A Foundation statement that a decided record also states changes through a decision record (`the-authority-model.md`, the ladder; DEC-b7d985 Decision 5). DEC-ef91cc (proposed) amends DEC-47c3fb:
 
 - **Decision 5 and R5.** The list of declarations above the canonical boundary is "metric contracts, the metric directory, intervention contracts". The Business Concept Registry is a shared authoring dictionary on neither side. Its concepts and concept versions never name a source-bound object. The one reference-only table `concept_registry.concept_source_reference` may relate a concept to a `source.source_field` for authoring; no evaluation, scheduled run, proof, contract or Metric Directory object reads it.
 - **What stays.** Decisions 1 to 4 and 6, and R1 to R4 and R6 to R8.
-- **DEC-ddc13e.** Unchanged in substance: its invariant 1 ("evaluation never reads it") stands and is widened by this record to contracts and the Metric Directory.
+- **DEC-ddc13e.** Unchanged in substance: its invariant 1 ("evaluation never reads it") stands, and DEC-ef91cc R3 widens it to contracts and the Metric Directory.
 
 ### RL-01 (draft; changed only by the rulebook act under its own recorded grant, RL-130)
 
@@ -71,7 +72,7 @@ A Foundation statement that a decided record also states changes through a decis
 - The `concept_registry` schema stays in the scanned set, with one allowlisted reference: the foreign key `concept_source_reference.source_field_id` to `source.source_field`. Every other reference from `concept_registry` to a source-bound object is a breach (live today: `concept_registry.supersession_proposal`, constraint `fk_supersession_proposal_observation_contract`).
 - The sentence that leaves `concept_registry.concept_source_reference` "still to be classified" is removed; it is classified as the allowed reference-only link.
 - **New checked row, the read ban.** No view, materialized view, function or trigger body in the `concept_registry`, `metric_directory`, `mcf` or `contract` schemas reads `concept_registry.concept_source_reference`, and no bc-core code under `src/registry/mcf`, `src/registry/metric-directory`, `src/registry/metric-audit`, `src/registry/contracts`, `src/registry/resolvers`, `src/boundary` or the pipeline directories names it. Allowed readers are a closed list: the authoring service under `src/registry/concept-registry/source-reference/` and the authoring generators that propose draft contracts for review (DEC-ddc13e). Database half: a catalog query added to bc-db `tools/check-layer-references.sh`. Code half: a bc-core `src/__architecture__/` gate, shrink-only.
-- **Live breach to fix.** `metric_directory.v_member_concept_coverage` reads the table for its `has_soft_ref` column; `metric_directory.v_member_realizability` reads that view (`soft_ref_concepts`, the `needs_source` verdict); bc-core `src/registry/metric-directory/metric-directory.service.ts` `listMemberRealizability` and `getMemberRealizability` (origin/main `d27a443d`, lines 1533 to 1552) serve them. The fix removes the soft-reference leg from both views (a bc-db migration, with its own database yes) and from the service; until then it is a named exception of the new row, not a pass.
+- **Live breach, fixed in the same batch.** `metric_directory.v_member_concept_coverage` reads the table for its `has_soft_ref` column; `metric_directory.v_member_realizability` reads that view (`soft_ref_concepts`, the `needs_source` verdict); bc-core `src/registry/metric-directory/metric-directory.service.ts` `listMemberRealizability` and `getMemberRealizability` (origin/main `d27a443d`, lines 1533 to 1552) serve them. A bc-db migration in the same batch removes the soft-reference leg from both views, under its own database yes, and the service stops reading it. The rule carries no exception: the new row refuses the read, and the read is removed.
 - **Proof requirement (added).** A planted view in `metric_directory` that reads `concept_registry.concept_source_reference` fails the database row; a planted `.ts` file under `src/registry/metric-directory` that names it fails the code row.
 
 ## Places that change together
@@ -79,10 +80,10 @@ A Foundation statement that a decided record also states changes through a decis
 Each says the registry is above the boundary, or must never name a source, or classifies `concept_source_reference`:
 
 1. `docs/foundation/the-contract-grammar.md`: the two places above (changed in this draft).
-2. `docs/governance/adrs/ADR-47c3fb.md`: Decision 5 and R5 (amended by the decision record above, not edited in place).
-3. `docs/implementation/business-concept-registry.md`, "A dictionary for authoring only (DEC-5b01b8)": add the shared-dictionary sentence and the reference-only link.
-4. `docs/implementation/metric-catalog-and-source-reference.md` §3, "The source-reference layer (D500)": invariant 1 says only "Evaluation never reads it"; widen it to contracts and the Metric Directory and cite this erratum.
-5. `docs/development/platform-refactor-program/functions-authoring-lanes.md` (the `concept-registry/source-references` route row) and `definition-vocabulary.md` (row R6, "no step of the thread reads it"): cite RL-01's read ban.
+2. `docs/governance/adrs/ADR-47c3fb.md`: Decision 5 and R5, amended by DEC-ef91cc (`docs/governance/adrs/ADR-ef91cc.md`), not edited in place; the amendment note goes on DEC-47c3fb when DEC-ef91cc is decided.
+3. `docs/implementation/business-concept-registry.md`, "A dictionary for authoring only (DEC-5b01b8)": the shared-dictionary paragraph and the reference-only link (changed in this landing).
+4. `docs/implementation/metric-catalog-and-source-reference.md` §3, "The source-reference layer (D500)": invariant 1, "Evaluation never reads it", widened to contracts and the Metric Directory (changed in this landing).
+5. `docs/development/platform-refactor-program/functions-authoring-lanes.md` (the `concept-registry/source-references` route row) and `definition-vocabulary.md` (row R6, "no step of the thread reads it"): both cite the read ban of DEC-ef91cc R3 and RL-01 (changed in this landing).
 6. `docs/development/decision-and-change-procedure.md`, Foundation-gate steps 7 and 8: they quote DEC-47c3fb R5 generically; no change unless the amended R5 is quoted.
 7. RL-01 in the rulebook (above), and its mirrors.
 
@@ -90,7 +91,7 @@ Each says the registry is above the boundary, or must never name a source, or cl
 
 ## Resolution state
 
-Open, draft. Closes when the landing applies the Foundation text above on the owner's recorded grant, records the decision record that amends DEC-47c3fb, and updates the places listed. The RL-01 amendment and the view fix are later acts, each under its own grant or database yes.
+Open. The Foundation text and the places listed are changed in this landing. The erratum closes when the owner's recorded grant decides DEC-ef91cc and the landing merges. The RL-01 amendment (rulebook act, its own grant) and the bc-db migration that removes the coverage-view read (its own database yes) follow in the same batch.
 
 ## References
 

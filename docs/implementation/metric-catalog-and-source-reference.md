@@ -74,9 +74,14 @@ once, generate."
 
 **Three invariants keep it clean:**
 
-1. **Evaluation never reads it.** The governed OC field_mapping hard-bind remains
-   the sole authority at the evaluation boundary (Invariant IV / source-agnosticism).
-   This layer is compiled *into* hard artifacts, never consumed at runtime.
+1. **Only authoring reads it.** The governed OC
+   field_mapping hard-bind remains the sole authority at the evaluation boundary
+   (Invariant IV / source-agnosticism). No evaluation, scheduled run or proof reads
+   this table. No observation, canonical, metric or intervention contract reads it,
+   and no Metric Directory object reads it (DEC-ef91cc R3, FND-ERR-025). RL-01
+   checks the ban by machine. The registry is a shared authoring dictionary on
+   neither side of the canonical boundary. Authoring reads the table to propose
+   drafts, and people review those drafts as hard artifacts.
 2. **FK-to-catalog robustness.** `source_field_id` FKs the onboarded catalog, so a
    hint cannot point at an un-onboarded field. A new source (e.g. Oracle) must be
    catalogued (`source_system→version→module→object→field`) — the **same** catalog
