@@ -21,6 +21,8 @@ related_adrs: [DEC-1b32a9, DEC-17112b, DEC-79b62f, DEC-5b01b8, DEC-afedb9, DEC-b
 
 > **Amendment (decided 2026-12-07).** DEC-e48fde amends this record at these points. Decision 2; R3: "Legal-entity derivation inputs" leave the source mapping. DEC-e48fde was decided on 2026-12-07 (desk request 858) and its amendment applies; the Foundation text was updated in the same landing (FND-ERR-019, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
 
+> **Amendment (decided 2026-12-16).** DEC-ef91cc amends this record at Decision 5 and R5: the list of declarations above the canonical boundary no longer names the concept registry, and R5 is read through the amended list. DEC-ef91cc was decided on 2026-12-16 (desk request 1008) and its amendment applies; the Foundation text was updated first (FND-ERR-025, closed). The amending record governs the parts it amends; the rest of this ADR's text stands.
+
 *Recorded in DevHub as D698. Part of the rulebook package of 2026-11-30 (with DEC-5b01b8, DEC-afedb9, DEC-b7d985, DEC-53dc2d and DEC-69bde7, and Foundation errata FND-ERR-012 and FND-ERR-013). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`, commit `770acd24`), entries "Rules study, D1 ruled" and "Rules study, D2 to D5 ruled as recommended". The evidence is in the studies of the same day in `artifacts/chief/` on that branch: `source-agnostic-study-2026-11-30.md` (S1 to S8), `rule-contradictions-study-2026-11-30.md` (R01 to R33) and `rules-merged-list-2026-11-30.md` (C-09, K-02, K-03, K-04).*
 
 ## Context
