@@ -3,7 +3,7 @@ id: FND-ERR-025
 title: "Foundation places the Business Concept Registry above the canonical boundary; it is a shared authoring dictionary that may hold a reference-only link to the source catalog"
 status: open
 authority: authoritative
-affected: The Contract Grammar ("Source agnosticism above the canonical boundary", the list in its first sentence; Vocabulary section, "The registry is a dictionary for authoring"); DEC-47c3fb Decision 5 and R5 (the words "the concept registry" in the list of declarations above the boundary); RL-01 (rule text and technical scope)
+affected: The Contract Grammar ("Source agnosticism above the canonical boundary", the list in its first sentence; Vocabulary section, "The registry is a dictionary for authoring"); DEC-47c3fb Decision 5 (the words "the concept registry" in the list of declarations above the boundary) and R5 (read through that list); RL-01 (rule text and technical scope)
 temporary_governance:
   - DEC-ef91cc (proposed 2026-12-16; amends DEC-47c3fb Decision 5 and R5)
   - the owner's ruling of 2026-12-16, "registry as shared dictionary, amend foundation", not yet in the rulebook (DEC-b7d985 R2)
@@ -60,7 +60,7 @@ Until this erratum closes, the in-force text governs (DEC-b7d985 R2). The regist
 A Foundation statement that a decided record also states changes through a decision record (`the-authority-model.md`, the ladder; DEC-b7d985 Decision 5). DEC-ef91cc (proposed) amends DEC-47c3fb:
 
 - **Decision 5 and R5.** The list of declarations above the canonical boundary is "metric contracts, the metric directory, intervention contracts". The Business Concept Registry is a shared authoring dictionary on neither side. Its concepts and concept versions never name a source-bound object. The one reference-only table `concept_registry.concept_source_reference` may relate a concept to a `source.source_field` for authoring; no evaluation, scheduled run, proof, contract or Metric Directory object reads it.
-- **What stays.** Decisions 1 to 4 and 6, and R1 to R4 and R6 to R8.
+- **What stays.** Decisions 1 to 4 and 6 to 8, the words of R5, and R1 to R4 and R6 to R8.
 - **DEC-ddc13e.** Unchanged in substance: its invariant 1 ("evaluation never reads it") stands, and DEC-ef91cc R3 widens it to contracts and the Metric Directory.
 
 ### RL-01 (draft; changed only by the rulebook act under its own recorded grant, RL-130)
@@ -71,7 +71,7 @@ A Foundation statement that a decided record also states changes through a decis
 
 - The `concept_registry` schema stays in the scanned set, with one allowlisted reference: the foreign key `concept_source_reference.source_field_id` to `source.source_field`. Every other reference from `concept_registry` to a source-bound object is a breach (live today: `concept_registry.supersession_proposal`, constraint `fk_supersession_proposal_observation_contract`).
 - The sentence that leaves `concept_registry.concept_source_reference` "still to be classified" is removed; it is classified as the allowed reference-only link.
-- **New checked row, the read ban.** No view, materialized view, function or trigger body in the `concept_registry`, `metric_directory`, `mcf` or `contract` schemas reads `concept_registry.concept_source_reference`, and no bc-core code under `src/registry/mcf`, `src/registry/metric-directory`, `src/registry/metric-audit`, `src/registry/contracts`, `src/registry/resolvers`, `src/boundary` or the pipeline directories names it. Allowed readers are a closed list: the authoring service under `src/registry/concept-registry/source-reference/` and the authoring generators that propose draft contracts for review (DEC-ddc13e). Database half: a catalog query added to bc-db `tools/check-layer-references.sh`. Code half: a bc-core `src/__architecture__/` gate, shrink-only.
+- **New checked row, the read ban.** No view, materialized view, function or trigger body in the `concept_registry`, `metric_directory`, `mcf` or `contract` schemas reads `concept_registry.concept_source_reference`, and no bc-core code under `src/registry/mcf`, `src/registry/metric-directory`, `src/registry/metric-audit`, `src/registry/contracts`, `src/registry/resolvers`, `src/boundary` or the pipeline directories names it. Allowed readers are a closed list: the authoring service under `src/registry/concept-registry/source-reference/` and the authoring generators that propose draft contracts for review (DEC-ddc13e). Database half: a catalog query added to bc-db `tools/check-layer-references.sh`. Code half: a bc-core `src/__architecture__/` gate. Neither half has a baseline or an exception list: any read outside the closed list of allowed readers is refused. No authoring generator exists in bc-core `src` or `scripts` at origin/main `d27a443d`; one joins the list by a reviewed change.
 - **Live breach, fixed in the same batch.** `metric_directory.v_member_concept_coverage` reads the table for its `has_soft_ref` column; `metric_directory.v_member_realizability` reads that view (`soft_ref_concepts`, the `needs_source` verdict); bc-core `src/registry/metric-directory/metric-directory.service.ts` `listMemberRealizability` and `getMemberRealizability` (origin/main `d27a443d`, lines 1533 to 1552) serve them. A bc-db migration in the same batch removes the soft-reference leg from both views, under its own database yes, and the service stops reading it. The rule carries no exception: the new row refuses the read, and the read is removed.
 - **Proof requirement (added).** A planted view in `metric_directory` that reads `concept_registry.concept_source_reference` fails the database row; a planted `.ts` file under `src/registry/metric-directory` that names it fails the code row.
 
@@ -79,7 +79,7 @@ A Foundation statement that a decided record also states changes through a decis
 
 Each says the registry is above the boundary, or must never name a source, or classifies `concept_source_reference`:
 
-1. `docs/foundation/the-contract-grammar.md`: the two places above (changed in this draft).
+1. `docs/foundation/the-contract-grammar.md`: the two places above (changed in this landing).
 2. `docs/governance/adrs/ADR-47c3fb.md`: Decision 5 and R5, amended by DEC-ef91cc (`docs/governance/adrs/ADR-ef91cc.md`), not edited in place; the amendment note goes on DEC-47c3fb when DEC-ef91cc is decided.
 3. `docs/implementation/business-concept-registry.md`, "A dictionary for authoring only (DEC-5b01b8)": the shared-dictionary paragraph and the reference-only link (changed in this landing).
 4. `docs/implementation/metric-catalog-and-source-reference.md` §3, "The source-reference layer (D500)": invariant 1, "Evaluation never reads it", widened to contracts and the Metric Directory (changed in this landing).

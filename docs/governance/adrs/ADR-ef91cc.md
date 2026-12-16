@@ -26,7 +26,7 @@ What keeps metrics source-agnostic is not where the link sits. It is that nothin
 
 This record amends DEC-47c3fb. An owner ruling enters the rulebook by a decision record (DEC-b7d985 Decision 5).
 
-1. **The boundary list.** Above the canonical boundary are metric contracts, the Metric Directory and intervention contracts. DEC-47c3fb Decision 5 and R5 no longer list the concept registry.
+1. **The boundary list.** Above the canonical boundary are metric contracts, the Metric Directory and intervention contracts. DEC-47c3fb Decision 5 no longer lists the concept registry, and R5 is read through the amended list.
 2. **The registry is a shared dictionary.** The Business Concept Registry is a shared authoring dictionary. It belongs to neither the source side nor the canonical side, and it is not an authoritative object (Invariant II orders authoritative objects only). Observation contracts on the source side, and canonical and metric contracts on the canonical side, are authored against the same concepts.
 3. **Concepts never name a source.** A concept and its versions never name a source-bound object. Adding a source, or a link to one of its fields, writes no new concept version.
 4. **One reference-only link.** The table `concept_registry.concept_source_reference` (DEC-ddc13e) may relate a concept to a source catalog field, for authoring. The source catalog (`source.source_field`) is the platform's product catalog per source system version. Example: Open Invoice relates to fields of SAP x.x, Odoo y.y and Oracle z.z. The link is advisory and carries no meaning.
@@ -43,7 +43,7 @@ This record amends DEC-47c3fb. An owner ruling enters the rulebook by a decision
 
 | ADR | What changes | What stays |
 |---|---|---|
-| DEC-47c3fb | Decision 5 and R5: the list above the canonical boundary drops "the concept registry". R2 and R3 of this record state the registry's own rule. | Decisions 1 to 4 and 6; R1 to R4 and R6 to R8. |
+| DEC-47c3fb | Decision 5: the list above the canonical boundary drops "the concept registry". R5 keeps its words and is read through the amended list. R2 and R3 of this record state the registry's own rule. | Decisions 1 to 4 and 6 to 8; R1 to R4 and R6 to R8. Decision 7 and R8 hold: a link row sits in the registry, not above the boundary, and writes no new version. |
 
 DEC-5b01b8 (no run reads the registry) stands. DEC-ddc13e invariant 1 ("evaluation never reads it") stands and R3 widens it to contracts and the Metric Directory.
 
