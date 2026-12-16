@@ -28,11 +28,19 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from rulebook_export import ExportError, load_export, rule_citation_issues
+from rulebook_export import (
+    ExportError,
+    adr_rule_issues,
+    load_export,
+    load_fingerprints,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 ADR_DIR = ROOT / "docs" / "governance" / "adrs"
 RULEBOOK_EXPORT_PATH = ROOT / "docs" / "governance" / "rules" / "rulebook-export.json"
+RULEBOOK_FINGERPRINTS_PATH = (
+    ROOT / "docs" / "governance" / "rules" / "rulebook-copy-fingerprints.json"
+)
 REPORT_PATH = ROOT / "docs-control" / "reports" / "adr-hygiene.md"
 STALE_PROPOSED_DAYS = 30
 
@@ -227,12 +235,31 @@ def print_summary(
     print(f"  report: {REPORT_PATH.relative_to(ROOT)}")
 
 
+def check_rule_issues(
+    adr_files: dict[str, str],
+    export_path: Path,
+    fingerprints_path: Path,
+) -> list[str]:
+    """Load the export and fingerprints and run rulebook citation and copy checks."""
+    try:
+        export = load_export(export_path)
+    except ExportError as exc:
+        return [str(exc)]
+    try:
+        fingerprints = load_fingerprints(fingerprints_path, export)
+    except ExportError as exc:
+        return adr_rule_issues(adr_files, export, None) + [str(exc)]
+    return adr_rule_issues(adr_files, export, fingerprints)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="ADR hygiene audit (D370).")
     ap.add_argument("--strict", action="store_true",
                     help="also fail (exit 1) on stuck-proposed ADRs")
     ap.add_argument("--rulebook-export", type=Path, default=RULEBOOK_EXPORT_PATH,
                     help="path to the published rulebook export")
+    ap.add_argument("--rule-fingerprints", type=Path, default=RULEBOOK_FINGERPRINTS_PATH,
+                    help="path to the rulebook copy fingerprints")
     args = ap.parse_args()
 
     if not ADR_DIR.is_dir():
@@ -246,11 +273,9 @@ def main() -> int:
     now = datetime.now(timezone.utc)
     adrs, by_uid, dup_uids, adr_files, quarantined = load_adrs()
     supersession_issues = find_supersession_issues(adrs, by_uid)
-
-    try:
-        citation_issues = rule_citation_issues(adr_files, load_export(args.rulebook_export))
-    except ExportError as exc:
-        citation_issues = [str(exc)]
+    citation_issues = check_rule_issues(
+        adr_files, args.rulebook_export, args.rule_fingerprints,
+    )
 
     stuck_proposed = find_stuck_proposed(adrs, now)
     missing_classification = [

@@ -7,15 +7,20 @@ is omitted because matching ADR prose to an exported title would be fuzzy.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 from pathlib import Path
 
 UID_RE = re.compile(r"RUL-[0-9a-fA-F]{6}")
 RULE_CITATION_RE = re.compile(r"(?<![0-9A-Za-z])RUL-[0-9a-fA-F]{6}(?![0-9A-Za-z])")
+RULE_CODE_RE = re.compile(r"(?<![0-9A-Za-z-])RL-[0-9]+(?![0-9A-Za-z])")
+SHA256_RE = re.compile(r"[0-9a-fA-F]{64}")
 WITHDRAWAL_RE = re.compile(r"\b(?:withdrawn|superseded|retired|removed)\b", re.IGNORECASE)
 REQUIRED_FIELDS = ("uid", "code", "status", "title", "content_sha256")
 MARKUP = str.maketrans("", "", "*_`'\"‘’“”")
+MIN_FINGERPRINT_CHARS = 60
+MIN_FINGERPRINT_WORDS = 4
 
 
 class ExportError(ValueError):
@@ -99,6 +104,149 @@ def rule_citation_issues(adr_files: dict[str, str], export: dict) -> list[str]:
 
 def normalize(text: str) -> str:
     return " ".join(text.translate(MARKUP).lower().split())
+
+
+def _sha256_hex(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def rule_fingerprints(rule_texts: dict[str, str]) -> dict[str, dict]:
+    """Build normalized word-count and hash fingerprints for rules of 60+ chars and 4+ words."""
+    fingerprints: dict[str, dict] = {}
+    for uid, text in rule_texts.items():
+        normalized = normalize(text)
+        words = normalized.split()
+        if len(normalized) < MIN_FINGERPRINT_CHARS or len(words) < MIN_FINGERPRINT_WORDS:
+            continue
+        fingerprints[uid] = {
+            "words": len(words),
+            "sha256": _sha256_hex(normalized),
+            "head_sha256": _sha256_hex(" ".join(words[:MIN_FINGERPRINT_WORDS])),
+        }
+    return fingerprints
+
+
+def _validate_fingerprint_entry(
+    uid: str, entry: object, export_uids: set[str], seen_uids: set[str],
+) -> str | None:
+    if not isinstance(uid, str) or uid.lower() not in export_uids:
+        return f"unknown rule uid {uid}"
+    if uid.lower() in seen_uids:
+        return f"duplicate rule uid {uid}"
+    if not isinstance(entry, dict):
+        return f"bad entry for {uid}"
+    words = entry.get("words")
+    if type(words) is not int or words < MIN_FINGERPRINT_WORDS:
+        return f"bad words count for {uid}"
+    for field in ("sha256", "head_sha256"):
+        value = entry.get(field)
+        if not isinstance(value, str) or not SHA256_RE.fullmatch(value):
+            return f"bad {field} for {uid}"
+    return None
+
+
+def load_fingerprints(path: str | Path, export: dict) -> dict:
+    """Load and validate rule copy fingerprints against a loaded export."""
+    try:
+        raw = Path(path).read_text(encoding="utf-8")
+    except FileNotFoundError as exc:
+        raise ExportError(f"rule fingerprints missing: {path}") from exc
+    except (OSError, UnicodeError) as exc:
+        raise ExportError(f"rule fingerprints unreadable: {path}: {exc}") from exc
+    if not raw.strip():
+        raise ExportError(f"rule fingerprints empty: {path}")
+    try:
+        data = json.loads(raw, parse_constant=reject_json_constant)
+    except (ValueError, RecursionError) as exc:
+        raise ExportError(f"rule fingerprints unparsable: {path}: {exc}") from exc
+
+    def invalid(reason: str) -> ExportError:
+        return ExportError(f"rule fingerprints invalid: {path}: {reason}")
+
+    if not isinstance(data, dict):
+        raise invalid("expected a JSON object")
+    if type(data.get("fingerprint_version")) is not int or data["fingerprint_version"] != 1:
+        raise invalid("expected fingerprint_version 1")
+    rules = data.get("rules")
+    if not isinstance(rules, dict) or not rules:
+        raise invalid("expected a nonempty rules object")
+
+    export_uids = {rule["uid"].lower() for rule in export["rules"]}
+    seen_uids: set[str] = set()
+    for uid, entry in rules.items():
+        reason = _validate_fingerprint_entry(uid, entry, export_uids, seen_uids)
+        if reason is not None:
+            raise invalid(reason)
+        seen_uids.add(uid.lower())
+    return data
+
+
+def _fingerprint_entries(fingerprints: dict) -> dict[str, dict]:
+    rules = fingerprints.get("rules")
+    if isinstance(rules, dict) and "fingerprint_version" in fingerprints:
+        return rules
+    return fingerprints
+
+
+def _matched_fingerprint_uids(
+    words: list[str], head_index: dict[str, list[tuple[str, int, str]]],
+) -> set[str]:
+    matched: set[str] = set()
+    head_len = MIN_FINGERPRINT_WORDS
+    for pos in range(len(words) - head_len + 1):
+        head = _sha256_hex(" ".join(words[pos:pos + head_len]))
+        for uid, word_count, expected_sha in head_index.get(head, ()):
+            if uid in matched or pos + word_count > len(words):
+                continue
+            if _sha256_hex(" ".join(words[pos:pos + word_count])) == expected_sha:
+                matched.add(uid)
+    return matched
+
+
+def fingerprint_copy_issues(adr_files: dict[str, str], fingerprints: dict) -> list[str]:
+    """Find ADRs repeating full rule text using normalized word-window hashes."""
+    entries = _fingerprint_entries(fingerprints)
+    head_index: dict[str, list[tuple[str, int, str]]] = {}
+    for uid, entry in entries.items():
+        head = entry["head_sha256"].lower()
+        head_index.setdefault(head, []).append(
+            (uid, entry["words"], entry["sha256"].lower())
+        )
+    issues: list[str] = []
+    for filename, text in adr_files.items():
+        matched = _matched_fingerprint_uids(normalize(text).split(), head_index)
+        for uid in entries:
+            if uid in matched:
+                issues.append(f"{filename} repeats full text of {uid}")
+    return issues
+
+
+def rule_code_uid_issues(adr_files: dict[str, str], export: dict) -> list[str]:
+    """Find ADRs naming an exported rule code (RL-nn) without citing its UID."""
+    code_to_uid = {rule["code"]: rule["uid"] for rule in export["rules"]}
+    issues: list[str] = []
+    for filename in sorted(adr_files):
+        text = adr_files[filename]
+        adr_stem = Path(filename).stem
+        cited_uids = {match.group().lower() for match in RULE_CITATION_RE.finditer(text)}
+        for code in sorted(set(RULE_CODE_RE.findall(text))):
+            uid = code_to_uid.get(code)
+            if uid is not None and uid.lower() not in cited_uids:
+                issues.append(f"{adr_stem} names {code} without its uid {uid}")
+    return sorted(issues)
+
+
+def adr_rule_issues(
+    adr_files: dict[str, str],
+    export: dict,
+    fingerprints: dict | None = None,
+) -> list[str]:
+    """Run citation, rule-code UID, and copy-fingerprint checks over ADRs."""
+    issues = rule_citation_issues(adr_files, export)
+    issues.extend(rule_code_uid_issues(adr_files, export))
+    if fingerprints is not None:
+        issues.extend(fingerprint_copy_issues(adr_files, fingerprints))
+    return issues
 
 
 def one_copy_issues(adr_files: dict[str, str], rule_texts: dict[str, str]) -> list[str]:

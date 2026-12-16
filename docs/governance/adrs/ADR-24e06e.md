@@ -14,7 +14,7 @@ related_adrs: [DEC-69bde7, DEC-b7d985, DEC-cb9d4f, DEC-5b760c, DEC-f4a6b9, DEC-5
 
 # The platform rulebook holds rules and terms: ADRs cite RUL uids, the Glossary is the entry point for status words, chain status reads ready, out of date, blocked or not checked
 
-*Recorded in DevHub as D714. Part of the rulebook ADR package of 2026-11-30 (with DEC-3d5070, DEC-fea2a6, DEC-07fcff, DEC-e9b646, DEC-56d140 and DEC-3d8726, and FND-ERR-016). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`), entries "Rules live in the database, not in ADR text", "Platform database yes: migration 0102, the rulebook schema", "Rule life cycle: draft in DevHub, lock in the platform", "Glossary: a locked vocabulary, with the same life cycle as rules", "Style pass re-agreed; RL-10, RL-13; status vocabulary" and "Shortlist inspection continued" ("Accept those terms"). The design is `artifacts/chief/rulebook-database-proposal-2026-11-30.md` on that branch, section 6. RL-61's text is frozen at barecount-devhub commit `7d936a08` (`artifacts/chief/rulebook-auditor-review-2026-11-30/batch-C.json`).*
+*Recorded in DevHub as D714. Part of the rulebook ADR package of 2026-11-30 (with DEC-3d5070, DEC-fea2a6, DEC-07fcff, DEC-e9b646, DEC-56d140 and DEC-3d8726, and FND-ERR-016). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`), entries "Rules live in the database, not in ADR text", "Platform database yes: migration 0102, the rulebook schema", "Rule life cycle: draft in DevHub, lock in the platform", "Glossary: a locked vocabulary, with the same life cycle as rules", "Style pass re-agreed; RL-10 (RUL-f79cea), RL-13 (RUL-40d601); status vocabulary" and "Shortlist inspection continued" ("Accept those terms"). The design is `artifacts/chief/rulebook-database-proposal-2026-11-30.md` on that branch, section 6. RL-61's text is frozen at barecount-devhub commit `7d936a08` (`artifacts/chief/rulebook-auditor-review-2026-11-30/batch-C.json`).*
 
 ## Context
 
@@ -54,7 +54,7 @@ related_adrs: [DEC-69bde7, DEC-b7d985, DEC-cb9d4f, DEC-5b760c, DEC-f4a6b9, DEC-5
    - The Glossary's prohibited forms are scanned by RL-103; context-dependent forms are flagged for a reviewer.
 10. **Chain status reads ready, out of date, blocked or not checked.**
     - **Ready:** every check passes; the metric contract version runs and can be certified.
-    - **Out of date:** a newer concept or input metric version exists; the version still runs on its pins, and no new certification uses it (RL-19, RL-33).
+    - **Out of date:** a newer concept or input metric version exists; the version still runs on its pins, and no new certification uses it (RL-19 (RUL-95dc6b), RL-33 (RUL-3f51aa)).
     - **Blocked:** a binding does not resolve or a concept is withdrawn; the version is not certified.
     - **Not checked:** no current verdict exists; it is treated as not ready.
 

@@ -20,7 +20,7 @@ migrated_from: legacy-v2-archive
 
 # Evidence as Structural Lineage — per-run summaries in RDS, detailed archive on S3
 
-> **Amendment (decided 2026-12-10).** The Amendment at the end of this record states what a failed write of the per-run summary does (RL-51, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
+> **Amendment (decided 2026-12-10).** The Amendment at the end of this record states what a failed write of the per-run summary does (RL-51 (RUL-1eb779), grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
 
 ## Context
 

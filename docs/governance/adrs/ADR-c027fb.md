@@ -12,7 +12,7 @@ focus: identity-hash
 
 # Identity tuple v3: aggregation currency policy is a metric identity element
 
-> **Amendment (decided 2026-12-10).** Amendment 1 at the end of this record changes point 1: an unset policy is no longer read as document currency (RL-40, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
+> **Amendment (decided 2026-12-10).** Amendment 1 at the end of this record changes point 1: an unset policy is no longer read as document currency (RL-40 (RUL-1cfae5), grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`).
 
 ## Context
 

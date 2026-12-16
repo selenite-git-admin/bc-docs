@@ -1,12 +1,23 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 
-from rulebook_export import ExportError, load_export, one_copy_issues, rule_citation_issues
+from rulebook_export import (
+    ExportError,
+    adr_rule_issues,
+    fingerprint_copy_issues,
+    load_export,
+    load_fingerprints,
+    one_copy_issues,
+    rule_citation_issues,
+    rule_code_uid_issues,
+    rule_fingerprints,
+)
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -144,6 +155,220 @@ class RulebookExportTests(unittest.TestCase):
                 "enforcement": [{"location": "ci", "check_target": "audit", "proving_test": "test"}],
             },
         ])
+
+    def test_fingerprint_copy_matches_one_copy(self):
+        rule = "Every platform rule must have one authoritative copy in the rulebook."
+        texts = {
+            RULE["uid"]: rule,
+            "RUL-000001": "Too short to fingerprint even with five words.",
+            "RUL-000002": f"{'a' * 20} {'b' * 20} {'c' * 20}",
+        }
+        fps = rule_fingerprints(texts)
+        self.assertEqual(list(fps.keys()), [RULE["uid"]])
+        self.assertEqual(fps[RULE["uid"]]["words"], 11)
+        self.assertEqual(rule_fingerprints({RULE["uid"]: "x" * 59}), {})
+
+        quote = "“Every **platform** rule must have\n  one authoritative copy in the rulebook.”"
+        repeated = f"{quote}\n\n{quote}"
+        edited = rule.replace("one", "a single")
+        for sample in (quote, repeated, edited):
+            with self.subTest(sample=sample[:24]):
+                self.assertEqual(
+                    fingerprint_copy_issues({ADR: sample}, fps),
+                    one_copy_issues({ADR: sample}, {RULE["uid"]: rule}),
+                )
+        self.assertEqual(
+            fingerprint_copy_issues({ADR: quote}, {"fingerprint_version": 1, "rules": fps}),
+            ["ADR-000001.md repeats full text of RUL-abc123"],
+        )
+
+    def test_rule_code_without_uid(self):
+        rule10 = {**RULE, "uid": "RUL-def456", "code": "RL-010"}
+        export = self.load_fixture([RULE, rule10])
+        self.assertEqual(
+            rule_code_uid_issues({ADR: "Follow RL-01 strictly (see RL-01)."}, export),
+            ["ADR-000001 names RL-01 without its uid RUL-abc123"],
+        )
+        self.assertEqual(
+            rule_code_uid_issues({ADR: "Follow RL-01 (RUL-abc123)."}, export), [],
+        )
+        self.assertEqual(
+            rule_code_uid_issues({ADR: "Follow RL-01 (RUL-ABC123)."}, export), [],
+        )
+        self.assertEqual(
+            rule_code_uid_issues({ADR: "Ignore RL-999 and FOO-RL-01 and RL-01a."}, export), [],
+        )
+        self.assertEqual(
+            rule_code_uid_issues({ADR: "See RL-010 (RUL-def456)."}, export), [],
+        )
+        self.assertEqual(
+            rule_code_uid_issues({ADR: "See RL-01 and RL-010 (RUL-def456)."}, export),
+            ["ADR-000001 names RL-01 without its uid RUL-abc123"],
+        )
+        self.assertEqual(
+            rule_code_uid_issues(
+                {"ADR-000002.md": "RL-010", ADR: "RL-010 and RL-01"}, export,
+            ),
+            [
+                "ADR-000001 names RL-01 without its uid RUL-abc123",
+                "ADR-000001 names RL-010 without its uid RUL-def456",
+                "ADR-000002 names RL-010 without its uid RUL-def456",
+            ],
+        )
+
+    def test_load_fingerprints_rejects_bad_inputs(self):
+        export = self.load_fixture()
+        fp_path = self.directory / "fingerprints.json"
+        with self.assertRaisesRegex(ExportError, r"^rule fingerprints missing:"):
+            load_fingerprints(fp_path, export)
+
+        good_entry = {"words": 4, "sha256": "a" * 64, "head_sha256": "b" * 64}
+        bad_cases = [
+            ("", r"^rule fingerprints empty:"),
+            ("   \n", r"^rule fingerprints empty:"),
+            ("{", r"^rule fingerprints unparsable:"),
+            ('{"fingerprint_version": 1, "rules": {}, "extra": NaN}',
+             r"^rule fingerprints unparsable:"),
+            ("[]", r"^rule fingerprints invalid:.*JSON object"),
+            (json.dumps({"fingerprint_version": 2, "rules": {RULE["uid"]: good_entry}}),
+             r"^rule fingerprints invalid:.*fingerprint_version"),
+            (json.dumps({"fingerprint_version": True, "rules": {RULE["uid"]: good_entry}}),
+             r"^rule fingerprints invalid:.*fingerprint_version"),
+            (json.dumps({"fingerprint_version": 1, "rules": {}}),
+             r"^rule fingerprints invalid:.*nonempty rules"),
+            (json.dumps({"fingerprint_version": 1, "rules": {RULE["uid"]: "bad"}}),
+             r"^rule fingerprints invalid:.*bad entry"),
+            (json.dumps({"fingerprint_version": 1, "rules": {RULE["uid"]: {**good_entry, "words": 3}}}),
+             r"^rule fingerprints invalid:.*bad words"),
+            (json.dumps({"fingerprint_version": 1, "rules": {RULE["uid"]: {**good_entry, "words": True}}}),
+             r"^rule fingerprints invalid:.*bad words"),
+            (json.dumps({"fingerprint_version": 1, "rules": {RULE["uid"]: {**good_entry, "sha256": "a" * 63}}}),
+             r"^rule fingerprints invalid:.*bad sha256"),
+            (json.dumps({"fingerprint_version": 1, "rules": {RULE["uid"]: {**good_entry, "head_sha256": "z" * 64}}}),
+             r"^rule fingerprints invalid:.*bad head_sha256"),
+            (json.dumps({"fingerprint_version": 1, "rules": {"RUL-ffffff": good_entry}}),
+             r"^rule fingerprints invalid:.*unknown rule uid"),
+        ]
+        for raw, pattern in bad_cases:
+            with self.subTest(raw=raw):
+                fp_path.write_text(raw, encoding="utf-8")
+                with self.assertRaisesRegex(ExportError, pattern):
+                    load_fingerprints(fp_path, export)
+
+        fp_path.write_text(
+            json.dumps({"fingerprint_version": 1, "rules": {"RUL-ABC123": good_entry}}),
+            encoding="utf-8",
+        )
+        self.assertEqual(load_fingerprints(fp_path, export)["rules"], {"RUL-ABC123": good_entry})
+
+    def test_snapshot_cli_fingerprints_out(self):
+        snapshot = self.directory / "snapshot.json"
+        text1 = "Every platform rule must have one authoritative copy in the rulebook."
+        text2 = "Withdrawn rules remain archived in the rulebook and must be cited as withdrawn."
+        locked = {
+            **RULE, "rule": text1, "draft_state": "locked",
+            "locked_version": {"version_number": 1, "rule_version_id": "v1"},
+            "enforcement": [],
+        }
+        withdrawn = {
+            **locked, "uid": "RUL-abc124", "code": "RL-02", "draft_state": "withdrawn",
+            "rule": text2, "locked_version": None,
+        }
+        short_locked = {
+            **locked, "uid": "RUL-abc125", "code": "RL-03", "rule": "Short text.",
+        }
+        agreed = {
+            **locked, "uid": "RUL-abc126", "code": "RL-04", "draft_state": "agreed",
+            "rule": "Agreed draft rules are not exported and must never appear in fingerprints.",
+        }
+        snapshot.write_text(json.dumps([agreed, withdrawn, short_locked, locked]), encoding="utf-8")
+
+        out_plain = self.directory / "export-plain.json"
+        out_with_fp = self.directory / "export-with-fp.json"
+        fp_first = self.directory / "fp1.json"
+        fp_second = self.directory / "fp2.json"
+        base_cmd = [sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
+                    "--from-snapshot", str(snapshot)]
+        subprocess.run(base_cmd + ["--out", str(out_plain)], check=True)
+        subprocess.run(base_cmd + ["--out", str(out_with_fp), "--fingerprints-out", str(fp_first)],
+                       check=True)
+        subprocess.run(base_cmd + ["--out", str(out_with_fp), "--fingerprints-out", str(fp_second)],
+                       check=True)
+
+        self.assertEqual(out_plain.read_bytes(), out_with_fp.read_bytes())
+        self.assertEqual(fp_first.read_bytes(), fp_second.read_bytes())
+        export = load_export(out_with_fp)
+        loaded_fp = load_fingerprints(fp_first, export)
+        expected = rule_fingerprints({
+            locked["uid"]: text1, withdrawn["uid"]: text2, short_locked["uid"]: "Short text.",
+        })
+        self.assertEqual(loaded_fp, {"fingerprint_version": 1, "rules": expected})
+        self.assertEqual(
+            fp_first.read_bytes(),
+            (json.dumps(loaded_fp, sort_keys=True, indent=2) + "\n").encode("utf-8"),
+        )
+
+    def test_adr_rule_issues_combines_checks(self):
+        rule_text = "Every platform rule must have one authoritative copy in the rulebook."
+        export = self.load_fixture()
+        fps = {"fingerprint_version": 1, "rules": rule_fingerprints({RULE["uid"]: rule_text})}
+
+        self.assertEqual(
+            adr_rule_issues({ADR: "Follow RL-01 (RUL-abc123)."}, export, fps), [],
+        )
+        combined = adr_rule_issues({ADR: f"Cite RUL-ffffff and RL-01.\n\n{rule_text}"}, export, fps)
+        self.assertEqual(combined, [
+            "ADR-000001 cites RUL-ffffff : not in the rulebook export",
+            "ADR-000001 names RL-01 without its uid RUL-abc123",
+            "ADR-000001.md repeats full text of RUL-abc123",
+        ])
+
+    def test_audit_adrs_end_to_end(self):
+        rule_text = "Every platform rule must have one authoritative copy in the rulebook."
+        export = self.load_fixture()
+        fps = {"fingerprint_version": 1, "rules": rule_fingerprints({RULE["uid"]: rule_text})}
+
+        root = self.directory / "repo"
+        scripts_dir = root / "scripts" / "docs-control"
+        adrs_dir = root / "docs" / "governance" / "adrs"
+        rules_dir = root / "docs" / "governance" / "rules"
+        for folder in (scripts_dir, adrs_dir, rules_dir):
+            folder.mkdir(parents=True)
+        for name in ("audit_adrs.py", "rulebook_export.py"):
+            shutil.copy2(SCRIPT_DIR / name, scripts_dir / name)
+
+        export_file = rules_dir / "rulebook-export.json"
+        fp_file = rules_dir / "rulebook-copy-fingerprints.json"
+        adr_file = adrs_dir / ADR
+        export_file.write_text(json.dumps(export), encoding="utf-8")
+        fp_file.write_text(json.dumps(fps), encoding="utf-8")
+
+        header = "---\nuid: DEC-000001\nstatus: accepted\ndate: 2026-01-01\n---\n"
+        cmd = [sys.executable, str(scripts_dir / "audit_adrs.py")]
+
+        adr_file.write_text(header + "Cites RL-01 (RUL-abc123).\n", encoding="utf-8")
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+        adr_file.write_text(header + f"Mentions RL-01.\n\n{rule_text}\n", encoding="utf-8")
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("ADR-000001 names RL-01 without its uid RUL-abc123", res.stdout)
+        self.assertIn("ADR-000001.md repeats full text of RUL-abc123", res.stdout)
+
+        alt_fp = self.directory / "missing-fp.json"
+        res = subprocess.run(
+            cmd + ["--rule-fingerprints", str(alt_fp)], capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("rule fingerprints missing:", res.stdout)
+        self.assertIn("ADR-000001 names RL-01 without its uid RUL-abc123", res.stdout)
+
+        export_file.unlink()
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 1)
+        self.assertIn("rulebook export missing:", res.stdout)
+        self.assertNotIn("rule fingerprints missing:", res.stdout)
 
 
 if __name__ == "__main__":

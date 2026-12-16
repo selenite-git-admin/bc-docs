@@ -14,7 +14,7 @@ related_adrs: [DEC-b53011, DEC-49ea38, DEC-69b802, DEC-02f5a9, DEC-b5c7ff, DEC-5
 
 # Rulebook vocabulary: Source-Canonical Contract Map, Metric Directory and Metric Catalog, six contract kinds, Business Field and Canonical Field retired
 
-*Recorded in DevHub as D707. Part of the rulebook correction package of 2026-11-30 (with DEC-b53011, DEC-49ea38 and DEC-69b802, and FND-ERR-014 and FND-ERR-015). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`), entries "'Source mapping' renamed: Source-Canonical Contract Map", "Glossary usage: allowed and prohibited forms; RL-103", "Glossary: two rulings" and "Glossary: a locked vocabulary" (which records RL-102).*
+*Recorded in DevHub as D707. Part of the rulebook correction package of 2026-11-30 (with DEC-b53011, DEC-49ea38 and DEC-69b802, and FND-ERR-014 and FND-ERR-015). The owner's rulings are in barecount-devhub `artifacts/operator-review/DECISIONS-workflow-review.md` (branch `claude/operator-review-content`), entries "'Source mapping' renamed: Source-Canonical Contract Map", "Glossary usage: allowed and prohibited forms; RL-103", "Glossary: two rulings" and "Glossary: a locked vocabulary" (which records RL-102 (RUL-961a00)).*
 
 ## Context
 
@@ -31,7 +31,7 @@ related_adrs: [DEC-b53011, DEC-49ea38, DEC-69b802, DEC-02f5a9, DEC-b5c7ff, DEC-5
    - **Metric Catalog:** the metric contract versions (MCF Metric Contract family) that realize directory members. They are executable: a metric evaluation applies a metric contract version.
 3. **Six contract kinds:** source, admission, observation, canonical, metric and intervention. The intervention contract governs actions on metric results (the action boundary). The Source-Canonical Contract Map, the Metric Directory and the Business Concept Registry are not contract kinds.
 4. **Business Field and Canonical Field are retired** for **business concept** (DEC-02f5a9; FND-ERR-013). They name the superseded primitives and their legacy tables only. "Business object" is retired for **entity** (DEC-02f5a9).
-5. **RL-104 is already decided.** "The concept registry is never read at run time" is DEC-5b01b8 R1 ("No evaluation, scheduled run or proof reads a `concept_registry` table or function"). No new rule line is added; the register maps RL-104 to DEC-5b01b8 R1.
+5. **RL-104 (RUL-40cb96) is already decided.** "The concept registry is never read at run time" is DEC-5b01b8 R1 ("No evaluation, scheduled run or proof reads a `concept_registry` table or function"). No new rule line is added; the register maps RL-104 to DEC-5b01b8 R1.
 6. **The rename applies to the rulebook text of 2026-11-30.** In Foundation, in `docs/implementation/business-concept-registry.md`, in DEC-47c3fb, DEC-5b01b8, DEC-afedb9, FND-ERR-012 and FND-ERR-013, and in the amendment notices that landing added to DEC-02f5a9, DEC-093e56, DEC-3785f8, DEC-3926bf, DEC-3f6b1b, DEC-6e951e, DEC-7a8cbc, DEC-97bb94 and DEC-a57eb8, "source mapping" reads "Source-Canonical Contract Map" (bc-docs PR 282, merge `4e68fdae`). Older records that use "source mapping" in other senses are not rewritten.
 
 ## Rules

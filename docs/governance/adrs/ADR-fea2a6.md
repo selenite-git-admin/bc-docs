@@ -66,7 +66,7 @@ DEC-afedb9 carries a short notice under its title pointing here. This record is 
 
 ## Consequences
 
-- The two code constants and their run-time read are known breaches. They are removed when the plane's pin and the active canonical contract version become one governed record after tenant removal (the owner's batch C ruling on RL-30, a task).
+- The two code constants and their run-time read are known breaches. They are removed when the plane's pin and the active canonical contract version become one governed record after tenant removal (the owner's batch C ruling on RL-30 (RUL-77f051), a task).
 - `mcf.certification_record` needs typed subject and version columns. That is a bc-db migration under the owner's database yes.
 - The prove chapter's line "No door: a code change per metric" is corrected when the pin door is built.
 

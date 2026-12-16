@@ -11,6 +11,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from rulebook_export import rule_fingerprints
+
 STATUSES = {"locked": "in_force", "withdrawn": "withdrawn"}
 ENFORCEMENT_FIELDS = ("location", "check_target", "proving_test")
 
@@ -18,6 +20,15 @@ ENFORCEMENT_FIELDS = ("location", "check_target", "proving_test")
 def snapshot_rule_texts(snapshot: list[dict]) -> dict[str, str]:
     """Supply snapshot rule text to the optional one-copy check."""
     return {rule["uid"]: rule["rule"] for rule in snapshot}
+
+
+def build_fingerprints(snapshot: list[dict]) -> dict:
+    """Build copy-detection fingerprints for locked and withdrawn snapshot rules."""
+    kept = [row for row in snapshot if row["draft_state"] in STATUSES]
+    return {
+        "fingerprint_version": 1,
+        "rules": rule_fingerprints(snapshot_rule_texts(kept)),
+    }
 
 
 def build_export(snapshot: list[dict]) -> dict:
@@ -56,6 +67,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--from-snapshot", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
+    parser.add_argument("--fingerprints-out", type=Path)
     args = parser.parse_args()
     try:
         snapshot = json.loads(args.from_snapshot.read_text(encoding="utf-8"))
@@ -63,6 +75,11 @@ def main() -> int:
             raise ValueError("expected a JSON array of snapshot rules")
         export = build_export(snapshot)
         args.out.write_bytes((json.dumps(export, sort_keys=True, indent=2) + "\n").encode("utf-8"))
+        if args.fingerprints_out is not None:
+            fingerprints = build_fingerprints(snapshot)
+            args.fingerprints_out.write_bytes(
+                (json.dumps(fingerprints, sort_keys=True, indent=2) + "\n").encode("utf-8")
+            )
     except (OSError, ValueError, TypeError, KeyError) as exc:
         parser.exit(1, f"could not export rulebook: {exc}\n")
     return 0
