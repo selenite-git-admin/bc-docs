@@ -1,7 +1,7 @@
 ---
 uid: DEC-b16c85
 title: "Clean start of the platform database: a new database with the kept knowledge, the old one whole as the archive"
-status: proposed
+status: decided
 date: 2026-12-16
 project: bc-docs
 domain: platform
@@ -9,7 +9,7 @@ subdomain: platform-database
 focus: what the platform database holds when real onboarding begins, and where its history is read
 ---
 
-*Recorded in DevHub as D726 (unit SES-4a8cad, task TSK-e3a38e). Proposed; the owner decides it with the grant of the live run.*
+*Recorded in DevHub as D726 (unit SES-4a8cad, task TSK-e3a38e). The owner decides it with the bc-exchange grant that names this decision and the sha256 of this file; the file merges only under that grant, and DevHub holds the grant id. Until it is merged, this is a proposal.*
 
 ## Context
 
