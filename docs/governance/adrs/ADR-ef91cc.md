@@ -2,7 +2,7 @@
 uid: DEC-ef91cc
 title: "The Business Concept Registry is a shared authoring dictionary, not a declaration above the canonical boundary"
 description: "Owner ruling 2026-12-16: amends DEC-47c3fb Decision 5 and R5. The registry is on neither side of the canonical boundary; concepts never name a source-bound object; one reference-only table, concept_registry.concept_source_reference, may relate a concept to a source catalog field for authoring; no evaluation, run, proof, contract or Metric Directory object reads it (RL-01, machine-checked). With FND-ERR-025."
-status: proposed
+status: decided
 date: 2026-12-16T02:36:10.589Z
 project: bc-docs
 domain: contracts
@@ -15,6 +15,8 @@ related_adrs: [DEC-ddc13e, DEC-5b01b8, DEC-02f5a9, DEC-b7d985, DEC-79b62f]
 # The Business Concept Registry is a shared authoring dictionary, not a declaration above the canonical boundary
 
 *Recorded in DevHub as D724 (unit SES-4a8cad, task TSK-604c8d). The owner's ruling, 2026-12-16, in chat: "registry as shared dictionary, amend foundation". The Foundation erratum is FND-ERR-025.*
+
+**Decided.** The owner decided this record on the bc-exchange desk, 2026-12-16: desk request 1008, grant id `2026-12-16T03-07-37-441Z-4c057c20`, text sha256 `4c057c20558578ca9eb2411089f7e4d163ca54fd080293523ad478320bd691cd`. The auditor accepted the wording at bc-docs `76ed27ca4bc3e6a98fd377faf097980147e8fcc5` on thread gen-cd5a3c, reply 03, and merged it as `756b5f177795d4c8e1f5d5fce5f85bbf45392c42` (pull request 333).
 
 ## Context
 

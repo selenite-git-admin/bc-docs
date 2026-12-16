@@ -1,11 +1,11 @@
 ---
 id: FND-ERR-025
 title: "Foundation places the Business Concept Registry above the canonical boundary; it is a shared authoring dictionary that may hold a reference-only link to the source catalog"
-status: open
+status: closed
 authority: authoritative
 affected: The Contract Grammar ("Source agnosticism above the canonical boundary", the list in its first sentence; Vocabulary section, "The registry is a dictionary for authoring"); DEC-47c3fb Decision 5 (the words "the concept registry" in the list of declarations above the boundary) and R5 (read through that list); RL-01 (rule text and technical scope)
 temporary_governance:
-  - DEC-ef91cc (proposed 2026-12-16; amends DEC-47c3fb Decision 5 and R5)
+  - DEC-ef91cc (decided 2026-12-16, grant 1008; amends DEC-47c3fb Decision 5 and R5)
   - the owner's ruling of 2026-12-16, "registry as shared dictionary, amend foundation", not yet in the rulebook (DEC-b7d985 R2)
   - until this erratum closes, the in-force text of The Contract Grammar, DEC-47c3fb and RL-01 governs, and a departure carries a Foundation-gate override (DEC-79b62f item 5)
 target_resolution: applied in the same landing as this erratum, on the owner's recorded grant; DEC-ef91cc, which amends DEC-47c3fb Decision 5 and R5, is decided under that grant, and the rulebook act that amends RL-01 follows under its own recorded grant (RL-130)
@@ -14,7 +14,7 @@ opened: 2026-12-16
 
 # FND-ERR-025 — The Business Concept Registry is a shared dictionary, not a declaration above the canonical boundary
 
-*Drafted for the Chief (unit SES-4a8cad), task TSK-604c8d (RL-01). Lands with DEC-ef91cc (D724) once the owner's recorded grant exists. FND-ERR-025 was the next free number; the number check is under "Evidence of the reads", E4.*
+*Drafted for the Chief (unit SES-4a8cad), task TSK-604c8d (RL-01). Landed with DEC-ef91cc (D724) in pull request 333 and closed under the owner's recorded grant: desk request 1008, grant id `2026-12-16T03-07-37-441Z-4c057c20`, text sha256 `4c057c20558578ca9eb2411089f7e4d163ca54fd080293523ad478320bd691cd`. FND-ERR-025 was the next free number; the number check is under "Evidence of the reads", E4.*
 
 ## Contradiction summary
 
@@ -108,7 +108,7 @@ Until this erratum closes, the in-force text governs (DEC-b7d985 R2). The regist
 
 ### The decision record: DEC-ef91cc
 
-A Foundation statement that a decided record also states changes through a decision record (`the-authority-model.md`, the ladder; DEC-b7d985 Decision 5). DEC-ef91cc (proposed) amends DEC-47c3fb:
+A Foundation statement that a decided record also states changes through a decision record (`the-authority-model.md`, the ladder; DEC-b7d985 Decision 5). DEC-ef91cc (decided 2026-12-16, grant 1008) amends DEC-47c3fb:
 
 - **Decision 5 and R5.** The list of declarations above the canonical boundary is "metric contracts, the metric directory, intervention contracts". The Business Concept Registry is a shared authoring dictionary on neither side. Its concepts and concept versions never name a source-bound object. The one reference-only table `concept_registry.concept_source_reference` may relate a concept to a `source.source_field` for authoring; no evaluation, scheduled run, proof, contract or Metric Directory object reads it.
 - **What stays.** Decisions 1 to 4 and 6 to 8, the words of R5, and R1 to R4 and R6 to R8.
@@ -142,7 +142,7 @@ The search is E5. Each says the registry is above the boundary, or must never na
 
 ## Resolution state
 
-Open. The Foundation text and the places listed are changed in this landing. The erratum closes when the owner's recorded grant decides DEC-ef91cc and the landing merges. The RL-01 amendment (rulebook act, its own grant) and the bc-db migration that removes the coverage-view read (its own database yes) follow in the same batch.
+Closed. The owner decided DEC-ef91cc by grant 1008, the auditor accepted the wording on thread gen-cd5a3c, reply 03, and the Foundation text merged as `756b5f177795d4c8e1f5d5fce5f85bbf45392c42`. Three things remain, each outside this erratum: the amendment note on DEC-47c3fb (place 2), the RL-01 amendment (rulebook act, its own grant) and the bc-db migration that removes the coverage-view read (its own database yes).
 
 ## References
 
