@@ -41,6 +41,7 @@ errata_referenced:
   - FND-ERR-015
   - FND-ERR-019
   - FND-ERR-024
+  - FND-ERR-025
 v2_sources:
   - system/foundation/contract-schemas/index.md
   - system/foundation/contract-schemas/common-header.md
@@ -263,7 +264,7 @@ The version carries every registry fact a run uses (see the Vocabulary section, 
 
 ### Source agnosticism above the canonical boundary
 
-Above the canonical boundary (metric contracts, the metric directory, the Business Concept Registry, intervention contracts), no declaration references a source-bound object: a source system, source contract, admission contract, observation contract, Source-Canonical Contract Map, Reader, Flavor, connection, source table or field name, or source code literal. Only evidence rows that record what an act read may name them. Metric Directory groups and members and the other declarations above the boundary pin entity versions and concept versions, and never a Canonical Contract version. A Metric Contract version pins Canonical Contract versions and their fields. After the split, the pinned Canonical Contract versions and their fields carry no source-bound object (DEC-485cd0). Adding a source type, a Source-Canonical Contract Map or an observation contract version writes no new version of a metric contract, directory group, directory member, concept or Canonical Contract (DEC-47c3fb, FND-ERR-012). This is Invariants I and IV applied at the canonical boundary, not a further invariant.
+Above the canonical boundary (metric contracts, the metric directory, intervention contracts), no declaration references a source-bound object: a source system, source contract, admission contract, observation contract, Source-Canonical Contract Map, Reader, Flavor, connection, source table or field name, or source code literal. Only evidence rows that record what an act read may name them. Metric Directory groups and members and the other declarations above the boundary pin entity versions and concept versions, and never a Canonical Contract version. A Metric Contract version pins Canonical Contract versions and their fields. After the split, the pinned Canonical Contract versions and their fields carry no source-bound object (DEC-485cd0). Adding a source type, a Source-Canonical Contract Map or an observation contract version writes no new version of a metric contract, directory group, directory member, concept or Canonical Contract (DEC-47c3fb, FND-ERR-012). This is Invariants I and IV applied at the canonical boundary, not a further invariant. The Business Concept Registry is on neither side of the boundary: it is the shared dictionary that both sides author against (Vocabulary section, FND-ERR-025).
 
 ### Metric Contract
 
@@ -332,6 +333,14 @@ People and the AI panel read the registry to author and review contracts. At aut
 | Metric Contract | its inputs, filters, dimensions and grain, by pinned Canonical Contract version and field; the typing (representation term, data type, unit) copied from each pinned field. The registry facts it relies on reach it through the Canonical Contract version it pins |
 
 No evaluation, scheduled run or proof reads the registry (RL-104, RL-110). A registry change reaches a run only through a new, reviewed and proven observation, canonical or metric contract version. This is a named grammar rule, not a seventh invariant: it applies Invariant IV (a reference names its version; no head-version semantics) to concept versions, and the boundary rule that a boundary act reads only the declared state of the earlier layer and the governed artifacts permitted for that boundary (The Evaluation Boundaries).
+
+### The registry is a shared dictionary (FND-ERR-025)
+
+The Business Concept Registry is a shared dictionary for authoring. It belongs to neither the source side nor the canonical side. It is not an authoritative object, and Invariant II orders authoritative objects only. People author observation contracts on the source side, and canonical and metric contracts on the canonical side, against the same concepts.
+
+A concept and its versions never name a source-bound object. One reference-only table, `concept_registry.concept_source_reference`, may relate a concept to a source catalog field, for authoring. The source catalog (`source.source_field`) is the platform's product catalog per source system version. For example, Open Invoice may relate to a field of SAP version x, Odoo version y and Oracle version z. The link is advisory and carries no meaning.
+
+Nothing that evaluates, runs or proves reads that table, and neither does any contract (observation, canonical, metric or intervention) or the Metric Directory (RL-01). Adding a source, or a link to one of its fields, writes no new concept version.
 
 ## Provisional family: AI Contract
 
