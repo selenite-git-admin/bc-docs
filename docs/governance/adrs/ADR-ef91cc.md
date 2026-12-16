@@ -20,7 +20,7 @@ related_adrs: [DEC-ddc13e, DEC-5b01b8, DEC-02f5a9, DEC-b7d985, DEC-79b62f]
 
 ## Context
 
-DEC-47c3fb Decision 5 listed the concept registry above the canonical boundary, which forbade any concept-to-source link inside the registry. DEC-ddc13e had already put one advisory link there (`concept_registry.concept_source_reference`), and RL-01 left it unclassified. The owner ruled the registry is a shared dictionary that both sides author against, so the link stays in the registry as a reference only.
+DEC-47c3fb Decision 5 listed the concept registry above the canonical boundary, which forbade any concept-to-source link inside the registry. DEC-ddc13e had already put one advisory link there (`concept_registry.concept_source_reference`), and RL-01 (RUL-3f9a21) left it unclassified. The owner ruled the registry is a shared dictionary that both sides author against, so the link stays in the registry as a reference only.
 
 What keeps metrics source-agnostic is not where the link sits. It is that nothing which evaluates, runs, proves or declares meaning reads it. This record makes that read ban a machine-checked rule.
 
@@ -62,4 +62,4 @@ The Contract Grammar, "Source agnosticism above the canonical boundary", and a n
 
 ## Boundary
 
-This record authorizes no code change, schema change, rulebook act or live apply. Its status change and the Foundation landing need the owner's recorded grant. The RL-01 amendment is a rulebook act (RL-130) under its own grant.
+This record authorizes no code change, schema change, rulebook act or live apply. Its status change and the Foundation landing need the owner's recorded grant. The RL-01 amendment is a rulebook act (RL-130 (RUL-138d4e)) under its own grant.

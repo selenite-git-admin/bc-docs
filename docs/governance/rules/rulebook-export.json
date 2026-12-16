@@ -2,39 +2,69 @@
   "export_version": 1,
   "manifest": {
     "count": 77,
-    "set_sha256": "503326a68bed5588fc4b4615f019fb370a77be4b32f40c54930dfda7774a5aff"
+    "set_sha256": "f03abf27733f38f74ce7f58e114401dbea064cbb0448be8f520b63143617a4b9"
   },
   "rules": [
     {
       "code": "RL-01",
-      "content_sha256": "9426f8c9b7ad85b6b2cea7166b1c522a11c416a042b41b0c82edc40d17524b5f",
+      "content_sha256": "137dee9bea4c41bb3bb6159558aa97e2b107edcc93c50a60776568b06b9fae76",
       "enforcement": [
         {
           "check_target": "bc-db:tools/check-layer-references.sh",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "covers: no table definition, view or database function refers to a source-bound object. Refuses each new one on a head apply from zero (`baseline-runner` in CI). `tools/tests/check-layer-references.test.sh`: planted foreign keys, functions and JSON values fail."
         },
         {
-          "check_target": "bc-db:tools/check-layer-references.sh",
+          "check_target": "none yet: TSK-4bf401",
+          "location": "database",
+          "proving_test": "covers: the same, for the known references. The allowlist of row 1 still holds the foreign key and column of `concept_registry.supersession_proposal` and two `mcf` epoch functions. It passes when the allowlist holds evidence rows only."
+        },
+        {
+          "check_target": "none yet: TSK-604c8d",
           "location": "restore_proof",
-          "proving_test": ""
+          "proving_test": "covers: the same, and stored intervention contract text, on a restored copy of live. Today the tool only reports there, because it also reads stored canonical contract versions."
         },
         {
           "check_target": "bc-core:src/__architecture__/layer-references.spec.ts",
           "location": "ci",
-          "proving_test": "a planted `.ts` file with a source name and a source-code literal in a scanned folder of either scope fails the gate as new"
+          "proving_test": "covers: no code refers to a source-bound object. Refuses each new name and each listed source code. A planted `.ts` file with a source name in either scope fails."
         },
         {
-          "check_target": "none yet: TSK-3a0b24",
-          "location": "auditor",
+          "check_target": "bc-core:src/__architecture__/rl01-source-references-below-canonical.spec.ts",
+          "location": "ci",
+          "proving_test": "covers: the same, in the schema files of `src/database/schema`. A planted `mcf` column `source_system_id` fails."
+        },
+        {
+          "check_target": "none yet: TSK-37e119",
+          "location": "ci",
+          "proving_test": "covers: the same, for the known names in code. It passes when the three baselines of rows 4 and 5 hold no key."
+        },
+        {
+          "check_target": "none yet: TSK-604c8d",
+          "location": "database",
+          "proving_test": "covers: a canonical contract version that names a source-bound object is refused at its move into force. It takes effect together with unit U10 of the canonical contract split."
+        },
+        {
+          "check_target": "none yet: TSK-1930f2",
+          "location": "database",
+          "proving_test": "covers: a metric contract version that pins such a canonical contract version is refused at the pin. It takes effect with the pin table of bc-db 0138."
+        },
+        {
+          "check_target": "none yet: TSK-d66117",
+          "location": "ci",
+          "proving_test": "covers: no other table, view or function of the registry refers to a source-bound object, and only the authoring code and the listed authoring generators read the reference table. One check in bc-db and one in bc-core. One known read is open: the source catalog's retirement code (`catalog-retirement.service.ts`) counts the rows of the reference table before it deletes a field. The check does not pass while that read stands."
+        },
+        {
+          "check_target": "a reviewer reads each change to a canonical, metric or intervention contract text, or to a table above the source side, for an indirect source reference that rows 1 to 9 cannot see (TSK-3a0b24)",
+          "location": "procedure",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "1ede9b7f-71e3-4080-b371-46b98ef942e8",
+      "rule_version_id": "b578a55a-3003-4a9d-ad5c-7834d325caf1",
       "status": "in_force",
-      "title": "Source references stay below the canonical layer",
+      "title": "Source references stay below the canonical boundary",
       "uid": "RUL-3f9a21",
-      "version_number": 3
+      "version_number": 6
     },
     {
       "code": "RL-02",
@@ -127,40 +157,75 @@
     },
     {
       "code": "RL-06",
-      "content_sha256": "e7d01f91c4b34e58b15078341a1da41e36548f8746cde3d588b6fc167ac4e5e8",
+      "content_sha256": "f2037b61d6b2ec6d55d8d747b7d9aa700785ef1c26312961693fafd36e9d82b1",
       "enforcement": [
         {
-          "check_target": "`fn_business_concept_value_insert_guard` (spelling); RL-01's allowlist for the S7 slot, or retire `concept_source_reference`",
+          "check_target": "bc-db:migrations/0101_concept_value_rows_and_recommendation_intake.sql",
           "location": "database",
+          "proving_test": "covers: a new value code in the spelling of a technical code is refused (`fn_business_concept_value_insert_guard`). It proves spelling only, not that a code is free of a source name. `tools/tests/platform-0101-restore-proof.sh` plants one."
+        },
+        {
+          "check_target": "none yet: TSK-d9aba9",
+          "location": "ci",
+          "proving_test": "covers: the spelling refusal of row 1, tested on each change."
+        },
+        {
+          "check_target": "none yet: TSK-d9aba9",
+          "location": "ci",
+          "proving_test": "covers: no foreign key other than `concept_source_reference.source_field_id` points from the registry into `source`. A planted second foreign key fails."
+        },
+        {
+          "check_target": "none yet: TSK-2c7481",
+          "location": "database",
+          "proving_test": "covers: a new concept version whose definition, provenance, value code or value label names a source is refused at its write."
+        },
+        {
+          "check_target": "none yet: TSK-d66117",
+          "location": "ci",
+          "proving_test": "covers: no concept takes its meaning from the reference table. Only the authoring code and the listed authoring generators read it."
+        },
+        {
+          "check_target": "the registry authoring panel and the operator read each new concept version for a source name that the list of row 4 does not hold",
+          "location": "procedure",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "a4ea2120-7951-420b-9334-1fd258d0bfbd",
+      "rule_version_id": "c4de7a11-6d90-420f-b7b4-6d8b82883b14",
       "status": "in_force",
       "title": "The Business Concept Registry holds meaning only",
       "uid": "RUL-9e084d",
-      "version_number": 1
+      "version_number": 2
     },
     {
       "code": "RL-07",
-      "content_sha256": "c9ded3c17cd1183b67eea1781a624f06381b3823a35b66fc05a16d186b4d5534",
+      "content_sha256": "e8905ab52fa54fba18f9f90721c2baab976ffd25767640a4cc7c14ffbfc5d194",
       "enforcement": [
         {
-          "check_target": "canonical-v2 meta-schema (`src/registry/meta-schemas/canonical-v2.schema.json#/properties/body`)",
-          "location": "runtime",
-          "proving_test": ""
+          "check_target": "none yet: TSK-604c8d",
+          "location": "database",
+          "proving_test": "covers: a canonical contract version that names a source artifact is refused at its move into force. It takes effect together with unit U10 of the canonical contract split."
         },
         {
-          "check_target": "E2",
+          "check_target": "none yet: TSK-604c8d",
+          "location": "database",
+          "proving_test": "covers: a canonical contract holds every part of the evaluation map, in concept terms. The same check admits only the canonical v3 format, whose schema (bc-core `src/registry/meta-schemas/canonical-v3.schema.json`) requires each part by concept version."
+        },
+        {
+          "check_target": "bc-core:src/__architecture__/rl07-no-new-leg-reader.spec.ts",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "covers: no new code reads or writes `observation_references` or `join_semantics`. A planted use fails as new."
+        },
+        {
+          "check_target": "none yet: TSK-37e119",
+          "location": "ci",
+          "proving_test": "covers: the same, for the code that reads or writes them today. It passes when the baseline of row 3 holds no key."
         }
       ],
-      "rule_version_id": "2ed4518f-1c2b-455e-ae30-722c70e7ff6f",
+      "rule_version_id": "89df1000-412b-463d-b40c-7a2b2bfb9756",
       "status": "in_force",
       "title": "Canonical contracts hold the evaluation map in concepts",
       "uid": "RUL-fe535d",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-08",
@@ -201,7 +266,7 @@
     },
     {
       "code": "RL-10",
-      "content_sha256": "f13640a398455db25b074a31ba5baf93c039528ef361ce2d0ec11b8ca176fdc9",
+      "content_sha256": "e21f9a865755d6aa9c6cae374fccf56356c245183fbc271fa61f5314117e7c70",
       "enforcement": [
         {
           "check_target": "bc-core:src/registry/contracts/contract.service.ts",
@@ -214,16 +279,16 @@
           "proving_test": ""
         },
         {
-          "check_target": "none yet: TSK-f11ebd",
+          "check_target": "none yet: TSK-b6229f",
           "location": "runtime",
           "proving_test": "Planned: canonical evaluation gives one Canonical Object per source record unless the pinned canonical contract version declares a combination"
         }
       ],
-      "rule_version_id": "c3eb5b10-2e6c-4b5d-8be1-96e8d355bfa9",
+      "rule_version_id": "eab57dd8-3971-4b92-bd29-19e8d46cb88a",
       "status": "in_force",
       "title": "Canonical meaning keys name concepts only",
       "uid": "RUL-f79cea",
-      "version_number": 4
+      "version_number": 5
     },
     {
       "code": "RL-102",
@@ -349,12 +414,12 @@
     },
     {
       "code": "RL-110",
-      "content_sha256": "55347a74e2d4e7a92446de2465278611ec6e1c816039d77201b10c3516dcae3b",
+      "content_sha256": "777050e8fd3559077c709c61a176585be75ba50ab03272ea26e47d5cd2ac8335",
       "enforcement": [
         {
           "check_target": "bc-core:src/__architecture__/rl110-run-reads-only-pinned-inputs.spec.ts",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "The spec's red control; W0 probe: a planted `Date.now()` in `src/boundary/metric-spec-loader.ts` (value path) fails as NEW at served bc-core 20839d28."
         },
         {
           "check_target": "bc-core:src/boundary/demo-commit-determinism.ts",
@@ -362,32 +427,32 @@
           "proving_test": "bc-core:src/boundary/demo-commit-determinism.spec.ts"
         }
       ],
-      "rule_version_id": "ca2a0fea-99dd-4e22-ae0f-e5271d83875c",
+      "rule_version_id": "90f4e854-921c-424e-b061-87601f2f1c86",
       "status": "in_force",
       "title": "An evaluation run reads only pinned versions, admitted data and run parameters",
       "uid": "RUL-b88e53",
-      "version_number": 5
+      "version_number": 6
     },
     {
       "code": "RL-12",
-      "content_sha256": "ac1f042c319bb3d6dab356c98afd82707a199d322f6e6e57d5ac074c6b699cab",
+      "content_sha256": "0409afc33f21f07b5134515975afc714d3a76c8017e05ce12210c39672499bb6",
       "enforcement": [
         {
-          "check_target": "observation contract validation (code_lookup with unmapped_policy reject); baseline: the six direct mappings listed in the technical scope",
+          "check_target": "the activation refusal of a direct mapping onto a closed value set (bc-core:src/registry/mcf/closed-set-conformance.ts judgeOcMappingClosedSet, direct_mapping_onto_closed_set) and the gate bc-core:src/__architecture__/rl12-direct-code-mapping.spec.ts, whose baseline is the six direct mappings listed in the technical scope",
           "location": "runtime",
           "proving_test": ""
         },
         {
-          "check_target": "none yet: TSK-8b905e",
+          "check_target": "none yet: TSK-1c1a8e",
           "location": "runtime",
           "proving_test": "Planned: the translation check of bc-core:src/boundary/code-lookup-refusal.ts moves into admission-batch.service.ts `judgeRecord`, with one recorded refusal per record"
         }
       ],
-      "rule_version_id": "8ba753c8-070d-48ca-96c8-739f18683852",
+      "rule_version_id": "4ab1ad61-fc53-48f1-be0a-4c1ea874ada3",
       "status": "in_force",
       "title": "Source values enter only through a translation to canonical values",
       "uid": "RUL-a89634",
-      "version_number": 3
+      "version_number": 5
     },
     {
       "code": "RL-123",
@@ -449,39 +514,39 @@
     },
     {
       "code": "RL-128",
-      "content_sha256": "e03a94801664d319f8e9a0daa67408803b8cef0aed5c3da745e6b65265e83f48",
+      "content_sha256": "bf80ee201ccd4ac3b6629c1c4ebf98334e367e510d664110bad0cb4074f48607",
       "enforcement": [
         {
-          "check_target": "bc-docs Architecture Decision Record audit ruleCitationIssues (to build)",
+          "check_target": "bc-docs:scripts/docs-control/audit_adrs.py",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "ruleCitationIssues (`rulebook_export.py` `rule_citation_issues`) against `docs/governance/rules/rulebook-export.json`, run by `.github/workflows/adr-hygiene.yml`, bc-docs origin/main d7a79da0. bc-docs `scripts/docs-control/test_rulebook_export.py`; W0 probe: an ADR citing an absent rule uid exits 1, and so does an empty export."
         }
       ],
-      "rule_version_id": "9ad36b02-83cd-4da2-9d69-6780b1f1e9db",
+      "rule_version_id": "b6289381-824d-4379-8776-cdadf04ef2a9",
       "status": "in_force",
       "title": "Each platform rule has one copy, in the platform rulebook",
       "uid": "RUL-1aad88",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-129",
-      "content_sha256": "58be1fd165e063a90c1336914f19aca8b6064c233700a3b97ea92f813c59dff7",
+      "content_sha256": "54812c6a1fabd216be703a3410779f7f61090fa13cc42737212dbefe8edf2c48",
       "enforcement": [
         {
-          "check_target": "bc-core src/__architecture__/rulebook-boundary.spec.ts",
+          "check_target": "bc-core:src/__architecture__/rulebook-boundary.spec.ts",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "Zero tolerance, no baseline. The spec's red vector T18; W0 probe: a planted `rulebook.rule_version` read in `src/registry/mcf/` fails at served bc-core 20839d28."
         }
       ],
-      "rule_version_id": "95b7142d-811a-4501-897d-80ee3f97030f",
+      "rule_version_id": "f165aca0-c6b5-421f-84d1-20d22d1d7964",
       "status": "in_force",
       "title": "The platform cites rules in evidence and never consults them to decide",
       "uid": "RUL-5135a8",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-13",
-      "content_sha256": "661f50ba3551b2d94b39c29bab89a25e5cf0717d9adc1264e809c7d6488dfbb6",
+      "content_sha256": "c808645f2619599fde0a007d6bff4fe39b0c65fbdeaabce05ebfe7c9c7e3eded",
       "enforcement": [
         {
           "check_target": "partial. Built: bc-core:src/registry/contracts/canonical-v3-acts.ts `checkValues`. Planned: the same check at the map activation, bc-core:src/registry/contracts/canonical-v3-map-acts.ts (not wired to an act today)",
@@ -489,16 +554,16 @@
           "proving_test": ""
         },
         {
-          "check_target": "a re-check in the concept successor act",
+          "check_target": "the concept-value removal report written by the concept successor act: bc-core:src/registry/contracts/concept-value-removal-report.ts, into contract.concept_value_removal_report and its lines",
           "location": "runtime",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "9913b296-49b1-40e5-b7cf-3c1c6bd70e47",
+      "rule_version_id": "e6099cc2-e3ac-46a0-a072-bc2ec828d05e",
       "status": "in_force",
       "title": "Only pinned canonical values reach canonical evaluation",
       "uid": "RUL-40d601",
-      "version_number": 3
+      "version_number": 4
     },
     {
       "code": "RL-130",
@@ -665,7 +730,7 @@
     },
     {
       "code": "RL-14",
-      "content_sha256": "900d4ea08ad06713c6543fa7f5127c09f83e3ba1fc406934c77e12ed1899cf80",
+      "content_sha256": "7e86aaa927dbf6bda8db77e12f5913a7dfcde5d4e01ed504b6682f179e2b0549",
       "enforcement": [
         {
           "check_target": "interim: `code-lookup-refusal.ts` (PR 1124), until RL-12 row 2 is served",
@@ -673,21 +738,21 @@
           "proving_test": ""
         },
         {
-          "check_target": "none yet: TSK-8b905e",
+          "check_target": "none yet: TSK-1c1a8e",
           "location": "runtime",
           "proving_test": "Planned: one transaction per canonical evaluation run in ccv2-canonical-resolver.service.ts, proved by a forced failure in the last group that leaves no Canonical Object"
         },
         {
-          "check_target": "none yet: TSK-8b905e",
+          "check_target": "bc-core:src/__architecture__/rl14-canonical-refuses-no-single-record.spec.ts",
           "location": "ci",
-          "proving_test": "Planned: a bc-core src/__architecture__ check that no canonical evaluation code path skips or refuses a single Source Object"
+          "proving_test": "Shrink-only baseline rl14-canonical-refuses-no-single-record.baseline.json; a planted catch that refuses one Source Object and goes on fails as new (bc-core PR 1236)"
         }
       ],
-      "rule_version_id": "240fc3bc-3fce-4e52-93f4-2b0682f6b0ee",
+      "rule_version_id": "2f938d1c-82e6-449a-8a35-03ec8659496a",
       "status": "in_force",
       "title": "A canonical evaluation run writes all or none and judges no source record",
       "uid": "RUL-7f4741",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-140",
@@ -759,7 +824,7 @@
     },
     {
       "code": "RL-16",
-      "content_sha256": "563a85411c6771d853f4b31d82408dfef5d7510c063123e4fc94ef176abd6e8f",
+      "content_sha256": "2f3fd1f281f20b5bb117ceb21ef23353c1b2a04ab298a36e289ab7cccf93f009",
       "enforcement": [
         {
           "check_target": "the Q4 restore proof",
@@ -772,11 +837,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "8b11bfdf-3efe-40e7-9fb2-76a1f31278dd",
+      "rule_version_id": "b6ac79fd-ff53-4f35-a36b-aaa0f621d2fc",
       "status": "in_force",
       "title": "A canonical value in use changes only by a coordinated set of new versions",
       "uid": "RUL-06fd5a",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-17",
@@ -838,24 +903,24 @@
     },
     {
       "code": "RL-20",
-      "content_sha256": "b7392ad62419a765ecf0ee214abc49618a4be576e7e09c7a3c7dfe730e0931c5",
+      "content_sha256": "399aa319f0a75a010fcb048b15a3b80288a9a58262e266e56aa4d825aff3c5df",
       "enforcement": [
         {
-          "check_target": "a partial unique index on `contract.canonical_contract_version (canonical_contract_id) WHERE governance_state_code='active'` (a bc-db migration, owner's DB yes)",
+          "check_target": "bc-db:migrations/0109_contract_canonical_one_active_version.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "Unique partial indexes `idx_canonical_contract_version__one_active` and `idx_canonical_contract_version__one_handing_over` on `contract.canonical_contract_version`, applied live as ledger event 110. bc-db `docs/dbcp/p1-w1/evidence/restore-proof-2026-12-01-r3.txt` vectors V09.2 to V09.6: a second serving or handing-over version is refused, also in a two-session race."
         },
         {
-          "check_target": "a catalog-count assertion, baseline 2",
+          "check_target": "bc-db:tools/check-canonical-one-active.sh",
           "location": "ci",
-          "proving_test": ""
+          "proving_test": "With `scope/canonical-one-active-baseline.json` (0 and 0) on a head apply from zero in CI job baseline-runner, bc-db origin/main 794c0529. bc-db `tools/tests/canonical-one-active.test.sh`: head, guard, red and restore vectors (CI run 48705378166)."
         }
       ],
-      "rule_version_id": "69f565f5-9fac-4e22-b71a-fa79913fc320",
+      "rule_version_id": "775731db-5c61-4f3c-8495-54fffc6fc07e",
       "status": "in_force",
       "title": "A canonical contract has one Contract Version in Force",
       "uid": "RUL-1d3488",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-21",
@@ -880,19 +945,19 @@
     },
     {
       "code": "RL-22",
-      "content_sha256": "7d40d9fb63488deca5287910d06d8cf0c2588630a7096b9e905d56d36500734c",
+      "content_sha256": "a876841b4a24cdfcc02b93610891d411e5b018a63620280cff3aaa32d6858f54",
       "enforcement": [
         {
-          "check_target": "a guard across `mcf.metric_contract_version` by realized member",
+          "check_target": "bc-db:migrations/0106_mcf_one_active_version_per_member.sql",
           "location": "database",
-          "proving_test": ""
+          "proving_test": "Trigger `trg_mcv_member_active_lock` and deferred constraint trigger `trg_mcv_member_one_active_check` on `mcf.metric_contract_version`, applied live as ledger event 107. bc-db `docs/dbcp/p1-w1/evidence/restore-proof-2026-12-01-r3.txt` vectors V06.1 to V06.7: a second active version of one member is refused at commit, also in a race; a supersession in one act passes."
         }
       ],
-      "rule_version_id": "e7354921-afa1-43e8-8d34-2d8371f815cc",
+      "rule_version_id": "d1e3e134-f3cc-4927-a01b-94b43b0887ac",
       "status": "in_force",
       "title": "One active metric contract version per directory member",
       "uid": "RUL-32f01d",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-23",
@@ -943,7 +1008,7 @@
     },
     {
       "code": "RL-27",
-      "content_sha256": "2bcfec0450ccc73e7366a5f6c25927898e8d4b432a09ecab69fe7ec3c93ce8a2",
+      "content_sha256": "80cb818876691b6e1d11c017fd9b3c987843779450402ae74f611c3b65ae7f12",
       "enforcement": [
         {
           "check_target": "the candidate read (`fact-reader.service.ts:160-170`)",
@@ -956,16 +1021,16 @@
           "proving_test": ""
         },
         {
-          "check_target": "none yet: TSK-f11ebd",
+          "check_target": "none yet: TSK-b6229f",
           "location": "runtime",
           "proving_test": "Planned: bc-core:src/boundary/leg-scoped-resolution.ts selects the latest eligible Source Object per source record, proved with newer-then-older and older-then-newer admissions"
         }
       ],
-      "rule_version_id": "626b5173-df64-4e32-9497-312b73be36f5",
+      "rule_version_id": "8755c147-f4d2-4f79-89ad-4d3f102ef2b7",
       "status": "in_force",
       "title": "A corrected source record counts once",
       "uid": "RUL-99bb59",
-      "version_number": 3
+      "version_number": 4
     },
     {
       "code": "RL-28",
@@ -1001,7 +1066,7 @@
     },
     {
       "code": "RL-30",
-      "content_sha256": "144a64fca7f5e36899d4ac55bef2f8c7634d2f799b53b31f77212d121ec86b67",
+      "content_sha256": "d12ca798648e57377d5ea8e4ead2b9fca9ecfb8717d96b276fb6c64560925661",
       "enforcement": [
         {
           "check_target": "the canonical contract activation gate checks every active metric contract version that reads it",
@@ -1014,11 +1079,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "66264b33-e9b8-499a-a589-e322a65bb9f8",
+      "rule_version_id": "d24b69ad-8372-436e-8113-00f1e935442e",
       "status": "in_force",
       "title": "Serve only what was proven",
       "uid": "RUL-77f051",
-      "version_number": 3
+      "version_number": 4
     },
     {
       "code": "RL-31",
@@ -1268,7 +1333,7 @@
     },
     {
       "code": "RL-44",
-      "content_sha256": "9a803257a00acd27b9ce5f0349a3cf60ad155e99903d0742a813278490965e63",
+      "content_sha256": "3f0e79f0484a21dd105ef287b4f236324bedf6f902c0cab9d594ba8b76919fda",
       "enforcement": [
         {
           "check_target": "reviewer compares the in-force Architecture Decision Record's list of chain-status and activation checks with mcv-chain-status.service.ts and the activation gate, one for one",
@@ -1276,11 +1341,11 @@
           "proving_test": ""
         }
       ],
-      "rule_version_id": "93264cdd-e25f-4ce1-8c74-6d2d9f5a5517",
+      "rule_version_id": "a5e06d82-b491-4fc0-bf46-0d7a672ae581",
       "status": "in_force",
       "title": "One Architecture Decision Record lists what chain status checks and blocks",
       "uid": "RUL-8dfacf",
-      "version_number": 4
+      "version_number": 5
     },
     {
       "code": "RL-46",
@@ -1321,19 +1386,24 @@
     },
     {
       "code": "RL-48",
-      "content_sha256": "698fa28107cf9f0c79d2781d261f973ac789bc507c808cead2184b71ad486a98",
+      "content_sha256": "0b29448024fb923e903b07d4b7de94ae5569447c14edd2ac9fb81813605dcb5e",
       "enforcement": [
         {
-          "check_target": "every write of a non-empty `tenant.contract_binding.override_json` is refused, and the slot is emptied (bc-db migration under the owner's database yes; to build)",
+          "check_target": "bc-db:migrations/0105_tenant_contract_binding_override_refused.sql",
+          "location": "database",
+          "proving_test": "Check constraint `ck_contract_binding__override_json_empty` on `tenant.contract_binding`, allowing only NULL or an empty object, applied live as ledger event 106. bc-db `docs/dbcp/p1-w1/evidence/restore-proof-2026-12-01-r3.txt` vectors V05.1 to V05.7: a non-empty override is refused on insert and on update, for the served login, the owner and the superuser."
+        },
+        {
+          "check_target": "bc-db:migrations/0105_tenant_contract_binding_override_refused.sql: the binding override stays null or empty (enforced by the bc-db 0105 constraint ck_contract_binding__override_json_empty)",
           "location": "database",
           "proving_test": ""
         }
       ],
-      "rule_version_id": "727ec9ff-fbb9-4e60-89a5-cf12d34e983b",
+      "rule_version_id": "ec991d25-bc3b-42b5-9c15-8ff8e2fb65ce",
       "status": "in_force",
       "title": "No tenant record changes what a canonical or metric contract means",
       "uid": "RUL-2742d4",
-      "version_number": 2
+      "version_number": 4
     },
     {
       "code": "RL-49",
@@ -1453,7 +1523,7 @@
     },
     {
       "code": "RL-56",
-      "content_sha256": "27348edcd8cd3b50e345b0b8aea0239cd637d12171e3a024ae86c22f9d623feb",
+      "content_sha256": "f683bf6367f0c4633bbabd4aa10f963675abf2ad8c7da135a3ce5885847a0601",
       "enforcement": [
         {
           "check_target": "none yet: TSK-591f67",
@@ -1469,13 +1539,18 @@
           "check_target": "none yet: TSK-591f67",
           "location": "runtime",
           "proving_test": "a rehearsal of each Metric Certification act and of the reclassification leaves every written table unchanged"
+        },
+        {
+          "check_target": "bc-core:src/__architecture__/rl56-act-id-on-governed-routes.spec.ts",
+          "location": "ci",
+          "proving_test": ""
         }
       ],
-      "rule_version_id": "fe16b055-903a-4d19-97d5-3692851d3b37",
+      "rule_version_id": "5ac513d5-1524-441e-9481-ff82f690ef74",
       "status": "in_force",
       "title": "Dry runs are read-only; governed writes are idempotent",
       "uid": "RUL-78c5f2",
-      "version_number": 3
+      "version_number": 4
     },
     {
       "code": "RL-57",
@@ -1553,19 +1628,19 @@
     },
     {
       "code": "RL-63",
-      "content_sha256": "38e853d28a759b3dd82a8c231a50b54551ee67cf95d18f9df17d7ac2e47ea7a1",
+      "content_sha256": "60b12749fe65d725781aec47892cacb85da6e1358c29b8ad6b2110e32f4d48ca",
       "enforcement": [
         {
-          "check_target": "none yet: TSK-8b905e",
+          "check_target": "none yet: TSK-531c66",
           "location": "runtime",
           "proving_test": "Planned: the metric evaluation services read stopped and due Canonical Evaluation Runs, the coverage of the readings and standing admission refusals (demo: `demo.so_admission_refusal`, bc-db 0137, branch only, not applied)"
         }
       ],
-      "rule_version_id": "79a56888-199e-4701-8e96-8a5d25b83fa9",
+      "rule_version_id": "1ec24d21-ea8e-41e6-98d6-518194def7ea",
       "status": "in_force",
       "title": "A metric withholds a total until the total is complete",
       "uid": "RUL-c5de37",
-      "version_number": 3
+      "version_number": 4
     }
   ]
 }

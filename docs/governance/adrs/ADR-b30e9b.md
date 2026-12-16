@@ -47,3 +47,5 @@ A threshold never accepts, refuses or alters the metric's value; it is how the n
 ## Boundary
 
 This record authorizes no rule amendment, database change, code change or serve move. Rule amendments go through the one rule-amend desk request.
+
+Rule uids for the codes named above: RL-12 (RUL-a89634), RL-13 (RUL-40d601), RL-14 (RUL-7f4741), RL-19 (RUL-95dc6b), RL-30 (RUL-77f051), RL-41 (RUL-f4bb0b), RL-63 (RUL-c5de37).

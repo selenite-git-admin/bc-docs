@@ -146,7 +146,7 @@ An owner ruling binds builders once the ruling stands in Foundation, a decided A
 | DEC-83fda0 | Mechanism: balance as of P is the sum of postings less clearings up to P | Where a starting position stands, the sum starts from the starting position. Earlier postings count only through the starting position. |
 | DEC-47c3fb | Decision 2; R3 | "Legal-entity derivation inputs" leave the source mapping. |
 
-**Place only, no amendment:** DEC-b30e9b lists the input-side refusals RL-12, RL-13 and RL-14. The three refusals stay input-side refusals, at a new place.
+**Place only, no amendment:** DEC-b30e9b lists the input-side refusals RL-12 (RUL-a89634), RL-13 (RUL-40d601) and RL-14 (RUL-7f4741). The three refusals stay input-side refusals, at a new place.
 
 **Read, no change:** DEC-4aa1ff (D10 plans insert-only revisions that hold the functional currency), DEC-36913d (a yearly opening balance that SAP reports itself fits a starting position), DEC-20eefe, DEC-48d222, DEC-97bb94 (superseded), DEC-6fd09d, DEC-3fe389, DEC-485cd0.
 

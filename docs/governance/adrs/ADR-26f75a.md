@@ -12,7 +12,7 @@ focus: temporal-gate
 
 # period_aggregate anchor_field — event-date period membership for flow metrics (temporal grammar ADR #2)
 
-> **Amendment (decided 2026-12-10, owner ruling of 2026-12-10).** The metric run reads the fiscal calendar at a pinned version as a run parameter and records the value in its evidence. The arithmetic never reads the calendar (RL-42, RL-110). Decided under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 6).
+> **Amendment (decided 2026-12-10, owner ruling of 2026-12-10).** The metric run reads the fiscal calendar at a pinned version as a run parameter and records the value in its evidence. The arithmetic never reads the calendar (RL-42 (RUL-03171b), RL-110 (RUL-b88e53)). Decided under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 6).
 
 ## Context
 
