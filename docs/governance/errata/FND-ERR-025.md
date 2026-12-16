@@ -68,15 +68,18 @@ git grep -l -i -E 'concept_source_reference|conceptSourceReference' d27a443d -- 
   src scripts ':!*__fixtures__*'
 ```
 
-**E4, number check.** bc-docs, 2026-12-16 02:46:39 UTC, after `git fetch --prune origin`. origin/main `2254b11` holds 24 files named `FND-ERR-`, 001 to 024. 19 pull requests were open, and all 19 file lists were read (36 file rows). One row matched: this file, in pull request 333. Of the 47 origin branches, one holds a match: this branch.
+**E4, number check.** bc-docs, 2026-12-16 02:53 UTC. The three searches print, in order: the 24 files FND-ERR-001 to FND-ERR-024 of origin/main `2254b11`; one line from the open pull requests, this file in pull request 333; one line from the origin branches, this file on this branch. No `not read` line is printed, so each open pull request's file list was read.
 
 ```sh
+git fetch --prune origin
+git ls-tree --name-only 2254b11 docs/governance/errata/ | grep FND-ERR-
 P='errata/FND-ERR-(02[5-9]|0[3-9][0-9]|[1-9][0-9]{2})'
-gh pr list --state open --limit 1000 --json number -q '.[].number' | while read n; do
-  gh api --paginate "repos/selenite-git-admin/bc-docs/pulls/$n/files?per_page=100" \
-    -q '.[].filename' | grep -E "$P"; done
+for n in $(gh pr list --state open --limit 1000 --json number -q '.[].number'); do
+  F=$(gh api --paginate "repos/selenite-git-admin/bc-docs/pulls/$n/files?per_page=100" \
+    -q ".[] | \"PR $n \" + .filename") || echo "PR $n not read"
+  echo "$F" | grep -E "$P"; done
 for b in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v '/HEAD$'); do
-  git ls-tree -r --name-only $b docs/governance/errata | grep -E "$P"; done
+  git ls-tree -r --name-only $b docs/governance/errata | grep -E "$P" | sed "s#^#$b #"; done
 ```
 
 **E5, the places below.** bc-docs `2254b11`. Result: 25 rows, each read. The search excludes evidence records, errata and the archive, which are history. Item 3 below was found by reading the registry chapter, not by this search.
