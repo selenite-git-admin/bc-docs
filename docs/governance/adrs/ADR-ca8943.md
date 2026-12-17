@@ -116,33 +116,60 @@ D3 is replaced: the platform defines and certifies; it never produces a value fo
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — entry gate in place: bc-db 0036 applied, metric_directory.member_precheck_* tables live. Left: D1 successor-version act and G1-G5 coverage not confirmed; directory reset to 1 member by 0079.*
 
-## Amendment 2 (proposed 2026-12-17, pending the owner's recorded approval): the checks stay, and the act's own row records them
+## Amendment 2 (proposed 2026-12-17, pending the owner's recorded approval): the act that makes the checks records their results
 
-The text above stays as decided and is not rewritten. This amendment replaces D4a and D5, and the last sentence of D4.
+The text above stays as decided and is not rewritten. The table below says which of its requirements this amendment replaces; every requirement it does not name stays.
 
-**What changes.** The platform keeps no separate precheck result per member version. Instead, the row that an act writes names the version of the check set that the act applied: one value on `metric_directory.member_version` and one on `metric_directory.realization_event`. The act itself writes it, and no new table is made.
+**What changes.** The four precheck tables (`metric_directory.member_precheck_result`, `member_precheck_check`, `member_precheck_finding`, `member_precheck_input`) are removed. One smaller, append-only table takes their place, `metric_directory.member_check_result`: one row per check that an act made. The two go together, in one database change; there is no moment without either. The four tables hold no row and no act writes or reads them. Their input table names a canonical contract version, which a Metric Directory record may not do (RL-02, RUL-35fbb7); the new table names none.
 
-**The two go together.** The tables `metric_directory.member_precheck_result`, `member_precheck_check`, `member_precheck_finding` and `member_precheck_input` are removed only in the same database change that adds the two values. There is no moment without either record. Until that change is applied, the four tables stay. They hold no row today, and no act writes or reads them. Their input table names a canonical contract version, which a Metric Directory record may not do (RL-02).
-
-**Rows that exist already.** Read on live on 2026-12-17 after release 2: 3 rows in `member_version`, 0 in `realization_event`, 0 in each of the four precheck tables. The 3 member versions keep an empty value, which means "no check set was recorded for this version". The database change does not fill it in: an old row must not claim a check that nobody recorded. Every member version and every asserted realization written after the change must carry the value. A revoke makes no check and carries none. The counts are read again when the change is applied.
-
-**What holds instead.** Each check is made inside the act it belongs to, on the exact versions that act names. A failed check refuses the act, by name. No earlier pass is ever relied on.
-
-| Check | Judged at |
+| Column of `member_check_result` | Says |
 |---|---|
-| G1 Declarations resolve; G3 Concepts closed; G5 Declarations complete | The creation of the member version |
-| G2, generated text equals the generator's output | The creation of the member version |
-| G2, date basis and currency agree with the contract; G4 Bindability | The metric contract version, through the canonical contract versions it pins (RL-03, RL-04), at its certification and activation |
-| Grain and grounded parts match | Metric Realization (RL-18, RL-139) |
+| `member_check_result_id` | The row |
+| `member_version_uid`, `member_version_content_hash` | The exact member version judged: both together reference `member_version` |
+| `realization_event_uid` | Empty for a check made when the member version was created; otherwise the Metric Realization the check was made for. That event names the exact metric contract version judged, and neither can change |
+| `check_set_version_code` | The version of the check set, defined below |
+| `check_code` | The check |
+| `outcome_code` | `passed` or `not_applicable` |
+| `checked_at` | When |
+
+There is one row per act and check. No column is added to `member_version`, which already has more columns than DEC-1918d0 allows.
+
+**Who can write it.** Only the two database functions that make the checks: the function that completes a member version when its transaction commits, and the function that records a Metric Realization (RL-18, RUL-f581a9). Each makes a check and writes its row from its own finding, in the same transaction as the record it judged. No login may insert into the table, and neither function takes a result, a check code or a check set version from its caller. A check that only application code makes gets no row. A row can not be changed or deleted.
+
+**What an outcome means.** `passed`: the function made the check on those exact versions and found nothing to refuse. `not_applicable`: the check has no subject for this class of member version. There is no `failed` row, because a failed check refuses the act and nothing it would have judged comes to exist. A refused Metric Realization leaves its own refusal record, with the refusal named (RL-18, RUL-f581a9). A refused creation is returned to the caller by name; no member version exists about which anything could be claimed.
+
+**Check set `member-check-set-v1`.** This is its definition. It does not change; a check that is added or changed makes a new version, defined in this ADR by a further amendment.
+
+| Act | `check_code` | Passed means |
+|---|---|---|
+| Creation | `declarations_resolve` (G1) | The grain entity and every entity input name the version of that entity that is active |
+| Creation | `concepts_closed` (G3) | Every business concept that an input or a filter names is active, is not archived, and is named in its active version. `not_applicable` when the version names none |
+| Creation | `declarations_complete` (G5) | A base member version has at least one direct input and no input metric, a derived one the reverse; role codes are unique; class and grain are those of its group version; the interpretation is declared; a declared population agrees with the declared filters |
+| Realization | `contract_version_realizable` | The metric contract version is approved or active, is not corrected by a later version, and its metric contract is not archived |
+| Realization | `placement_matches` | Both sides name the same function and subfunction |
+| Realization | `grain_matches` | Both sides name the same grain entity |
+| Realization | `grounded_parts_match` (RL-139, RUL-da80e1) | Every grounded part of the group version is filled by a pin of the metric contract version that names the same version of the entity or concept, and each filter carries the operator and the value that the member version declares |
+
+**No result is claimed for rows that exist already.** Read on live on 2026-12-17: 3 rows in `member_version`, 0 in `realization_event`, 0 in each of the four precheck tables. The 3 member versions get no row. "No row" means "no check is recorded"; it never means "passed", and no reader may show it as passed. The database change reads the counts again and stops if a precheck table holds a row.
+
+**What it replaces, requirement by requirement.**
+
+| Requirement above | From this amendment on |
+|---|---|
+| D2, "one pure evaluator decides five checks" | Replaced. Each check is decided by the act that holds its subject: G1, G3 and G5 by the creation of the member version; the structured part of G2 and G4 by the certification and activation of the metric contract version, because both need its pinned canonical contract version (RL-03, RUL-133ad6; RL-04, RUL-3a3522). What each check refuses, and that prose is not judged by a check, stays |
+| D4, the gate at member-version creation | Stays. Evidence: the three creation rows |
+| D4, again at intake | Replaced. Intake creates the member version, so it is the same act and the same three rows |
+| D4, again at materialization | Replaced. Materialization makes a draft metric contract version and changes no member version. Its own checks and their evidence are those of the metric contract. Nothing about the member version is claimed there |
+| D4, again at realization | Replaced by the comparison of the two exact versions. Evidence: the four realization rows, or the refusal record |
+| D4, again before certification | Replaced. Certification and activation judge the metric contract version through its pins; a blocked chain status refuses them (DEC-e8c6ed). Evidence: the stored eligibility result per check and the transition evidence. They make no statement about the member version |
+| D4, last sentence ("recorded as not entry-ready") | Replaced. A member version that fails is refused and does not come to exist. It is never silently fixed |
+| D4a, a result is bound to exactly what was checked | Stays, with the inputs that the new table names. No act reads an earlier `passed` as its own check |
+| D5, the record | Replaced by the one table above, as rows and not JSON |
+| "Foundation gate", Invariant VI: each gate result is an emitted, append-only record | Stays, met by the new table and the evidence named above |
+| "Consequences and order", item 3 | Replaced: no separate evaluator and no set of result tables; one table, written by the two functions |
 
 ADR-ERR-009 still says how G2 and G4 are read per member class and gate shape.
 
-**Not yet enforced (TSK-3dbc28).** Two required checks are made nowhere today. Generated text is not compared with the generator's output. A member version without a filter does not have to declare that it is unfiltered. The date basis is only shown to the certification panel and refuses nothing. Removing the record relaxes none of this: the checks stay required, and the gap stays open until an act refuses.
+**Required, and not yet enforced (TSK-3dbc28).** Three required checks refuse nothing today: the comparison of a generated definition text with the generator's output (G2); the explicit declaration that a member version is unfiltered (G5); and the agreement of the declared date basis with the contract (G2), which is only shown to the certification panel. None of them is in `member-check-set-v1`, so no row claims them, and `declarations_complete` does not cover the second. This amendment relaxes none of them. Each enters a later version of the check set when an act refuses on it.
 
-**What remains as proof when an act succeeds (Invariant VI).**
-- *Metric contract version:* proof remains. The eligibility results are stored per check, and the transition evidence names the chain status and the digest of its inputs.
-- *Refused realization:* proof remains, once the refusal record of RL-18 is in force.
-- *Member version and successful realization:* proof remains from the database change on. The row says who, when, which versions, and which version of the check set was applied. "The row exists, so the checks passed" is not proof: it is inference, which Invariant VI forbids.
-- *The value claims only what ran.* A version of the check set lists exactly the checks that the act makes. The two checks above that are made nowhere are not in it until an act makes them. When a check is added or changed, the check set gets a new version.
-
-**Foundation gate.** The repair location stays A/B. Invariant IV: each act names the versions it judged. Invariant V: no stored pass is replayed onto changed content. Invariant VI: the act that makes the checks records them, on its own row. Invariant III: no existing row is rewritten.
+**Foundation gate for this amendment.** The repair location stays A/B. Invariant III: rows are only added. Invariant IV: each row names the exact versions judged. Invariant V: no stored result is replayed onto changed content. Invariant VI: the act that made the check emitted the result; it is not inferred from the existence of the record.
