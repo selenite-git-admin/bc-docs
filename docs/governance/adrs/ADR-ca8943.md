@@ -115,3 +115,90 @@ Approval: pending. A final commit replaces "2026-11-22, pending the operator's r
 D3 is replaced: the platform defines and certifies; it never produces a value for a tenant; it evaluates on the demo plane, where a version is Demoed before it is certified; tenants produce and report. "Certification never requires a produced value" and "Validation against a source is evaluation-plane evidence, after release" no longer govern: a tenant checking its values against its own source is outside the platform's life cycle. In G5 and under Invariant I, "judged by the panel" and "judged by the certification panel" read "flagged by the certification panel".
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — entry gate in place: bc-db 0036 applied, metric_directory.member_precheck_* tables live. Left: D1 successor-version act and G1-G5 coverage not confirmed; directory reset to 1 member by 0079.*
+
+## Amendment 2 (2026-12-17, approved by the owner, grant 2026-12-17T04-33-12-480Z-8178f42e): the act that makes the checks records their results
+
+The text above stays as decided and is not rewritten. The table below says which of its requirements this amendment replaces; every requirement it does not name stays.
+
+**What changes.** The four precheck tables (`metric_directory.member_precheck_result`, `member_precheck_check`, `member_precheck_finding`, `member_precheck_input`) are removed. One smaller, append-only table takes their place, `metric_directory.member_check_result`: one row per check that an act made. The two go together, in one database change; there is no moment without either. The four tables hold no row and no act writes or reads them. (The counts: the query under 'No result is claimed for rows that exist already'. Readers and writers, read 2026-12-17T04:45:34Z on bc_platform_dev: `SELECT n.nspname || '.' || p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE p.prosrc LIKE '%member_precheck_%'`; its two rows are the two guards of these tables themselves, `metric_directory.fn_member_precheck_result_complete` and `metric_directory.fn_precheck_child_finalize_guard`. In bc-core at commit e17253b70988816d9eb8d19b4ac9eb62cf90de86, `git grep -l member_precheck -- src scripts tools` lists two files, both test copies of an older schema: `src/registry/mcf/__fixtures__/bc-db-a3-0095/schema-0093-mcf-slice.sql` and `src/registry/mcf/__fixtures__/bc-db-a4-0097/schema-0095-a4-slice.sql`.) Their input table names a canonical contract version, which a Metric Directory record may not do (RL-02, RUL-35fbb7); the new table names none: a creation row names the member version, a realization row the member version and the metric contract version, and nothing below them.
+
+| Column of `member_check_result` | Says |
+|---|---|
+| `member_check_result_id` | The row |
+| `member_version_uid`, `member_version_content_hash` | The exact member version judged: both together reference `member_version` |
+| `realization_event_uid`, `metric_contract_version_uid` | Both empty for a check made when the member version was created. Otherwise the Metric Realization the check was made for and the exact metric contract version judged. Together with the member version they reference one event, so the row and the event can not disagree |
+| `check_set_version_code` | The version of the check set, defined below |
+| `check_code` | The check |
+| `outcome_code` | `passed` or `not_applicable` |
+| `checked_at` | When |
+
+There is one row per act and check. No column is added to `member_version`, which already has more columns than DEC-1918d0 allows. (24, where 20 are allowed; read 2026-12-17T04:45:34Z on bc_platform_dev: `SELECT count(*) FROM information_schema.columns WHERE table_schema = 'metric_directory' AND table_name = 'member_version'`.)
+
+**Who can write it.** Only the two database functions that make the checks: the function that completes a member version when its transaction commits, and the function that records a Metric Realization (RL-18, RUL-f581a9). Each makes every check of its act itself, with the reads the table below names, and writes the row from that finding, in the same transaction as the record it judged. No login may insert into the table, and neither function takes a result, a check code or a check set version from its caller. A check that only application code makes gets no row. A row can not be changed or deleted.
+
+**What an outcome means.** `passed`: the function made the check on those exact versions and found nothing to refuse. `not_applicable`: the check has no subject for this class of member version. There is no `failed` row, because a failed check refuses the act and nothing it would have judged comes to exist. A refused Metric Realization leaves its own refusal record, with the refusal named (RL-18, RUL-f581a9). The two tables stay two because a refusal belongs to the act and not to one check: some refusals are no check of the set (a member that is archived, a second operative realization), and a refusal must itself carry the actor and the authority, which a `passed` row finds on the record it judged. They never overlap: one act leaves either its record with `passed` rows, or a refusal. A refused creation is returned to the caller by name; no member version exists about which anything could be claimed.
+
+**Check set `member-check-set-v1`.** This is its definition. It does not change; a check that is added or changed makes a new version, defined in this ADR by a further amendment. G1, G3 and G5 cover every part that D2 gives them.
+
+| Act | `check_code` | Passed means | Read from |
+|---|---|---|---|
+| Creation | `declarations_resolve` (G1) | Every entity version and concept version that the member version refers to is the active version of its entity or concept: its grain, each direct input (the concept or the entity that a measure input names), each filter concept, and the temporal anchor concept, the closing concept and the grounded parts of its group version. The gate shape is one of the seven shapes a metric contract may carry | The typed columns of `member_version`, `member_version_direct_input`, `member_version_discriminator`, `group_version` and `group_version_grounded_part`, against `concept_registry`; `shape_code` of `temporal_intent_json` |
+| Creation | `concepts_closed` (G3) | Every one of those concepts exists in the concept registry, is active and is not archived. `not_applicable` when none of those records names a concept | The same typed columns. No concept can stand anywhere else: `temporal_intent_json`, `output_intent_json` and the filter values are refused when they name an identity |
+| Creation | `declarations_complete` (G5) | All four declarations that D2 asks for are there, as the next table says | As the next table says |
+| Realization | `contract_version_realizable` | The metric contract version is approved or active, is not corrected by a later version, and its metric contract is not archived | The metric contract version and its contract |
+| Realization | `placement_matches` | Both sides name the same function and subfunction | The family and family version; the metric contract version |
+| Realization | `grain_matches` | Both sides name the same grain entity | `member_version`; the grain pin |
+| Realization | `date_basis_matches` (G2, the date rule) | The temporal gate of the metric contract has the gate shape and the parameters that the member version declares, and each date field by which the gate selects (ADR-ERR-009 names it per shape) means the same concept version as the anchor or closing concept of the group version. A date field that resolves to no single concept version is refused. `not_applicable` where ADR-ERR-009 gives no date basis | `temporal_intent_json` and `group_version`; the gate and the grain pin of the metric contract version |
+| Realization | `grounded_parts_match` (RL-139, RUL-da80e1) | Every grounded part of the group version is filled by a pin of the metric contract version that names the same version of the entity or concept, and each filter carries the operator and the value that the member version declares | `group_version_grounded_part` and `member_version_discriminator`; the pins and filter clauses |
+
+`declarations_complete` passes only when each of these holds:
+
+| Declaration (D2, G5) | What must be there |
+|---|---|
+| Measure | At least one measure input, and each measure input is fully declared, as the rule below says. Role codes are unique |
+| Population | The grain entity version, equal in entity to the grain of the group version; the class equals that of the group version |
+| Boundaries | One row in `member_version_population`: `filtered` with at least one declared filter, or `unfiltered` with none. A member version without this row is refused. A derived member version declares what it adds itself, so `unfiltered` when it adds no filter |
+| Temporal basis | `temporal_intent_json` names a gate shape that the declared temporality class allows, and the parameters of that shape: `period_type` for `period_aggregate`; `duration` and `unit` for `trailing_window`; `duration`, `unit` and `period_type` for `rolling_window`; `scope` for `cumulative_to_date`; `anchor_role` for `point_in_time`; the series keys for `as_of` with `latest_observation`. For a base member version whose shape selects by a date, the group version names the temporal anchor concept, and for `as_of` on open or closed items also the closing concept; each of them is a date or a timestamp. A shape for which ADR-ERR-009 gives no date basis needs none, and a derived member version has none of its own |
+
+**When a measure input is fully declared.** Every direct input of a base member version is a measure input: it says what is measured. Dates that place a record in a period and filters are declared elsewhere, in the group version and as filters, and never count as the measure. The role code only tells two inputs apart; it has no meaning for this check. There are three kinds, and no other:
+
+| Kind | Class | Fully declared when |
+|---|---|---|
+| Concept, its value measured | Base | It names a concept version, and `representation_code` equals the representation term of that concept. The data type of the concept is a whole number, a decimal, a date or a timestamp (a date is measured as a length of time) |
+| Concept or entity, counted | Base | It names a concept version or an entity version, and `representation_code` is `count`. A code, an identifier, a text or a concept without a representation term can only be counted; an entity can only be counted |
+| Input metric | Derived | It names a member version. Its measure is the one that this member version declares |
+
+A base member version has one or more of the first two kinds and no input metric. A derived one has one or more input metrics and no direct input. Any other combination, or one input that is not fully declared, refuses the creation. How the inputs are combined is the formula intent: that is text, and this check says nothing about it.
+
+**How this reads D2.** D2 says "measure concept" (G1) and "measure (concept)" (G5). From this amendment on, both words mean: the concept or the entity that a measure input names. A number of records measures an entity and has no concept to name; the entity with `count` is its full structured declaration. G1 then checks that the entity version is the active one, exactly as it does for a concept version. A derived member version names neither; G1 checks its other references and claims nothing about a measure concept.
+
+D2 asks for no declaration of the output, so no row says anything about `output_intent_json`.
+
+**The whole set of rows is there, or the act is refused.** One unique key allows one row per act and `check_code`. When the transaction commits, a guard in the database compares the rows of each new member version and each new Metric Realization with the set that its `check_set_version_code` defines: exactly the three creation rows, or exactly the five realization rows, no other code, all of one version and all written in the transaction of the act. A missing, extra or repeated row refuses the whole act, as the guard of the four old tables did for its five checks. The withdrawal of a Metric Realization makes no check and has no row.
+
+**No result is claimed for rows that exist already.** Read on live on 2026-12-17: 3 rows in `member_version`, 0 in `realization_event`, 0 in each of the four precheck tables. Query, read 2026-12-17T04:44:07Z on bc_platform_dev: `SELECT (SELECT count(*) FROM metric_directory.member_version) AS member_version, (SELECT count(*) FROM metric_directory.realization_event) AS realization_event, (SELECT count(*) FROM metric_directory.member_precheck_result) AS member_precheck_result, (SELECT count(*) FROM metric_directory.member_precheck_check) AS member_precheck_check, (SELECT count(*) FROM metric_directory.member_precheck_finding) AS member_precheck_finding, (SELECT count(*) FROM metric_directory.member_precheck_input) AS member_precheck_input`; its one row: 3, 0, 0, 0, 0, 0. The 3 member versions get no row. "No row" means "no check is recorded"; it never means "passed", and no reader may show it as passed. The database change reads the counts again and stops if a precheck table holds a row.
+
+**What it replaces, requirement by requirement.**
+
+| Requirement above | From this amendment on |
+|---|---|
+| D2, "one pure evaluator decides five checks" | Replaced. Each check is decided by the act that holds its subject: G1, G3 and G5 by the creation of the member version; the structured part of G2 and G4 by the certification and activation of the metric contract version, because both need its pinned canonical contract version (RL-03, RUL-133ad6; RL-04, RUL-3a3522); the date rule of G2 by the Metric Realization, which holds both sides. What each check refuses, and that prose is not judged by a check, stays |
+| D2, "measure concept" (G1) and "measure (concept)" (G5) | Read as "the concept or the entity that a measure input names", by the rule for a fully declared measure input |
+| D4, the gate at member-version creation | Stays. Evidence: the three creation rows |
+| D4, again at intake | Replaced. Intake creates the member version, so it is the same act and the same three rows |
+| D4, again at materialization | Replaced. Materialization makes a draft metric contract version and changes no member version. Its own checks and their evidence are those of the metric contract. Nothing about the member version is claimed there |
+| D4, again at realization | Replaced by the comparison of the two exact versions. Evidence: the five realization rows, or the refusal record |
+| D4, again before certification | Replaced. Certification and activation judge the metric contract version through its pins; a blocked chain status refuses them (DEC-e8c6ed). Evidence: the stored eligibility result per check and the transition evidence. They make no statement about the member version |
+| D4, last sentence ("recorded as not entry-ready") | Replaced. A member version that fails is refused and does not come to exist. It is never silently fixed |
+| D4a, a result is bound to exactly what was checked | Stays, with the inputs that the new table names. No act reads an earlier `passed` as its own check |
+| D5, the record | Replaced by the one table above, as rows and not JSON |
+| "Foundation gate", Invariant VI: each gate result is an emitted, append-only record | Stays, met by the new table and the evidence named above |
+| "Consequences and order", item 3 | Replaced: no separate evaluator and no set of result tables; one table, written by the two functions |
+
+ADR-ERR-009 still says how G2 and G4 are read per member class and gate shape.
+
+**What the database change needs from bc-core.** One small change, in the same unit: the calls that create a member and a new version of a member carry the population declaration, and the writer stores it. Today they do not, so every creation would be refused. (In bc-core at commit e17253b70988816d9eb8d19b4ac9eb62cf90de86, `git grep -l member_version_population -- src` lists the same two files, both test copies of an older schema: `src/registry/mcf/__fixtures__/bc-db-a3-0095/schema-0093-mcf-slice.sql` and `src/registry/mcf/__fixtures__/bc-db-a4-0097/schema-0095-a4-slice.sql`.) It is built, reviewed and released together with the database change.
+
+**Required, and not yet enforced (TSK-3dbc28).** One required check refuses nothing today: for a generated definition text, the exact comparison with the output of the generator (G2). It belongs to G2 alone. No row of `member-check-set-v1` names it or covers it; `date_basis_matches` is the date rule of G2 and nothing else. This amendment does not relax it. It enters a later version of the check set when an act refuses on it.
+
+**Foundation gate for this amendment.** The repair location stays A/B. Invariant III: rows are only added. Invariant IV: each row names the exact versions judged. Invariant V: no stored result is replayed onto changed content. Invariant VI: the act that made the check emitted the result; it is not inferred from the existence of the record.
