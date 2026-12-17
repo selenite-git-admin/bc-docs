@@ -142,7 +142,7 @@ There is one row per act and check. No column is added to `member_version`, whic
 
 | Act | `check_code` | Passed means | Read from |
 |---|---|---|---|
-| Creation | `declarations_resolve` (G1) | Every entity version and concept version that the member version refers to is the active version of its entity or concept: its grain, each direct input (the measure concept among them), each filter concept, and the temporal anchor concept, the closing concept and the grounded parts of its group version. The gate shape is one of the seven shapes a metric contract may carry | The typed columns of `member_version`, `member_version_direct_input`, `member_version_discriminator`, `group_version` and `group_version_grounded_part`, against `concept_registry`; `shape_code` of `temporal_intent_json` |
+| Creation | `declarations_resolve` (G1) | Every entity version and concept version that the member version refers to is the active version of its entity or concept: its grain, each direct input (the concept or the entity that a measure input names), each filter concept, and the temporal anchor concept, the closing concept and the grounded parts of its group version. The gate shape is one of the seven shapes a metric contract may carry | The typed columns of `member_version`, `member_version_direct_input`, `member_version_discriminator`, `group_version` and `group_version_grounded_part`, against `concept_registry`; `shape_code` of `temporal_intent_json` |
 | Creation | `concepts_closed` (G3) | Every one of those concepts exists in the concept registry, is active and is not archived. `not_applicable` when none of those records names a concept | The same typed columns. No concept can stand anywhere else: `temporal_intent_json`, `output_intent_json` and the filter values are refused when they name an identity |
 | Creation | `declarations_complete` (G5) | All four declarations that D2 asks for are there, as the next table says | As the next table says |
 | Realization | `contract_version_realizable` | The metric contract version is approved or active, is not corrected by a later version, and its metric contract is not archived | The metric contract version and its contract |
@@ -155,10 +155,22 @@ There is one row per act and check. No column is added to `member_version`, whic
 
 | Declaration (D2, G5) | What must be there |
 |---|---|
-| Measure | A base member version has at least one direct input and no input metric; a derived one has at least one input metric and no direct input. Role codes are unique |
+| Measure | At least one measure input, and each measure input is fully declared, as the rule below says. Role codes are unique |
 | Population | The grain entity version, equal in entity to the grain of the group version; the class equals that of the group version |
 | Boundaries | One row in `member_version_population`: `filtered` with at least one declared filter, or `unfiltered` with none. A member version without this row is refused. A derived member version declares what it adds itself, so `unfiltered` when it adds no filter |
 | Temporal basis | `temporal_intent_json` names a gate shape that the declared temporality class allows, and the parameters of that shape: `period_type` for `period_aggregate`; `duration` and `unit` for `trailing_window`; `duration`, `unit` and `period_type` for `rolling_window`; `scope` for `cumulative_to_date`; `anchor_role` for `point_in_time`; the series keys for `as_of` with `latest_observation`. For a base member version whose shape selects by a date, the group version names the temporal anchor concept, and for `as_of` on open or closed items also the closing concept; each of them is a date or a timestamp. A shape for which ADR-ERR-009 gives no date basis needs none, and a derived member version has none of its own |
+
+**When a measure input is fully declared.** Every direct input of a base member version is a measure input: it says what is measured. Dates that place a record in a period and filters are declared elsewhere, in the group version and as filters, and never count as the measure. The role code only tells two inputs apart; it has no meaning for this check. There are three kinds, and no other:
+
+| Kind | Class | Fully declared when |
+|---|---|---|
+| Concept, its value measured | Base | It names a concept version, and `representation_code` equals the representation term of that concept. The data type of the concept is a whole number, a decimal, a date or a timestamp (a date is measured as a length of time) |
+| Concept or entity, counted | Base | It names a concept version or an entity version, and `representation_code` is `count`. A code, an identifier, a text or a concept without a representation term can only be counted; an entity can only be counted |
+| Input metric | Derived | It names a member version. Its measure is the one that this member version declares |
+
+A base member version has one or more of the first two kinds and no input metric. A derived one has one or more input metrics and no direct input. Any other combination, or one input that is not fully declared, refuses the creation. How the inputs are combined is the formula intent: that is text, and this check says nothing about it.
+
+**How this reads D2.** D2 says "measure concept" (G1) and "measure (concept)" (G5). From this amendment on, both words mean: the concept or the entity that a measure input names. A number of records measures an entity and has no concept to name; the entity with `count` is its full structured declaration. G1 then checks that the entity version is the active one, exactly as it does for a concept version. A derived member version names neither; G1 checks its other references and claims nothing about a measure concept.
 
 D2 asks for no declaration of the output, so no row says anything about `output_intent_json`.
 
@@ -171,6 +183,7 @@ D2 asks for no declaration of the output, so no row says anything about `output_
 | Requirement above | From this amendment on |
 |---|---|
 | D2, "one pure evaluator decides five checks" | Replaced. Each check is decided by the act that holds its subject: G1, G3 and G5 by the creation of the member version; the structured part of G2 and G4 by the certification and activation of the metric contract version, because both need its pinned canonical contract version (RL-03, RUL-133ad6; RL-04, RUL-3a3522); the date rule of G2 by the Metric Realization, which holds both sides. What each check refuses, and that prose is not judged by a check, stays |
+| D2, "measure concept" (G1) and "measure (concept)" (G5) | Read as "the concept or the entity that a measure input names", by the rule for a fully declared measure input |
 | D4, the gate at member-version creation | Stays. Evidence: the three creation rows |
 | D4, again at intake | Replaced. Intake creates the member version, so it is the same act and the same three rows |
 | D4, again at materialization | Replaced. Materialization makes a draft metric contract version and changes no member version. Its own checks and their evidence are those of the metric contract. Nothing about the member version is claimed there |
