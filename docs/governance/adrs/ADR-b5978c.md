@@ -126,6 +126,6 @@ The original text above stays as decided and is not rewritten.
 
 Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
 
-A panel outcome of PANEL_REJECTED is a flag; it never refuses a certification. The interim pause of new certifications does not govern.
+A panel outcome of PANEL_REJECTED is a flag; it never refuses a certification. A certification still needs a completed panel run: an incomplete run (D4) gives no outcome, and so no flag. The interim pause of new certifications does not govern.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — audit-panel-rules.ts derivePanelOutcome, audit-panel-calibration-manifest/service for the N=5 calibration set.*
