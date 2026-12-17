@@ -120,13 +120,13 @@ D3 is replaced: the platform defines and certifies; it never produces a value fo
 
 The text above stays as decided and is not rewritten. The table below says which of its requirements this amendment replaces; every requirement it does not name stays.
 
-**What changes.** The four precheck tables (`metric_directory.member_precheck_result`, `member_precheck_check`, `member_precheck_finding`, `member_precheck_input`) are removed. One smaller, append-only table takes their place, `metric_directory.member_check_result`: one row per check that an act made. The two go together, in one database change; there is no moment without either. The four tables hold no row and no act writes or reads them. Their input table names a canonical contract version, which a Metric Directory record may not do (RL-02, RUL-35fbb7); the new table names none.
+**What changes.** The four precheck tables (`metric_directory.member_precheck_result`, `member_precheck_check`, `member_precheck_finding`, `member_precheck_input`) are removed. One smaller, append-only table takes their place, `metric_directory.member_check_result`: one row per check that an act made. The two go together, in one database change; there is no moment without either. The four tables hold no row and no act writes or reads them. Their input table names a canonical contract version, which a Metric Directory record may not do (RL-02, RUL-35fbb7); the new table names none: a creation row names the member version, a realization row the member version and the metric contract version, and nothing below them.
 
 | Column of `member_check_result` | Says |
 |---|---|
 | `member_check_result_id` | The row |
 | `member_version_uid`, `member_version_content_hash` | The exact member version judged: both together reference `member_version` |
-| `realization_event_uid` | Empty for a check made when the member version was created; otherwise the Metric Realization the check was made for. That event names the exact metric contract version judged, and neither can change |
+| `realization_event_uid`, `metric_contract_version_uid` | Both empty for a check made when the member version was created. Otherwise the Metric Realization the check was made for and the exact metric contract version judged. Together with the member version they reference one event, so the row and the event can not disagree |
 | `check_set_version_code` | The version of the check set, defined below |
 | `check_code` | The check |
 | `outcome_code` | `passed` or `not_applicable` |
@@ -136,7 +136,7 @@ There is one row per act and check. No column is added to `member_version`, whic
 
 **Who can write it.** Only the two database functions that make the checks: the function that completes a member version when its transaction commits, and the function that records a Metric Realization (RL-18, RUL-f581a9). Each makes a check and writes its row from its own finding, in the same transaction as the record it judged. No login may insert into the table, and neither function takes a result, a check code or a check set version from its caller. A check that only application code makes gets no row. A row can not be changed or deleted.
 
-**What an outcome means.** `passed`: the function made the check on those exact versions and found nothing to refuse. `not_applicable`: the check has no subject for this class of member version. There is no `failed` row, because a failed check refuses the act and nothing it would have judged comes to exist. A refused Metric Realization leaves its own refusal record, with the refusal named (RL-18, RUL-f581a9). A refused creation is returned to the caller by name; no member version exists about which anything could be claimed.
+**What an outcome means.** `passed`: the function made the check on those exact versions and found nothing to refuse. `not_applicable`: the check has no subject for this class of member version. There is no `failed` row, because a failed check refuses the act and nothing it would have judged comes to exist. A refused Metric Realization leaves its own refusal record, with the refusal named (RL-18, RUL-f581a9). The two tables stay two because a refusal belongs to the act and not to one check: some refusals are no check of the set (a member that is archived, a second operative realization), and a refusal must itself carry the actor and the authority, which a `passed` row finds on the record it judged. They never overlap: one act leaves either its record with `passed` rows, or a refusal. A refused creation is returned to the caller by name; no member version exists about which anything could be claimed.
 
 **Check set `member-check-set-v1`.** This is its definition. It does not change; a check that is added or changed makes a new version, defined in this ADR by a further amendment.
 
