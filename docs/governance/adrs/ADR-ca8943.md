@@ -116,7 +116,7 @@ D3 is replaced: the platform defines and certifies; it never produces a value fo
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — entry gate in place: bc-db 0036 applied, metric_directory.member_precheck_* tables live. Left: D1 successor-version act and G1-G5 coverage not confirmed; directory reset to 1 member by 0079.*
 
-## Amendment 2 (proposed 2026-12-17, pending the owner's recorded approval): the act that makes the checks records their results
+## Amendment 2 (2026-12-17, approved by the owner, grant 2026-12-17T04-33-12-480Z-8178f42e): the act that makes the checks records their results
 
 The text above stays as decided and is not rewritten. The table below says which of its requirements this amendment replaces; every requirement it does not name stays.
 
