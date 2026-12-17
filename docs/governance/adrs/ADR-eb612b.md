@@ -31,12 +31,12 @@ BR6 (no cascade): no trigger, job or read changes a lifecycle state because a br
 
 Foundation: location B plus E consumed at D; design act (DEC-c48b0f); Invariants I/III/IV/V/VI. Consequences are each separately operator-gated after this ratification: the read-side build (candidate chain read + projection generalisation); the Phase-A bc-db migration (two bridge tables + guards + epoch trigger + fingerprint-basis change, NO C8 battery change) under its own DB-yes, restore-proof and governed apply; the bc-core bridge service + arm S + the VALIDATED read projection; prove-on-one Phase A (a VALIDATED raise on customer_invoice_volume plus a bridge on ar_balance_outstanding through the unchanged panel-retained path); and the known-hollow negative. Phase B and any c13/c16 change are explicitly excluded from this decision.
 
-## Amendment 1 (2026-11-22, pending the operator's recorded approval): the metric life cycle in the Foundation
+## Amendment 1 (2026-12-17): the metric life cycle in the Foundation
 
 The original text above stays as decided and is not rewritten.
 
-Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
+AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha256 `a72190213ac9d551ee7b6b91ff65d09c07a03a1c0574defda0b46a80a566dbfd`, method totp.
 
-BR3: the demo arm is no longer an alternative pass; no version reaches active unless it is Demoed. BR4: the VALIDATED claim level and its read projection are dropped; there is one claim, certified. BR4b is closed: the certification panel runs at every certification. BR5: "meaning against the standard" is dropped; cross-version carry-forward never transfers, because each version is Demoed on its own. BR1, BR1a, BR2 and BR6 stand.
+BR3: a current covered bridge head may still stand in for `self_verification` (DEC-e8c6ed); in addition, no version reaches active unless it is Demoed. BR4: the VALIDATED claim level and its read projection are dropped; there is one claim, certified. The bridge record is read at activation, where check c16 refuses a version that is not Demoed, so BR4's "no c16" no longer governs. BR4b is closed: the certification panel runs at every certification. BR5: "meaning against the standard" is dropped; cross-version carry-forward never transfers, because each version is Demoed on its own. BR1, BR1a, BR2 and BR6 stand.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-db 0065/0066 demoed bridge tables live (mcf.demoed_evidence_bridge); bc-core fix7 bridge isolation spec.*

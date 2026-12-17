@@ -62,11 +62,11 @@ No change to Foundation, to the seven state names, or to any enforced transition
 - DEC-c220e4, DEC-21ca17, DEC-fa9424, DEC-c48b0f, DEC-79b62f; `docs/foundation/the-contract-grammar.md`; `docs/operating-model/metric-lifecycle.md`; `docs/reference/lifecycle-map.md`
 - DevHub TSK-c1d9ba, TSK-77b055, TSK-fa743d
 
-## Amendment 1 (2026-11-22, pending the operator's recorded approval): the metric life cycle in the Foundation
+## Amendment 1 (2026-12-17): the metric life cycle in the Foundation
 
 The original text above stays as decided and is not rewritten.
 
-Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
+AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha256 `a72190213ac9d551ee7b6b91ff65d09c07a03a1c0574defda0b46a80a566dbfd`, method totp.
 
 Item 2(4) is read without "released". Item 3 is replaced: available means certified; a certified metric is taken out of use by retiring it. "Released" may be said in speech to mean active; it is no state and no record, and the release record under Consequences is no longer a follow-up. Item 4: "certified only through the panel" reads "certified only with a certification record".
 
