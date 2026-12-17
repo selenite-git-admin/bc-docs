@@ -106,11 +106,11 @@ This runs in parallel with the certification-reliability track. Certification st
   - **Added D4a:** each result is bound to the exact inputs it checked, so a PASS cannot be replayed.
   - **Implementation dependency noted:** the package projection must carry `anchor_field` (TSK-694aba) before G2's shared statement or any anchored package is relied on.
 
-## Amendment 1 (2026-11-22, pending the operator's recorded approval): the metric life cycle in the Foundation
+## Amendment 1 (2026-12-17): the metric life cycle in the Foundation
 
 The original text above stays as decided and is not rewritten.
 
-Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
+AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha256 `a72190213ac9d551ee7b6b91ff65d09c07a03a1c0574defda0b46a80a566dbfd`, method totp.
 
 D3 is replaced: the platform defines and certifies; it never produces a value for a tenant; it evaluates on the demo plane, where a version is Demoed before it is certified; tenants produce and report. "Certification never requires a produced value" and "Validation against a source is evaluation-plane evidence, after release" no longer govern: a tenant checking its values against its own source is outside the platform's life cycle. In G5 and under Invariant I, "judged by the panel" and "judged by the certification panel" read "flagged by the certification panel".
 

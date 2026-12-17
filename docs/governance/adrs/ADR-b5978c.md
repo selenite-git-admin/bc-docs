@@ -120,11 +120,11 @@ The certification panel (panel 2 under DEC-c48b0f: assessor, adversary, moderato
   - D2 overstated what structural validation proves. It now names the exact structural checks, leaves semantic correctness to measurement, and requires a plausible cited non-answer negative case.
   - The implementation boundaries Codex named are folded in: D4 records attempts durably even when every retry fails; D6's verdict is recomputed from the manifest plus the hash-verified transcripts; D7 records the acknowledgement as a desk grant written into the manifest; and phase 1 records the prompt version in the transcript.
 
-## Amendment 1 (2026-11-22, pending the operator's recorded approval): the metric life cycle in the Foundation
+## Amendment 1 (2026-12-17): the metric life cycle in the Foundation
 
 The original text above stays as decided and is not rewritten.
 
-Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
+AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha256 `a72190213ac9d551ee7b6b91ff65d09c07a03a1c0574defda0b46a80a566dbfd`, method totp.
 
 A panel outcome of PANEL_REJECTED is a flag; it never refuses a certification. A certification still needs a completed panel run: an incomplete run (D4) gives no outcome, and so no flag. The interim pause of new certifications does not govern.
 

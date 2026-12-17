@@ -145,10 +145,10 @@ SC/AC/OC/IC have no instances yet — they will be seeded with `1.0.0` from the 
 - D164 — Platform-only (tenant notifications go to bound tenants only)
 - D018 (DEC-24b4ec) — Contract Registry (6 contract families)
 
-## Amendment 1 (2026-11-22, pending the operator's recorded approval): the metric life cycle in the Foundation
+## Amendment 1 (2026-12-17): the metric life cycle in the Foundation
 
 The original text above is not rewritten.
 
-Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
+AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha256 `a72190213ac9d551ee7b6b91ff65d09c07a03a1c0574defda0b46a80a566dbfd`, method totp.
 
 §4 no longer governs which change sends which notice. The rule is The Contract Grammar's, for contracts and metrics alike: a change that alters a metric value sends a critical notice; a change that alters no value sends none and appears only in the release notes (DEC-56d140, RL-125 (RUL-018cff)). MAJOR, MINOR and PATCH keep their meaning as version numbers (§2) and do not set the notice. The platform moves each tenant using the contract to the new version by a recorded act at the moment of the notice; no tenant action is required. Read on 2026-11-22: no constraint enforces the version format and every metric contract version carries `v1` (§1); the table `infrastructure.notification` does not exist and no service sends a notice (§4); the legacy table `contract.contract_release_note` exists (§3).

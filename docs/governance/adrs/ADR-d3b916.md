@@ -26,11 +26,11 @@ The CHECK pinning governing_decision_uid = 'DEC-05815d' was discovered during th
 
 4. Implementation is one DBCP: drop the old CHECK, add the new literal CHECK, companion rollback guarded against existing D541-governed rows; rehearse on clone (new literal inserts, old literal refuses, malformed refuses); operator-run production apply per §0 act 1.
 
-## Amendment 1 (2026-11-22, pending the operator's recorded approval): the metric life cycle in the Foundation
+## Amendment 1 (2026-12-17): the metric life cycle in the Foundation
 
 The original text above stays as decided and is not rewritten.
 
-Approval: pending. A final commit replaces "2026-11-22, pending the operator's recorded approval" in this section's heading with the date of the operator's recorded grant, and this line with its AUTHORITY line (grant id, text sha256, method totp); it changes nothing else.
+AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha256 `a72190213ac9d551ee7b6b91ff65d09c07a03a1c0574defda0b46a80a566dbfd`, method totp.
 
 In item 1, the panel certifies nothing and gates nothing: it flags. The roster registration binds to the certification decision, which rests on the mechanical checks and the version being Demoed.
 
