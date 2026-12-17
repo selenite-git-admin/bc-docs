@@ -38,7 +38,7 @@ state — the families are decoupled by design.
 | `review` | Under governed review. Same correctness claim as draft: none. |
 | `approved` | Review complete; the package may be frozen and certification requested. Realization may point here (the directory may reference approved MCVs) — approval is NOT a correctness certificate. |
 | `audit_pending` | **Awaiting certification — the honest raw-material state** (DEC-21ca17). Holds both never-certified feedstock and withdrawn subjects re-entering the lane. Nothing in this state reaches runtime. |
-| `active` | **Certified**, as The Contract Grammar states it: meaning asserted in the contract, formula, calculation proven by the mechanical checks; Demoed; the panel ran and flagged; runtime-computed, tenant-visible. The full assertion holds only for `certified_active` (live `audit_admit` cert); see §3 for the labelled exceptions. |
+| `active` | **Certified**, as The Contract Grammar states it: its meaning is the definition of the Metric Directory member version it realizes, the formula expresses it, and the calculation is proven by the mechanical checks; Demoed; the panel ran and flagged; runtime-computed, tenant-visible. The full assertion holds only for `certified_active` (live `audit_admit` cert); see §3 for the labelled exceptions. |
 | `audit_blocked` | Certification-plane invalidation (C6: revocation, blocking NC, signer compromise). **Currently a dead-end by substrate**: reachable, exit hard-closed — a standing open design item (ledger E-2), deliberately not papered over here. |
 | `superseded` | Replaced by the active version of the metric contract that supersedes it (DEC-6187a8); preserved, readable, out of use (Invariant III). Re-enterable to `audit_pending` through governed reintake. |
 
