@@ -9,14 +9,15 @@ domain: enterprise-erp
 subdomain: sap
 focus: governance
 proof_status: shape_tested
-last_verified_at: 2026-04-28
+last_verified_at: 2026-12-19
 official_docs_url: https://api.sap.com/products/SAPS4HANACloud/apis/all
 reader_flavors:
   - sap-s4-cloud-odata
   - sap-s4-onprem-cds
 admission_contract_versions: []
 governing_adrs:
-  - DEC-d2cdb9   # D384 — SAP API admission stance
+  - DEC-d2cdb9   # D384 — superseded by DEC-b390ef (2026-08-23); proposed successor: ADR-draft-sap-admission-stance.md
+  - DEC-0a614d   # Dormant real-SAP OData executors retained
   - DEC-6cb4f3   # D385 — Source Systems framework
 supersedes: legacy-v2/reference/sources/sap-s4hana.md
 ---
@@ -47,12 +48,14 @@ What this means concretely:
 
 | Flavor | Target | Executor | AC version |
 |---|---|---|---|
-| `sap-s4-cloud-odata` | S/4HANA Cloud (Public/Private Edition) | `SapOdataV4Executor` | — (not yet built) |
-| `sap-s4-onprem-cds` | S/4HANA on-prem with CDS Published Views | `SapOdataV4Executor` (CDS Published APIs are V4 OData) | — (not yet built) |
+| `sap-s4-cloud-odata` | S/4HANA Cloud (Public/Private Edition) — Published OData APIs (never `SAP_COM_0531`, which is deprecated per `https://help.sap.com/docs/SAP_S4HANA_CLOUD`, read 2026-12-19) | `SapOdataV4Executor` (dormant per `DEC-0a614d`) | — (not yet built) |
+| `sap-s4-onprem-cds` | S/4HANA on-prem / Private Cloud — CDS Published Views or ODP-over-OData (`ODP-OData`, permitted alternative under SAP Note 3255746, `https://me.sap.com/notes/3255746`, read 2026-12-19) | `SapOdataV4Executor` (dormant per `DEC-0a614d`) | — (not yet built) |
 
-The executor file is shared across both flavors; flavor differences are config (auth method, base URL, optional Cloud Connector hop, scenario whitelist). Each flavor will get its own admission-contract version per metric domain (AR, AP, GL, etc.) when first scoped against a real tenant.
+The executor file is shared across both flavors and remains dormant under [ADR-0a614d](../../governance/adrs/ADR-0a614d.md); flavor differences are config (auth method, base URL, optional Cloud Connector hop, scenario allow-list). Each flavor will get its own admission-contract version per metric domain (AR, AP, GL, etc.) when first scoped against a real tenant.
 
-The ECC simulator path uses `SapOdataV2Executor` and is documented separately on the SAP ECC reference page; it is **not** a sanctioned production path under D384.
+**Reader Rule (API Policy v.4/2026):** Every S/4HANA reader MUST execute only pre-declared, deterministic Admission Contract queries with fixed endpoints, fixed `$select` projections, and bounded filters. No LLM, autonomous agent, or generative AI component may plan, select, compose, or execute direct API calls against a customer S/4HANA system (`https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf`, read 2026-12-19; exact section label `§2.2.2` unconfirmed against direct PDF text).
+
+The historical ECC simulator was archived on 2026-09-06 ([ADR-0a614d](../../governance/adrs/ADR-0a614d.md)); ODP-RFC extraction is banned and technically blocked by SAP Note 3748819 / `CVE-2026-44754` (`https://me.sap.com/notes/3748819`, `https://nvd.nist.gov/vuln/detail/CVE-2026-44754`, read 2026-12-19).
 
 ---
 
@@ -75,13 +78,15 @@ The exact entity coverage planned for the first `sap-s4-cloud-odata` build is be
 
 ## 4. Legal & Licensing
 
-Vendor licensing, access-tier, rate-limit, pricing, and contractual terms are not maintained as static facts in v4.
+Vendor licensing, access-tier, rate-limit, pricing, and contractual terms are not maintained as static facts in v4. See [sap-licensing-reference.md](sap-licensing-reference.md) (revalidated 2026-12-19) and proposed successor [ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md) for current SAP vendor context.
 
 During source onboarding, verify:
 
-- customer entitlement for the selected API or interface
-- whether a dedicated service identity requires a paid license
-- whether read-only extraction is permitted under the customer contract
+- customer entitlement for the selected Published API or ODP-over-OData interface (`SAP_COM_0531` is deprecated on S/4HANA Cloud Public Edition; `https://help.sap.com/docs/SAP_S4HANA_CLOUD`, read 2026-12-19)
+- whether a dedicated Communication User requires an additional commercial license under the customer's FUE agreement
+- whether read-only observation stays within Documented Use under SAP API Policy v.4/2026 (`https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf`, read 2026-12-19) and Digital Access read-only rules (`https://www.sap.com/about/agreements/policies/digital-access.html`, read 2026-12-19)
+- whether the customer runs SAP Business Data Cloud (standalone Datasphere/SAC ended 2026-01-01 for new CPEA/BTPEA/PAYG agreements; `https://www.sap.com/products/data-cloud/business-data-cloud.html`, read 2026-12-19); `sap-bdc-connect` remains parked
+- vendor-side legitimacy expectations (customer-authorized OData requires no SAP partnership legally, while SAP PartnerEdge Build `https://www.sap.com/partners/partner-program.html` and SAP ICC `https://www.sap.com/partners/partner-program/certification-technical-services.html`, read 2026-12-19, unlock legal TDD sandboxes and enterprise certification)
 - rate-limit, concurrency, and data-egress constraints that affect reader scheduling
 
 Record the verified terms in the onboarding evidence for that tenant and source. This page may name the admission stance, but it must not be treated as vendor-license advice.
@@ -122,7 +127,7 @@ Supported in the readiness baseline via `CredentialResolverService`:
 
 ### 6.3 Throughput and throttling
 
-Communication Arrangement quotas are real and per-tenant. The executor does not yet implement adaptive backoff — large historical loads against a real tenant could trip throttling. Listed in §10.
+S/4HANA Cloud enforces server-side OData limits documented in SAP KBA 3658248 (`https://me.sap.com/notes/3658248`, read 2026-12-19): a maximum of **5,000 records per fetch** (non-increaseable), **8,000 characters** max OData V4 URL length, and **500 MB** max payload size, plus HTTP 429 throttling under rapid polling. Communication Arrangement quotas are per-tenant. The dormant executor does not yet enforce a 5,000-row page cap or adaptive HTTP 429 backoff — listed in §10.
 
 ### 6.4 Delta / incremental loads
 
@@ -214,10 +219,11 @@ Things to close before / during the first real S/4HANA tenant onboarding:
 2. **mTLS / X.509 client certificate** auth path — not yet a first-class method on `ResolvedCredentials`.
 3. **SAP Cloud Connector** integration / documentation for on-prem tenants.
 4. **Deterministic egress IPs** from AWS `ap-south-1` (NAT Gateway with reserved EIP) so customer firewalls can allowlist.
-5. **Adaptive throttle / backoff** for Communication Arrangement rate limits during bulk loads.
-6. **Delta strategies beyond date-range** — per-entity decision (`$delta` vs `LastChangeDateTime` vs change pointers).
-7. **`$metadata` auto-ingestion** to bootstrap admission contract creation (ergonomics).
-8. **Concrete `SAP_COM_xxxx` scenario list** for the metric chain — captured by TSK-0c031b.
+5. **Adaptive throttle / backoff & 5,000-row pagination cap** for S/4HANA Cloud OData limits (SAP KBA 3658248, read 2026-12-19) and HTTP 429 throttling.
+6. **Delta strategies beyond date-range** — per-entity decision (`$delta` vs `LastChangeDateTime` vs `ODP-OData` on on-prem/private cloud).
+7. **`$metadata` auto-bootstrap** for admission contract authoring (ergonomics).
+8. **Concrete `SAP_COM_xxxx` scenario list** for the metric chain (excluding deprecated `SAP_COM_0531`) — captured by TSK-0c031b.
+9. **Legal TDD sandbox access** via SAP PartnerEdge (Build) (`https://www.sap.com/partners/partner-program.html`, read 2026-12-19) if real-system proof is required before a customer signs.
 
 Each gap is a candidate task when an SAP-tenant onboarding becomes real.
 
@@ -227,18 +233,26 @@ Each gap is a candidate task when an SAP-tenant onboarding becomes real.
 
 | Resource | Link |
 |---|---|
-| ADR — SAP API admission stance (D384) | [ADR-d2cdb9](../../governance/adrs/ADR-d2cdb9.md) |
+| Proposed successor ADR — SAP admission stance (Dec 2026) | [ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md) |
+| ADR — Dormant real-SAP OData executors retained | [ADR-0a614d](../../governance/adrs/ADR-0a614d.md) |
+| ADR — SAP API admission stance (D384, superseded by DEC-b390ef) | [ADR-d2cdb9](../../governance/adrs/ADR-d2cdb9.md) |
 | ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../governance/adrs/ADR-6cb4f3.md) |
 | Parked task — Published OData entity catalogue | TSK-0c031b |
 | Companion appendix — SAP licensing & catalogue rules | [sap-licensing-reference.md](sap-licensing-reference.md) |
-| SAP API Policy v.4/2026 | https://www.sap.com/docs/download/2026/04/dce9aee4-497f-0010-bca6-c68f7e60039b.pdf |
-| SAP Note 3255746 (ODP RFC ban) | https://me.sap.com/notes/3255746 |
-| SAP Business Accelerator Hub | https://api.sap.com/products/SAPS4HANACloud/apis/all |
+| SAP API Policy v.4/2026 (latest PDF, read 2026-12-19) | https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf |
+| SAP API Policy v.4/2026 (April 2026 PDF, read 2026-12-19) | https://www.sap.com/docs/download/2026/04/dce9aee4-497f-0010-bca6-c68f7e60039b.pdf |
+| SAP Note 3255746 (ODP-RFC ban; ODP-OData alternative, read 2026-12-19) | https://me.sap.com/notes/3255746 |
+| CVE-2026-44754 & SAP Note 3748819 (June 2026 ODP-RFC enforcement, read 2026-12-19) | https://nvd.nist.gov/vuln/detail/CVE-2026-44754 |
+| SAP KBA 3658248 (S/4HANA Cloud OData limits, read 2026-12-19) | https://me.sap.com/notes/3658248 |
+| SAP Business Data Cloud (read 2026-12-19) | https://www.sap.com/products/data-cloud/business-data-cloud.html |
+| SAP PartnerEdge Build & SAP ICC (read 2026-12-19) | https://www.sap.com/partners/partner-program.html |
+| SAP Business Accelerator Hub (read 2026-12-19) | https://api.sap.com/products/SAPS4HANACloud/apis/all |
 | SAP Cloudification Repository (GitHub) | https://github.com/SAP/abap-atc-cr-cv-s4hc |
-| SAP Help Portal — S/4HANA Cloud | https://help.sap.com/docs/SAP_S4HANA_CLOUD |
-| SAP Digital Access licensing | https://www.sap.com/about/agreements/policies/digital-access.html |
+| SAP Help Portal — S/4HANA Cloud (read 2026-12-19) | https://help.sap.com/docs/SAP_S4HANA_CLOUD |
+| SAP Digital Access licensing (read 2026-12-19) | https://www.sap.com/about/agreements/policies/digital-access.html |
 | Predecessor — legacy v2 archive SAP S/4HANA reference | legacy-v2/reference/sources/sap-s4hana.md |
 
 ## 12. Changelog
 
-Initial source-system page imported from v3. Import provenance is tracked by repository history, frontmatter `supersedes`, and the v4 documentation-control database.
+- **2026-12-19** — revalidated under `TSK-ac5b9e` (`SES-36f566`): updated pointer to proposed successor [ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md) and `DEC-0a614d` dormant executor status; added reader rule banning LLM/agent-driven direct SAP API calls; added `ODP-OData` on-prem/private-cloud path, `SAP_COM_0531` deprecation, S/4HANA Cloud OData limits (SAP KBA 3658248), Note 3748819 / `CVE-2026-44754` enforcement, BDC 2026-01-01 transition, and PartnerEdge/ICC notes.
+- Initial source-system page imported from v3. Import provenance is tracked by repository history, frontmatter `supersedes`, and the v4 documentation-control database.
