@@ -2,7 +2,8 @@
 """ADR hygiene audit (DEC-623f8f / D370).
 
 Enforces the ADR Hygiene Policy and rulebook citation checks over
-docs/governance/adrs/:
+docs/governance/adrs/, and the one-copy rule (RL-128) over every tracked
+markdown document in the repository:
 
   1. Supersession pair rule — an ADR with `supersedes: DEC-xxx` requires the
      target's `status` to be `superseded` (and SHOULD carry `superseded_by`).
@@ -11,10 +12,12 @@ docs/governance/adrs/:
      STALE_PROPOSED_DAYS days.
   3. Rulebook citations — cited rule UIDs must exist in the published export,
      and withdrawn rules must be identified as such (DEC-24e06e).
+  4. One copy (RL-128) - no tracked *.md file, in any folder, repeats the full
+     text of a platform rule. The published copy is the rulebook export (JSON).
 
 Advisory (non-failing) checks: classification coverage (subdomain + focus) and
 missing/duplicate uids. Pure diagnostic — writes a report and prints a summary.
-Supersession and rule citation issues cause exit 1.
+Supersession, rule citation and rule copy issues cause exit 1.
 
 Replaces the never-migrated `scripts/adr-audit.js` referenced in CLAUDE.md;
 matches the Python docs-control toolchain (v3->v4 refactor).
@@ -23,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 import re
+import subprocess
 import sys
 from collections import Counter
 from datetime import datetime, timezone
@@ -31,6 +35,7 @@ from pathlib import Path
 from rulebook_export import (
     ExportError,
     adr_rule_issues,
+    fingerprint_copy_issues,
     load_export,
     load_fingerprints,
 )
@@ -235,8 +240,24 @@ def print_summary(
     print(f"  report: {REPORT_PATH.relative_to(ROOT)}")
 
 
+def load_markdown_documents() -> dict[str, str]:
+    """Read every tracked markdown file, keyed by repository-relative path."""
+    try:
+        listed = subprocess.run(
+            ["git", "-C", str(ROOT), "ls-files", "-z", "--", ":(icase)*.md"],
+            capture_output=True, check=True,
+        ).stdout.decode("utf-8")
+        return {
+            name: (ROOT / name).read_text(encoding="utf-8", errors="replace")
+            for name in listed.split("\0") if name
+        }
+    except (OSError, UnicodeError, subprocess.CalledProcessError) as exc:
+        raise ExportError(f"cannot read the tracked markdown documents: {exc}") from exc
+
+
 def check_rule_issues(
     adr_files: dict[str, str],
+    documents: dict[str, str],
     export_path: Path,
     fingerprints_path: Path,
 ) -> list[str]:
@@ -248,8 +269,8 @@ def check_rule_issues(
     try:
         fingerprints = load_fingerprints(fingerprints_path, export)
     except ExportError as exc:
-        return adr_rule_issues(adr_files, export, None) + [str(exc)]
-    return adr_rule_issues(adr_files, export, fingerprints)
+        return adr_rule_issues(adr_files, export) + [str(exc)]
+    return adr_rule_issues(adr_files, export) + fingerprint_copy_issues(documents, fingerprints)
 
 
 def main() -> int:
@@ -270,12 +291,22 @@ def main() -> int:
         print(f"no ADR-*.md under {ADR_DIR}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
         return 2
 
+    try:
+        documents = load_markdown_documents()
+    except ExportError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    if not documents:
+        print(f"no tracked *.md under {ROOT}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
+        return 2
+
     now = datetime.now(timezone.utc)
     adrs, by_uid, dup_uids, adr_files, quarantined = load_adrs()
     supersession_issues = find_supersession_issues(adrs, by_uid)
     citation_issues = check_rule_issues(
-        adr_files, args.rulebook_export, args.rule_fingerprints,
+        adr_files, documents, args.rulebook_export, args.rule_fingerprints,
     )
+    print(f"one-copy scan (RL-128) - {len(documents)} tracked markdown files scanned")
 
     stuck_proposed = find_stuck_proposed(adrs, now)
     missing_classification = [
