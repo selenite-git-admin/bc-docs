@@ -101,7 +101,7 @@ A contract version migration runs through the contract-creation services, not th
 |---|---|
 | 1. Author the new contract version | New version created via the family's onboarding service (`McOnboardingService.createVersion` for MCs; analogous for SC, AC, OC, CC) |
 | 2. Run the family's quality gate | The validation gate runs all checks (e.g., MC validation runs sixteen checks; CC validation runs thirteen) |
-| 3. Activate the new version | The version transitions from `draft` to `active` via `POST /api/contracts/{contractId}/versions/{version}/activate` |
+| 3. Activate the new version | The version transitions from `draft` to `active` via `POST /api/contracts/{contractId}/versions/{version}/activate`, which needs an `Idempotency-Key` header (8 to 200 characters, no surrounding space) that the caller chooses, one per act |
 | 4. Auto-supersede the prior active version | The chain status SSOT (DEC-bebaec) records the supersession; the prior version transitions to `superseded` |
 | 5. Re-evaluate later | If the contract is a CC or MC, the metric engine re-evaluates the affected snapshots at the next scheduled run |
 

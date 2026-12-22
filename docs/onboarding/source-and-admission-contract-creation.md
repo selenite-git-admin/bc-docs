@@ -112,6 +112,7 @@ The SC body is pure declaration per DEC-242d60. It declares structure only; it d
 
 ```
 POST /api/contracts/{contractId}/versions
+Idempotency-Key: {act-key}
 {
   "$contract": "barecount/source/v1",
   "version": "1.0.0",
@@ -135,7 +136,10 @@ POST /api/contracts/{contractId}/versions
 
 ```
 POST /api/contracts/{contractId}/versions/1.0.0/activate
+Idempotency-Key: {act-key}
 ```
+
+Each of these writes needs an `Idempotency-Key` header: one value of 8 to 200 characters with no surrounding space. The caller chooses the key, one per act. A missing key is refused with `act_id_required`, and a badly formed one with `act_id_malformed` (both 400).
 
 Activation transitions `governance_state` from `draft` to `active` and writes a row to `contract.contract_version_governance`. The SC is then admissible as a reference for an Admission Contract or for a downstream Observation Contract.
 
@@ -188,6 +192,7 @@ The AC body is the bronze-layer DQC declaration; the master shape is locked at D
 
 ```
 POST /api/contracts/{contractId}/versions
+Idempotency-Key: {act-key}
 {
   "$contract": "barecount/admission/v1",
   "version": "1.0.0",
@@ -217,6 +222,7 @@ POST /api/contracts/{contractId}/versions
 
 ```
 POST /api/contracts/{contractId}/versions/1.0.0/activate
+Idempotency-Key: {act-key}
 ```
 
 The AC version transitions to `active`. The SC-and-AC pair becomes operative.
