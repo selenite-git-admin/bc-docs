@@ -18,6 +18,7 @@ RULE_CODE_RE = re.compile(r"(?<![0-9A-Za-z-])RL-[0-9]+(?![0-9A-Za-z])")
 SHA256_RE = re.compile(r"[0-9a-fA-F]{64}")
 WITHDRAWAL_RE = re.compile(r"\b(?:withdrawn|superseded|retired|removed)\b", re.IGNORECASE)
 REQUIRED_FIELDS = ("uid", "code", "status", "title", "content_sha256")
+QUOTE_MARK_RE = re.compile(r"^[ \t]*(?:>[ \t]*)+", re.MULTILINE)
 MARKUP = str.maketrans("", "", "*_`'\"‘’“”")
 MIN_FINGERPRINT_CHARS = 60
 MIN_FINGERPRINT_WORDS = 4
@@ -207,8 +208,12 @@ def _matched_fingerprint_uids(
     return matched
 
 
-def fingerprint_copy_issues(adr_files: dict[str, str], fingerprints: dict) -> list[str]:
-    """Find ADRs repeating full rule text using normalized word-window hashes."""
+def fingerprint_copy_issues(documents: dict[str, str], fingerprints: dict) -> list[str]:
+    """Find documents repeating full rule text using normalized word-window hashes.
+
+    Each document is matched as written and again with blockquote markers removed, so a
+    rule quoted over several lines is still found.
+    """
     entries = _fingerprint_entries(fingerprints)
     head_index: dict[str, list[tuple[str, int, str]]] = {}
     for uid, entry in entries.items():
@@ -217,8 +222,10 @@ def fingerprint_copy_issues(adr_files: dict[str, str], fingerprints: dict) -> li
             (uid, entry["words"], entry["sha256"].lower())
         )
     issues: list[str] = []
-    for filename, text in adr_files.items():
-        matched = _matched_fingerprint_uids(normalize(text).split(), head_index)
+    for filename, text in documents.items():
+        matched: set[str] = set()
+        for variant in {text, QUOTE_MARK_RE.sub("", text)}:
+            matched |= _matched_fingerprint_uids(normalize(variant).split(), head_index)
         for uid in entries:
             if uid in matched:
                 issues.append(f"{filename} repeats full text of {uid}")
@@ -240,17 +247,9 @@ def rule_code_uid_issues(adr_files: dict[str, str], export: dict) -> list[str]:
     return sorted(issues)
 
 
-def adr_rule_issues(
-    adr_files: dict[str, str],
-    export: dict,
-    fingerprints: dict | None = None,
-) -> list[str]:
-    """Run citation, rule-code UID, and copy-fingerprint checks over ADRs."""
-    issues = rule_citation_issues(adr_files, export)
-    issues.extend(rule_code_uid_issues(adr_files, export))
-    if fingerprints is not None:
-        issues.extend(fingerprint_copy_issues(adr_files, fingerprints))
-    return issues
+def adr_rule_issues(adr_files: dict[str, str], export: dict) -> list[str]:
+    """Run citation and rule-code UID checks over ADRs."""
+    return rule_citation_issues(adr_files, export) + rule_code_uid_issues(adr_files, export)
 
 
 def one_copy_issues(adr_files: dict[str, str], rule_texts: dict[str, str]) -> list[str]:

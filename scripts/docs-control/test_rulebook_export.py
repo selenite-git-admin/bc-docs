@@ -326,18 +326,12 @@ class RulebookExportTests(unittest.TestCase):
                 load_fingerprints(fp, export)
 
     def test_adr_rule_issues_combines_checks(self):
-        rule_text = "Every platform rule must have one authoritative copy in the rulebook."
         export = self.load_fixture()
-        fps = {"fingerprint_version": 1, "rules": rule_fingerprints({RULE["uid"]: rule_text})}
 
-        self.assertEqual(
-            adr_rule_issues({ADR: "Follow RL-01 (RUL-abc123)."}, export, fps), [],
-        )
-        combined = adr_rule_issues({ADR: f"Cite RUL-ffffff and RL-01.\n\n{rule_text}"}, export, fps)
-        self.assertEqual(combined, [
+        self.assertEqual(adr_rule_issues({ADR: "Follow RL-01 (RUL-abc123)."}, export), [])
+        self.assertEqual(adr_rule_issues({ADR: "Cite RUL-ffffff and RL-01."}, export), [
             "ADR-000001 cites RUL-ffffff : not in the rulebook export",
             "ADR-000001 names RL-01 without its uid RUL-abc123",
-            "ADR-000001.md repeats full text of RUL-abc123",
         ])
 
     def test_audit_adrs_end_to_end(self):
@@ -360,18 +354,36 @@ class RulebookExportTests(unittest.TestCase):
         export_file.write_text(json.dumps(export), encoding="utf-8")
         fp_file.write_text(json.dumps(fps), encoding="utf-8")
 
+        subprocess.run(["git", "init", "-q", str(root)], check=True)
         header = "---\nuid: DEC-000001\nstatus: accepted\ndate: 2026-01-01\n---\n"
         cmd = [sys.executable, str(scripts_dir / "audit_adrs.py")]
 
         adr_file.write_text(header + "Cites RL-01 (RUL-abc123).\n", encoding="utf-8")
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        self.assertEqual(res.returncode, 2)
+        self.assertIn("scans nothing", res.stderr)
+
+        subprocess.run(["git", "-C", str(root), "add", str(adr_file)], check=True)
+        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+
+        # A copy outside the ADR folder, as written and as a wrapped blockquote (RL-128).
+        other = root / "notes" / "Elsewhere.MD"
+        other.parent.mkdir()
+        for body in (rule_text, "> " + rule_text.replace(" one ", "\n> one ")):
+            with self.subTest(body=body):
+                other.write_text(f"# Notes\n\n{body}\n", encoding="utf-8")
+                subprocess.run(["git", "-C", str(root), "add", str(other)], check=True)
+                res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
+                self.assertIn("notes/Elsewhere.MD repeats full text of RUL-abc123", res.stdout)
+        other.write_text("Cites the rule by RUL-abc123.\n", encoding="utf-8")
 
         adr_file.write_text(header + f"Mentions RL-01.\n\n{rule_text}\n", encoding="utf-8")
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 1)
         self.assertIn("ADR-000001 names RL-01 without its uid RUL-abc123", res.stdout)
-        self.assertIn("ADR-000001.md repeats full text of RUL-abc123", res.stdout)
+        self.assertIn("docs/governance/adrs/ADR-000001.md repeats full text of RUL-abc123", res.stdout)
 
         alt_fp = self.directory / "missing-fp.json"
         res = subprocess.run(
