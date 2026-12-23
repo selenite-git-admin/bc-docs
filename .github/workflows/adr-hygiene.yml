@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Rulebook export and snapshot tests (RL-128; local fakes only, no database)
+      - name: Rulebook export and snapshot tests (RL-128; local fakes only, no database; the database round trip is the rulebook-round-trip job)
         run: python -m unittest discover -s scripts/docs-control -p 'test_rulebook_*.py'
       - name: Zero-scan guards (RL-65; each docs-control check fails when it scans nothing)
         run: python -m unittest discover -s scripts/docs-control -p 'test_zero_scan_*.py'
@@ -77,3 +77,53 @@ jobs:
       - name: Foundation facts source check (RL-61; code-facts.json must equal governanceMachine at the pinned bc-core commit)
         if: steps.crossrepo.outputs.available == 'true'
         run: python scripts/docs-control/foundation_facts.py verify-source --bc-core .xrepo/bc-core
+
+  rulebook-round-trip:
+    # The rulebook export round-trips (Chief ruling 2026-12-23, change a): an empty rulebook is built from the bc-db
+    # migrations pinned in docs-control/rulebook-schema-pin.json, a synthetic rulebook's stored rows are read, exported,
+    # restored, and every digest is recomputed with rulebook.fn_rule_version_digest; planted mismatches must be refused.
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 2s --health-timeout 5s --health-retries 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Cross-repo read available (the secret is absent in fork PRs)
+        id: crossrepo
+        env:
+          HAS_TOKEN: ${{ secrets.BCCORE_BCDB_READ_TOKEN != '' }}
+        run: |
+          if [ "$HAS_TOKEN" = "true" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "pin=$(python -c "import json;print(json.load(open('docs-control/rulebook-schema-pin.json'))['source_commit'])")" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=ROUND TRIP SKIPPED::BCCORE_BCDB_READ_TOKEN is absent (fork PR or secret removed). The rulebook export round trip against bc-db at the pinned commit did NOT run."
+          fi
+      - name: Checkout bc-db at the pinned commit (read-only token; a failure here fails the run)
+        if: steps.crossrepo.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: selenite-git-admin/bc-db
+          ref: ${{ steps.crossrepo.outputs.pin }}
+          token: ${{ secrets.BCCORE_BCDB_READ_TOKEN }}
+          path: .xrepo/bc-db
+          persist-credentials: false
+      - name: Rulebook export round trip (restore, recompute, equal; planted mismatches refused)
+        if: steps.crossrepo.outputs.available == 'true'
+        env:
+          RULEBOOK_TEST_PSQL: psql -h 127.0.0.1 -p 5432 -U postgres
+          RULEBOOK_TEST_BC_DB: ${{ github.workspace }}/.xrepo/bc-db
+          RULEBOOK_TEST_REQUIRED: '1'
+        run: |
+          psql --version
+          python -m unittest discover -v -s scripts/docs-control -p 'test_rulebook_round_trip.py'

@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Read and validate a platform rulebook snapshot for export_rulebook.py."""
+"""Read and validate a platform rulebook snapshot for export_rulebook.py.
+
+The snapshot holds the current version of each rule (the export's rules list) and the
+stored rows of every rule version (rulebook_rows.py), read in one read-only transaction.
+"""
 from __future__ import annotations
 
 import argparse
@@ -11,10 +15,12 @@ import subprocess
 import tempfile
 
 from rulebook_export import UID_RE, reject_json_constant
+from rulebook_rows import ROWS_FORMAT, ROWS_SQL, head_issues, validate_rows
 
 SQL = r"""\set QUIET 1
 \encoding UTF8
 BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY;
+SET LOCAL TimeZone = 'UTC';
 
 SELECT json_build_object(
     'uid', r.rule_uid,
@@ -45,6 +51,7 @@ JOIN rulebook.rule_version v
     ON v.rule_version_id = rulebook.fn_current_rule_version(r.rule_id);
 
 SELECT json_build_object('count', count(*)) FROM rulebook.rule;
+""" + ROWS_SQL + """
 COMMIT;
 """
 TIMEOUT_SECONDS = 30
@@ -93,9 +100,9 @@ def valid_rule(row: object) -> bool:
     )
 
 
-def parse_snapshot(output: bytes) -> list[dict]:
+def parse_snapshot(output: bytes) -> dict:
     lines = output.decode("utf-8").removesuffix("\n").split("\n")
-    *rules, total = [
+    *rules, total, rows = [
         json.loads(line, object_pairs_hook=unique_fields, parse_constant=reject_json_constant)
         for line in lines
     ]
@@ -112,11 +119,18 @@ def parse_snapshot(output: bytes) -> list[dict]:
             raise ValueError("duplicate rule")
         uids.add(uid)
         codes.add(code)
-    return sorted(rules, key=lambda rule: rule["code"])
+    if not isinstance(rows, dict):
+        raise ValueError("invalid stored rows")
+    rows = validate_rows({"format": ROWS_FORMAT, **rows})
+    heads = [{"uid": rule["uid"], "content_sha256": rule["content_sha256"], **rule["locked_version"]}
+             for rule in rules]
+    if head_issues(heads, rows):
+        raise ValueError("the current versions do not match the stored rows")
+    return {"rules": sorted(rules, key=lambda rule: rule["code"]), "rows": rows}
 
 
-def write_snapshot(path: Path, rules: list[dict]) -> None:
-    payload = (json.dumps(rules, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+def write_snapshot(path: Path, snapshot: dict) -> None:
+    payload = (json.dumps(snapshot, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     temporary = tempfile.NamedTemporaryFile(dir=path.parent, delete=False)
     temporary_path = Path(temporary.name)
     try:
@@ -151,8 +165,8 @@ def main() -> int:
         parser.exit(1, "could not produce rulebook snapshot (reader failed)\n")
 
     try:
-        rules = parse_snapshot(result.stdout)
-        write_snapshot(args.out, rules)
+        snapshot = parse_snapshot(result.stdout)
+        write_snapshot(args.out, snapshot)
     except (ValueError, RecursionError):
         parser.exit(1, "could not produce rulebook snapshot (invalid reader output)\n")
     except OSError:

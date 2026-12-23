@@ -1,0 +1,8 @@
+{
+  "migrations": {
+    "migrations/0102_rulebook.sql": "f5fd01e63db4cee0876865ce67367007ee9cc89a93c97722d58b025e0488fe31",
+    "migrations/0139_rulebook_term_sections.sql": "1d00385c1603da7484bb03aa0a16289875d7516ba7c1f5646bd7623274f84d59"
+  },
+  "repository": "selenite-git-admin/bc-db",
+  "source_commit": "f8dba7aa12173bdef7f6ca2ffe893a0460afbcb1"
+}
