@@ -62,6 +62,7 @@ Generated from `docs-control/docs-control.db` by `scripts/docs-control/seed_navi
 - [Audit and Activity Logging](implementation/audit-and-activity-logging.md)
 - [Synthetic Data and Testing](implementation/synthetic-data-and-testing.md)
 - [The BareCount Business Concept Registry](implementation/business-concept-registry.md)
+- [Product Specification](implementation/product-specification.md)
 
 ### AI
 
