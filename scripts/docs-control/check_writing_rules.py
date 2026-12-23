@@ -508,16 +508,29 @@ def findings_for(source, path='<input>'):
     return found
 
 
-def _count_prose(counts, rel, src):
+def _finding_id(context, seen):
+    """Stable id of one finding: <sha1(normalised context)[:10]>|<occurrence>. The context holds the matched text."""
+    digest = _hash_source_line(context)
+    occ = seen.get(digest, 0)
+    seen[digest] = occ + 1
+    return f'{digest}|{occ}'
+
+
+def _count_prose(counts, rel, src, contexts=None):
     """Add the RL-111..RL-120 findings of one chapter, or the RL-116 and RL-117 findings of one Architecture Decision Record."""
     chapter = in_scope(rel)
-    for rule, _ in _prose_findings_for(src):
+    seen = {}
+    for rule, context in _prose_findings_for(src):
         key = rule if chapter else ADR_KEYS.get(rule)
         if key:
             counts[key][rel] = counts[key].get(rel, 0) + 1
+            if contexts is not None:
+                fid = _finding_id(context, seen.setdefault(key, {}))
+                contexts.setdefault(key, {}).setdefault(rel, {})[fid] = context
 
 
-def scan_detailed(files):
+def scan_detailed(files, contexts=None):
+    """Counts per rule and file; `contexts`, when given, is filled with {rule: {file: {finding id: context}}}."""
     counts = {r: {} for r in COUNT_KEYS}
     rl103_hits, rl103_warnings = {}, {}
     read = 0
@@ -528,7 +541,7 @@ def scan_detailed(files):
             continue
         read += 1
         if in_rl103_scope(rel):
-            _count_prose(counts, rel, src)
+            _count_prose(counts, rel, src, contexts)
             hits, warnings = rl103_findings_for(src, rel)
             if hits:
                 counts['RL-103'][rel] = len(hits)
@@ -607,6 +620,46 @@ def load_rl103_hits():
     return _validate_rl103_hits(doc, BASELINE)
 
 
+def _validate_finding_ids(doc, source_label):
+    """The ids of every rule except RL-103; each file's ids must agree with its count."""
+    found = doc.get('finding_ids')
+    if not isinstance(found, dict):
+        raise ProhibitedExportError(f'check_writing_rules: baseline must contain a "finding_ids" object; run --write-baseline: {source_label}')
+    for rule in [r for r in COUNT_KEYS if r != 'RL-103']:
+        counts, ids = doc['counts'].get(rule, {}), found.get(rule, {})
+        if not isinstance(counts, dict) or not isinstance(ids, dict):
+            raise ProhibitedExportError(f'check_writing_rules: baseline {rule} counts and finding_ids must be objects: {source_label}')
+        for path in sorted(set(counts) | set(ids)):
+            _validate_file_hit_ids(path, ids.get(path, []))
+            if counts.get(path) != len(ids.get(path, [])):
+                raise ProhibitedExportError(
+                    f'check_writing_rules: baseline counts and finding_ids disagree for {rule} {path}: {source_label}'
+                )
+    return found
+
+
+def load_finding_ids():
+    if not BASELINE.exists():
+        return {}
+    return _validate_finding_ids(_read_baseline_doc(BASELINE), BASELINE)
+
+
+def finding_ids_by_file(contexts):
+    return {r: {p: sorted(ids) for p, ids in sorted(contexts[r].items())} for r in COUNT_KEYS if r in contexts}
+
+
+def new_findings(live, base):
+    """(rule, file, id) of every finding in `live` whose identity is not in `base`."""
+    return [(rule, path, fid)
+            for rule in COUNT_KEYS
+            for path, ids in sorted(live.get(rule, {}).items())
+            for fid in sorted(ids) if fid not in set(base.get(rule, {}).get(path, []))]
+
+
+def gone_findings(live, base):
+    return new_findings(base, live)
+
+
 def rl103_hit_ids_by_file(rl103_hits):
     """Map each file path with RL-103 hits to its sorted list of hit ids."""
     return {path: sorted(h['id'] for h in hits) for path, hits in sorted(rl103_hits.items()) if hits}
@@ -643,7 +696,7 @@ def baseline_rl103_id_raises(head_hits, base_hits):
 
 
 def base_baseline(ref):
-    """Return (counts, rl103_hits_or_none) at REF, or None when REF holds no baseline file. A REF that cannot be read raises."""
+    """Return (counts, rl103_hits_or_none, finding_ids_or_none) at REF, or None when REF holds no baseline file. A REF that cannot be read raises."""
     rel = 'docs-control/writing-rules-baseline.json'
     try:
         listed = subprocess.check_output(['git', 'ls-tree', '--name-only', f'{ref}^{{commit}}', '--', rel], cwd=ROOT, stderr=subprocess.DEVNULL)
@@ -654,20 +707,8 @@ def base_baseline(ref):
         raise ProhibitedExportError(f'check_writing_rules: the base ref {ref} cannot be read; nothing was compared') from exc
     doc = json.loads(raw)
     rl103_hits = _validate_rl103_hits(doc, f'{ref}:docs-control/writing-rules-baseline.json') if 'rl103_hits' in doc else None
-    return doc['counts'], rl103_hits
-
-
-def diff(counts, base, rules=None):
-    new, stale = [], []
-    for rule in (COUNT_KEYS if rules is None else rules):
-        cur, old = counts.get(rule, {}), base.get(rule, {})
-        for path in sorted(set(cur) | set(old)):
-            a, b = cur.get(path, 0), old.get(path, 0)
-            if a > b:
-                new.append(f'NEW   {rule} {path}: {a} (baseline {b})')
-            elif a < b:
-                stale.append(f'STALE {rule} {path}: {a} (baseline {b}); lower it with --write-baseline')
-    return new, stale
+    found = _validate_finding_ids(doc, f'{ref}:{rel}') if 'finding_ids' in doc else None
+    return doc['counts'], rl103_hits, found
 
 
 def diff_rl103_hits(live_ids, base_ids):
@@ -789,12 +830,15 @@ def _emit_rl103_warnings(rl103_warnings, show_all):
     return total
 
 
-def _write_raises(counts, live_rl103_ids):
+def _write_raises(counts, live_rl103_ids, live_ids):
     if not BASELINE.exists():
         return []
     doc = _read_baseline_doc(BASELINE)
     old_counts = doc['counts']
     raises = []
+    if 'finding_ids' in doc:
+        old_ids = _validate_finding_ids(doc, BASELINE)
+        raises.extend(f'{r} {p}: {i}' for r, p, i in new_findings(live_ids, old_ids) if r in old_counts)
     if 'rl103_hits' in doc:
         old_hits = _validate_rl103_hits(doc, BASELINE)
         for path, ids in sorted(live_rl103_ids.items()):
@@ -815,15 +859,17 @@ def _write_raises(counts, live_rl103_ids):
     return raises
 
 
-def _write_baseline(counts, rl103_hits):
+def _write_baseline(counts, rl103_hits, contexts):
+    live_ids = finding_ids_by_file(contexts)
     live_rl103_ids = rl103_hit_ids_by_file(rl103_hits)
-    raises = _write_raises(counts, live_rl103_ids)
+    raises = _write_raises(counts, live_rl103_ids, live_ids)
     if raises:
         print('refused: the baseline may only shrink; these items would raise it:\n  ' + '\n  '.join(raises[:20]), file=sys.stderr)
         return 1
     payload = {
-        '_comment': 'Shrink-only baseline of writing-rule findings per rule and file (check_writing_rules.py). RL-103 tracks hit identity; other rules track counts. Findings may only shrink.',
+        '_comment': 'Shrink-only baseline of writing-rule findings per rule and file (check_writing_rules.py). Every finding is tracked by identity (rule, file, context); counts must agree. Findings may only shrink.',
         'counts': {r: dict(sorted(counts[r].items())) for r in COUNT_KEYS},
+        'finding_ids': live_ids,
         'rl103_hits': {path: list(ids) for path, ids in sorted(live_rl103_ids.items())},
     }
     BASELINE.parent.mkdir(parents=True, exist_ok=True)
@@ -840,8 +886,10 @@ def _run_against_base(ref):
     if base is None:
         print(f'check_writing_rules: {ref} holds no baseline; the baseline is new, nothing to compare')
         return 0
-    base_counts, base_rl103_hits = base
+    base_counts, base_rl103_hits, base_ids = base
     raises = baseline_raises(load_baseline(), base_counts)
+    if base_ids is not None:
+        raises.extend(f'RAISED {r} {p}: id {i} not in base' for r, p, i in new_findings(load_finding_ids(), base_ids) if r in base_counts)
     if base_rl103_hits is not None:
         raises.extend(baseline_rl103_id_raises(load_rl103_hits(), base_rl103_hits))
     elif BASELINE.exists() and 'rl103_hits' in _read_baseline_doc(BASELINE):
@@ -852,12 +900,19 @@ def _run_against_base(ref):
     return 1 if raises else 0
 
 
-def _run_check_diff(counts, read, rl103_hits, rl103_warnings, show_warnings):
-    base_counts = load_baseline()
+def _finding_lines(live_ids, base_ids, contexts):
+    """NEW and STALE lines by identity; a new finding is named with its text."""
+    new = [f'NEW   {r} {p}: id {i}: "{contexts[r][p][i][:200]}"' for r, p, i in new_findings(live_ids, base_ids)]
+    stale = [f'STALE {r} {p}: id {i} is gone; lower the baseline with --write-baseline'
+             for r, p, i in gone_findings(live_ids, base_ids)]
+    return new, stale
+
+
+def _run_check_diff(counts, read, rl103_hits, rl103_warnings, show_warnings, contexts):
     base_rl103_ids = load_rl103_hits()
     live_rl103_ids = rl103_hit_ids_by_file(rl103_hits)
     rl103_new, rl103_stale = diff_rl103_hits(live_rl103_ids, base_rl103_ids)
-    other_new, other_stale = diff(counts, base_counts, rules=[r for r in COUNT_KEYS if r != 'RL-103'])
+    other_new, other_stale = _finding_lines(finding_ids_by_file(contexts), load_finding_ids(), contexts)
     for item in rl103_new:
         print(item['line'])
         new_set = set(item['ids'])
@@ -898,7 +953,8 @@ def main(argv):
             return _check_files(targets)
         load_rl103_rules()
         files = tracked_files()
-        counts, read, rl103_hits, rl103_warnings = scan_detailed(files)
+        contexts = {}
+        counts, read, rl103_hits, rl103_warnings = scan_detailed(files, contexts)
         if read < MIN_FILES:
             print(f'check_writing_rules: read {read} file(s), fewer than {MIN_FILES}; a scan of nothing fails (RL-65)', file=sys.stderr)
             return 2
@@ -909,8 +965,8 @@ def main(argv):
                 print(n, path)
             return 0
         if '--write-baseline' in argv:
-            return _write_baseline(counts, rl103_hits)
-        return _run_check_diff(counts, read, rl103_hits, rl103_warnings, '--warnings' in argv)
+            return _write_baseline(counts, rl103_hits, contexts)
+        return _run_check_diff(counts, read, rl103_hits, rl103_warnings, '--warnings' in argv, contexts)
     except ProhibitedExportError as exc:
         print(str(exc), file=sys.stderr)
         return 1

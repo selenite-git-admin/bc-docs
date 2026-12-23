@@ -363,12 +363,12 @@ class RL103HitIdentity(unittest.TestCase):
             saved_base = (c.BASELINE, c.base_baseline)
             c.BASELINE = baseline
             try:
-                c.base_baseline = lambda _ref: (head_counts, {'docs/a.md': [id_a]})
+                c.base_baseline = lambda _ref: (head_counts, {'docs/a.md': [id_a]}, None)
                 rc_swap, out_swap, _ = self._run_main(['--against-base', 'BASE'])
                 self.assertEqual(rc_swap, 1)
                 self.assertIn(f'RAISED RL-103 docs/a.md: id {id_b} not in base', out_swap)
 
-                c.base_baseline = lambda _ref: (head_counts, None)
+                c.base_baseline = lambda _ref: (head_counts, None, None)
                 rc_legacy, _, _ = self._run_main(['--against-base', 'BASE'])
                 self.assertEqual(rc_legacy, 0)
             finally:
