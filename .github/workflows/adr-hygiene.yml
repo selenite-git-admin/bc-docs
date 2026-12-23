@@ -44,7 +44,7 @@ jobs:
         env:
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: python scripts/docs-control/check_errata_ids.py
-      - name: Writing rules RL-103 and RL-111 to RL-121, mechanical parts (shrink-only baseline; refusing probe per rule)
+      - name: Writing rules RL-103, RL-113, RL-114, RL-116, RL-117 and RL-119, mechanical parts (shrink-only baseline; refusing probe per rule)
         run: |
           python scripts/docs-control/check_writing_rules.py --self-test
           python scripts/docs-control/check_writing_rules.py
