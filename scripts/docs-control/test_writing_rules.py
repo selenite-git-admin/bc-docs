@@ -1,4 +1,4 @@
-"""Writing rules RL-111 to RL-121: each mechanical check refuses its probe, passes the nearest valid case, and the gate is shrink-only."""
+"""Writing rules RL-113, RL-114, RL-116, RL-117 and RL-119: each mechanical check refuses its probe, passes the nearest valid case, and the gate is shrink-only."""
 import contextlib
 import io
 import pathlib

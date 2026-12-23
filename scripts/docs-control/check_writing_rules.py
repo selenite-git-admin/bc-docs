@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-"""Writing rules RL-103 and RL-111 to RL-121 (mechanical parts): a shrink-only gate over reference text.
+"""Writing rules RL-103, RL-113, RL-114, RL-116, RL-117 and RL-119 (mechanical parts): a shrink-only gate over reference text.
 
 Each rule below is checked only in the part a machine can judge; the judgement remainder stays a reviewer step beside it.
   RL-103  a prohibited form from the locked Glossary export (docs/governance/glossary/prohibited-forms-export.json) outside
           code, quotations, and exempt business terms; context-dependent forms emit WARNING RL-103-review and never fail
-  RL-111  "contract version" in a sentence with no cue that it is about one particular version (heuristic)
-  RL-112  the bare word "contract" not preceded by a contract kind (heuristic)
   RL-113  a sentence that starts with a filler opener ("This rule requires that", "It should be noted that", "In order to", ...)
   RL-114  a descriptive sentence over 25 words, a numbered procedure step over 20 words, or a semicolon chain
-  RL-115  a passive-voice sentence without a refusal or state cue (heuristic)
   RL-116  a contraction, or the words you, we, our, I, outside code and quotations; a curly apostrophe reads as a straight one
   RL-117  a forbidden word (pipeline, ingest, transform, materialize, flow, stage, job, downstream, upstream, refresh,
           recompute, process, with their inflections) outside code and quotations
-  RL-118  a phrase that docs/reference/vocabulary.md lists as not approved, outside quotations and code
   RL-119  a number of things with no read date or limit cue in the sentence (heuristic)
-  RL-120  a bare state word standing alone as a table cell, heading or list item
-  RL-121  no mechanical check: whether a word is a "new status word" is judgement; the check of RL-118 covers the listed words.
+RL-111, RL-112, RL-115, RL-118, RL-120 and RL-121 are no longer checked: the owner moved them to the DevHub Guidelines
+(RL-121 on 2026-12-10; the other five on 2026-12-23, owner ruling item 18, desk grant 2026-12-23T10-17-13-495Z-33ad329d),
+because no machine can refuse their judgement. Their heuristic branches and baseline counts are removed.
 
 Scope: markdown under the section folders listed in SCOPE_DIRS (plus docs/governance/adrs/ for RL-103, RL-116 and RL-117;
 their Architecture Decision Record counts are kept apart in the baseline as RL-116/adr and RL-117/adr). Generated
@@ -25,7 +22,7 @@ Shrink-only baseline: docs-control/writing-rules-baseline.json holds counts per 
 under "rl103_hits" (<form>|<sha1(source-line)[:10]>|<occurrence>, stable across unrelated line shifts).
 For RL-103, any live id absent from the baseline is NEW and fails, and any baseline id no longer live is STALE and
 fails until lowered with --write-baseline; swapping one hit for another in the same file yields both NEW and STALE.
-For RL-111 to RL-120, a count above its baseline is NEW and fails; a count below is STALE and fails until lowered.
+For RL-113 to RL-119, a count above its baseline is NEW and fails; a count below is STALE and fails until lowered.
 --write-baseline refuses any raised count or unbaselined RL-103 hit id (a legacy baseline without "rl103_hits"
 migrates only when no live count exceeds the old count). A scan that reads fewer than MIN_FILES files fails (RL-65),
 and a missing, unparsable, or empty RL-103 export fails at once.
@@ -50,7 +47,7 @@ SCOPE_DIRS = ['overview', 'foundation', 'operating-model', 'implementation', 'ai
               'operations', 'compliance']
 EXTRA_SCOPE = ['reference/runbooks']
 MIN_FILES = 50
-RULES = ['RL-103', 'RL-111', 'RL-112', 'RL-113', 'RL-114', 'RL-115', 'RL-116', 'RL-117', 'RL-118', 'RL-119', 'RL-120']
+RULES = ['RL-103', 'RL-113', 'RL-114', 'RL-116', 'RL-117', 'RL-119']
 RL103_EXTRA_PROBES = 5
 # RL-116 and RL-117 also read Architecture Decision Records; those counts have their own baseline keys.
 ADR_KEYS = {'RL-116': 'RL-116/adr', 'RL-117': 'RL-117/adr'}
@@ -66,7 +63,6 @@ class ProhibitedExportError(RuntimeError):
 def clear_rl103_cache():
     _RL103_CACHE.clear()
 
-KINDS = r'(?:source|admission|observation|canonical|metric|intervention|ai|action|alert|reader)'
 FORBIDDEN = r'(?:pipelines?|ingest(?:s|ed|ing|ions?)?|transform(?:s|ed|ing|ation|ations)?|materializ(?:e|es|ed|ing|ations?)|flows?|stages?|jobs?|downstream|upstream|refresh(?:es|ed|ing)?|recomput(?:e|es|ed|ing|ations?)|process(?:es|ed|ing)?)'
 OPENERS = [r'this rule (?:requires|states|says|ensures|specifies) that', r'it should be noted that', r'it is (?:important|worth noting|worth mentioning) (?:to note )?that',
            r'note that', r'please note that', r'in order to', r'it is worth noting that', r'it goes without saying that']
@@ -74,15 +70,8 @@ CONTRACTION = re.compile(r"\b(?:can't|cannot've|don't|doesn't|didn't|won't|would
 PRONOUN = re.compile(r"\b(?:you|your|yours|we|our|ours)\b", re.I)
 # "I" alone is also a roman numeral and a label; only the lowercase-after form "I <verb>" counts.
 PRONOUN_I = re.compile(r"(?:(?<=[.!?]\s)|(?<=^))I\s+(?:am|have|will|would|can|should|think|need|want|ruled|decide|approve|do|did|was|read|use|see|agree|propose|recommend|\w+ed)\b|\bI'm\b")
-# Phrases vocabulary.md section 4 and S2.5 list as not approved, each unambiguous enough to flag as plain text.
-NOT_APPROVED = ['activated', 'entitled', 'onboarded', 'enrolled', 'seeded', 'runtime-live', 'snapshot-backed', 'runtime-ready',
-                'platform ready', 'chain complete', 'un-realized', 'de-realized', 'second tenant', 'first customer', 'customer tenant']
-STATE_WORDS = {'available', 'unavailable', 'enabled', 'disabled', 'archived', 'active', 'inactive', 'ready', 'blocked', 'live'}
-PASSIVE = re.compile(r'\b(?:is|are|was|were|been|being)\s+(?:\w+ly\s+)?(?:\w{3,}ed|made|done|shown|given|bound|chosen|drawn|known|sent|held|kept|built|written|seen|taken|found|left|put|run|set|read)\b', re.I)
-PASSIVE_OK = re.compile(r'\b(?:refused|rejected|blocked|failed|superseded|archived|retired|withdrawn|expired|denied|stopped)\b', re.I)
 COUNT = re.compile(r'\b(?:[2-9]|[1-9]\d+)\s+(?:[A-Za-z-]+\s+)?(?:rules|repos|repositories|tables|columns|files|metrics|contracts|versions|tenants|chapters|checks|ADRs|decisions|rows|services|routes|endpoints|steps|gaps|tasks|workflows|actors|states|fields)\b')
 COUNT_OK = re.compile(r'\b(?:at most|at least|up to|limit|more than|fewer than|no more than|maximum|minimum|per|exactly)\b|\b\d{4}-\d{2}-\d{2}\b|\bread (?:at|on|from)\b|\bfirst \d|\bnext \d', re.I)
-VERSION_CUE = re.compile(r'\b(?:pin|pins|pinned|pinning|activat\w*|active version|immutab\w*|supersed\w*|evidence|cite\w*|citation|particular|this version|that version|one version|each version|the version|a version|latest|current version|approved version|draft version|certif\w*|retire\w*|new version|next version|prior version|previous version|older version)\b', re.I)
 WORD = re.compile(r"[A-Za-z0-9][A-Za-z0-9'_./-]*")
 
 
@@ -439,36 +428,12 @@ def wordcount(sentence):
     return len(WORD.findall(sentence))
 
 
-GENERIC_CUE = re.compile(r'\b(?:every|each|any|all|kinds?|famil(?:y|ies)|whichever|of any kind)\b', re.I)
-
-
-def bare_contract(sent):
-    """True when the sentence uses the word contract with no kind before it and no cue that it applies to every kind."""
-    if GENERIC_CUE.search(sent):
-        return False
-    for m in re.finditer(r'\bcontracts?\b', sent, re.I):
-        before = re.findall(r"[A-Za-z]+", sent[:m.start()])
-        prev = before[-1].lower() if before else ''
-        if not re.fullmatch(KINDS, prev) and prev not in ('canonical', 'source-canonical'):
-            return True
-    return False
-
-
 def _prose_findings_for(source):
-    """Returns a list of (rule, line_text) for RL-111..RL-120 on one markdown source."""
+    """Returns a list of (rule, line_text) for RL-113 to RL-119 on one markdown source."""
     found = []
     for kind, text in blocks(source):
-        if kind == 'heading':
-            if text.strip(' *`').lower() in STATE_WORDS:
-                found.append(('RL-120', text))
+        if kind in ('heading', 'cell'):
             continue
-        if kind == 'cell':
-            plain = text.strip()
-            if re.fullmatch(r'\*{0,2}[A-Za-z]+\*{0,2}', plain) and plain.strip('*').lower() in STATE_WORDS:
-                found.append(('RL-120', text))
-            continue
-        if kind == 'item' and re.fullmatch(r'\*{0,2}[A-Za-z]+\*{0,2}\.?', text.strip()) and text.strip(' *.').lower() in STATE_WORDS:
-            found.append(('RL-120', text))
         raw_prose = strip_inline(text, quotes=False)
         prose = strip_inline(text, quotes=True)
         for sent_raw, sent in zip(sentences(raw_prose), sentences(prose)) if len(sentences(raw_prose)) == len(sentences(prose)) else [(s, s) for s in sentences(prose)]:
@@ -486,21 +451,13 @@ def _prose_findings_for(source):
                 found.append(('RL-116', sent))
             if re.search(r'\b' + FORBIDDEN + r'\b', without_business_terms(sent), re.I):
                 found.append(('RL-117', sent))
-            if any(re.search(r'\b' + re.escape(w) + r'\b', sent, re.I) for w in NOT_APPROVED):
-                found.append(('RL-118', sent))
             if COUNT.search(sent) and not COUNT_OK.search(sent):
                 found.append(('RL-119', sent))
-            if re.search(r'\bcontract versions?\b', sent, re.I) and not VERSION_CUE.search(sent):
-                found.append(('RL-111', sent))
-            if bare_contract(sent):
-                found.append(('RL-112', sent))
-            if PASSIVE.search(sent) and not PASSIVE_OK.search(sent):
-                found.append(('RL-115', sent))
     return found
 
 
 def findings_for(source, path='<input>'):
-    """Returns a list of (rule, line_text) for one markdown source (RL-103 and RL-111..RL-120)."""
+    """Returns a list of (rule, line_text) for one markdown source (RL-103 and RL-113 to RL-119)."""
     found = _prose_findings_for(source)
     hits, _ = rl103_findings_for(source, path)
     for hit in hits:
@@ -509,7 +466,7 @@ def findings_for(source, path='<input>'):
 
 
 def _count_prose(counts, rel, src):
-    """Add the RL-111..RL-120 findings of one chapter, or the RL-116 and RL-117 findings of one Architecture Decision Record."""
+    """Add the RL-113 to RL-119 findings of one chapter, or the RL-116 and RL-117 findings of one Architecture Decision Record."""
     chapter = in_scope(rel)
     for rule, _ in _prose_findings_for(src):
         key = rule if chapter else ADR_KEYS.get(rule)
@@ -701,17 +658,12 @@ def diff_rl103_hits(live_ids, base_ids):
 # ---- probes: each rule has a sample that must be refused and the nearest valid sample that must pass ----
 PROBES = {
     'RL-103': ('The operator authored an Action Contract for the tenant.', 'The operator authored an Intervention Contract for the tenant.'),
-    'RL-111': ('A contract version declares the grain.', 'A contract declares the grain.'),
-    'RL-112': ('The contract declares the grain of its entity.', 'The canonical contract declares the grain of its entity.'),
     'RL-113': ('In order to bind the key, the resolver reads the pin.', 'The resolver reads the pin to bind the key.'),
     'RL-114': ('The resolver reads the pin and the grain and the key and the date and the entity and the schedule and the calendar and the policy and the source.',
                'The resolver reads the pin and the grain.'),
-    'RL-115': ('The key is bound to the pin by the resolver in a later step.', 'The resolver binds the key to the pin.'),
     'RL-116': ("You can't read the pin here.", 'The resolver reads the pin here.'),
     'RL-117': ('The resolver runs a pipeline over the rows.', 'The resolver evaluates the rows.'),
-    'RL-118': ('The metric is activated for the tenant.', 'The metric is certified for the tenant.'),
     'RL-119': ('The platform holds 47 rules for the resolver.', 'The platform holds 47 rules, read on 2026-12-02 from the rule register.'),
-    'RL-120': ('| Available |\n|---|', '| Metric available |\n|---|'),
 }
 
 
