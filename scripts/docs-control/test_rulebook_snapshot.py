@@ -7,6 +7,8 @@ import tempfile
 import unittest
 
 from rulebook_export import load_export
+from rulebook_fixture import ACT_ID, export_rows, reader_rows
+from rulebook_rows import validate_rows
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -55,6 +57,10 @@ for fragment in (
     "ORDER BY e.enforcement_ordinal",
     "COALESCE(e.proving_test_ref, '')",
     "SELECT json_build_object('count', count(*)) FROM rulebook.rule;",
+    "SET LOCAL TimeZone = 'UTC';",
+    "FROM rulebook.rule_version x),",
+    "jsonb_agg(to_jsonb(x)",
+    "encode(sha256(convert_to(p.prosrc, 'UTF8')), 'hex')",
 ):
     assert fragment in sql, fragment
 assert sql.rstrip().endswith("COMMIT;")
@@ -70,6 +76,22 @@ if mode != "ok":
 
 def json_lines(*values):
     return "".join(json.dumps(value, ensure_ascii=False) + "\n" for value in values).encode()
+
+
+def heads(*rules):
+    return [{"uid": rule["uid"], "code": rule["code"], "content_sha256": rule["content_sha256"],
+             "status": "withdrawn" if rule["draft_state"] == "withdrawn" else "in_force",
+             **rule["locked_version"]} for rule in rules]
+
+
+def reply(*rules, count=None, rows=None):
+    """A reader reply: the current rules, the count line and the stored rows line."""
+    if rows is None:
+        rows = reader_rows(heads(*[rule for rule in rules if isinstance(rule, dict) and "locked_version" in rule
+                                   and isinstance(rule["locked_version"], dict)
+                                   and "rule_version_id" in rule["locked_version"]
+                                   and "version_number" in rule["locked_version"]]))
+    return json_lines(*rules, {"count": len(rules) if count is None else count}, rows)
 
 
 class RulebookSnapshotTests(unittest.TestCase):
@@ -101,14 +123,15 @@ class RulebookSnapshotTests(unittest.TestCase):
         self.assertEqual(set(self.directory.iterdir()) - {self.response}, before)
 
     def test_snapshot_and_export_round_trip(self):
-        result = self.run_snapshot(json_lines(WITHDRAWN, RULE, {"count": 2}))
+        result = self.run_snapshot(reply(WITHDRAWN, RULE))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stderr, b"")
         self.assertEqual(result.stdout, b"")
         raw = self.snapshot.read_bytes()
         self.assertTrue(raw.endswith(b"\n"))
         self.assertIn(RULE["title"].encode(), raw)
-        self.assertEqual(json.loads(raw), [RULE, WITHDRAWN])
+        rows = validate_rows(export_rows(heads(WITHDRAWN, RULE)))
+        self.assertEqual(json.loads(raw), {"rules": [RULE, WITHDRAWN], "rows": rows})
 
         export_path = self.directory / "export.json"
         subprocess.run([
@@ -117,6 +140,7 @@ class RulebookSnapshotTests(unittest.TestCase):
         ], check=True)
         export = load_export(export_path)
         self.assertEqual(export["manifest"]["count"], 2)
+        self.assertEqual(export["rulebook_rows"], rows)
         for row, source, status in zip(export["rules"], [RULE, WITHDRAWN], ["in_force", "withdrawn"]):
             self.assertEqual(row, {
                 **{key: source[key] for key in ("uid", "code", "title", "content_sha256", "enforcement")},
@@ -125,42 +149,44 @@ class RulebookSnapshotTests(unittest.TestCase):
             })
 
     def test_nonzero_exit_with_valid_stdout(self):
-        self.assert_failure(json_lines(RULE, {"count": 1}), "reader failed", "fail")
+        self.assert_failure(reply(RULE), "reader failed", "fail")
 
     def test_timeout_with_valid_stdout(self):
-        self.assert_failure(json_lines(RULE, {"count": 1}), "reader timed out", "timeout")
+        self.assert_failure(reply(RULE), "reader timed out", "timeout")
 
     def test_invalid_reader_output(self):
-        valid = json_lines(RULE, {"count": 1})
+        valid = reply(RULE)
+        rows_line = json_lines(reader_rows(heads(RULE)))
         cases = {
-            "zero rules": json_lines({"count": 0}),
+            "zero rules": json_lines({"count": 0}) + json_lines(reader_rows([])),
             "no output": b"",
-            "wrong shape": json_lines([], {"count": 1}),
-            "bad uid": json_lines({**RULE, "uid": "RUL-abc12g"}, {"count": 1}),
-            "bad sha": json_lines({**RULE, "content_sha256": "z" * 64}, {"count": 1}),
-            "duplicate uid": json_lines(RULE, {**WITHDRAWN, "uid": "RUL-ABC123"}, {"count": 2}),
-            "duplicate code": json_lines(RULE, {**WITHDRAWN, "code": RULE["code"]}, {"count": 2}),
-            "unknown status": json_lines({**RULE, "draft_state": "draft"}, {"count": 1}),
-            "unmapped status": json_lines({**RULE, "draft_state": None}, {"count": 1}),
-            "rule without a version": json_lines(RULE, {"count": 2}),
-            "missing count": json_lines(RULE),
-            "wrong count type": json_lines(RULE, {"count": True}),
-            "extra count field": json_lines(RULE, {"count": 1, "extra": 0}),
-            "misplaced count": json_lines({"count": 1}, RULE, {"count": 2}),
+            "wrong shape": json_lines([], {"count": 1}) + rows_line,
+            "bad uid": reply({**RULE, "uid": "RUL-abc12g"}),
+            "bad sha": reply({**RULE, "content_sha256": "z" * 64}),
+            "duplicate uid": reply(RULE, {**WITHDRAWN, "uid": "RUL-ABC123"}),
+            "duplicate code": reply(RULE, {**WITHDRAWN, "code": RULE["code"]}),
+            "unknown status": reply({**RULE, "draft_state": "draft"}),
+            "unmapped status": reply({**RULE, "draft_state": None}),
+            "rule without a version": reply(RULE, count=2),
+            "missing count": json_lines(RULE) + rows_line,
+            "missing rows": json_lines(RULE, {"count": 1}),
+            "wrong count type": json_lines(RULE, {"count": True}) + rows_line,
+            "extra count field": json_lines(RULE, {"count": 1, "extra": 0}) + rows_line,
+            "misplaced count": json_lines({"count": 1}, RULE, {"count": 2}) + rows_line,
             "unexpected leading line": b"BEGIN\n" + valid,
             "unexpected trailing line": valid + b"COMMIT\n",
             "extra blank line": valid + b"\n",
             "invalid UTF-8": b"\xff\n" + valid,
-            "duplicate JSON field": json_lines(RULE) + b'{"count":1,"count":1}\n',
-            "bad version number": json_lines({
+            "duplicate JSON field": json_lines(RULE) + b'{"count":1,"count":1}\n' + rows_line,
+            "bad version number": reply({
                 **RULE, "locked_version": {**RULE["locked_version"], "version_number": True},
-            }, {"count": 1}),
-            "bad version id": json_lines({
+            }),
+            "bad version id": reply({
                 **RULE, "locked_version": {**RULE["locked_version"], "rule_version_id": "bad"},
-            }, {"count": 1}),
-            "null proving test": json_lines({
+            }),
+            "null proving test": reply({
                 **RULE, "enforcement": [{**RULE["enforcement"][0], "proving_test": None}],
-            }, {"count": 1}),
+            }),
         }
         for name, fields, wrap in [
             ("rule", RULE, lambda row: row),
@@ -169,20 +195,53 @@ class RulebookSnapshotTests(unittest.TestCase):
         ]:
             for field in fields:
                 incomplete = {key: value for key, value in fields.items() if key != field}
-                cases[f"{name} missing {field}"] = json_lines(wrap(incomplete), {"count": 1})
-            cases[f"{name} extra field"] = json_lines(wrap({**fields, "extra": 1}), {"count": 1})
+                cases[f"{name} missing {field}"] = reply(wrap(incomplete), rows=reader_rows(heads(RULE)))
+            cases[f"{name} extra field"] = reply(wrap({**fields, "extra": 1}))
+        for name, change in self.bad_rows().items():
+            rows = reader_rows(heads(RULE))
+            change(rows)
+            cases[f"rows: {name}"] = reply(RULE, rows=rows)
         for case, response in cases.items():
             with self.subTest(case=case):
                 self.assert_failure(response)
 
+    @staticmethod
+    def bad_rows():
+        def table(name):
+            return lambda rows: rows["tables"][name]
+        version = lambda rows: rows["tables"]["rule_version"][-1]  # noqa: E731 - the head
+        return {
+            "not an object": lambda rows: rows.clear() or rows.update({"tables": []}),
+            "extra key": lambda rows: rows.update({"extra": 1}),
+            "a table missing": lambda rows: rows["tables"].pop("term"),
+            "an extra column": lambda rows: version(rows).update({"extra_text": "x"}),
+            "a missing column": lambda rows: version(rows).pop("title_text"),
+            "a stored column the export does not carry": lambda rows: rows["columns"]["rule"].append("x"),
+            "a value JSON cannot carry as stored": lambda rows: version(rows).update({"version_number": 3.0}),
+            "a dangling act": lambda rows: table("rule_act")(rows).clear(),
+            "an unreferenced act": lambda rows: table("rule_act")(rows).append(
+                {**table("rule_act")(rows)[0], "rule_act_id": "00000000-0000-0000-0000-000000000000"}),
+            "an unreferenced term": lambda rows: table("rule_version_term")(rows).clear(),
+            "a dangling predecessor": lambda rows: version(rows).update(
+                {"supersedes_rule_version_id": "00000000-0000-0000-0000-000000000000"}),
+            "a duplicate row": lambda rows: table("rule_version_layer")(rows).append(
+                dict(table("rule_version_layer")(rows)[0])),
+            "the head digest differs": lambda rows: version(rows).update({"content_sha256": "b" * 64}),
+            "a digest that is not sha256": lambda rows: table("rule_version")(rows)[0].update(
+                {"content_sha256": "B" * 64}),
+            "a routine hash missing": lambda rows: rows["digest_routines"].pop("fn_rule_version_body"),
+            "an act no row needs, by id": lambda rows: table("rule")(rows)[0].update(
+                {"rule_act_id": ACT_ID.upper()}),
+        }
+
     def test_invalid_output_preserves_existing_snapshot(self):
         self.snapshot.write_bytes(b"existing snapshot\n")
-        self.assert_failure(json_lines(RULE, {"count": 2}))
+        self.assert_failure(reply(RULE, count=2))
         self.assertEqual(self.snapshot.read_bytes(), b"existing snapshot\n")
 
     def test_failed_rename_cleans_up_temporary_file(self):
         self.snapshot.mkdir()
-        self.assert_failure(json_lines(RULE, {"count": 1}), "write failed")
+        self.assert_failure(reply(RULE), "write failed")
         self.assertTrue(self.snapshot.is_dir())
 
 

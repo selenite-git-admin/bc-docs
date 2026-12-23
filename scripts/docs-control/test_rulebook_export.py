@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 
+from rulebook_fixture import export_rows
 from rulebook_export import (
     ExportError,
     adr_rule_issues,
@@ -18,10 +19,14 @@ from rulebook_export import (
     rule_code_uid_issues,
     rule_fingerprints,
 )
+from rulebook_rows import validate_rows
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ADR = "ADR-000001.md"
+V1 = "28a3456b-8ef0-4403-ae0b-b13087038c96"
+V3 = "a634399f-3171-4d55-9f09-e40b6b7eeaa1"
+V5 = "5b2f8c0e-41d7-4c3a-8e6f-2d9a7b1c0e43"
 RULE = {
     "uid": "RUL-abc123",
     "code": "RL-01",
@@ -29,6 +34,15 @@ RULE = {
     "title": "An example rule",
     "content_sha256": "a" * 64,
 }
+
+
+def snapshot_rows(*rules):
+    """Synthetic stored rows for the current versions of the given snapshot rules."""
+    return export_rows([{
+        "uid": rule["uid"], "code": rule["code"], "content_sha256": rule["content_sha256"],
+        "status": "withdrawn" if rule.get("draft_state") == "withdrawn" else "in_force",
+        **rule["locked_version"],
+    } for rule in rules])
 
 
 class RulebookExportTests(unittest.TestCase):
@@ -116,23 +130,24 @@ class RulebookExportTests(unittest.TestCase):
         self.assertEqual(one_copy_issues({ADR: "x" * 59}, {RULE["uid"]: "x" * 59}), [])
         self.assertEqual(one_copy_issues({ADR: rule.replace("one", "a single")}, texts), [])
 
-    def test_snapshot_cli_is_deterministic_and_text_free(self):
+    def test_snapshot_cli_is_deterministic_and_rules_list_text_free(self):
         snapshot = self.directory / "snapshot.json"
         locked = {
             **RULE,
             "rule": "Rule text stays in the rulebook.",
             "draft_state": "locked",
-            "locked_version": {"version_number": 3, "rule_version_id": "version-id"},
+            "locked_version": {"version_number": 3, "rule_version_id": V3},
             "enforcement": [{
                 "location": "ci", "check_target": "audit", "proving_test": "test", "ordinal": 1,
             }],
         }
         withdrawn = {
             **locked, "uid": "RUL-abc124", "code": "RL-02", "draft_state": "withdrawn",
-            "locked_version": None,
+            "locked_version": {"version_number": 1, "rule_version_id": V1},
         }
-        snapshot.write_text(json.dumps([withdrawn, {"draft_state": "agreed"}, locked]),
-                            encoding="utf-8")
+        rows = snapshot_rows(locked, withdrawn)
+        snapshot.write_text(json.dumps({"rules": [withdrawn, {"draft_state": "agreed"}, locked],
+                                        "rows": rows}), encoding="utf-8")
         command = [sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
                    "--from-snapshot", str(snapshot), "--out", str(self.path)]
         subprocess.run(command, check=True)
@@ -146,15 +161,53 @@ class RulebookExportTests(unittest.TestCase):
         self.assertEqual(export["manifest"]["set_sha256"], hashlib.sha256(digest_input.encode()).hexdigest())
         self.assertEqual(export["rules"], [
             {
-                **RULE, "version_number": 3, "rule_version_id": "version-id",
+                **RULE, "version_number": 3, "rule_version_id": V3,
                 "enforcement": [{"location": "ci", "check_target": "audit", "proving_test": "test"}],
             },
             {
                 **RULE, "uid": "RUL-abc124", "code": "RL-02", "status": "withdrawn",
-                "version_number": None, "rule_version_id": None,
+                "version_number": 1, "rule_version_id": V1,
                 "enforcement": [{"location": "ci", "check_target": "audit", "proving_test": "test"}],
             },
         ])
+        # The rules list names versions without their text; the stored rows carry every version as stored.
+        self.assertNotIn("Rule text stays", json.dumps(export["rules"]))
+        self.assertEqual(export["rulebook_rows"], validate_rows(rows))
+        self.assertEqual(len(export["rulebook_rows"]["tables"]["rule_version"]), 4)
+
+    def test_export_refuses_a_snapshot_without_stored_rows(self):
+        snapshot = self.directory / "snapshot.json"
+        locked = {**RULE, "rule": "x", "draft_state": "locked", "enforcement": [],
+                  "locked_version": {"version_number": 3, "rule_version_id": V3}}
+        rows = snapshot_rows(locked)
+        stale = dict(rows)
+        stale["tables"] = {**rows["tables"], "rule_version": rows["tables"]["rule_version"][:-1]}
+        for body in ([locked], {"rules": [locked]}, {"rules": [locked], "rows": stale},
+                     {"rules": [{**locked, "content_sha256": "c" * 64}], "rows": rows}):
+            with self.subTest(body=str(body)[:60]):
+                snapshot.write_text(json.dumps(body), encoding="utf-8")
+                result = subprocess.run([sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
+                                         "--from-snapshot", str(snapshot), "--out", str(self.path)],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("could not export rulebook", result.stderr)
+                self.assertFalse(self.path.exists())
+
+    def test_load_export_validates_stored_rows(self):
+        head = {**RULE, "version_number": 2, "rule_version_id": V3, "enforcement": []}
+        rows = snapshot_rows({**RULE, "locked_version": {"version_number": 2, "rule_version_id": V3}})
+        good = {"manifest": {"count": 1}, "rules": [head], "rulebook_rows": rows}
+        self.path.write_text(json.dumps(good), encoding="utf-8")
+        self.assertEqual(load_export(self.path)["rulebook_rows"], rows)
+        broken = json.loads(json.dumps(good))
+        broken["rulebook_rows"]["tables"]["rule"].clear()
+        moved = json.loads(json.dumps(good))
+        moved["rules"][0]["content_sha256"] = "d" * 64
+        for export, message in ((broken, "references a rule row"), (moved, "exported head")):
+            with self.subTest(message=message):
+                self.path.write_text(json.dumps(export), encoding="utf-8")
+                with self.assertRaisesRegex(ExportError, f"rulebook_rows: .*{message}"):
+                    load_export(self.path)
 
     def test_fingerprint_copy_matches_one_copy(self):
         rule = "Every platform rule must have one authoritative copy in the rulebook."
@@ -267,21 +320,24 @@ class RulebookExportTests(unittest.TestCase):
         text2 = "Withdrawn rules remain archived in the rulebook and must be cited as withdrawn."
         locked = {
             **RULE, "rule": text1, "draft_state": "locked",
-            "locked_version": {"version_number": 1, "rule_version_id": "v1"},
+            "locked_version": {"version_number": 1, "rule_version_id": V1},
             "enforcement": [],
         }
         withdrawn = {
             **locked, "uid": "RUL-abc124", "code": "RL-02", "draft_state": "withdrawn",
-            "rule": text2, "locked_version": None,
+            "rule": text2, "locked_version": {"version_number": 2, "rule_version_id": V3},
         }
         short_locked = {
             **locked, "uid": "RUL-abc125", "code": "RL-03", "rule": "Short text.",
+            "locked_version": {"version_number": 1, "rule_version_id": V5},
         }
         agreed = {
             **locked, "uid": "RUL-abc126", "code": "RL-04", "draft_state": "agreed",
             "rule": "Agreed draft rules are not exported and must never appear in fingerprints.",
         }
-        snapshot.write_text(json.dumps([agreed, withdrawn, short_locked, locked]), encoding="utf-8")
+        snapshot.write_text(json.dumps({"rules": [agreed, withdrawn, short_locked, locked],
+                                        "rows": snapshot_rows(withdrawn, short_locked, locked)}),
+                            encoding="utf-8")
 
         out_plain = self.directory / "export-plain.json"
         out_with_fp = self.directory / "export-with-fp.json"
@@ -345,7 +401,7 @@ class RulebookExportTests(unittest.TestCase):
         rules_dir = root / "docs" / "governance" / "rules"
         for folder in (scripts_dir, adrs_dir, rules_dir):
             folder.mkdir(parents=True)
-        for name in ("audit_adrs.py", "rulebook_export.py"):
+        for name in ("audit_adrs.py", "rulebook_export.py", "rulebook_rows.py"):
             shutil.copy2(SCRIPT_DIR / name, scripts_dir / name)
 
         export_file = rules_dir / "rulebook-export.json"

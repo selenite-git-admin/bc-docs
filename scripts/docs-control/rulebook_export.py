@@ -12,6 +12,8 @@ import json
 import re
 from pathlib import Path
 
+from rulebook_rows import RowsError, head_issues, validate_rows
+
 UID_RE = re.compile(r"RUL-[0-9a-fA-F]{6}")
 RULE_CITATION_RE = re.compile(r"(?<![0-9A-Za-z])RUL-[0-9a-fA-F]{6}(?![0-9A-Za-z])")
 RULE_CODE_RE = re.compile(r"(?<![0-9A-Za-z-])RL-[0-9]+(?![0-9A-Za-z])")
@@ -84,6 +86,14 @@ def load_export(path: str | Path) -> dict:
         uids.add(uid.lower())
         codes.add(code)
 
+    if "rulebook_rows" in export:
+        try:
+            rows = validate_rows(export["rulebook_rows"])
+        except RowsError as exc:
+            raise invalid(f"rulebook_rows: {exc}") from exc
+        issues = head_issues(rules, rows)
+        if issues:
+            raise invalid(f"rulebook_rows: {issues[0]}")
     return export
 
 
