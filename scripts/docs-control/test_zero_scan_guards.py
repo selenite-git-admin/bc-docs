@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import audit_adrs
 import audit_frontmatter
@@ -84,6 +85,49 @@ class ZeroScanGuards(unittest.TestCase):
                 os.chdir(old)
         self.assertEqual(rc, 2)
         self.assertIn('no errata file', err)
+
+    def test_errata_planted_duplicate_id(self):
+        # RL-74: two files carrying one id are refused; the same tree with distinct ids passes.
+        def run_with(second_id):
+            with tempfile.TemporaryDirectory() as d:
+                errata = Path(d) / check_errata_ids.ERRATA_DIR
+                errata.mkdir(parents=True)
+                (errata / 'ADR-ERR-011.md').write_text('---\nid: ADR-ERR-011\n---\n', encoding='utf-8')
+                (errata / 'ADR-ERR-012.md').write_text(f'---\nid: {second_id}\n---\n', encoding='utf-8')
+                old = os.getcwd()
+                os.chdir(d)
+                try:
+                    out = io.StringIO()
+                    with mock.patch.dict(os.environ, {'BASE_REF': ''}), contextlib.redirect_stdout(out):
+                        return check_errata_ids.main(), out.getvalue()
+                finally:
+                    os.chdir(old)
+        rc, out = run_with('ADR-ERR-011')
+        self.assertEqual(rc, 1)
+        self.assertIn('id ADR-ERR-011 carried by 2 errata files', out)
+        self.assertEqual(run_with('ADR-ERR-012')[0], 0)
+
+    def test_errata_added_id_already_on_base(self):
+        # RL-74: the id is unique in the head tree, but the base ref holds it in another file.
+        with tempfile.TemporaryDirectory() as d:
+            errata = Path(d) / check_errata_ids.ERRATA_DIR
+            errata.mkdir(parents=True)
+            git = ['git', '-C', d, '-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'core.hooksPath=/dev/null']
+            (errata / 'ADR-ERR-011.md').write_text('---\nid: ADR-ERR-011\n---\n', encoding='utf-8')
+            subprocess.run([*git, 'init', '-q'], check=True)
+            subprocess.run([*git, 'add', '.'], check=True)
+            subprocess.run([*git, 'commit', '-qm', 'base'], check=True)
+            (errata / 'ADR-ERR-011.md').rename(errata / 'ADR-ERR-012.md')
+            old = os.getcwd()
+            os.chdir(d)
+            try:
+                out = io.StringIO()
+                with mock.patch.dict(os.environ, {'BASE_REF': 'HEAD'}), contextlib.redirect_stdout(out):
+                    rc = check_errata_ids.main()
+            finally:
+                os.chdir(old)
+        self.assertEqual(rc, 1)
+        self.assertIn('reuses id ADR-ERR-011', out.getvalue())
 
     def test_adrs_zero_files(self):
         with tempfile.TemporaryDirectory() as d:
