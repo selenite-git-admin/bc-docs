@@ -105,3 +105,13 @@ def reader_rows(heads: list[dict], term: bool = True) -> dict:
 def export_rows(heads: list[dict], term: bool = True) -> dict:
     """The rows as the export carries them."""
     return {"format": ROWS_FORMAT, **copy.deepcopy(reader_rows(heads, term))}
+
+
+def export_with_rows(rules: list[dict], manifest: dict | None = None) -> dict:
+    """A test export of the given rules, each given a current version and its synthetic stored rows."""
+    rules = [{"version_number": 1, "rule_version_id": _id(rule["uid"], "head"), **rule} for rule in rules]
+    heads = [{"uid": rule["uid"], "code": rule["code"], "content_sha256": rule["content_sha256"],
+              "status": rule.get("status", "in_force"), "version_number": rule["version_number"],
+              "rule_version_id": rule["rule_version_id"]} for rule in rules]
+    return {"manifest": {"count": len(rules)} if manifest is None else manifest, "rules": rules,
+            "rulebook_rows": export_rows(heads)}

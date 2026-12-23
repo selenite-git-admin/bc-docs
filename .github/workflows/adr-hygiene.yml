@@ -127,3 +127,9 @@ jobs:
         run: |
           psql --version
           python -m unittest discover -v -s scripts/docs-control -p 'test_rulebook_round_trip.py'
+      - name: Round trip of the PUBLISHED export (restore its stored rows, recompute every digest; any mismatch fails)
+        if: steps.crossrepo.outputs.available == 'true'
+        run: |
+          psql -h 127.0.0.1 -p 5432 -U postgres -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE rb_published'
+          python scripts/docs-control/rulebook_round_trip.py --export docs/governance/rules/rulebook-export.json \
+            --bc-db "${{ github.workspace }}/.xrepo/bc-db" --psql "psql -h 127.0.0.1 -p 5432 -U postgres -d rb_published"

@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 from rulebook_export import rule_fingerprints
+from rulebook_fixture import export_with_rows
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -37,10 +38,10 @@ class OneCopyTreeTest(unittest.TestCase):
         self.repo.mkdir()
         rules = self.repo / "docs" / "governance" / "rules"
         rules.mkdir(parents=True)
-        export = {"manifest": {}, "rules": [{
+        export = export_with_rows([{
             "uid": UID, "code": "RL-01", "status": "in_force", "title": "Example",
             "content_sha256": "a" * 64, "rule": TEXT,
-        }]}
+        }], manifest={})
         self.export = rules / "rulebook-export.json"
         self.export.write_text(json.dumps(export), encoding="utf-8")
         self.prints = base / "prints.json"
