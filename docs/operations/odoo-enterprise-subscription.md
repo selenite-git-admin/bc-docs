@@ -35,7 +35,7 @@ No other Odoo database may carry the subscription code or contact Odoo's licence
 1. **2026-08-07:** the pilot database `pilot_ent` on the AWS box was activated with the code (run `20260807T050857Z`). Odoo bound the subscription to **that** database's UUID (expiry 2027-08-22).
 2. **Later the same day:** `pilot_ent` was rebuilt by drop-and-create (run `20260807T173017Z`). A recreated database gets a **new UUID**, so the subscription stayed bound to a UUID that no longer existed. Activation of the rebuilt database was deferred and never done.
 3. **2026-08 to 2026-09:** the other demo worlds (`rc10_full`, `v2rc9`, the `v3_kpc*` worlds, `v3_scratch`, and `v3_lc5` on the laptop) were never registered. The build steps instead **pinned `database.expiration_date` far into the future** (2030 in `runpkg/stages/07-company-config/steps/apply_config.py`, 2036 in `simulator/adapters/odoo19ee/provision.py`) to hide Odoo's expiry banner. That masked every unregistered database's real licence state (see §5).
-4. **2026-09-27:** `v3_lc5` was moved to AWS and the eight old worlds were deleted. Activating `v3_lc5` with the code made Odoo's server answer with a **30-day trial and clear the code**, because the subscription was still bound to the August UUID. Our side had no record of which database held it. The network, the host and the code were all fine: the same code and recipe had worked on this same box in August.
+4. **2026-09-27:** `v3_lc5` was moved to AWS and the eight old worlds were deleted. Activating `v3_lc5` with the code made Odoo's server answer with a **30-day trial and clear the code**, because the subscription was still bound to the August UUID. BareCount had no record of which database held it. The network, the host and the code were all fine: the same code and recipe had worked on this same box in August.
 5. **2026-09-28:** Odoo's subscription manager unlinked the old database **as a one-off goodwill gesture** ("he cannot help every time"). Re-running the activation bound `v3_lc5`: expiry 2027-08-22, reason renewal.
 
 **Root causes:**
@@ -50,7 +50,7 @@ Programmatic. Odoo's UI path is unreliable. On the box, via SSM, with Odoo runni
 
 1. Pipe the code from Secrets Manager straight into `ir_config_parameter` as `database.enterprise_code`. The instance role fetches it, the key is extracted by name, and it goes to `psql` through stdin (`COPY … FROM STDIN`). **Never** into a shell variable, argv, output or transcript.
 2. Trigger the check-in **explicitly**: `odoo shell` → `env['publisher_warranty.contract'].update_notification(None)`, then `env.cr.commit()`. A module update (`-u base --stop-after-init`) does **not** trigger it.
-3. **Proof is Odoo's write-back, not our write:** `database.expiration_date` must **change**, `database.expiration_reason` must **not** be `trial`, and `database.enterprise_code` must still be set. If Odoo cleared the code or returned `trial`, the subscription is bound elsewhere: **stop** and go to §4.
+3. **Proof is Odoo's write-back, not the BareCount write:** `database.expiration_date` must **change**, `database.expiration_reason` must **not** be `trial`, and `database.enterprise_code` must still be set. If Odoo cleared the code or returned `trial`, the subscription is bound elsewhere: **stop** and go to §4.
 4. If Odoo sends the subscription owner a confirmation email, the operator approves it.
 
 The scripts used on 2026-09-28 live in `~/bc-stack/odoo-move/` (`activate-v3lc5.sh`, `trigger-v3lc5.sh`, run with `box-run.zsh`).

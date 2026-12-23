@@ -106,7 +106,7 @@ mechanism · AC-3 → R-1/R-2 (immaterial-by-construction; ageing/provisioning p
 the profile) · AC-4 → R-2 + S-26 · AC-5 → R-5 **plus a presentation requirement**: material credit
 cash presents as OD/CC liability, never asset_cash · AC-6 → traceability gates (S-20-aware) ·
 AC-7 → the release evidence-pack spec (v2 schedules + MO→cost + bank reconciliation schedule).
-AC-1's tie discipline also governs our own evidence tooling: v2's pack computed open items on line
+AC-1's tie discipline also governs the project's own evidence tooling: v2's pack computed open items on line
 `balance`, overstating open ageing vs GL on partially-reconciled lines — regenerated packs use
 `amount_residual` (disclosed to the auditor with the regenerated pack).
 
@@ -301,9 +301,9 @@ confirmed — reinforcing §11's differentiation).
    deliverable = KR-S additions.
 3. **Vendor demo-tooling study (read, don't build on).** (a) **Microsoft Contoso Demo Data Tool**
    ([microsoft/BCApps](https://github.com/microsoft/BCApps), MIT) — modular per-domain demo-data
-   framework: pattern reference for our `profiles/` internals AND advance `KR-S/msbc` seeding (its
+   framework: pattern reference for the `profiles/` internals AND advance `KR-S/msbc` seeding (its
    AL code shows how BC wants documents created/posted — scouting for the doctrinal second
-   adapter). (b) **Odoo's own `demo/` data + addon test suites** (in our Enterprise tarball) —
+   adapter). (b) **Odoo's own `demo/` data + addon test suites** (in the Enterprise tarball) —
    canonical create/post sequences as Odoo's developers write them → `KR-S/odoo19ee` seeding.
    SAP IDES is proprietary/license-gated — excluded. **Boundary:** these tools populate a plausible
    current-state *snapshot*; they contain no multi-year history, close discipline, or calibration —
@@ -336,7 +336,7 @@ confirmed — reinforcing §11's differentiation).
 
 ## 11. Prior art (surveyed 2026-08-10)
 
-Three families exist; none occupies our position:
+Three families exist; none occupies the BareCount position:
 
 1. **Vendor demo companies** — SAP IDES/BBP, Microsoft BC's Cronus, Odoo demo data: hand-crafted
    **static snapshots**. Not generated, not multi-year coherent, not calibrated to sector reality,
