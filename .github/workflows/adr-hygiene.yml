@@ -34,6 +34,8 @@ jobs:
         run: python scripts/docs-control/foundation_facts.py check
       - name: ADR audit (merge-blocking on supersessionIssues and ruleCitationIssues; RL-128 one-copy scan of every tracked markdown file)
         run: python scripts/docs-control/audit_adrs.py
+      - name: One copy over every tracked text file, markdown or not (RL-128; scripts/docs-control/one_copy_tree.py)
+        run: python scripts/docs-control/one_copy_tree.py --root .
       - name: Frontmatter vocabulary audit (merge-blocking on offenders outside the shrink-only baseline; DEC-e0a8ca)
         run: python scripts/docs-control/audit_frontmatter.py
       - name: Control-byte scan (RL-80; strict, no baseline)
