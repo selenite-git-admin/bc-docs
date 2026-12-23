@@ -72,7 +72,7 @@ The bootstrap MUST land on exactly ONE Cognito identity:
 | Field | Value | Source |
 |---|---|---|
 | email | `anant@selenite.co` | Catalog DBCP §2.3 + PR-E1 JWT decode evidence (bc-core `3adacbd`, PR #173) |
-| sub (Cognito UUID) | `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` | Catalog DBCP §2.3 + PR-E1 JWT decode evidence |
+| sub (Cognito UUID) | `actor-sub-removed` | Catalog DBCP §2.3 + PR-E1 JWT decode evidence |
 | display_name | (operator-supplied; not material to bootstrap) | — |
 | tenant_id (custom:tenant_id) | `demo-selenite` | Catalog DBCP §2.3 (note: legacy slug; demo tenant apex switchover per memory `demo_tenant_apex.md` does not affect this bootstrap) |
 
@@ -118,7 +118,7 @@ Two equivalent paths. Operator chooses one.
 
 1. Sign in to AWS Console with credentials linked to AWS profile `barecount` (account `546549546538`, region `ap-south-1`)
 2. Navigate: Cognito → User pools → `ap-south-1_bM5xehxIx` → Users
-3. Locate `anant@selenite.co` (or search by sub `8bdb9bd0-8827-4cc8-b640-2087658f1eb6`)
+3. Locate `anant@selenite.co` (or search by sub `actor-sub-removed`)
 4. Open user → "User attributes" tab
 5. Locate `custom:roles` attribute; copy the current JSON string verbatim into evidence as "before-roles" raw value
 6. Edit `custom:roles` to the after-state JSON: `["platform_admin","schema_author","operator","analyst","super_admin"]`
@@ -138,7 +138,7 @@ Prerequisites:
 ```bash
 AWS_PROFILE=barecount aws cognito-idp admin-get-user \
   --user-pool-id ap-south-1_bM5xehxIx \
-  --username 8bdb9bd0-8827-4cc8-b640-2087658f1eb6 \
+  --username actor-sub-removed \
   --region ap-south-1
 ```
 
@@ -151,7 +151,7 @@ Capture the `UserAttributes` array entry for `Name: custom:roles` into evidence 
 ```bash
 AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
   --user-pool-id ap-south-1_bM5xehxIx \
-  --username 8bdb9bd0-8827-4cc8-b640-2087658f1eb6 \
+  --username actor-sub-removed \
   --user-attributes 'Name=custom:roles,Value=["platform_admin","schema_author","operator","analyst","super_admin"]' \
   --region ap-south-1
 ```
@@ -161,7 +161,7 @@ AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
 > ```json
 > {
 >   "UserPoolId": "ap-south-1_bM5xehxIx",
->   "Username": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+>   "Username": "actor-sub-removed",
 >   "UserAttributes": [
 >     {
 >       "Name": "custom:roles",
@@ -215,7 +215,7 @@ Where `<YYYY-MM-DD>` is the UTC date of bootstrap execution. The file is the del
 | `aws_region` | `ap-south-1` | verbatim |
 | `cognito_user_pool_id` | `ap-south-1_bM5xehxIx` | verbatim |
 | `target_user_email` | `anant@selenite.co` | verbatim |
-| `target_user_sub` | `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` | verbatim |
+| `target_user_sub` | `actor-sub-removed` | verbatim |
 | `mechanism_used` | `aws-console` OR `aws-cli` | operator records which §5 path was taken |
 | `before_roles_observed` | JSON array (raw from admin-get-user or Console copy) | empirical capture at start |
 | `before_roles_expected` | JSON array `["platform_admin","schema_author","operator","analyst"]` | per Catalog DBCP §2.3 |
@@ -273,7 +273,7 @@ The operator executes a second `admin-update-user-attributes` call (Console or C
 ```bash
 AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
   --user-pool-id ap-south-1_bM5xehxIx \
-  --username 8bdb9bd0-8827-4cc8-b640-2087658f1eb6 \
+  --username actor-sub-removed \
   --user-attributes 'Name=custom:roles,Value=<before_roles_observed JSON verbatim>' \
   --region ap-south-1
 ```
@@ -283,7 +283,7 @@ AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
 > ```json
 > {
 >   "UserPoolId": "ap-south-1_bM5xehxIx",
->   "Username": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+>   "Username": "actor-sub-removed",
 >   "UserAttributes": [
 >     { "Name": "custom:roles", "Value": "<before_roles_observed JSON verbatim, with inner quotes escaped>" }
 >   ]

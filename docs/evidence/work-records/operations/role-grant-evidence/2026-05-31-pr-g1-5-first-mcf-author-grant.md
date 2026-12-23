@@ -73,7 +73,7 @@ Request body:
 
 ```json
 {
-  "target_user_uid": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "target_user_uid": "actor-sub-removed",
   "desired_mcf_roles": ["mcf_author"],
   "reason_text": "Enable first local-dev service-surface MCF authoring run after PR-BS-X bootstrap evidence.",
   "source_pr_or_dbcp_text": "PR-G1 design DBCP d60a742; PR-G1.0 impl DBCP ec7053d; PR-G1.1 service f8e8042; PR-LO-1 local-only model 5acdd73; PR-BS-X evidence 6a6c680"
@@ -94,7 +94,7 @@ Full response body:
 {
   "data": {
     "role_grant_uid": "4ca4767f-0afb-4577-9f49-c8af99d5bf87",
-    "target_user_uid": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+    "target_user_uid": "actor-sub-removed",
     "target_email_snapshot": "anant@selenite.co",
     "roles_before": [
       "platform_admin",
@@ -130,7 +130,7 @@ Read after the service response:
 ```json
 {
   "observed_at": "2026-05-31T13:13:42Z",
-  "target_user_uid": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "target_user_uid": "actor-sub-removed",
   "target_user_email_snapshot": "anant@selenite.co",
   "roles_after_observed": [
     "analyst",
@@ -164,9 +164,9 @@ Query output for `role_grant_uid = '4ca4767f-0afb-4577-9f49-c8af99d5bf87'`:
 ```text
 role_grant_uid: 4ca4767f-0afb-4577-9f49-c8af99d5bf87
 granted_at: 2026-05-31 13:11:28.505105+00
-granted_by_user_uid: 8bdb9bd0-8827-4cc8-b640-2087658f1eb6
+granted_by_user_uid: actor-sub-removed
 granted_by_email_snapshot: anant@selenite.co
-target_user_uid: 8bdb9bd0-8827-4cc8-b640-2087658f1eb6
+target_user_uid: actor-sub-removed
 target_email_snapshot: anant@selenite.co
 roles_before_json: ["platform_admin", "schema_author", "operator", "analyst", "super_admin"]
 roles_after_json: ["analyst", "mcf_author", "operator", "platform_admin", "schema_author", "super_admin"]
@@ -217,7 +217,7 @@ Decoded payload, sanitized:
 
 ```json
 {
-  "sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "sub": "actor-sub-removed",
   "email": "anant@selenite.co",
   "custom:display_name": "<redacted>",
   "custom:tenant_id": "demo-selenite",

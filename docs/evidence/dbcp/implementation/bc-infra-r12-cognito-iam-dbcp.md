@@ -193,7 +193,7 @@ $ curl -X POST https://<bc-core-dev-host>/api/admin/mcf/role-grants \
     }'
 ```
 
-**Target constraint**: `target_user_uid` MUST be a Cognito user carrying ZERO MCF roles (no `mcf_author`, no `mcf_publisher`) at smoke time. If the target already carries any MCF role, `desired_mcf_roles: []` would trigger a removal, not a no-op, and would exercise the write path with mutation — turning the smoke into a real grant + revert sequence rather than a non-mutating probe. The operator's own sub `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` satisfies the zero-MCF-roles constraint per Catalog DBCP §2.3 (anant's current roles are `["platform_admin","schema_author","operator","analyst"]`).
+**Target constraint**: `target_user_uid` MUST be a Cognito user carrying ZERO MCF roles (no `mcf_author`, no `mcf_publisher`) at smoke time. If the target already carries any MCF role, `desired_mcf_roles: []` would trigger a removal, not a no-op, and would exercise the write path with mutation — turning the smoke into a real grant + revert sequence rather than a non-mutating probe. The operator's own sub `actor-sub-removed` satisfies the zero-MCF-roles constraint per Catalog DBCP §2.3 (anant's current roles are `["platform_admin","schema_author","operator","analyst"]`).
 
 Expected response: HTTP 409 with `code: "no_op_grant"`.
 
