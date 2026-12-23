@@ -9,7 +9,7 @@ Each rule below is checked only in the part a machine can judge; the judgement r
   RL-113  a sentence that starts with a filler opener ("This rule requires that", "It should be noted that", "In order to", ...)
   RL-114  a descriptive sentence over 25 words, a numbered procedure step over 20 words, or a semicolon chain
   RL-115  a passive-voice sentence without a refusal or state cue (heuristic)
-  RL-116  a contraction, or the words you, we, I, outside code and quotations
+  RL-116  a contraction, or the words you, we, our, I, outside code and quotations; a curly apostrophe reads as a straight one
   RL-117  a forbidden word (pipeline, ingest, transform, materialize, flow, stage, job, downstream, upstream, refresh,
           recompute, process, with their inflections) outside code and quotations
   RL-118  a phrase that docs/reference/vocabulary.md lists as not approved, outside quotations and code
@@ -17,7 +17,8 @@ Each rule below is checked only in the part a machine can judge; the judgement r
   RL-120  a bare state word standing alone as a table cell, heading or list item
   RL-121  no mechanical check: whether a word is a "new status word" is judgement; the check of RL-118 covers the listed words.
 
-Scope: markdown under the section folders listed in SCOPE_DIRS (plus docs/governance/adrs/ for RL-103 only). Generated
+Scope: markdown under the section folders listed in SCOPE_DIRS (plus docs/governance/adrs/ for RL-103, RL-116 and RL-117;
+their Architecture Decision Record counts are kept apart in the baseline as RL-116/adr and RL-117/adr). Generated
 references, the archive, evidence, other governance files, and the vocabulary and glossary pages are out of scope (they quote
 the words the rules forbid).
 Shrink-only baseline: docs-control/writing-rules-baseline.json holds counts per rule and file, plus RL-103 hit ids
@@ -51,6 +52,9 @@ EXTRA_SCOPE = ['reference/runbooks']
 MIN_FILES = 50
 RULES = ['RL-103', 'RL-111', 'RL-112', 'RL-113', 'RL-114', 'RL-115', 'RL-116', 'RL-117', 'RL-118', 'RL-119', 'RL-120']
 RL103_EXTRA_PROBES = 5
+# RL-116 and RL-117 also read Architecture Decision Records; those counts have their own baseline keys.
+ADR_KEYS = {'RL-116': 'RL-116/adr', 'RL-117': 'RL-117/adr'}
+COUNT_KEYS = RULES + list(ADR_KEYS.values())
 TRAILING_PAREN = re.compile(r'\s*\([^)]*\)\s*$')
 _RL103_CACHE = {}
 
@@ -63,13 +67,13 @@ def clear_rl103_cache():
     _RL103_CACHE.clear()
 
 KINDS = r'(?:source|admission|observation|canonical|metric|intervention|ai|action|alert|reader)'
-FORBIDDEN = r'(?:pipelines?|ingest(?:s|ed|ing|ion)?|transform(?:s|ed|ing|ation|ations)?|materializ(?:e|es|ed|ing|ation)|flows?|stages?|jobs?|downstream|upstream|refresh(?:es|ed|ing)?|recomput(?:e|es|ed|ing|ation)|process(?:es|ed|ing)?)'
+FORBIDDEN = r'(?:pipelines?|ingest(?:s|ed|ing|ions?)?|transform(?:s|ed|ing|ation|ations)?|materializ(?:e|es|ed|ing|ations?)|flows?|stages?|jobs?|downstream|upstream|refresh(?:es|ed|ing)?|recomput(?:e|es|ed|ing|ations?)|process(?:es|ed|ing)?)'
 OPENERS = [r'this rule (?:requires|states|says|ensures|specifies) that', r'it should be noted that', r'it is (?:important|worth noting|worth mentioning) (?:to note )?that',
            r'note that', r'please note that', r'in order to', r'it is worth noting that', r'it goes without saying that']
 CONTRACTION = re.compile(r"\b(?:can't|cannot've|don't|doesn't|didn't|won't|wouldn't|shouldn't|couldn't|isn't|aren't|wasn't|weren't|hasn't|haven't|hadn't|it's|that's|there's|here's|what's|let's|he's|she's|they're|we're|you're|we've|you've|they've|we'll|you'll|they'll|i'm|i've|i'll|i'd|we'd|you'd|they'd)\b", re.I)
-PRONOUN = re.compile(r"\b(?:you|your|yours|we)\b", re.I)
+PRONOUN = re.compile(r"\b(?:you|your|yours|we|our|ours)\b", re.I)
 # "I" alone is also a roman numeral and a label; only the lowercase-after form "I <verb>" counts.
-PRONOUN_I = re.compile(r"(?:(?<=[.!?]\s)|(?<=^))I\s+(?:am|have|will|would|can|should|think|need|want|ruled|decide|approve|do|did|was|read|use|see|agree|propose|recommend)\b|\bI'm\b")
+PRONOUN_I = re.compile(r"(?:(?<=[.!?]\s)|(?<=^))I\s+(?:am|have|will|would|can|should|think|need|want|ruled|decide|approve|do|did|was|read|use|see|agree|propose|recommend|\w+ed)\b|\bI'm\b")
 # Phrases vocabulary.md section 4 and S2.5 list as not approved, each unambiguous enough to flag as plain text.
 NOT_APPROVED = ['activated', 'entitled', 'onboarded', 'enrolled', 'seeded', 'runtime-live', 'snapshot-backed', 'runtime-ready',
                 'platform ready', 'chain complete', 'un-realized', 'de-realized', 'second tenant', 'first customer', 'customer tenant']
@@ -477,7 +481,8 @@ def _prose_findings_for(source):
                 found.append(('RL-114', sent_raw))
             elif ';' in sent_raw:
                 found.append(('RL-114', sent_raw))
-            if CONTRACTION.search(sent) or PRONOUN.search(sent) or PRONOUN_I.search(sent):
+            straight = sent.replace('\u2019', "'")
+            if CONTRACTION.search(straight) or PRONOUN.search(straight) or PRONOUN_I.search(straight):
                 found.append(('RL-116', sent))
             if re.search(r'\b' + FORBIDDEN + r'\b', without_business_terms(sent), re.I):
                 found.append(('RL-117', sent))
@@ -503,8 +508,17 @@ def findings_for(source, path='<input>'):
     return found
 
 
+def _count_prose(counts, rel, src):
+    """Add the RL-111..RL-120 findings of one chapter, or the RL-116 and RL-117 findings of one Architecture Decision Record."""
+    chapter = in_scope(rel)
+    for rule, _ in _prose_findings_for(src):
+        key = rule if chapter else ADR_KEYS.get(rule)
+        if key:
+            counts[key][rel] = counts[key].get(rel, 0) + 1
+
+
 def scan_detailed(files):
-    counts = {r: {} for r in RULES}
+    counts = {r: {} for r in COUNT_KEYS}
     rl103_hits, rl103_warnings = {}, {}
     read = 0
     for rel in files:
@@ -513,10 +527,8 @@ def scan_detailed(files):
         except OSError:
             continue
         read += 1
-        if in_scope(rel):
-            for rule, _ in _prose_findings_for(src):
-                counts[rule][rel] = counts[rule].get(rel, 0) + 1
         if in_rl103_scope(rel):
+            _count_prose(counts, rel, src)
             hits, warnings = rl103_findings_for(src, rel)
             if hits:
                 counts['RL-103'][rel] = len(hits)
@@ -584,7 +596,7 @@ def _validate_rl103_hits(doc, source_label):
 
 def load_baseline():
     if not BASELINE.exists():
-        return {r: {} for r in RULES}
+        return {r: {} for r in COUNT_KEYS}
     return _read_baseline_doc(BASELINE)['counts']
 
 
@@ -607,7 +619,7 @@ def baseline_raises(head, base):
     when the baseline file itself did not exist yet.
     """
     out = []
-    for rule in RULES:
+    for rule in COUNT_KEYS:
         if rule not in base:
             continue
         h, b = head.get(rule, {}), base.get(rule, {})
@@ -631,11 +643,15 @@ def baseline_rl103_id_raises(head_hits, base_hits):
 
 
 def base_baseline(ref):
-    """Return (counts, rl103_hits_or_none) at REF, or None when REF holds no baseline file."""
+    """Return (counts, rl103_hits_or_none) at REF, or None when REF holds no baseline file. A REF that cannot be read raises."""
+    rel = 'docs-control/writing-rules-baseline.json'
     try:
-        raw = subprocess.check_output(['git', 'show', f'{ref}:docs-control/writing-rules-baseline.json'], cwd=ROOT, stderr=subprocess.DEVNULL)
-    except subprocess.CalledProcessError:
-        return None
+        listed = subprocess.check_output(['git', 'ls-tree', '--name-only', f'{ref}^{{commit}}', '--', rel], cwd=ROOT, stderr=subprocess.DEVNULL)
+        if not listed.strip():
+            return None
+        raw = subprocess.check_output(['git', 'show', f'{ref}:{rel}'], cwd=ROOT, stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError as exc:
+        raise ProhibitedExportError(f'check_writing_rules: the base ref {ref} cannot be read; nothing was compared') from exc
     doc = json.loads(raw)
     rl103_hits = _validate_rl103_hits(doc, f'{ref}:docs-control/writing-rules-baseline.json') if 'rl103_hits' in doc else None
     return doc['counts'], rl103_hits
@@ -643,7 +659,7 @@ def base_baseline(ref):
 
 def diff(counts, base, rules=None):
     new, stale = [], []
-    for rule in (RULES if rules is None else rules):
+    for rule in (COUNT_KEYS if rules is None else rules):
         cur, old = counts.get(rule, {}), base.get(rule, {})
         for path in sorted(set(cur) | set(old)):
             a, b = cur.get(path, 0), old.get(path, 0)
@@ -786,9 +802,9 @@ def _write_raises(counts, live_rl103_ids):
             for hit_id in ids:
                 if hit_id not in old_set:
                     raises.append(f'RL-103 {path}: {hit_id}')
-        count_rules = [r for r in RULES if r != 'RL-103']
+        count_rules = [r for r in COUNT_KEYS if r != 'RL-103']
     else:
-        count_rules = RULES
+        count_rules = COUNT_KEYS
     for rule in count_rules:
         if rule not in old_counts:
             continue
@@ -807,12 +823,12 @@ def _write_baseline(counts, rl103_hits):
         return 1
     payload = {
         '_comment': 'Shrink-only baseline of writing-rule findings per rule and file (check_writing_rules.py). RL-103 tracks hit identity; other rules track counts. Findings may only shrink.',
-        'counts': {r: dict(sorted(counts[r].items())) for r in RULES},
+        'counts': {r: dict(sorted(counts[r].items())) for r in COUNT_KEYS},
         'rl103_hits': {path: list(ids) for path, ids in sorted(live_rl103_ids.items())},
     }
     BASELINE.parent.mkdir(parents=True, exist_ok=True)
     BASELINE.write_text(json.dumps(payload, indent=1) + '\n', encoding='utf-8')
-    print('baseline written:', {r: sum(counts[r].values()) for r in RULES})
+    print('baseline written:', {r: sum(counts[r].values()) for r in COUNT_KEYS})
     return 0
 
 
@@ -841,7 +857,7 @@ def _run_check_diff(counts, read, rl103_hits, rl103_warnings, show_warnings):
     base_rl103_ids = load_rl103_hits()
     live_rl103_ids = rl103_hit_ids_by_file(rl103_hits)
     rl103_new, rl103_stale = diff_rl103_hits(live_rl103_ids, base_rl103_ids)
-    other_new, other_stale = diff(counts, base_counts, rules=[r for r in RULES if r != 'RL-103'])
+    other_new, other_stale = diff(counts, base_counts, rules=[r for r in COUNT_KEYS if r != 'RL-103'])
     for item in rl103_new:
         print(item['line'])
         new_set = set(item['ids'])
