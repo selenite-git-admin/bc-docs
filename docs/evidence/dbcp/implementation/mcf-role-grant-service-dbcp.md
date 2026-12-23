@@ -159,7 +159,7 @@ Authorization: Bearer <Cognito ID token, bc-admin client, custom:roles must incl
 Content-Type: application/json
 
 {
-  "target_user_uid": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "target_user_uid": "actor-sub-removed",
   "desired_mcf_roles": ["mcf_author"],
   "reason_text": "PR-G2 prerequisite — grant mcf_author to operator anant@selenite.co per PR-G2 authorization DBCP.",
   "source_pr_or_dbcp_text": "PR-G2 (bc-docs-v3 main <merge-sha-when-PR-G2-DBCP-lands>)"
@@ -180,7 +180,7 @@ DTO field semantics:
 ```json
 {
   "grant_uid": "<uuid>",
-  "target_user_uid": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "target_user_uid": "actor-sub-removed",
   "target_email_snapshot": "anant@selenite.co",
   "roles_before": ["platform_admin", "schema_author", "operator", "analyst"],
   "roles_after": ["platform_admin", "schema_author", "operator", "analyst", "mcf_author"],

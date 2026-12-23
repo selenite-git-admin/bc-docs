@@ -42,7 +42,7 @@ These fields are LOCKED by PR-BS-1 §3 and SHOULD NOT be changed:
 | Field | Value |
 |---|---|
 | target_user_email | `anant@selenite.co` |
-| target_user_sub | `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` |
+| target_user_sub | `actor-sub-removed` |
 | target_user_display_name | (operator-supplied; not material) |
 
 ### 2.2 Cognito environment confirmation
@@ -102,7 +102,7 @@ $ AWS_PROFILE=barecount aws cognito-idp list-users \
 ```
 $ AWS_PROFILE=barecount aws cognito-idp admin-get-user \
     --user-pool-id ap-south-1_bM5xehxIx \
-    --username 8bdb9bd0-8827-4cc8-b640-2087658f1eb6 \
+    --username actor-sub-removed \
     --region ap-south-1
 ```
 Operator extracts the `UserAttributes[]` entry where `Name == "custom:roles"` and copies the `Value` JSON string verbatim.
@@ -132,7 +132,7 @@ Operator saves the following to `update-roles.json` (the file SHOULD be deleted 
 ```json
 {
   "UserPoolId": "ap-south-1_bM5xehxIx",
-  "Username": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "Username": "actor-sub-removed",
   "UserAttributes": [
     {
       "Name": "custom:roles",
@@ -154,7 +154,7 @@ $ AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
 ```
 $ AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
     --user-pool-id ap-south-1_bM5xehxIx \
-    --username 8bdb9bd0-8827-4cc8-b640-2087658f1eb6 \
+    --username actor-sub-removed \
     --user-attributes 'Name=custom:roles,Value=["platform_admin","schema_author","operator","analyst","super_admin"]' \
     --region ap-south-1
 ```
@@ -214,11 +214,11 @@ Decoded ID-token payload, captured locally with the raw token not printed:
 
 ```json
 {
-  "sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "sub": "actor-sub-removed",
   "custom:roles": "[\"platform_admin\",\"schema_author\",\"operator\",\"analyst\",\"super_admin\"]",
   "email_verified": true,
   "iss": "https://cognito-idp.ap-south-1.amazonaws.com/ap-south-1_bM5xehxIx",
-  "cognito:username": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+  "cognito:username": "actor-sub-removed",
   "custom:tenant_id": "demo-selenite",
   "custom:display_name": "<redacted>",
   "aud": "5sn94c6o5timitiujjalv3uv11",

@@ -12,7 +12,7 @@ import copy
 import hashlib
 import uuid
 
-from rulebook_rows import DIGEST_ROUTINES, ROWS_FORMAT, TABLES
+from rulebook_rows import ACTOR_SUB_MARKER, DIGEST_ROUTINES, ROWS_FORMAT, TABLES
 
 NAMESPACE = uuid.UUID("6f1d3c52-8b0e-4a7c-9d21-0c5e7a4b3f10")
 STAMP = "2026-01-02T03:04:05.123456+00:00"
@@ -34,7 +34,7 @@ def _act() -> dict:
         "rule_act_id": ACT_ID, "act_kind_code": "first_load", "request_key_text": "synthetic-load",
         "request_sha256": _sha("request"), "manifest_sha256": _sha("manifest"),
         "operator_grant_id": "2026-01-02T03-04-05-123Z-0a1b2c3d",
-        "operator_grant_text_sha256": _sha("grant"), "actor_sub": "synthetic-actor",
+        "operator_grant_text_sha256": _sha("grant"), "actor_sub": ACTOR_SUB_MARKER,
         "actor_role_code": "operator", "created_at": STAMP, "created_by_name": WRITER,
     }
 

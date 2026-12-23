@@ -206,7 +206,10 @@ class RulebookExportTests(unittest.TestCase):
         broken["rulebook_rows"]["tables"]["rule"].clear()
         moved = json.loads(json.dumps(good))
         moved["rules"][0]["content_sha256"] = "d" * 64
-        for export, message in ((broken, "references a rule row"), (moved, "exported head")):
+        named = json.loads(json.dumps(good))
+        named["rulebook_rows"]["tables"]["rule_act"][0]["actor_sub"] = "synthetic-account-identifier"
+        for export, message in ((broken, "references a rule row"), (moved, "exported head"),
+                                (named, "carries only its marker")):
             with self.subTest(message=message):
                 self.path.write_text(json.dumps(export), encoding="utf-8")
                 with self.assertRaisesRegex(ExportError, f"rulebook_rows: .*{message}"):

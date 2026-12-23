@@ -2,7 +2,7 @@
   "export_version": 1,
   "manifest": {
     "count": 77,
-    "set_sha256": "afa4285ab9fd838eac866709bb38de9bb0df3e869d5d25008b9196cee690db32"
+    "set_sha256": "fb0881226647cf4b22602917f18084e19739fd15bdf7ec627729e06f00fa65df"
   },
   "rulebook_rows": {
     "columns": {
@@ -714,7 +714,7 @@
         {
           "act_kind_code": "rule_add",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-08T02:42:05.408578+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "add8a3f44db03e9b74f3af2cc8572b859e69324eab438c59be95b66fcd4404ae",
@@ -727,7 +727,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T09:24:55.948639+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "fa2f7ecdf9d2f7c14ae540cfdb913f1976aa1f0db36b1ce3a06f65f8ea6f7de5",
@@ -740,7 +740,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-21T14:35:07.390272+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "6779fa39630db7d377ae014487ec6a772d158f2c410992f7d75ebe072bc1351e",
@@ -753,7 +753,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-22T08:54:48.398803+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "e27e2124168afd97d6aca0c4c68e2c0341de9004e89eee0d7f55d0c30d5fddc2",
@@ -766,7 +766,20 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "manifest_sha256": "6ec5defb29abe671cb30ce54d3911106560502fd94ad1ac7ddbb7fb7e9425904",
+          "operator_grant_id": "2026-12-22T16-52-47-265Z-a33a6150",
+          "operator_grant_text_sha256": "a33a61505b2f313997f697d680bebd379b95d005d839c3ac790e23432f714714",
+          "request_key_text": "rulebook-rule-version-6ec5defb29abe671",
+          "request_sha256": "699b8e018f6367e4a13c53722f41b53532b9ac39c581b73e0989f545ef8b3552",
+          "rule_act_id": "3cfdf87a-fbe1-409e-af0b-840d51fc4beb"
+        },
+        {
+          "act_kind_code": "rule_version",
+          "actor_role_code": "operator",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-15T13:40:33.775323+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "d32f6518c98f2f9a222de53f4ae1ed626dcf2050385454b3b7a491b70f88187d",
@@ -779,7 +792,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T06:29:33.183638+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "8b54b0adcd471a9792d4d64c38e513b608e0fac14bfe61f784e7529d293f3126",
@@ -792,7 +805,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-02T13:21:59.812104+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "868e2851a6ae2d0968447ae485d618517f4d357cd1102c6cc7f870a6efb82c0a",
@@ -805,7 +818,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-17T11:29:30.754333+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "87272299d1f57dcf4701e545c0bda8d039b9988e8e6f5b74429b461f10ea4e16",
@@ -818,7 +831,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-16T16:36:42.682797+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "7c914d0a8e34b47e952e8a2eaf3784c2747511767d9e714545132d33df9c6aef",
@@ -831,7 +844,7 @@
         {
           "act_kind_code": "rule_add",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-09T06:38:04.753476+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "6128827f8f2a0d08a85945ce6bd86a6ba6fe09de22b790f12e71b14454c75ad6",
@@ -844,7 +857,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-22T13:08:20.822655+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "0175a9b97d66f484bfd3cc6776c4168be7cf7a132a457df5ba55384540b8d8a0",
@@ -857,7 +870,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T06:55:57.854848+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "afc96972337335154d6aa187d04f5b47b2ef8732ce8c9d8dc3d97467119d4136",
@@ -870,7 +883,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-08T02:42:03.209686+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "99380bac46efcc57b52bcc4207815bf75429a531f2c590fda8b3d807bef1cb9b",
@@ -883,7 +896,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-01T10:29:52.095023+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "8f2370f86a8ebe64e0d47e6f7eb9d5aba7db374d269881248598d27f7bcad69f",
@@ -896,7 +909,7 @@
         {
           "act_kind_code": "rule_add",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-09T08:59:03.041452+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "083329b59d1d837a62018045046364f6896c650b0a25a5f326393c5a71b809b4",
@@ -909,7 +922,7 @@
         {
           "act_kind_code": "first_load",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-01T03:13:36.116113+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "6781c04e23df2d2ff0857b522bea9391e8d90961d35727d6a1322baf4c48d276",
@@ -922,7 +935,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T04:12:30.703319+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "ff0165630c26cd9b49652221417aad051663093366a846785624295ad79a96d9",
@@ -935,7 +948,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T05:25:23.295326+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "0335791068bb0a89374b5677b6b8e6d2c529c8f7c0d370b4518d64cf49f2261f",
@@ -948,7 +961,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-02T12:53:07.34821+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "d36faaae324bfbd450e0d227190f362639202fd3542fbc6782a439ad759b28f3",
@@ -961,7 +974,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-02T10:34:13.776798+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "796b34357d8bd328fd6cc8172f6d9fd78894cb19ae2119fb098133f20e157faf",
@@ -974,7 +987,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-16T04:01:10.174248+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "45135663d38317b318e3d5f501ca7984abeb6d1fc02e12bda73e08507242b682",
@@ -987,7 +1000,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T08:45:15.061937+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "9e349e173b2d97d5f00c2dcc493024020e6e2d70d05eb8ca1a22acb107f1ccdf",
@@ -1000,7 +1013,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-11T07:05:02.155278+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "4cd4c9ea77c9454d539520c6983c1da329219042fd19f7962859fafa2ae1bdb1",
@@ -1013,7 +1026,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-11T04:10:46.430286+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "f6951821de28adb9122cb26268872eab39db336c3cbf50d60b76ca35ccc745ca",
@@ -1026,7 +1039,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-09T12:11:18.789742+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "4b561aa2b2c79abbeaa8e81a8edbdd08480650f64b53a072e7133dbe0c6984aa",
@@ -1039,7 +1052,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-02T07:19:03.998758+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "2e204281b08f4d7cfaaf977e44fdbc6d2772e4494b99777135c4f399f6f52399",
@@ -1052,7 +1065,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-11T00:56:31.480524+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "30e68e7a4f22536c3d6127a44199a74bd128517385100480d4e9581c9c9be179",
@@ -1065,7 +1078,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-02T10:22:11.428973+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "b5d83ac1476aee446195e615209a9f703118dff8cef19ce621c1bb086009b01a",
@@ -1078,7 +1091,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-16T12:32:57.177432+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "ef351fd55ac5484db32bbe475c26f02500e91aaf4c206fcaeed2c46d12c29904",
@@ -1091,7 +1104,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-23T03:07:57.338112+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "664c6821e44c3e6689bce76163a069d0dac48f81ee1079f650a15d51e4ae9d5f",
@@ -1104,7 +1117,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-22T15:00:21.888227+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "3472baa74f32ab5117158ea602f296495a49c3ce43949cd2916bc3e0bb6af5d2",
@@ -1117,7 +1130,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-21T13:57:56.13227+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "6458939d70f479ef939304b274a48132998b79e6d785cab541455eb7924f4214",
@@ -1130,7 +1143,7 @@
         {
           "act_kind_code": "rule_version",
           "actor_role_code": "operator",
-          "actor_sub": "8bdb9bd0-8827-4cc8-b640-2087658f1eb6",
+          "actor_sub": "actor-sub-removed",
           "created_at": "2026-12-10T13:11:56.521918+00:00",
           "created_by_name": "anant@selenite.co",
           "manifest_sha256": "2f2a4410345ec3ac2c8b64369038f9d416ba8b131642775df261b9245d26eceb",
@@ -6839,6 +6852,17 @@
           "proving_test_ref": "bc-db:tools/tests/platform-0159-0162-restore-proof.sh, committed transcript bc-db:docs/dbcp/0159-0162/evidence/restore-proof-2026-12-16.txt, GREEN 396 of 396: the G3 vectors are refused as the served login, the owner and the superuser. Not a CI step.",
           "repository_code": "bc-db",
           "rule_version_id": "ae8fb8dc-b7e3-4209-99fc-5eb749bc0ee0"
+        },
+        {
+          "check_target_text": "bc-core:src/registry/concept-registry/directory-concept-pins.ts, at both concept withdrawal doors (withdrawCharacteristic, withdrawDraftBusinessConcept)",
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "enforcement_ordinal": 1,
+          "location_code": "runtime",
+          "procedure_reason_text": null,
+          "proving_test_ref": "bc-core src/registry/concept-registry/directory-concept-pins.spec.ts (from-zero database, platform-from-zero step): a concept pinned by a directory group or member version is refused at both doors, an unpinned one passes; PR 1425 reports the refusal tests failing with the two calls removed. Covers business concepts, not entity or group archive.",
+          "repository_code": "bc-core",
+          "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281"
         },
         {
           "check_target_text": "trigger `trg_member_legacy_pointer` (function `metric_directory.fn_legacy_pointer_freeze`) refuses a write that sets `realized_metric_contract_uid` (present); the legacy column is removed when retired (to build)",
@@ -12741,6 +12765,23 @@
           "technical_scope_text": "The rule applies to the withdrawal and archive doors in bc-core: the doors of the Business Concept Registry and the group door of `metric_directory`. DEC-1fbaf1 point 3 refuses the withdrawal of a property when a dependent business concept is bound into an active metric contract version or a canonical contract version in force. It does not cover entities, directory groups, or a concept that an open `metric_directory.group_version.temporal_anchor_concept_id` pins. A breach example is the archive of a concept that an open group version pins. Live read on 2026-11-30: 0 of 143 directory groups and 0 of 155 entities are archived, and no group is on a superseded entity.",
           "title_text": "An archive states the fate of every record that pins its subject",
           "version_number": 2
+        },
+        {
+          "content_digest_algorithm_code": "rulebook-version-digest-v1",
+          "content_sha256": "aa28836ce86f3310d154333f4dc095b3cb2fb84a873d036ac480bdd29bc3049d",
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "priority_code": "P2",
+          "proof_requirement_text": "The archive of a concept that an open group version pins is refused.",
+          "rule_act_id": "3cfdf87a-fbe1-409e-af0b-840d51fc4beb",
+          "rule_id": "741dd93e-3702-4916-b1ae-68f37e8a3f41",
+          "rule_status_code": "in_force",
+          "rule_text": "An active record may pin a business concept, entity or directory group. Withdrawing or archiving that subject is refused unless the act states the fate of each pinning record. Opening a directory group on an archived entity is refused. When breached: act refused, at the withdrawal and archive doors, leaving the refusal returned to the actor.",
+          "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281",
+          "supersedes_rule_version_id": "a8295da0-6b76-40af-8fbb-9c7699eae33c",
+          "technical_scope_text": "The rule applies to the withdrawal and archive doors in bc-core: the doors of the Business Concept Registry and the group door of `metric_directory`. DEC-1fbaf1 point 3 refuses the withdrawal of a property when a dependent business concept is bound into an active metric contract version or a canonical contract version in force. It does not cover entities, directory groups, or a concept that an open `metric_directory.group_version.temporal_anchor_concept_id` pins. A breach example is the archive of a concept that an open group version pins. Live read on 2026-11-30: 0 of 143 directory groups and 0 of 155 entities are archived, and no group is on a superseded entity.",
+          "title_text": "An archive states the fate of every record that pins its subject",
+          "version_number": 3
         },
         {
           "content_digest_algorithm_code": "rulebook-version-digest-v1",
@@ -19047,6 +19088,15 @@
           "rule_version_id": "ae8fb8dc-b7e3-4209-99fc-5eb749bc0ee0"
         },
         {
+          "authority_ref_code": "DEC-1fbaf1",
+          "authority_sha256": "a19a0af9370794d1e58da6bf907f29a14c76da2db41b56b11f0d6a4e301a4329",
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "decision_ordinal": 1,
+          "decision_part_text": null,
+          "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281"
+        },
+        {
           "authority_ref_code": "DEC-b5c7ff",
           "authority_sha256": "cf829c92c663a05662f0e1f504c475563653fdde5d93c5511136d652c57e953d",
           "created_at": "2026-12-01T03:13:36.116113+00:00",
@@ -23171,6 +23221,24 @@
           "rule_version_id": "ae8fb8dc-b7e3-4209-99fc-5eb749bc0ee0"
         },
         {
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "layer_code": "CON",
+          "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281"
+        },
+        {
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "layer_code": "DIR",
+          "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281"
+        },
+        {
+          "created_at": "2026-12-23T10:53:24.085914+00:00",
+          "created_by_name": "anant@selenite.co",
+          "layer_code": "MC",
+          "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281"
+        },
+        {
           "created_at": "2026-12-01T03:13:36.116113+00:00",
           "created_by_name": "anant@selenite.co",
           "layer_code": "DIR",
@@ -25679,19 +25747,19 @@
     },
     {
       "code": "RL-29",
-      "content_sha256": "7b5dc6758c4b3f82674b218e708fd8cbca9549a37f3f7573722d2d1128534511",
+      "content_sha256": "aa28836ce86f3310d154333f4dc095b3cb2fb84a873d036ac480bdd29bc3049d",
       "enforcement": [
         {
-          "check_target": "the withdrawal and archive doors; the group door checks that the grain entity is active",
+          "check_target": "bc-core:src/registry/concept-registry/directory-concept-pins.ts, at both concept withdrawal doors (withdrawCharacteristic, withdrawDraftBusinessConcept)",
           "location": "runtime",
-          "proving_test": ""
+          "proving_test": "bc-core src/registry/concept-registry/directory-concept-pins.spec.ts (from-zero database, platform-from-zero step): a concept pinned by a directory group or member version is refused at both doors, an unpinned one passes; PR 1425 reports the refusal tests failing with the two calls removed. Covers business concepts, not entity or group archive."
         }
       ],
-      "rule_version_id": "a8295da0-6b76-40af-8fbb-9c7699eae33c",
+      "rule_version_id": "b29f9b57-de65-41a2-bb47-a3bbc1c15281",
       "status": "in_force",
       "title": "An archive states the fate of every record that pins its subject",
       "uid": "RUL-0ce275",
-      "version_number": 2
+      "version_number": 3
     },
     {
       "code": "RL-30",
