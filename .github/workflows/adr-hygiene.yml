@@ -32,6 +32,8 @@ jobs:
         run: python -m unittest discover -s scripts/docs-control -p 'test_foundation_facts.py'
       - name: Foundation facts check (RL-61; refuses a stale or hand-edited generated section)
         run: python scripts/docs-control/foundation_facts.py check
+      - name: Superseded-citation tests (RL-88; planted flagged and accepted sentences)
+        run: python -m unittest discover -s scripts/docs-control -p 'test_superseded_citations.py'
       - name: ADR audit (merge-blocking on supersessionIssues and ruleCitationIssues; RL-128 one-copy scan of every tracked markdown file)
         run: python scripts/docs-control/audit_adrs.py
       - name: One copy over every tracked text file, markdown or not (RL-128; scripts/docs-control/one_copy_tree.py)
