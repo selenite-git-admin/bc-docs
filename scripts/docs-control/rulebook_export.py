@@ -86,14 +86,17 @@ def load_export(path: str | Path) -> dict:
         uids.add(uid.lower())
         codes.add(code)
 
-    if "rulebook_rows" in export:
-        try:
-            rows = validate_rows(export["rulebook_rows"])
-        except RowsError as exc:
-            raise invalid(f"rulebook_rows: {exc}") from exc
-        issues = head_issues(rules, rows)
-        if issues:
-            raise invalid(f"rulebook_rows: {issues[0]}")
+    # The stored rows of every rule version are required: a from-zero build restores the
+    # rulebook from them and recomputes each digest (rulebook_round_trip.py).
+    if "rulebook_rows" not in export:
+        raise invalid("rulebook_rows: missing (regenerate the export with export_rulebook.py)")
+    try:
+        rows = validate_rows(export["rulebook_rows"])
+    except RowsError as exc:
+        raise invalid(f"rulebook_rows: {exc}") from exc
+    issues = head_issues(rules, rows)
+    if issues:
+        raise invalid(f"rulebook_rows: {issues[0]}")
     return export
 
 

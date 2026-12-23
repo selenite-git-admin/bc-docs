@@ -7,7 +7,7 @@ import sys
 import tempfile
 import unittest
 
-from rulebook_fixture import export_rows
+from rulebook_fixture import export_rows, export_with_rows
 from rulebook_export import (
     ExportError,
     adr_rule_issues,
@@ -55,12 +55,13 @@ class RulebookExportTests(unittest.TestCase):
     def load_fixture(self, rules=None):
         if rules is None:
             rules = [RULE]
-        fixture = {"manifest": {"count": len(rules)}, "rules": rules}
+        fixture = export_with_rows(rules)
         self.path.write_text(json.dumps(fixture), encoding="utf-8")
         return load_export(self.path)
 
     def test_valid_export(self):
-        self.assertEqual(self.load_fixture()["rules"], [RULE])
+        rules = self.load_fixture()["rules"]
+        self.assertEqual([{key: rule[key] for key in RULE} for rule in rules], [RULE])
 
     def test_missing_export(self):
         with self.assertRaisesRegex(ExportError, "rulebook export missing"):
@@ -80,6 +81,8 @@ class RulebookExportTests(unittest.TestCase):
              "duplicate rule code"),
             (json.dumps({"rules": [{**RULE, "uid": "RUL-abc12g"}]}), "bad rule uid"),
             (json.dumps({"rules": [RULE], "manifest": {"count": 2}}), "manifest.count"),
+            (json.dumps({"rules": [RULE], "manifest": {"count": 1}}), "rulebook_rows: missing"),
+            (json.dumps({**export_with_rows([RULE]), "rulebook_rows": {}}), "rulebook_rows: expected format"),
         ]
         for field in RULE:
             examples.append((
