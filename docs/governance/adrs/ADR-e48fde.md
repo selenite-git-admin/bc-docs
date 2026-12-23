@@ -20,6 +20,8 @@ related_adrs: [DEC-79b62f, DEC-c48b0f, DEC-485cd0, DEC-97bb94, DEC-b30e9b]
 >
 > DEC-3b5831 Amendment 1 (2026-12-10, grant 901): a source company's move between legal entities is the source's fact. Admission resolves each source record's legal entity through the declared binding of the source company that the record carries. The record's instant selects that binding (DEC-3b5831, decision 4). The midnight rule applies to a legal entity's change of time zone only.
 
+> **Amendment 1 (2026-12-23).** The section "Amendment 1" after the rules adds R18, the rule line for RL-108.
+
 *Recorded in DevHub as D718 by the Chief (unit SES-b8164e), 2026-12-07, status decided. Draft: barecount-devhub commit `463e9fe76383a6e03fd7040fb854b93a4c32a2e9`, folder `artifacts/chief/foundation-amend-2026-12-07` (ADR-DRAFT.md, sha256 `01b8d890cffa903b3e70ceaa4cf43440e9d584443e2382c7595a11c6f4277cd7`), accepted by the auditor on thread gen-d87a8d, reply 01.*
 
 **Decided.** The owner decided this record, as written below, in his own grant on the bc-exchange desk: desk request 858, grant id `2026-12-07T06-44-14-425Z-37d3f727`, text sha256 `37d3f72756825882e523c614a59a2e73edcd0ef2d862d8efd4f86a55cf820ded`, at bc-docs main `c67de94320a87e1a728787dd604af3bdbae553ad`. The same grant approves the new Foundation text in FOUNDATION-EDITS.md (sha256 `190a810d44dbc0e61523b189d523cbb0c108f39723bb5cae1907bb14e4d97aa7`) for the five chapters it names, approves the erratum FND-ERR-019 and its closing in the same landing, and amends the earlier decision records listed below at the points listed.
@@ -88,6 +90,12 @@ An owner ruling binds builders once the ruling stands in Foundation, a decided A
 - **R15.** A tenant declaration is insert-only. An act that uses a tenant declaration names the exact version.
 - **R16.** Where a legal entity needs a starting position, the tenant confirms the starting position first. Until then, a state on or after the start day has no value.
 - **R17.** Admission records an exit only from a successful observation that proves the exit.
+
+## Amendment 1 (2026-12-23): the rule line for RL-108
+
+The owner approved this line on 2026-12-23 (grant `2026-12-23T04-27-16-078Z-35dd01b8`, item 13; barecount-devhub `artifacts/chief/owner-decisions-2026-12-23.md`, item 14, commit `05ed263d655fb61c024ecfd1b020f8d7a1a9609f`). It adds no decision: it applies R9 and R10 along the derived graph. The platform rulebook holds the rule's own words.
+
+- **R18 (RL-108, RUL-698341).** A correction of a canonical contract reaches each derived canonical contract that reads the corrected canonical contract, directly or through others. Each such derived canonical contract takes a new version that pins the corrected input (R9). The past periods are evaluated again under those versions, in the order of the derived graph, as a new recorded act. A final result keeps its cut-off. The corrected version, the new derived versions and the proven metric contract versions that pin them become active together (R10), and until then the earlier versions serve.
 
 ## Conflicts found, and the smallest amendment for each
 
