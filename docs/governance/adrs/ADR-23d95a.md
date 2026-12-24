@@ -46,4 +46,4 @@ The owner decided this on 2026-12-11 ("yes drop FX").
 - Keep the public readers as optional, non-authoritative reference data (DEC-7bccf6 item (a)). Rejected: it puts platform-supplied data beside the tenant's records and keeps three readers, their licensing files and their credentials in service for data no tenant uses.
 - Keep only ECB. Rejected for the same reasons.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-core 9701c6ad removed the three public readers. DEC-5dfee7 is superseded.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-core 9701c6ad removed the public readers. DEC-5dfee7 is superseded.*

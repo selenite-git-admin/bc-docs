@@ -78,4 +78,4 @@ The rule text that will enter the rulebook is a separate act. Its draft is Part 
 
 FND-ERR-021 shows the Foundation and Vocabulary texts before and after. This record adds no invariant.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0153 is applied. RL-141 (RUL-ba5b81) reads enforced on all eight parts.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0153 is applied. RL-141 (RUL-ba5b81) reads enforced.*
