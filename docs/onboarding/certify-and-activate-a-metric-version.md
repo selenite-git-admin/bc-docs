@@ -85,8 +85,8 @@ Request certification: the version moves from approved to audit pending and is s
 
 **Inputs:** The version approved (task guide D) and realized (task guide E).
 
-- **CLI (planned):** `bc version request-certification --version <mcv-uid> --cohort <code> [--trial]`. Trial: yes: the body field `rehearse` (bc-core 1100; named `rehearse` since bc-core PR 1468)
-- **API (today):** `POST /api/mcf/metric-contract-versions/:mcvUid/request-audit` (`mcf-request-audit.controller.ts:100`, HTTP 200). Body: `cohortCode`; optional `rationaleText`, `idempotencyKey`, `rehearse` (boolean; true for a rehearsal: the act runs in a transaction that is rolled back). A body with `dryRun` is refused (400).
+- **CLI (planned):** `bc version request-certification --version <mcv-uid> --cohort <code> [--trial]`. Trial: yes: the body field `rehearse` (bc-core 1100, renamed in bc-core PR 1468)
+- **API (today):** `POST /api/mcf/metric-contract-versions/:mcvUid/request-audit` (`mcf-request-audit.controller.ts:100`, HTTP 200). Body: `cohortCode`, with optional `rationaleText`, `idempotencyKey` and `rehearse`. With `rehearse: true` the act runs in a transaction that is rolled back. A body with `dryRun` is refused (400).
 - **Writes:** `mcf.certification_record`, `metric_audit.request_outbox`, `metric_audit.transition_evidence`, the version's state. On `computable:false` only one `metric_audit.request_preflight_disposition` row; the state does not move.
 - **Failure modes:** 403 "mcf_publisher role required for requestAudit"; 400 "cohortCode is required"; 409 "no active mcf framework_policy row".; 409 a lost race or a state no longer approved (a draft surfaces here); 422 the declaration-level lifecycle gate.; **200 with `computable:false`** (`refused_no_operative_realization` or `refused_not_v3_computable`): a refusal: the version did not move. The door description says so; the route still answers 200 (gap G32).
 - **Note:** Request certification before the demo world's dry evaluation and proof: they read only an audit-pending version (task guide F, step 5).
@@ -157,8 +157,8 @@ Certify and activate: the version goes from audit pending to active. Certified a
 
 **Inputs:** A PASS decision (step 5); a current Demoed record of this exact version (task guide F, step 12); the chain green (judged inside the act).
 
-- **CLI (planned):** `bc version certify --version <mcv-uid> [--trial]`. Trial: yes: the body field `rehearse` (bc-core 1100; named `rehearse` since bc-core PR 1468)
-- **API (today):** `POST /api/mcf/metric-contract-versions/:mcvUid/admit` (`mcf-admit.controller.ts:66`, HTTP 200). Body optional: `idempotencyKey`, `rationaleText`, `rehearse` (boolean; true for a rehearsal: the act and every gate run in a transaction that is rolled back). A body with `dryRun` is refused (400). The old direct activation answers 410 Gone (`mcf-publication-activation.controller.ts:24-39`).
+- **CLI (planned):** `bc version certify --version <mcv-uid> [--trial]`. Trial: yes: the body field `rehearse` (bc-core 1100, renamed in bc-core PR 1468)
+- **API (today):** `POST /api/mcf/metric-contract-versions/:mcvUid/admit` (`mcf-admit.controller.ts:66`, HTTP 200). Body optional: `idempotencyKey`, `rationaleText` and `rehearse`. With `rehearse: true` the act and every gate run in a transaction that is rolled back. A body with `dryRun` is refused (400). The old direct activation answers 410 Gone (`mcf-publication-activation.controller.ts:24-39`).
 - **Writes:** `mcf.certification_record` (admit), `metric_audit.transition_evidence` citing the decision, the chain and the Demoed record, `mcf.mcv_chain_status`, the version's state to active.
 - **Failure modes:** 403 without the literal role; 409 "no active mcf framework_policy row"; 409 a lost race or no longer audit pending.; 422 the lifecycle gate; 422 "no effective decision"; 422 the decision is not PASS; 422 `demoed_absent` or the proof does not read current; 422 the chain "is '<verdict>', not green; cannot activate".; 422 "not intrinsic-decision-ready" with `c5_no_operative_realization` or `c16_not_demoed_or_unbound`.
 - **Next:** step 7
