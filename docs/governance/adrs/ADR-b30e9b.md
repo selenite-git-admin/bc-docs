@@ -2,7 +2,7 @@
 uid: DEC-b30e9b
 title: "At runtime no rule inspects a result; correctness comes from inputs and results are compared only at proof"
 description: "The owner's ruling of 2026-12-02: no rule inspects a result at runtime; correctness comes from declared, pinned, admitted inputs and a deterministic evaluator; results are compared only at proof, once per metric version."
-status: decided
+status: in_progress
 date: 2026-12-02T03:28:37.465Z
 project: bc-docs
 domain: metrics
@@ -49,3 +49,5 @@ A threshold never accepts, refuses or alters the metric's value; it is how the n
 This record authorizes no rule amendment, database change, code change or serve move. Rule amendments go through the one rule-amend desk request.
 
 Rule uids for the codes named above: RL-12 (RUL-a89634), RL-13 (RUL-40d601), RL-14 (RUL-7f4741), RL-19 (RUL-95dc6b), RL-30 (RUL-77f051), RL-41 (RUL-f4bb0b), RL-63 (RUL-c5de37).
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. The determinism check at proof is built (bc-core demo-commit-determinism.ts). TSK-664c24 and TSK-d2afca carry the outcome thresholds that admission still holds. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

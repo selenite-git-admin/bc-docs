@@ -2,7 +2,7 @@
 uid: DEC-38c8bb
 title: "bc-website v2 Direction — Marketing-First, Separate Voice Register"
 description: "Website uses business outcome language, not system vocabulary. v1 architectural prose becomes blog posts"
-status: decided
+status: in_progress
 subdomain: marketing-content
 focus: voice-register
 date: 2026-03-19
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. bc-website-v2 has a page scaffold (b0dbed1). TSK-ff6b7b carries the marketing copy and launch. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

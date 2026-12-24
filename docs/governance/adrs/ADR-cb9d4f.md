@@ -2,7 +2,7 @@
 uid: DEC-cb9d4f
 title: "Rulebook vocabulary: Source-Canonical Contract Map, Metric Directory and Metric Catalog, six contract kinds, Business Field and Canonical Field retired"
 description: "The owner's vocabulary rulings of 2026-11-30: the Source-Canonical Contract Map replaces 'source mapping'; the Metric Directory holds definitions and is reference only (RL-102), the Metric Catalog holds the executable metric contract versions; there are six contract kinds; Business Field and Canonical Field are retired for business concept. Records that RL-104 is DEC-5b01b8 R1. Amends the wording of DEC-47c3fb, DEC-5b01b8 and DEC-afedb9. With FND-ERR-015."
-status: in_progress
+status: implemented
 date: 2026-11-30T12:00:00.000Z
 project: bc-docs
 domain: contracts
@@ -69,3 +69,5 @@ FND-ERR-015 names each affected statement: `the-contract-grammar.md` (Artifact c
 This record authorizes no schema change, migration, contract act or live apply. This record's status change needs the owner's recorded grant.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — 'Source-Canonical Contract Map' used across bc-docs (221 refs). Left: Business Field/Canonical Field retirement in code, 0117.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. RL-102 reads enforced. The retired forms are in the prohibited-forms export that the RL-103 check reads. bc-db 0117 belongs to DEC-47c3fb. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*
