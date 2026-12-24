@@ -42,6 +42,10 @@ jobs:
         run: python scripts/docs-control/audit_frontmatter.py
       - name: Control-byte scan (RL-80; strict, no baseline)
         run: python scripts/docs-control/check_control_bytes.py
+      - name: Rule codes are never keys (RL-127; shrink-only register tools/rule-code-keys.baseline.json)
+        env:
+          RL127_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: node --test tools/rule-code-keys.check.cjs
       - name: Errata id uniqueness and added-id check (RL-74; merge-blocking)
         env:
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
