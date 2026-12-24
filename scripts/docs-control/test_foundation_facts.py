@@ -314,6 +314,7 @@ class VerifyHeadsTests(unittest.TestCase):
         self.fake.write_text(FAKE_PSQL, encoding="utf-8")
         self.answers = base / "rows.json"
         subprocess.run(["git", "init", "-q", str(self.core)], check=True)
+        self.kinds = list(self.code["contract_kinds"]["kinds"])
 
     def tearDown(self) -> None:
         self._tmp.cleanup()
@@ -329,6 +330,13 @@ class VerifyHeadsTests(unittest.TestCase):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(
             f"const governanceMachine = new StateMachine<GovernanceState>({{\n{body}}});\n", encoding="utf-8"
+        )
+        kinds = "".join(f"  {k['kind_code']}: '{k['version_table']}',\n" for k in self.kinds)
+        provisional = ", ".join(repr(p) for p in self.code["contract_kinds"]["provisional"])
+        (self.core / self.code["kinds_path"]).write_text(
+            f"export const CONTRACT_KIND_VERSION_TABLES = {{\n{kinds}}} as const;\n"
+            f"export const PROVISIONAL_CONTRACT_FAMILIES = [{provisional}] as const;\n",
+            encoding="utf-8",
         )
         git = ["git", "-C", str(self.core), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null"]
         subprocess.run(git + ["add", "-A"], check=True)
@@ -384,6 +392,14 @@ class VerifyHeadsTests(unittest.TestCase):
         res = self.verify()
         self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
         self.assertIn("unlisted-family: contract.unlisted_example", res.stdout)
+
+    def test_07_contract_kind_added_in_code_is_refused(self) -> None:
+        self.kinds.append({"kind_code": "extraction", "version_table": "contract.extraction_contract_version"})
+        self.commit_machine()
+        res = self.verify()
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=contract.kinds", res.stdout)
+        self.assertIn("kind-table-unknown: contract kind extraction", res.stdout)
 
     def test_06_a_source_that_cannot_be_read_exits_2(self) -> None:
         self.commit_machine()

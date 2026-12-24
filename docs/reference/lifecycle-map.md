@@ -4,7 +4,7 @@ authority: generated
 status: generated
 generator: scripts/docs-control/foundation_facts.py
 source_repo: bc-db, bc-core, bc-docs
-source_commit: 92d4ac70e90c5b14715aaf1d3682ca3087b9459d
+source_commit: fe8a27eaaf58cc7214dc0e0a8e922e413a71e3bc
 generated_at: 2026-12-15
 ---
 
@@ -12,7 +12,7 @@ generated_at: 2026-12-15
 
 GENERATED. Do not edit. Regenerate with `python scripts/docs-control/foundation_facts.py write`.
 
-Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
+Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `fe8a27eaaf58cc7214dc0e0a8e922e413a71e3bc` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
 
 This map is a level-3 generated rendering. Foundation names the families and their states; this map states each family's states and edges from the substrate. The verbatim guard and gate bodies are in `enforcement-surface-map.md`. Map beats memory, substrate beats map.
 

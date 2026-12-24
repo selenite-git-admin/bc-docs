@@ -301,13 +301,23 @@ def sources_paragraph(facts: dict) -> list[str]:
             "chapters. `pin.json` holds the sha256 of each snapshot.", ""]
 
 
+def render_kinds(facts: dict) -> list[str]:
+    declared = facts["code"]["contract_kinds"]
+    rows = ["| Contract kind | Version table |", "|---|---|"]
+    rows += [f"| `{k['kind_code']}` | `{k['version_table']}` |" for k in declared["kinds"]]
+    rows += ["", f"Contract kinds: {len(declared['kinds'])}.", "",
+             f"Provisional, outside the contract kinds: {codes(declared['provisional']) or 'none'}.", "",
+             f"Source: bc-core `{facts['code']['kinds_path']}` at `{facts['code']['source_commit'][:8]}`."]
+    return block("contract.kinds", "The contract kinds (DEC-cb9d4f).", rows)
+
+
 def render_facts_doc(facts: dict) -> str:
     out = frontmatter(facts, "Foundation facts (generated)")
     out += ["# Foundation facts (generated)", "",
             f"GENERATED. Do not edit. Regenerate with `python {GENERATOR} write`; CI runs "
             f"`python {GENERATOR} check`, which refuses a section that differs from its source (RL-61).", ""]
     out += sources_paragraph(facts)
-    out += render_adr(facts) + render_counts(facts)
+    out += render_adr(facts) + render_counts(facts) + render_kinds(facts)
     for family in facts["config"]["families"]:
         out += [f"## {family['title']}", ""] + render_states(facts, family)
         out += render_transitions(facts, family) or [family["transitions"]["gap_text"], ""]
@@ -379,8 +389,16 @@ def family_agreement(facts: dict, family: dict) -> list[str]:
     return found
 
 
+def kind_findings(facts: dict) -> list[str]:
+    """A declared kind whose version table the schema facts do not hold."""
+    held = {f"{r['schema_name']}.{r['table_name']}" for r in facts["schema"]["state_columns"]}
+    held |= {e["subject"] for e in facts["config"]["not_in_substrate"]}
+    return [f"kind-table-unknown: contract kind {k['kind_code']} names {k['version_table']}, which the schema facts "
+            "do not hold" for k in facts["code"]["contract_kinds"]["kinds"] if k["version_table"] not in held]
+
+
 def agreement_findings(facts: dict) -> list[str]:
-    found: list[str] = []
+    found: list[str] = kind_findings(facts)
     for family in facts["config"]["families"]:
         if family["transitions"]["kind"] == "code+db":
             found += family_agreement(facts, family)
@@ -513,6 +531,31 @@ def parse_machine(text: str, source_path: str) -> dict:
     return {"states": states, "edges": edges}
 
 
+KIND_TABLES_RE = re.compile(r"^export const CONTRACT_KIND_VERSION_TABLES = \{\n(.*?)\n\} as const;$", re.M | re.S)
+KIND_MEMBER_RE = re.compile(r"^\s*([a-z_]+): '([a-z_]+\.[a-z_]+)',$")
+PROVISIONAL_RE = re.compile(r"^export const PROVISIONAL_CONTRACT_FAMILIES = \[([^\]]*)\] as const;$", re.M)
+
+
+def parse_kinds(text: str, source_path: str) -> dict:
+    """Strict read of the contract-kinds declaration: one "kind: 'schema.table'," per line, nothing else."""
+    tables, provisional = KIND_TABLES_RE.search(text), PROVISIONAL_RE.search(text)
+    if not tables or not provisional:
+        raise SourceError(f"the contract kind declaration is not found in {source_path}")
+    kinds: list[dict] = []
+    for line in tables.group(1).splitlines():
+        member = KIND_MEMBER_RE.match(line)
+        if not member:
+            raise SourceError(f"{source_path} has a line that is not \"kind: 'table',\": {line.strip()!r}")
+        kinds.append({"kind_code": member.group(1), "version_table": member.group(2)})
+    names: list[str] = []
+    for item in filter(None, (t.strip() for t in provisional.group(1).split(","))):
+        literal = TARGET_RE.match(item)
+        if not literal:
+            raise SourceError(f"{source_path}: a provisional family is not a string literal")
+        names.append(literal.group(1))
+    return {"kinds": kinds, "provisional": names}
+
+
 def run_verify_source(root: Path, bc_core: Path) -> int:
     pin = load_json(root, "pin.json")["code-facts.json"]
     snapshot = load_json(root, "code-facts.json")
@@ -529,6 +572,15 @@ def run_verify_source(root: Path, bc_core: Path) -> int:
         found.append("source-drift: source_sha256 differs from the file at the pinned commit")
     if parse_machine(text.decode("utf-8"), snapshot["source_path"]) != snapshot["contract_family_machine"]:
         found.append("source-drift: contract_family_machine differs from governanceMachine at the pinned commit")
+    try:
+        kinds_text = subprocess.run(["git", "-C", str(bc_core), "show", f"{commit}:{snapshot['kinds_path']}"],
+                                    check=True, capture_output=True).stdout
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SourceError(f"cannot read {snapshot['kinds_path']} at {commit} in {bc_core}: {exc}") from exc
+    if hashlib.sha256(kinds_text).hexdigest() != snapshot["kinds_sha256"]:
+        found.append("source-drift: kinds_sha256 differs from the file at the pinned commit")
+    if parse_kinds(kinds_text.decode("utf-8"), snapshot["kinds_path"]) != snapshot["contract_kinds"]:
+        found.append("source-drift: contract_kinds differs from the declaration at the pinned commit")
     for line in found:
         print(line)
     if found:
@@ -585,6 +637,7 @@ def head_facts(root: Path, bc_core: Path, psql: list[str]) -> dict:
     facts = load_facts(root)
     code = facts["code"]
     code["contract_family_machine"] = parse_machine(head_text(bc_core, code["source_path"]), code["source_path"])
+    code["contract_kinds"] = parse_kinds(head_text(bc_core, code["kinds_path"]), code["kinds_path"])
     facts["schema"].update(head_rows(root, psql))
     facts["checks"] = table_checks(facts["schema"])
     return facts
