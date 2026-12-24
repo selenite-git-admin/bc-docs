@@ -4,7 +4,7 @@ authority: generated
 status: generated
 generator: scripts/docs-control/foundation_facts.py
 source_repo: bc-db, bc-core, bc-docs
-source_commit: 92d4ac70e90c5b14715aaf1d3682ca3087b9459d
+source_commit: 9f1ccd1eca0556f57e2f6a48fa6fdeabcfda16b9
 generated_at: 2026-12-15
 ---
 
@@ -12,7 +12,7 @@ generated_at: 2026-12-15
 
 GENERATED. Do not edit. Regenerate with `python scripts/docs-control/foundation_facts.py write`; CI runs `python scripts/docs-control/foundation_facts.py check`, which refuses a section that differs from its source (RL-61).
 
-Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
+Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `9f1ccd1eca0556f57e2f6a48fa6fdeabcfda16b9` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
 
 <!-- BEGIN GENERATED foundation-facts id=adr.status-set -->
 *The allowed status set of a decision record (held row F-011).*
@@ -48,6 +48,25 @@ Statuses: 7.
 Each count is the number of rows or headings of the enumeration it names, so it cannot differ from its list.
 <!-- END GENERATED foundation-facts id=foundation.counts -->
 
+<!-- BEGIN GENERATED foundation-facts id=contract.kinds -->
+*The contract kinds (DEC-cb9d4f).*
+
+| Contract kind | Version table |
+|---|---|
+| `source` | `contract.source_contract_version` |
+| `admission` | `contract.admission_contract_version` |
+| `observation` | `contract.observation_contract_version` |
+| `canonical` | `contract.canonical_contract_version` |
+| `metric` | `mcf.metric_contract_version` |
+| `intervention` | `contract.intervention_contract_version` |
+
+Contract kinds: 6.
+
+Provisional, outside the contract kinds: `ai`.
+
+Source: bc-core `src/common/contract-kinds.ts` at `9f1ccd1e`.
+<!-- END GENERATED foundation-facts id=contract.kinds -->
+
 ## Contract version families (source, admission, observation, canonical, AI)
 
 <!-- BEGIN GENERATED foundation-facts id=contract.states -->
@@ -61,7 +80,7 @@ Each count is the number of rows or headings of the enumeration it names, so it 
 | `contract.canonical_contract_version` | `canonical_contract_version_governance_state_code_check` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
 | `contract.ai_contract_version` | `ai_contract_version_governance_state_code_check` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
 
-States of the code machine (`governanceMachine`, bc-core `92d4ac70`, declaration order): `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded`.
+States of the code machine (`governanceMachine`, bc-core `9f1ccd1e`, declaration order): `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded`.
 
 States: 6.
 <!-- END GENERATED foundation-facts id=contract.states -->
@@ -81,7 +100,7 @@ States: 6.
 | `pending_provisioning` | `active` | open |
 | `active` | `superseded` | open |
 
-Edges from bc-core `governanceMachine` (`src/registry/contracts/contract.service.ts` at `92d4ac70`). The database guard `contract.fn_contract_version_transition_legal` declares the same edges; the check refuses when they differ.
+Edges from bc-core `governanceMachine` (`src/registry/contracts/contract.service.ts` at `9f1ccd1e`). The database guard `contract.fn_contract_version_transition_legal` declares the same edges; the check refuses when they differ.
 Guarded tables: `contract.admission_contract_version` (`trg_cv_transition_legal`); `contract.ai_contract_version` (`trg_cv_transition_legal`); `contract.canonical_contract_version` (`trg_cv_transition_legal`); `contract.observation_contract_version` (`trg_cv_transition_legal`); `contract.source_contract_version` (`trg_cv_transition_legal`).
 
 Edges: 9.

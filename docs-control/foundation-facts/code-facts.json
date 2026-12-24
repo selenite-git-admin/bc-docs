@@ -1,10 +1,10 @@
 {
   "source_repo": "bc-core",
-  "source_commit": "92d4ac70e90c5b14715aaf1d3682ca3087b9459d",
+  "source_commit": "9f1ccd1eca0556f57e2f6a48fa6fdeabcfda16b9",
   "source_path": "src/registry/contracts/contract.service.ts",
-  "source_sha256": "cb0f5bd3ba8698f901f74b9ffb2cb018ea601f1f10c0b1f7369e4ee0dea6d829",
+  "source_sha256": "d950dd7fa1ca11dca95a6f511e317bad0c8eff0945d50a70938956b6ec03c405",
   "declaration": "governanceMachine",
-  "command": "node scripts/docs-control/foundation_facts_code.mjs --bc-core <bc-core checkout> --ref 92d4ac70e90c5b14715aaf1d3682ca3087b9459d",
+  "command": "node scripts/docs-control/foundation_facts_code.mjs --bc-core <bc-core checkout> --ref 9f1ccd1eca0556f57e2f6a48fa6fdeabcfda16b9",
   "contract_family_machine": {
     "states": [
       "draft",
@@ -51,6 +51,39 @@
         "from_state_code": "active",
         "to_state_code": "superseded"
       }
+    ]
+  },
+  "kinds_path": "src/common/contract-kinds.ts",
+  "kinds_sha256": "7563a041d21f90cfafe5c3faa4eeb9c05c52b67073df400280f46c49e4b0b3df",
+  "contract_kinds": {
+    "kinds": [
+      {
+        "kind_code": "source",
+        "version_table": "contract.source_contract_version"
+      },
+      {
+        "kind_code": "admission",
+        "version_table": "contract.admission_contract_version"
+      },
+      {
+        "kind_code": "observation",
+        "version_table": "contract.observation_contract_version"
+      },
+      {
+        "kind_code": "canonical",
+        "version_table": "contract.canonical_contract_version"
+      },
+      {
+        "kind_code": "metric",
+        "version_table": "mcf.metric_contract_version"
+      },
+      {
+        "kind_code": "intervention",
+        "version_table": "contract.intervention_contract_version"
+      }
+    ],
+    "provisional": [
+      "ai"
     ]
   }
 }
