@@ -2,7 +2,7 @@
 uid: DEC-ef91cc
 title: "The Business Concept Registry is a shared authoring dictionary, not a declaration above the canonical boundary"
 description: "Owner ruling 2026-12-16: amends DEC-47c3fb Decision 5 and R5. The registry is on neither side of the canonical boundary; concepts never name a source-bound object; one reference-only table, concept_registry.concept_source_reference, may relate a concept to a source catalog field for authoring; no evaluation, run, proof, contract or Metric Directory object reads it (RL-01, machine-checked). With FND-ERR-025."
-status: decided
+status: implemented
 date: 2026-12-16T02:36:10.589Z
 project: bc-docs
 domain: contracts
@@ -63,3 +63,5 @@ The Contract Grammar, "Source agnosticism above the canonical boundary", and a n
 ## Boundary
 
 This record authorizes no code change, schema change, rulebook act or live apply. Its status change and the Foundation landing need the owner's recorded grant. The RL-01 amendment is a rulebook act (RL-130 (RUL-138d4e)) under its own grant.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: bc-db 0157 and 0215 are applied; bc-core rl01-source-reference-readers.spec.ts and the bc-db layer reference check refuse a read.*

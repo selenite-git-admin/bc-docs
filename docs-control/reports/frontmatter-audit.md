@@ -1,7 +1,7 @@
 # Frontmatter vocabulary audit (TSK-d3dd83)
 
-Files by kind: {'adr': 685, 'archive': 6, 'chapter': 184, 'docket': 94, 'erratum': 37, 'evidence': 293, 'generated': 26}; exempt: 13
-Offenders: 714; not in baseline: 0; baseline entries now clean: 0
+Files by kind: {'adr': 695, 'amendment': 2, 'archive': 6, 'chapter': 186, 'docket': 94, 'erratum': 44, 'evidence': 294, 'generated': 27}; exempt: 14
+Offenders: 713; not in baseline: 0; baseline entries now clean: 0
 
 ## Offenders not in the baseline (MUST be 0)
 - (none)
@@ -727,6 +727,5 @@ Offenders: 714; not in baseline: 0; baseline entries now clean: 0
 - evidence/work-records/operations/role-bootstrap-evidence/2026-05-31-super-admin-bootstrap.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'committed_post_execution_evidence' not in ['drafting', 'locked', 'retired', 'superseded']
 - evidence/work-records/operations/role-grant-evidence/2026-05-31-pr-g1-5-first-mcf-author-grant.md: [evidence] authority must be 'evidentiary' (found 'None'); [evidence] status 'committed_post_execution_evidence' not in ['drafting', 'locked', 'retired', 'superseded']
 - governance/plans/PLAN-Codex-bc-external-audit-shutdown-cleanup-2026-08-01.md: [evidence] no frontmatter block
-### generated (2)
+### generated (1)
 - reference/enforcement-surface-map.md: [generated] no frontmatter block
-- reference/lifecycle-map.md: [generated] no frontmatter block

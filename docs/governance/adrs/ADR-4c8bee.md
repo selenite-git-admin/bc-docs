@@ -2,7 +2,7 @@
 uid: DEC-4c8bee
 title: "The certification panel's calibration corpus is a hybrid: a real LC5-validated positive, oracle-proven value defects, and retained meaning defects"
 description: "Amends DEC-05815d's calibration-corpus methodology. The positive is a real certified, LC5-validated metric (DSO d0f73360) instead of a constructed control. Value-moving defect classes become LC5-proven negatives. Meaning-only classes (currency semantics, definition ambiguity, definition-contract fidelity) stay as constructed negatives, decided against cited declared-semantics facts. An oracle proves value fidelity, not meaning fidelity."
-status: decided
+status: implemented
 date: 2026-10-03T13:13:03.705Z
 project: bc-core
 domain: metrics
@@ -115,3 +115,5 @@ DSO mutation→divergence table: barecount-devhub `artifacts/metric-audit/calibr
   - **Gave each meaning class its own decided semantics and exhibit**, and decided here the criterion for definition ambiguity, which was previously prompt prose only.
   - **Narrowed the D2 claim** to structure, with correctness left to measurement.
   - **Made explicit that Appendix A lists candidates**, each admitted only on an observed, committed divergence.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: the calibration fixtures on bc-core main hold the real validated positive and the proven value negatives; no constructed positive control remains.*

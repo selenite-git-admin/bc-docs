@@ -2,7 +2,7 @@
 uid: DEC-47eff5
 title: "A metric contract version becomes active only when its demo evidence shows two different matching values"
 description: "The owner's answers L.1 to L.4 of 2026-12-08 and 2026-12-09: Demoed records agreement with the locked reference; activation also requires eligible demo evidence with at least two different values that agree with the locked reference, and no 'not tested by the demo data' mark. The same holds for a derived metric. Later demo evidence for the same version may supply the second value. Amends DEC-afedb9, DEC-fea2a6 and DEC-025bfc. With FND-ERR-021."
-status: decided
+status: implemented
 date: 2026-12-09
 project: bc-docs
 domain: metrics
@@ -77,3 +77,5 @@ The rule text that will enter the rulebook is a separate act. Its draft is Part 
 - Any rule text, Glossary entry, schema, code or live run.
 
 FND-ERR-021 shows the Foundation and Vocabulary texts before and after. This record adds no invariant.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: bc-db 0153 is applied and RL-141 (RUL-ba5b81) reads enforced on all eight parts.*

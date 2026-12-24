@@ -2,7 +2,7 @@
 uid: DEC-6a1b47
 title: "Add OER flavor as second exchange rate source to prove CO convergence"
 description: "Open Exchange Rates added as second exchange rate flavor. Different SO structure must produce identical CO — proves canonical convergence."
-status: decided
+status: superseded
 subdomain: reader-flavors
 focus: exchange-rate-convergence-proof
 date: 2026-02-28
@@ -10,6 +10,7 @@ project: bc-core
 domain: database
 authority: authoritative
 migrated_from: legacy v2 archive
+superseded_by: DEC-23d95a
 ---
 
 
@@ -30,3 +31,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): superseded by DEC-23d95a: BareCount supplies no public reference data, and bc-core 9701c6ad removed the reader.*

@@ -2,7 +2,7 @@
 uid: DEC-49ea38
 title: "Canonical resolution binds at canonical evaluation; metric formulas aggregate across Canonical Objects"
 description: "The owner's ruling of 2026-11-30: DEC-35b34b is reversed precisely. Its R1 and R3 stand for metric aggregation across Canonical Objects; its R2 is reversed: a canonical contract's resolution rules bind at canonical evaluation, over concepts, and replace join reduce. Metric meaning is forbidden in canonical resolution. Names the boundary rule: canonical resolution and metric aggregation are different acts. Amends DEC-35b34b. With FND-ERR-014."
-status: decided
+status: implemented
 date: 2026-11-30T12:00:00.000Z
 project: bc-docs
 domain: contracts
@@ -86,3 +86,5 @@ FND-ERR-014 names each affected statement. The boundary rule is added to `the-ev
 ## Boundary
 
 This record authorizes no schema change, migration, contract act, engine change, serve move or live apply. This record's status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: canonical-v3 applies resolution rules over concepts at canonical evaluation; join reduce left with the canonical-v2 resolver (bc-core f344931f).*

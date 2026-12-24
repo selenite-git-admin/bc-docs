@@ -2,7 +2,7 @@
 uid: DEC-e48fde
 title: "Records keep their own identity; admission makes every check; a final result is never recalculated"
 description: "The owner's rulings of 2026-12-07 as eight Foundation principles: every source record keeps its own identity; admission settles the legal entity, the fiscal calendar and every check; a canonical evaluation run writes all or none; a total is complete or withheld; a derived canonical contract version pins exact inputs; a final result is never recalculated; every result states up to when it knows each source; a tenant declaration is never overwritten. Amends 21 earlier records. With FND-ERR-019."
-status: decided
+status: in_progress
 date: 2026-12-07T06:45:00.000Z
 project: bc-docs
 domain: contracts
@@ -183,3 +183,5 @@ This record also does not decide:
 - a change of accounting system while the old source still answers;
 - the schema key that holds a declared combination;
 - the scope and size of one canonical evaluation run.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress: RL-10 (RUL-f79cea), RL-27 (RUL-99bb59), RL-51 (RUL-1eb779), RL-107 (RUL-0d1d04), RL-134 (RUL-3ba872) and RL-140 (RUL-104ee3) read enforced. Left: the open parts of RL-12, RL-108, RL-133 (RUL-f0334c) and RL-138 (RUL-630e49), and the admission currency requirement (TSK-289246).*

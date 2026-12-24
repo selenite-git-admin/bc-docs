@@ -2,7 +2,7 @@
 uid: DEC-e9b646
 title: "Read runs are defined by the Reader and the Connection; one observation coupling; business value lists come from master lists"
 description: "The owner's rulings of 2026-11-30: the definition of a read run comes only from the Reader (defaults) and the Connection (tenant values), never from a contract, a code constant, a setting or an environment variable (RL-123, with RL-106 merged); an observation contract is coupled to a Reader only through runtime.reader_observation_binding (RL-46); a list of business values comes only from its governed master, while internal mechanism codes may stay CHECK lists (RL-124). Records RL-43 under DEC-28741f and amends the source contract scope lines of DEC-36d78f, DEC-90faff and DEC-0e3c64. Amends DEC-cafc1b, DEC-136a23, DEC-1edaaa and DEC-f0c0f7. Proposed."
-status: decided
+status: in_progress
 date: 2026-11-30T16:05:00.000Z
 project: bc-docs
 domain: readers
@@ -87,3 +87,5 @@ No Foundation statement changes. Foundation's Source Contract section already ma
 ## Boundary
 
 This record authorizes no code change, schema change, migration, contract act or live apply. Moving the cron out of the 25 canonical contract versions is a task under its own gates. This record's status change needs the owner's recorded grant.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress: bc-db 0211 is applied (RL-46). Left: Reader and Connection run definitions (RL-123) and the business value list checks (RL-124).*

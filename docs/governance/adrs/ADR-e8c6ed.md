@@ -2,7 +2,7 @@
 uid: DEC-e8c6ed
 title: "The chain-status checks: one list of every check that makes chain status read blocked or refuses an activation"
 description: "One short list of the checks that make chain status read blocked or refuse an activation, with the owner's ruling that a Directory member is certified only while its chain status is not blocked; a check not on the list blocks nothing."
-status: decided
+status: in_progress
 date: 2026-12-02T03:58:32.991Z
 project: bc-docs
 domain: metrics
@@ -58,3 +58,5 @@ Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-1
 ## Provenance
 
 The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The Chief relayed that approval. The owner then decided the record under grant 907 (see Decisions 6 and 7). It authorizes no code, database or rule change.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress: the checks are built in bc-core mcv-chain-status.service.ts. Left: the list in this record omits the correction_proven check the code records, and RL-44 is not yet enforced.*
