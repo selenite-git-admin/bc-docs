@@ -1,7 +1,7 @@
 ---
 id: FND-AMD-003
 title: "The contract grammar points to the generated lifecycle facts instead of typing counts"
-status: open
+status: closed
 authority: authoritative
 affected: docs/foundation/the-contract-grammar.md
 opened: 2026-12-24
@@ -19,7 +19,7 @@ The chapter `docs/foundation/the-contract-grammar.md` typed the number of states
 
 **Owner decision 32, item 3, of 2026-12-24 (13:19Z):** in barecount-devhub `artifacts/chief/owner-decisions-2026-12-24.md`.
 
-**The owner's grant:** to be recorded on the bc-exchange desk. Its id and text sha256 go here before the landing.
+**The owner's grant (request 1124):** grant id `2026-12-24T14-53-08-710Z-f7fec910`, text sha256 `f7fec910624ae5be577d045aea25121bb671ebddcb8cf081bc56d6518cf72484`.
 
 ## The edits, in "Lifecycle and deprecation policy"
 
