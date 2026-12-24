@@ -1,0 +1,9 @@
+{
+  "note": "RL-128. A dated record that quotes a rule at a past time is evidence, not a second copy, and records are not rewritten (Foundation III; Chief ruling, 24 December 2026). The paths below are left out of the one-copy scan of the named repository, and the scan prints each. A pattern names a dated record only; '?' is one character and '*' any run.",
+  "repositories": {
+    "bc-external-audit": [
+      "docs/MSG-*-????-??-??.md",
+      "docs/RESPONSE-*-????-??-??.md"
+    ]
+  }
+}
