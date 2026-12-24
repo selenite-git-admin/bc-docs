@@ -10,6 +10,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # RL-61: a state or transition added in bc-core or bc-db fails here on main the next day, without a bc-docs change.
+  schedule:
+    - cron: '30 1 * * *'
 
 permissions:
   contents: read
@@ -63,9 +66,12 @@ jobs:
           if [ "$HAS_TOKEN" = "true" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
             echo "pin=$(python -c "import json;print(json.load(open('docs-control/foundation-facts/pin.json'))['code-facts.json']['source_commit'])")" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=RL-61 SKIPPED::BCCORE_BCDB_READ_TOKEN is absent (fork PR or secret removed). The Foundation facts source check against bc-core at the pinned commit did NOT run."
+            echo "::warning title=RL-61 SKIPPED::BCCORE_BCDB_READ_TOKEN is absent (fork PR or secret removed). The Foundation facts source checks against bc-core and bc-db did NOT run."
+          else
+            echo "::error title=RL-61::BCCORE_BCDB_READ_TOKEN is absent on ${GITHUB_EVENT_NAME}: the Foundation facts source checks cannot run."
+            exit 1
           fi
       - name: Checkout bc-core at the pinned commit (read-only token; a failure here fails the run)
         if: steps.crossrepo.outputs.available == 'true'
@@ -79,6 +85,31 @@ jobs:
       - name: Foundation facts source check (RL-61; code-facts.json must equal governanceMachine at the pinned bc-core commit)
         if: steps.crossrepo.outputs.available == 'true'
         run: python scripts/docs-control/foundation_facts.py verify-source --bc-core .xrepo/bc-core
+      - name: Checkout bc-core main (read-only token; RL-61 the state machine as it is now)
+        if: steps.crossrepo.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: selenite-git-admin/bc-core
+          ref: main
+          token: ${{ secrets.BCCORE_BCDB_READ_TOKEN }}
+          path: .xrepo/bc-core-main
+          persist-credentials: false
+      - name: Checkout bc-db main (read-only token; RL-61 the schema as it is now)
+        if: steps.crossrepo.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: selenite-git-admin/bc-db
+          ref: main
+          token: ${{ secrets.BCCORE_BCDB_READ_TOKEN }}
+          path: .xrepo/bc-db-main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.crossrepo.outputs.available == 'true'
+        with:
+          node-version: '22.18.0'
+      - name: Foundation facts against their sources at head (RL-61; schema built from zero from bc-db main, state machine of bc-core main)
+        if: steps.crossrepo.outputs.available == 'true'
+        run: bash scripts/docs-control/foundation_facts_zero.sh .xrepo/bc-db-main .xrepo/bc-core-main
 
   rulebook-round-trip:
     # The rulebook export round-trips (Chief ruling 2026-12-23, change a): an empty rulebook is built from the bc-db

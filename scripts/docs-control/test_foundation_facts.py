@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -284,6 +285,112 @@ class FoundationFactsTests(unittest.TestCase):
         res = run_facts_cli(self.root, "check")
         self.assertEqual(res.returncode, 2, msg=res.stdout + res.stderr)
         self.assertIn("Invariant summary", res.stderr)
+
+
+FAKE_PSQL = """import json, sys
+rows = json.load(open(sys.argv[1], encoding="utf-8"))
+sql = sys.stdin.read()
+marks = {"state_checks": "AS constraint_def", "transition_edges": "edge_ordinal",
+         "transition_triggers": "t.tgname", "state_columns": "pg_attribute"}
+name = next(n for n, mark in marks.items() if mark in sql)
+print(json.dumps(rows[name]))
+"""
+
+
+class VerifyHeadsTests(unittest.TestCase):
+    """RL-61: the sources as they are now, without a new snapshot. The database is a stand-in that answers the four
+    catalog reads; the workflow runs the same command against a schema built from zero."""
+
+    def setUp(self) -> None:
+        self._tmp = tempfile.TemporaryDirectory()
+        base = Path(self._tmp.name)
+        self.root = base / "docs-repo"
+        self.core = base / "bc-core"
+        copy_work_tree(self.root)
+        facts = self.root / "docs-control" / "foundation-facts"
+        self.rows = json.loads((facts / "schema-facts.json").read_text(encoding="utf-8"))
+        self.code = json.loads((facts / "code-facts.json").read_text(encoding="utf-8"))
+        self.fake = base / "fake_psql.py"
+        self.fake.write_text(FAKE_PSQL, encoding="utf-8")
+        self.answers = base / "rows.json"
+        subprocess.run(["git", "init", "-q", str(self.core)], check=True)
+
+    def tearDown(self) -> None:
+        self._tmp.cleanup()
+
+    def commit_machine(self, extra_edge: tuple[str, str] | None = None) -> None:
+        machine = self.code["contract_family_machine"]
+        edges = [(e["from_state_code"], e["to_state_code"]) for e in machine["edges"]]
+        edges += [extra_edge] if extra_edge else []
+        body = "".join(
+            f"  {s}: [{', '.join(repr(t) for f, t in edges if f == s)}],\n" for s in machine["states"]
+        )
+        target = self.core / self.code["source_path"]
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(
+            f"const governanceMachine = new StateMachine<GovernanceState>({{\n{body}}});\n", encoding="utf-8"
+        )
+        git = ["git", "-C", str(self.core), "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null"]
+        subprocess.run(git + ["add", "-A"], check=True)
+        subprocess.run(git + ["commit", "-qm", "machine"], check=True)
+
+    def verify(self) -> subprocess.CompletedProcess[str]:
+        self.answers.write_text(json.dumps(self.rows), encoding="utf-8")
+        script = self.root / "scripts" / "docs-control" / "foundation_facts.py"
+        psql = " ".join(shlex.quote(str(p)) for p in (sys.executable, self.fake, self.answers))
+        return subprocess.run(
+            [sys.executable, str(script), "verify-heads", "--root", str(self.root),
+             "--bc-core", str(self.core), "--psql", psql],
+            capture_output=True, text=True, check=False,
+        )
+
+    def test_01_sources_equal_to_the_sections_pass(self) -> None:
+        self.commit_machine()
+        res = self.verify()
+        self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+        self.assertIn("verify-heads: OK", res.stdout)
+
+    def test_02_transition_added_in_code_is_refused(self) -> None:
+        self.commit_machine(extra_edge=("superseded", "active"))
+        res = self.verify()
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=contract.transitions", res.stdout)
+        self.assertIn("superseded -> active only in bc-core", res.stdout)
+        self.assertEqual(run_facts_cli(self.root, "check").returncode, 0)
+
+    def test_03_state_added_by_a_migration_is_refused(self) -> None:
+        self.commit_machine()
+        row = next(r for r in self.rows["state_checks"] if r["table_name"] == "metric_contract_version")
+        row["constraint_def"] = row["constraint_def"].replace("'draft'::text", "'draft'::text, 'withdrawn'::text")
+        res = self.verify()
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=mcf.states", res.stdout)
+
+    def test_04_transition_added_by_a_migration_is_refused(self) -> None:
+        self.commit_machine()
+        edge = next(r for r in self.rows["transition_edges"] if r["function_name"] == "fn_mcv_state_transition_check")
+        self.rows["transition_edges"].append(
+            dict(edge, edge_ordinal=99, from_state_code="superseded", to_state_code="active")
+        )
+        res = self.verify()
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("drift id=mcf.transitions", res.stdout)
+
+    def test_05_new_state_table_is_refused(self) -> None:
+        self.commit_machine()
+        self.rows["state_columns"].append(
+            {"schema_name": "contract", "table_name": "unlisted_example", "column_name": "lifecycle_state"}
+        )
+        res = self.verify()
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("unlisted-family: contract.unlisted_example", res.stdout)
+
+    def test_06_a_source_that_cannot_be_read_exits_2(self) -> None:
+        self.commit_machine()
+        self.rows["transition_triggers"] = []
+        res = self.verify()
+        self.assertEqual(res.returncode, 2, msg=res.stdout + res.stderr)
+        self.assertIn("transition_triggers", res.stderr)
 
 
 if __name__ == "__main__":

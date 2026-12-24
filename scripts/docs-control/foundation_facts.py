@@ -22,6 +22,12 @@ Subcommands (--root DIR runs on a copy of the repository, for the tests):
   verify-source --bc-core DIR
           the cross-repo check: reads governanceMachine from the bc-core checkout at the commit pinned
           in pin.json and refuses a code-facts.json that differs. Exit 0 clean, 1 drift, 2 unreadable.
+  verify-heads --bc-core DIR --psql CMD
+          the sources as they are now: reads governanceMachine at the bc-core checkout's HEAD and the rows of
+          schema-facts.sql from the database CMD reaches (in CI, built from zero from the bc-db HEAD migrations by
+          foundation_facts_zero.sh), renders the generated files from them and refuses a section that differs. So a
+          state or a transition added in code or in a migration is refused until Foundation's facts follow it.
+          Exit 0 clean, 1 refused, 2 a source that cannot be read.
   check   the CI check; writes nothing. Exit 0 clean, 1 refused (one line per finding), 2 a source
           that cannot be read or parsed.
 """
@@ -33,6 +39,7 @@ import subprocess
 import importlib.util
 import json
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -532,10 +539,77 @@ def run_verify_source(root: Path, bc_core: Path) -> int:
     return 0
 
 
+# ── the sources at their heads (RL-61: a section that differs from its source) ─────────────────────
+
+QUERY_HEADER_RE = re.compile(r"^-- query: ([a-z_]+)$", re.M)
+
+
+def catalog_queries(root: Path) -> dict[str, str]:
+    """schema-facts.sql split into its named catalog reads."""
+    try:
+        text = (root / FACTS_DIR / "schema-facts.sql").read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SourceError(f"cannot read schema-facts.sql: {exc}") from exc
+    parts = QUERY_HEADER_RE.split(text)
+    queries = {name: body.strip().rstrip(";") for name, body in zip(parts[1::2], parts[2::2])}
+    if not queries:
+        raise SourceError("schema-facts.sql names no '-- query:' block")
+    return queries
+
+
+def head_rows(root: Path, psql: list[str]) -> dict[str, list[dict]]:
+    rows: dict[str, list[dict]] = {}
+    for name, query in catalog_queries(root).items():
+        sql = f"SELECT coalesce(json_agg(row_to_json(q)), '[]'::json) FROM (\n{query}\n) q;\n"
+        try:
+            done = subprocess.run(psql + ["-X", "-qAt", "-v", "ON_ERROR_STOP=1"], input=sql.encode("utf-8"),
+                                  check=True, capture_output=True, timeout=120)
+            rows[name] = json.loads(done.stdout)
+        except (OSError, subprocess.SubprocessError, ValueError) as exc:
+            raise SourceError(f"cannot read '{name}' from the database: {exc}") from exc
+        if not rows[name]:
+            raise SourceError(f"'{name}' returned no row: the database holds no schema to compare")
+    return rows
+
+
+def head_text(repo: Path, source_path: str) -> str:
+    try:
+        return subprocess.run(["git", "-C", str(repo), "show", f"HEAD:{source_path}"],
+                              check=True, capture_output=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError) as exc:
+        raise SourceError(f"cannot read {source_path} at HEAD of {repo}: {exc}") from exc
+
+
+def head_facts(root: Path, bc_core: Path, psql: list[str]) -> dict:
+    """The committed facts, with the state machine and the schema rows taken from the sources' heads."""
+    facts = load_facts(root)
+    code = facts["code"]
+    code["contract_family_machine"] = parse_machine(head_text(bc_core, code["source_path"]), code["source_path"])
+    facts["schema"].update(head_rows(root, psql))
+    facts["checks"] = table_checks(facts["schema"])
+    return facts
+
+
+def run_verify_heads(root: Path, bc_core: Path, psql: list[str]) -> int:
+    facts = head_facts(root, bc_core, psql)
+    rendered = {FACTS_DOC: render_facts_doc(facts), MAP_DOC: render_map(facts)}
+    found = agreement_findings(facts) + unlisted_findings(facts) + drift_findings(root, rendered)
+    for line in found:
+        print(line)
+    if found:
+        print(f"foundation-facts verify-heads: REFUSED ({len(found)} finding(s)). A source moved and the Foundation "
+              "facts did not: take new snapshots, pin, write, and amend Foundation where it says otherwise.")
+        return 1
+    print(f"foundation-facts verify-heads: OK ({len(blocks_of(rendered[FACTS_DOC])[0])} sections equal their "
+          "sources at head)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="RL-61 Foundation facts: write, pin, check.")
-    ap.add_argument("command", choices=("write", "pin", "check", "verify-source"))
-    ap.add_argument("--bc-core", type=Path, help="bc-core checkout for verify-source")
+    ap.add_argument("command", choices=("write", "pin", "check", "verify-source", "verify-heads"))
+    ap.add_argument("--bc-core", type=Path, help="bc-core checkout for verify-source and verify-heads")
+    ap.add_argument("--psql", help="psql command and connection arguments, for verify-heads")
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     args = ap.parse_args(argv)
     actions = {"write": run_write, "pin": run_pin, "check": run_check}
@@ -544,6 +618,10 @@ def main(argv: list[str] | None = None) -> int:
             if not args.bc_core:
                 raise SourceError("verify-source needs --bc-core DIR")
             return run_verify_source(args.root.resolve(), args.bc_core.resolve())
+        if args.command == "verify-heads":
+            if not args.bc_core or not args.psql:
+                raise SourceError("verify-heads needs --bc-core DIR and --psql CMD")
+            return run_verify_heads(args.root.resolve(), args.bc_core.resolve(), shlex.split(args.psql))
         return actions[args.command](args.root.resolve())
     except SourceError as exc:
         print(f"foundation-facts: source error: {exc}", file=sys.stderr)
