@@ -114,6 +114,8 @@ The script must be re-run after a chapter is added, removed, or renamed. The bc-
 
 ## The Data-Dictionary Generator
 
+The generated pages under `docs/reference/data-dictionary/` and `docs/reference/code-index/` were retired from bc-docs on 2026-12-24 and are not in the repository. The rest of this section describes the generator as it was written.
+
 `bc-docs/scripts/docs-control/generate_source_references.py` produces the data-dictionary reference under `docs/reference/data-dictionary/`. The generator is the authoritative inventory of every table, every column, every index, and every foreign-key constraint as the database actually carries them.
 
 | Property | Form |

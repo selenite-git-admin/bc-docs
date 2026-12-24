@@ -311,8 +311,6 @@ READER_FOLDERS = [
 EXCLUDED = {
     "reference/source-systems/_template/": "the docket template, not a source system",
     "reference/glossary/README.md": "stale; the Glossary in DevHub is the one a reader uses",
-    "reference/code-index/": "a generated export of 2026-07-06; DevHub's Codebase pages show the code as it is",
-    "reference/data-dictionary/": "a generated export of 2026-07-06; DevHub's Tables pages show the schema as it is",
     "implementation/platform-readiness-evidence-2026-09-19.md": "a dated evidence manifest (status evidence); evidence is not reader navigation",
 }
 
