@@ -109,9 +109,9 @@ This shape was authored in the SQL forward migration at `bc-core@513404d` (`dock
 
 | `field_name` | `owner_sub` | `owner_email` |
 |---|---|---|
-| `currency_code` | `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` | `anant@selenite.co` |
-| `language_code` | `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` | `anant@selenite.co` |
-| `country_code` | `8bdb9bd0-8827-4cc8-b640-2087658f1eb6` | `anant@selenite.co` |
+| `currency_code` | `actor-sub-removed` | `anant@selenite.co` |
+| `language_code` | `actor-sub-removed` | `anant@selenite.co` |
+| `country_code` | `actor-sub-removed` | `anant@selenite.co` |
 
 Ownership is transferable later via row update or by superseding the existing row.
 
@@ -300,7 +300,7 @@ Existing hard-pass legacy BFs become `catalog_state_code = 'certified_catalog'` 
 ### 10.2. Whitelist owner — LOCKED
 
 For the three seed rows (`currency_code`, `language_code`, `country_code`):
-- `owner_sub = 8bdb9bd0-8827-4cc8-b640-2087658f1eb6`
+- `owner_sub = actor-sub-removed`
 - `email = anant@selenite.co` (platform admin / current operator)
 
 Ownership is transferable later via row update or supersession. Recorded in §3.4.
@@ -350,7 +350,7 @@ All eight original open questions are resolved in §10. The items below are **no
 
 Operator decisions locked per §10 on 2026-05-16. Sequence from here:
 
-1. **Author DBCP-1q-A SQL** — forward migration: schema additions on `contract.business_field` per §3.1 (minus `review_due_at`), `catalog_state_code` CHECK per §3.2, `catalog_state_reason_code` CHECK per §3.3, new sibling whitelist table per §3.4 with 3 seed rows owned by `owner_sub = 8bdb9bd0-8827-4cc8-b640-2087658f1eb6`, `certification_record.action_code` CHECK expansion per §4.1. Reverse migration is column drops + CHECK restoration (rows preserved).
+1. **Author DBCP-1q-A SQL** — forward migration: schema additions on `contract.business_field` per §3.1 (minus `review_due_at`), `catalog_state_code` CHECK per §3.2, `catalog_state_reason_code` CHECK per §3.3, new sibling whitelist table per §3.4 with 3 seed rows owned by `owner_sub = actor-sub-removed`, `certification_record.action_code` CHECK expansion per §4.1. Reverse migration is column drops + CHECK restoration (rows preserved).
 2. **Author DBCP-1q-A backfill script** — read-only on `per-bf.jsonl` → idempotent INSERT into the new whitelist table + UPDATE of `catalog_state_code`/`catalog_state_reason_code`/`gate_signals_json`/`certification_record_id` on `business_field` + paired `certification_record` rows per §5.3. Tranche 1 cohorts (P0+P1+P2) applied in same script via `mark_bf_correction_required` action_code per §10.4.
 3. **Author DBCP-1q-A verification plan** — pre/mid/post checks per §9 with concrete SQL queries.
 4. **Execute DBCP-1q-A** — dev → verify §9 → operator sign-off → staging → verify → prod.

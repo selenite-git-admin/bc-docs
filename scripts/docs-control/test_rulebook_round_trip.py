@@ -19,6 +19,7 @@ import unittest
 from rulebook_fixture import TERM_ID, reader_rows
 from rulebook_round_trip import load_pin, schema_statements
 from rulebook_rows import TABLES
+from scratch_guard import guard_sql, mark_sql
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 PSQL = os.environ.get("RULEBOOK_TEST_PSQL", "")
@@ -57,6 +58,7 @@ class RulebookRoundTripTests(unittest.TestCase):
         cls.source_db, cls.target_db = f"rb_source_{suffix}", f"rb_target_{suffix}"
         for name in (cls.source_db, cls.target_db):
             cls.sql("postgres", f"CREATE DATABASE {name};")
+            cls.sql("postgres", mark_sql(name))
         cls.directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.directory.cleanup)
         cls.addClassCleanup(cls.drop_databases)
@@ -90,7 +92,7 @@ class RulebookRoundTripTests(unittest.TestCase):
             for table in TABLES
         ]
         cls.sql(cls.source_db, "\n".join(
-            ["BEGIN;", "CREATE SCHEMA rulebook;", *[s + ";" for s in cls.statements], *inserts,
+            ["BEGIN;", guard_sql(), "CREATE SCHEMA rulebook;", *[s + ";" for s in cls.statements], *inserts,
              STAMP_DIGESTS, "COMMIT;"]))
 
     @classmethod
@@ -170,6 +172,21 @@ class RulebookRoundTripTests(unittest.TestCase):
         result = self.planted(change)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertEqual(result.stdout.count("recomputed digest"), 2, result.stdout)
+
+    def test_refuses_a_target_that_is_not_a_declared_scratch_database(self):
+        # RL-67: a wrong name, and a right name without the marker, are each refused before the first write.
+        unmarked, misnamed = f"rb_unmarked_{secrets.token_hex(4)}", f"plain_{secrets.token_hex(4)}"
+        for name in (unmarked, misnamed):
+            self.sql("postgres", f"CREATE DATABASE {name};")
+            self.addCleanup(self.sql, "postgres", f"DROP DATABASE IF EXISTS {name};")
+        self.sql("postgres", mark_sql(misnamed))
+        for name in (unmarked, misnamed):
+            result = subprocess.run([sys.executable, str(SCRIPT_DIR / "rulebook_round_trip.py"),
+                                     "--export", str(self.export_path), "--bc-db", BC_DB,
+                                     "--psql", shlex.join(self.psql(name))],
+                                    capture_output=True, text=True, timeout=300)
+            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self.assertIn("is not a declared scratch database", result.stderr)
 
     def test_refuses_a_database_that_holds_a_rulebook(self):
         result = subprocess.run([sys.executable, str(SCRIPT_DIR / "rulebook_round_trip.py"),

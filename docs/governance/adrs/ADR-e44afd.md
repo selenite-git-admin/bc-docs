@@ -3,7 +3,7 @@ uid: DEC-e44afd
 decision_code: D346
 title: "Function Admin Console — decentralized RBAC and tabbed envelope for function-scoped governance"
 description: "Establish /admin/functions/{function_code} in bc-portal as the function head's governance console. RBAC: single function_admin role scoped by function_code, assigned by tenant admin only. v1 ships Metrics tab (readiness + enable/disable); Freshness/Quality/Access are defined as tab envelope contracts for follow-up ADRs."
-status: in_progress
+status: reversed
 subdomain: rbac
 focus: function-console-envelope
 date: 2026-04-17
@@ -267,3 +267,5 @@ Cons: breaks the "one pane for the function head" product concept. Function admi
 - Role delegation (function admin granting to sub-admins) — explicitly rejected per §2; tenant admin is the sole grant authority.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core e69c0181 Function Admin Console API; bc-portal Navigation.tsx routes functions/<slug>. Left: No function_admin scope in bc-core or bc-portal; 403 route behaviour unverified.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. bc-core 584cfe08 removed the Function Admin Console API (TSK-d21b97). The commit message says the operator directed it. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

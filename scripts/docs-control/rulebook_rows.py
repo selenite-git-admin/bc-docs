@@ -8,7 +8,7 @@ column as stored, and the rule_act and term rows their foreign keys need (and no
 so that the rows restore with no dangling reference. term_version is not carried: no
 carried row references it.
 
-Every value is read as stored. Nothing here computes a digest: the restore recomputes
+Every value is read as stored, except rule_act.actor_sub (ACTOR_SUB_MARKER). Nothing here computes a digest: the restore recomputes
 each one with the platform routine (rulebook_round_trip.py).
 """
 from __future__ import annotations
@@ -16,6 +16,11 @@ from __future__ import annotations
 import re
 
 ROWS_FORMAT = "rulebook-stored-rows-v1"
+# The one column not carried as stored: rule_act.actor_sub is the sign-in identifier of an
+# account, and the export is published. The reader writes this fixed marker in its place,
+# so a from-zero test database holds the marker, and an export carrying anything else is
+# refused. No rule version digest reads the column (bc-db 0102).
+ACTOR_SUB_MARKER = "actor-sub-removed"
 # Load order: a table follows every table it references.
 TABLES: dict[str, dict] = {
     "rule_act": {
@@ -99,7 +104,9 @@ ROWS_SQL = f"""SELECT jsonb_build_object(
         WHERE p.pronamespace = 'rulebook'::regnamespace
           AND p.proname IN ('fn_rule_version_body', 'fn_rule_version_digest')),
     'tables', jsonb_build_object(
-        'rule_act', (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.rule_act_id), '[]'::jsonb)
+        'rule_act', (SELECT coalesce(jsonb_agg(
+                to_jsonb(x) || jsonb_build_object('actor_sub', '{ACTOR_SUB_MARKER}')
+                ORDER BY x.rule_act_id), '[]'::jsonb)
             FROM rulebook.rule_act x WHERE x.rule_act_id IN (
                 SELECT r.rule_act_id FROM rulebook.rule r
                 UNION SELECT v.rule_act_id FROM rulebook.rule_version v
@@ -223,6 +230,8 @@ def validate_rows(rows: object) -> dict:
     if not isinstance(tables, dict) or set(tables) != set(TABLES):
         raise RowsError("expected exactly the carried tables")
     ordered = {name: _check_table(name, tables[name], columns[name]) for name in TABLES}
+    if any(row["actor_sub"] != ACTOR_SUB_MARKER for row in ordered["rule_act"]):
+        raise RowsError("rule_act.actor_sub is an account identifier: the export carries only its marker")
     _check_closure(ordered)
     _check_chains(ordered)
     return {"format": ROWS_FORMAT, "columns": {name: list(columns[name]) for name in TABLES},

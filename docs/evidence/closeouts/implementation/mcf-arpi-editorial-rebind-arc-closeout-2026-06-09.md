@@ -50,7 +50,7 @@ The arc was the first real exercise of the **editorial-rebind evidence-handling*
 |---|---|
 | Active ARPI MCV | `b1933c30-c708-4ebe-b2b3-b2a82242f331` (`active`, `is_current=true`, parent `7596213d`) |
 | Retired predecessor | `8c088f55-5cd2-41f0-a1e6-501dce0fe104` (`superseded`, `is_current=false`, parent `49cdde1a`) |
-| `mcf.metric_supersession` row | `supersession_uid 0cb30b6c-e3c5-4ef0-ac2e-a8a66b5db36e`; pred `8c088f55` → succ `b1933c30`; `correction_class_code=editorial`; `operator_sub=8bdb9bd0-8827-4cc8-b640-2087658f1eb6`; `superseded_at=2026-06-09T03:53:25Z` |
+| `mcf.metric_supersession` row | `supersession_uid 0cb30b6c-e3c5-4ef0-ac2e-a8a66b5db36e`; pred `8c088f55` → succ `b1933c30`; `correction_class_code=editorial`; `operator_sub=actor-sub-removed`; `superseded_at=2026-06-09T03:53:25Z` |
 | M15 cert | `89045e6e-228e-4d7f-b00f-f43fb2b46287` — `action_code=metric_supersede`, `active → superseded`, `subject_kind=metric_supersession`, `primitive_id=8c088f55`, `certifier_role_at_action=operator` |
 | M14 cert (intact) | `a2586f9b-de56-448f-8318-b089c381e77a` — `metric_transition` `approved → active` + 10 M14 PE rows |
 | Rebound bindings | `numerator_source → 1a2ac2f2` (amount), `denominator_key → 51482979` (identifier), `temporal_anchor → 61e19048` (date) |

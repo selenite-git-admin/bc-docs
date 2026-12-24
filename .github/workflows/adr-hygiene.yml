@@ -26,6 +26,8 @@ jobs:
           python-version: '3.12'
       - name: Rulebook export and snapshot tests (RL-128; local fakes only, no database; the database round trip is the rulebook-round-trip job)
         run: python -m unittest discover -s scripts/docs-control -p 'test_rulebook_*.py'
+      - name: RL-67 scratch tools check their target before the first write
+        run: python -m unittest discover -s scripts/docs-control -p 'test_rl67_*.py'
       - name: Zero-scan guards (RL-65; each docs-control check fails when it scans nothing)
         run: python -m unittest discover -s scripts/docs-control -p 'test_zero_scan_*.py'
       - name: Foundation facts tests (RL-61; planted breach per generated section)
@@ -46,7 +48,7 @@ jobs:
         env:
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: python scripts/docs-control/check_errata_ids.py
-      - name: Writing rules RL-103 and RL-111 to RL-121, mechanical parts (shrink-only baseline; refusing probe per rule)
+      - name: Writing rules RL-103, RL-113, RL-114, RL-116, RL-117 and RL-119, mechanical parts (shrink-only baseline; refusing probe per rule)
         run: |
           python scripts/docs-control/check_writing_rules.py --self-test
           python scripts/docs-control/check_writing_rules.py
@@ -133,5 +135,6 @@ jobs:
         if: steps.crossrepo.outputs.available == 'true'
         run: |
           psql -h 127.0.0.1 -p 5432 -U postgres -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE rb_published'
+          psql -h 127.0.0.1 -p 5432 -U postgres -X -v ON_ERROR_STOP=1 -c "COMMENT ON DATABASE rb_published IS 'bc-scratch-database'"
           python scripts/docs-control/rulebook_round_trip.py --export docs/governance/rules/rulebook-export.json \
             --bc-db "${{ github.workspace }}/.xrepo/bc-db" --psql "psql -h 127.0.0.1 -p 5432 -U postgres -d rb_published"
