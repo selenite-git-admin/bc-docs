@@ -414,6 +414,12 @@ This three-level model is recorded in DEC-ec9e89. Its tenant override is not in 
 
 ## Lifecycle and deprecation policy
 
+The generated sections of `docs/reference/foundation-facts.md` state the states and edges of every contract family.
+Their section ids are `<family>.states` and `<family>.transitions`.
+`scripts/docs-control/foundation_facts.py` produces them from the substrate and code snapshots in `docs-control/foundation-facts/`.
+The bc-docs CI refuses a section that differs from its source (RL-61).
+Foundation does not restate them.
+
 Lifecycle is FAMILY-SCOPED (DEC-5a9dee). Foundation names each admitted family's states and the
 authority that holds its transition detail; it does not embed transition matrices — those are
 enforced in substrate and canonically rendered by the generated enforcement-surface map
@@ -421,8 +427,8 @@ enforced in substrate and canonically rendered by the generated enforcement-surf
 
 ### Contract-family envelope (source, admission, observation, canonical, AI)
 
-The `governance.state` field in the common header uses the six states in the table below.
-Each version of a source, admission, observation, canonical or AI contract follows one state machine of nine edges.
+The `governance.state` field in the common header uses the states in the table below. The generated section `contract.states` states them.
+Each version of a source, admission, observation, canonical or AI contract follows one state machine. The generated section `contract.transitions` states its edges.
 bc-core enforces it in `src/registry/contracts/contract.service.ts` (`governanceMachine`).
 The database refuses any other edge on those five tables through bc-db migration 0127 (`contract_version_state_legality`).
 The machine allows `review → draft`, which returns a version for rework before approval (owner, 2026-12-15, Q3).
@@ -449,10 +455,8 @@ Family-level retirement occurs only through a governance act recorded as a decis
 
 ### MCF Metric Contract family
 
-Seven states: `draft`, `review`, `approved`, `audit_pending`, `active`, `audit_blocked`,
-`superseded`. The ten-transition matrix — including the C6 invalidation cascade, the C7
-reintake gate, and the C8 activation gate — is enforced by substrate triggers and canonically
-rendered by the generated enforcement-surface map. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*.
+The generated section `mcf.states` states the family's states, and `mcf.transitions` states its transition matrix. The matrix includes the C6 invalidation cascade, the C7 reintake gate and the C8 activation gate.
+Substrate triggers enforce it, and the generated enforcement-surface map renders it. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*.
 
 **What `active` asserts.** A version reaches `active` only with a certification record, and
 `active` is the state of a Metric Certified version. It asserts three parts. *Meaning:* the metric's meaning is the
@@ -498,10 +502,9 @@ of use. At most one metric contract version is `active` per directory member (RL
 
 ### Business Concept Registry family
 
-Registry concepts follow a six-state lifecycle (`draft`, `review`, `approved`, `active`,
-`superseded`, `archived`) — the five DEC-02f5a9 states plus the `archived` terminal introduced by
-admission-error withdrawal (DEC-1fbaf1); state vocabulary derived from the substrate CHECKs and
-rendered in the generated lifecycle map. Change doctrine is decided and governs: supersession cascades
+Registry concepts follow the lifecycle that the generated section `concept_registry.states` states, for each registry table.
+It holds the DEC-02f5a9 states.
+Where the substrate CHECK allows it, it also holds the `archived` terminal of admission-error withdrawal (DEC-1fbaf1). Change doctrine is decided and governs: supersession cascades
 fail closed on live consumers (DEC-9d27a9); admission-error withdrawal is distinct from
 supersession (DEC-1fbaf1); active definitions are immutable atoms — editorial amendment is the
 narrow path and meaning-bearing change requires supersession (DEC-26b6e2, DEC-fb0b12).
