@@ -4,6 +4,11 @@
 Produce the snapshot with rulebook_snapshot.py, then pass it to --from-snapshot.
 This script uses only local files.
 
+The working rules are listed in the same rules list (kind "working"), so a document can cite
+a working rule's uid. They come from a saved answer of the DevHub register
+(`curl -s http://127.0.0.1:4000/api/rules > rules.json`), passed to --working-rules. They
+carry no text, digest or stored row, and set_sha256 and the fingerprints cover platform rules only.
+
 The rules list and manifest name each rule's current version without its text. The
 rulebook_rows key carries the stored rows of every rule version (rulebook_rows.py), texts,
 authority hashes, digests and predecessor links included, copied as stored and never
@@ -19,7 +24,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from rulebook_export import rule_fingerprints
+from rulebook_export import WORKING_KIND, rule_fingerprints
 from rulebook_rows import head_issues, validate_rows
 
 STATUSES = {"locked": "in_force", "withdrawn": "withdrawn"}
@@ -49,6 +54,35 @@ def snapshot_parts(snapshot: object) -> tuple[list[dict], dict]:
     if not isinstance(snapshot["rules"], list):
         raise ValueError("expected a JSON array of snapshot rules")
     return snapshot["rules"], validate_rows(snapshot["rows"])
+
+
+def working_entries(register: object) -> list[dict]:
+    """The export entries of the register's working rules; an answer with none is refused."""
+    rows = register.get("rules", register.get("data")) if isinstance(register, dict) else register
+    if not isinstance(rows, list):
+        raise ValueError("expected the rules of the DevHub register")
+    entries = []
+    for row in rows:
+        if row["kind"] != WORKING_KIND:
+            continue
+        entry = {"uid": row["uid"], "code": row["code"], "kind": WORKING_KIND, "title": row["title"],
+                 "status": "withdrawn" if row["draft_state"] == "withdrawn" else WORKING_KIND}
+        if not all(isinstance(value, str) and value.strip() for value in entry.values()):
+            raise ValueError("a working rule of the register has an empty field")
+        entries.append(entry)
+    if not entries:
+        raise ValueError("the register answer holds no working rule")
+    return entries
+
+
+def with_working_rules(export: dict, register: object) -> dict:
+    """The export with its working entries replaced by the register's; platform entries are untouched."""
+    platform = [rule for rule in export["rules"] if rule.get("kind") != WORKING_KIND]
+    rules = sorted(platform + working_entries(register), key=lambda rule: rule["code"])
+    for field in ("uid", "code"):
+        if len({rule[field] for rule in rules}) != len(rules):
+            raise ValueError(f"a working rule repeats the {field} of another rule")
+    return {**export, "manifest": {**export["manifest"], "count": len(rules)}, "rules": rules}
 
 
 def build_export(snapshot: dict) -> dict:
@@ -97,10 +131,13 @@ def main() -> int:
     parser.add_argument("--from-snapshot", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--fingerprints-out", type=Path)
+    parser.add_argument("--working-rules", required=True, type=Path,
+                        help="saved answer of the DevHub register, GET /api/rules")
     args = parser.parse_args()
     try:
         snapshot = json.loads(args.from_snapshot.read_text(encoding="utf-8"))
-        export = build_export(snapshot)
+        register = json.loads(args.working_rules.read_text(encoding="utf-8"))
+        export = with_working_rules(build_export(snapshot), register)
         args.out.write_bytes(export_bytes(export))
         if args.fingerprints_out is not None:
             fingerprints = build_fingerprints(snapshot)

@@ -134,14 +134,18 @@ class RulebookSnapshotTests(unittest.TestCase):
         self.assertEqual(json.loads(raw), {"rules": [RULE, WITHDRAWN], "rows": rows})
 
         export_path = self.directory / "export.json"
+        register = self.directory / "register.json"
+        register.write_text('{"rules": [{"uid": "RUL-fff900", "code": "RL-900", "kind": "working", "title": "A working rule", "draft_state": "agreed"}]}', encoding="utf-8")
         subprocess.run([
             sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
             "--from-snapshot", str(self.snapshot), "--out", str(export_path),
+            "--working-rules", str(register),
         ], check=True)
         export = load_export(export_path)
-        self.assertEqual(export["manifest"]["count"], 2)
+        self.assertEqual(export["manifest"]["count"], 3)
         self.assertEqual(export["rulebook_rows"], rows)
-        for row, source, status in zip(export["rules"], [RULE, WITHDRAWN], ["in_force", "withdrawn"]):
+        platform = [row for row in export["rules"] if "kind" not in row]
+        for row, source, status in zip(platform, [RULE, WITHDRAWN], ["in_force", "withdrawn"], strict=True):
             self.assertEqual(row, {
                 **{key: source[key] for key in ("uid", "code", "title", "content_sha256", "enforcement")},
                 **source["locked_version"],
