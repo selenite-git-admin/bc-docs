@@ -1,10 +1,10 @@
 {
   "source_repo": "bc-core",
-  "source_commit": "fe8a27eaaf58cc7214dc0e0a8e922e413a71e3bc",
+  "source_commit": "be8847f8160cd23b370c6f61c3594976dcf7de56",
   "source_path": "src/registry/contracts/contract.service.ts",
   "source_sha256": "d950dd7fa1ca11dca95a6f511e317bad0c8eff0945d50a70938956b6ec03c405",
   "declaration": "governanceMachine",
-  "command": "node scripts/docs-control/foundation_facts_code.mjs --bc-core <bc-core checkout> --ref fe8a27eaaf58cc7214dc0e0a8e922e413a71e3bc",
+  "command": "node scripts/docs-control/foundation_facts_code.mjs --bc-core <bc-core checkout> --ref be8847f8160cd23b370c6f61c3594976dcf7de56",
   "contract_family_machine": {
     "states": [
       "draft",
@@ -54,7 +54,7 @@
     ]
   },
   "kinds_path": "src/registry/contracts/contract-kinds.ts",
-  "kinds_sha256": "4ff86c644a8e72e234eebf8cfe6b5dac55433b2d1c63dc839f55fae0412f105a",
+  "kinds_sha256": "00a826862faedd19d148565e7f3070bc05d2734c8ba8b3420d98a0939c976008",
   "contract_kinds": {
     "kinds": [
       {

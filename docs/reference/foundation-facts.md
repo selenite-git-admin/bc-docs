@@ -4,7 +4,7 @@ authority: generated
 status: generated
 generator: scripts/docs-control/foundation_facts.py
 source_repo: bc-db, bc-core, bc-docs
-source_commit: fe8a27eaaf58cc7214dc0e0a8e922e413a71e3bc
+source_commit: be8847f8160cd23b370c6f61c3594976dcf7de56
 generated_at: 2026-12-15
 ---
 
@@ -12,7 +12,7 @@ generated_at: 2026-12-15
 
 GENERATED. Do not edit. Regenerate with `python scripts/docs-control/foundation_facts.py write`; CI runs `python scripts/docs-control/foundation_facts.py check`, which refuses a section that differs from its source (RL-61).
 
-Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `fe8a27eaaf58cc7214dc0e0a8e922e413a71e3bc` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
+Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `be8847f8160cd23b370c6f61c3594976dcf7de56` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
 
 <!-- BEGIN GENERATED foundation-facts id=adr.status-set -->
 *The allowed status set of a decision record (held row F-011).*
@@ -64,7 +64,7 @@ Contract kinds: 6.
 
 Provisional, outside the contract kinds: `ai`.
 
-Source: bc-core `src/registry/contracts/contract-kinds.ts` at `fe8a27ea`.
+Source: bc-core `src/registry/contracts/contract-kinds.ts` at `be8847f8`.
 <!-- END GENERATED foundation-facts id=contract.kinds -->
 
 ## Contract version families (source, admission, observation, canonical, AI)
@@ -80,7 +80,7 @@ Source: bc-core `src/registry/contracts/contract-kinds.ts` at `fe8a27ea`.
 | `contract.canonical_contract_version` | `canonical_contract_version_governance_state_code_check` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
 | `contract.ai_contract_version` | `ai_contract_version_governance_state_code_check` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
 
-States of the code machine (`governanceMachine`, bc-core `fe8a27ea`, declaration order): `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded`.
+States of the code machine (`governanceMachine`, bc-core `be8847f8`, declaration order): `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded`.
 
 States: 6.
 <!-- END GENERATED foundation-facts id=contract.states -->
@@ -100,7 +100,7 @@ States: 6.
 | `pending_provisioning` | `active` | open |
 | `active` | `superseded` | open |
 
-Edges from bc-core `governanceMachine` (`src/registry/contracts/contract.service.ts` at `fe8a27ea`). The database guard `contract.fn_contract_version_transition_legal` declares the same edges; the check refuses when they differ.
+Edges from bc-core `governanceMachine` (`src/registry/contracts/contract.service.ts` at `be8847f8`). The database guard `contract.fn_contract_version_transition_legal` declares the same edges; the check refuses when they differ.
 Guarded tables: `contract.admission_contract_version` (`trg_cv_transition_legal`); `contract.ai_contract_version` (`trg_cv_transition_legal`); `contract.canonical_contract_version` (`trg_cv_transition_legal`); `contract.observation_contract_version` (`trg_cv_transition_legal`); `contract.source_contract_version` (`trg_cv_transition_legal`).
 
 Edges: 9.
