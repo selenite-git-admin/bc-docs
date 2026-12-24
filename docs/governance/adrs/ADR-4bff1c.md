@@ -2,7 +2,7 @@
 uid: DEC-4bff1c
 title: "Reader \"flavors\" are \"Target Sources\""
 description: "Internal concept flavor exposed in UI as Target Source. Each represents a specific source system the reader can read from"
-status: decided
+status: cancelled
 subdomain: taxonomy
 focus: ui-vocabulary-flavor-target-source
 date: 2026-03-13
@@ -30,3 +30,5 @@ N/A
 ## Consequences
 
 N/A
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): cancelled. The Glossary uses the term Reader Flavor (bc-docs docs/reference/glossary/README.md). bc-admin ConnectionDetailPage.tsx labels Reader Flavors. The owner dropped the unbuilt part on 2026-12-24. Read at bc-admin ffe3916, bc-docs 54498b0 on 2026-12-24.*

@@ -2,12 +2,13 @@
 uid: DEC-af8247
 title: "Cross-domain metric scope and tenant applicability policy"
 description: "Under the MC Envelope Governance authority established by DEC-889238 (C2), declares industry-applicability metadata as a first-class property of both MC envelopes and tenants. Per-MC applicable_industries from a 15-value closed enum (cross_industry, hospitality, manufacturing, retail, banking, insurance, healthcare, energy, telecommunications, software_saas, professional_services, real_estate, transportation, pharmaceuticals, media_entertainment, agriculture). Per-tenant tenant.industries from same enum. Compatibility rule: cross_industry OR non-empty intersection passes. Gate fires at tenant-binding create and as a filter on binding-candidates read. Existing bindings grandfathered. Per-tenant compat-mode (shadow/block) flippable independently per authority — sda_preflight_mode and mc_scope_mode are separate switches. Names DBCPs 1h/1i/1j for the tenant.industries, metric_definition.applicable_industries, and master.industry schema additions."
-status: in_progress
+status: superseded
 date: 2026-05-12T08:46:39.020Z
 project: platform
 domain: contracts
 subdomain: mc-envelope
 focus: tenant-applicability
+superseded_by: DEC-c220e4
 ---
 
 # Cross-domain metric scope and tenant applicability policy
@@ -230,3 +231,5 @@ Implementation detail (e.g. one column with `{sda: 'shadow', mc_scope: 'shadow'}
   - `2026-05-12-apex-phase0-readiness-walkthrough-SES-594568.md` §A4 — cross-domain CFs flagged as governance scope #3.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Live master.industry table and bc-core master/tenant-applicability-industry.ts (DEC-af8247 DBCP-1j) exist; no applicable_industries on mcf.metric_contract nor a tenant-binding gate found. Left: Per-MC industry applicability field and tenant binding intersection gate not built.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): superseded by DEC-c220e4. DEC-c220e4 states the rule in force for a tenant and its metrics, and puts the entitlement check in the Subscription model. bc-core d4d4487d deleted src/registry/mc-envelope-governance. Read at bc-core f754bf41, bc-docs 54498b0 on 2026-12-24.*

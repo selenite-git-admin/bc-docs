@@ -2,7 +2,7 @@
 uid: DEC-4a8abb
 title: "MC Constant Value Propagation — End-to-End"
 description: "Constants in metric formulas (C1=100, C1=90) must carry their value from seed catalog through metric_formula_variable to MC contract_json so the engine can evaluate them"
-status: decided
+status: implemented
 date: 2026-04-15
 project: bc-core
 domain: metrics
@@ -213,3 +213,5 @@ Fix all 5 layers (seed → schema → DTO → service → gate). Larger change b
 - Derived/computed field support (covered by D330)
 - Type conformance across SO→MS (covered by D331)
 - Retroactive changes to engine behavior for unpatched MCs (engine guardrails stay; rejection is the correct outcome)
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The authoring service in bc-core src/registry/mcf writes constant_value_json. bc-core src/boundary/metric-variable-resolver.ts names the constant role. Read at bc-core f754bf41 on 2026-12-24.*

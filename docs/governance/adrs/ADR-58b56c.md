@@ -2,7 +2,7 @@
 uid: DEC-58b56c
 title: "First pilot source-system pair: D365 Business Central + Odoo — platform-proof over GTM optics"
 description: "BC = first pilot source (chain proof to first_hand_proven, free real instance + MIT source); Odoo = second source (zero-MC-edit portability proof of ADR-3785f8 D3); platform confidence over GTM optics; SAP retained, Fusion deferred; implementation held until Track C"
-status: in_progress
+status: cancelled
 date: 2026-07-13T07:27:01.317Z
 project: platform
 domain: sources
@@ -35,3 +35,5 @@ Explicitly NOT decided/discarded: SAP ECC is retained (shape-tested simulator, p
 The "HELD until Track C" condition above is determined SATISFIED by the D541 successor state (Track C was retired by DEC-793e13/D540 and superseded by DEC-c48b0f/D541; the activation gate the hold intended is now substrate-enforced). Per DEC-908548: SC + AC + D500 soft-references for Odoo are RELEASED; OC/CC + metric realization remain held pending certification-lane completion (PLN-457cd0 v12 §11.A). The "BC first, then Odoo" sequencing is AMENDED to Odoo-first, ratifying the Odoo 19 Enterprise pilot world-build program state. All other content of this ADR stands.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Hold released by DEC-908548 (D555); Odoo on AWS (v3_lc5) is the live second source. Left: BC chain proof to first_hand_proven not shown; Odoo-first order chosen.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): cancelled. PRG-37 reads aborted. Its record keeps the Odoo world and the Odoo-first order of DEC-908548. The Business Central proof is dropped with it. The owner dropped the unbuilt part on 2026-12-24. Read at the DevHub program record, bc-docs 54498b0 on 2026-12-24.*

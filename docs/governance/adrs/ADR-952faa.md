@@ -2,7 +2,7 @@
 uid: DEC-952faa
 title: "Metric Temporality Class & Inspector — close the semantic gap and lock a first-class trust surface"
 description: "Five decisions: (1) add temporality_kind axis to metric_definition (instantaneous | flow_per_period | stock_at_period_end | cumulative_to_date), (2) authoring/activation gate that refuses flow primitives on stock-class metrics, (3) stock-class formula primitives (BALANCE_AS_OF + siblings), (4) Metric Inspector as a first-class bc-admin surface — drill-down spine + cross-pivots + live samples — not a debug route, (5) cross-cutting invariant: every chain-complete MC must be navigable from the Inspector or it isn't trusted."
-status: in_progress
+status: implemented
 date: 2026-04-28T15:44:34.923Z
 project: bc-core
 domain: metrics
@@ -239,3 +239,5 @@ This evidence motivates the ADR. Stages 1–5 describe the structural fixes; the
 *Decided by the owner on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 5). Draft: barecount-devhub PRG-10 M6.1 plan at `05864f5856cf19ffa9bbab298693b3fc844548fc`, C-22.*
 
 The D-5 dependency block on DEC-ebb3cd no longer holds. DEC-48d222 retired the proof status marker. Local Evidence and Lineage are written in the same transaction as the act they prove. A failed evidence write fails the act (RL-51). The rest of D-5 stands.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. DEC-83fda0 and DEC-c741a3 carry the as-of design, built as aggregate_as_of (bc-core 9c266975). The inspector is built (bc-admin MetricInspectorTab.tsx, bc-core src/admin-inspection). DEC-80eade retired the legacy definitions that the time-class part addressed. The owner dropped the unbuilt part on 2026-12-24. Read at bc-core f754bf41, bc-admin ffe3916, bc-docs 54498b0 on 2026-12-24.*
