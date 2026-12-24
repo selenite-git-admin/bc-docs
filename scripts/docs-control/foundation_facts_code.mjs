@@ -24,8 +24,8 @@ import { resolve } from 'node:path';
 
 const SOURCE_PATH = 'src/registry/contracts/contract.service.ts';
 const DECLARATION = 'governanceMachine';
-const KINDS_PATH = 'src/registry/contracts/contract-kinds.ts';
-const KIND_TABLES = 'CONTRACT_KIND_VERSION_TABLES';
+const KINDS_PATH = 'src/common/contract-kinds.ts';
+const KIND_TABLES = 'CONTRACT_KIND_TABLES';
 const PROVISIONAL = 'PROVISIONAL_CONTRACT_FAMILIES';
 
 function arg(name) {

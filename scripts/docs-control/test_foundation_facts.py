@@ -334,7 +334,7 @@ class VerifyHeadsTests(unittest.TestCase):
         kinds = "".join(f"  {k['kind_code']}: '{k['version_table']}',\n" for k in self.kinds)
         provisional = ", ".join(repr(p) for p in self.code["contract_kinds"]["provisional"])
         (self.core / self.code["kinds_path"]).write_text(
-            f"export const CONTRACT_KIND_VERSION_TABLES = {{\n{kinds}}} as const;\n"
+            f"export const CONTRACT_KIND_TABLES = {{\n{kinds}}} as const;\n"
             f"export const PROVISIONAL_CONTRACT_FAMILIES = [{provisional}] as const;\n",
             encoding="utf-8",
         )

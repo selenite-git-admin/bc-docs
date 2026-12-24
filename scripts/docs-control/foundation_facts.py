@@ -531,7 +531,7 @@ def parse_machine(text: str, source_path: str) -> dict:
     return {"states": states, "edges": edges}
 
 
-KIND_TABLES_RE = re.compile(r"^export const CONTRACT_KIND_VERSION_TABLES = \{\n(.*?)\n\} as const;$", re.M | re.S)
+KIND_TABLES_RE = re.compile(r"^export const CONTRACT_KIND_TABLES = \{\n(.*?)\n\} as const;$", re.M | re.S)
 KIND_MEMBER_RE = re.compile(r"^\s*([a-z_]+): '([a-z_]+\.[a-z_]+)',$")
 PROVISIONAL_RE = re.compile(r"^export const PROVISIONAL_CONTRACT_FAMILIES = \[([^\]]*)\] as const;$", re.M)
 
