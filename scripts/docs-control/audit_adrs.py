@@ -14,10 +14,14 @@ markdown document in the repository:
      and withdrawn rules must be identified as such (DEC-24e06e).
   4. One copy (RL-128) - no tracked *.md file, in any folder, repeats the full
      text of a platform rule. The published copy is the rulebook export (JSON).
+  5. Superseded citations (RL-88) - each chapter sentence that cites a superseded
+     uid without its successor is flagged (superseded_citations.py). A flag only:
+     it never changes the exit code.
 
 Advisory (non-failing) checks: classification coverage (subdomain + focus) and
 missing/duplicate uids. Pure diagnostic — writes a report and prints a summary.
-Supersession, rule citation and rule copy issues cause exit 1.
+Supersession, rule citation and rule copy issues cause exit 1; a run that finds
+no chapter to scan exits 2.
 
 Replaces the never-migrated `scripts/adr-audit.js` referenced in CLAUDE.md;
 matches the Python docs-control toolchain (v3->v4 refactor).
@@ -25,6 +29,7 @@ matches the Python docs-control toolchain (v3->v4 refactor).
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import subprocess
 import sys
@@ -39,6 +44,7 @@ from rulebook_export import (
     load_export,
     load_fingerprints,
 )
+from superseded_citations import describe, is_chapter, stale_citations
 
 ROOT = Path(__file__).resolve().parents[2]
 ADR_DIR = ROOT / "docs" / "governance" / "adrs"
@@ -183,6 +189,7 @@ def build_report_lines(
     missing_classification: list[str],
     dup_uids: list[str],
     quarantined: int,
+    superseded_citations: list[str],
 ) -> list[str]:
     """Build the Markdown lines of the hygiene report."""
     lines: list[str] = []
@@ -198,6 +205,11 @@ def build_report_lines(
     lines.append(f"## ruleCitationIssues ({len(citation_issues)}) — MUST be 0")
     lines.extend(f"- {issue}" for issue in citation_issues)
     if not citation_issues:
+        lines.append("- (none)")
+    lines.append("")
+    lines.append(f"## flagged - superseded ADR cited without its successor, RL-88 ({len(superseded_citations)})")
+    lines.extend(f"- {s}" for s in superseded_citations)
+    if not superseded_citations:
         lines.append("- (none)")
     lines.append("")
     lines.append(f"## stuck 'proposed' (> {STALE_PROPOSED_DAYS}d) ({len(stuck_proposed)})")
@@ -300,6 +312,10 @@ def main() -> int:
         print(f"no tracked *.md under {ROOT}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
         return 2
 
+    if not any(map(is_chapter, documents)):
+        print(f"no chapter under {ROOT / 'docs'}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
+        return 2
+
     now = datetime.now(timezone.utc)
     adrs, by_uid, dup_uids, adr_files, quarantined = load_adrs()
     supersession_issues = find_supersession_issues(adrs, by_uid)
@@ -316,9 +332,10 @@ def main() -> int:
     ]
     status_counts = Counter(str(r.get("status", "MISSING")) for r in adrs)
 
+    flagged = [describe(f) for f in stale_citations(documents, adrs)]
     lines = build_report_lines(
         now, adrs, status_counts, supersession_issues, citation_issues,
-        stuck_proposed, missing_classification, dup_uids, quarantined,
+        stuck_proposed, missing_classification, dup_uids, quarantined, flagged,
     )
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -327,6 +344,11 @@ def main() -> int:
         adrs, status_counts, supersession_issues, citation_issues,
         stuck_proposed, missing_classification, dup_uids, quarantined,
     )
+    print(f"  flagged, superseded ADR cited without its successor (RL-88, not failing): {len(flagged)}")
+    for s in flagged:
+        print(f"    ! {s}")
+    if flagged and os.environ.get("GITHUB_ACTIONS") == "true":
+        print(f"::warning title=RL-88::{len(flagged)} chapter sentence(s) cite a superseded ADR without its successor; see this step's log")
 
     if supersession_issues or citation_issues:
         return 1
