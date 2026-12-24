@@ -74,7 +74,7 @@ Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-1
 
 ## Provenance
 
-The additions dated 2026-12-24 were made on the Chief's direction. They are not part of the text decided under grant 907.
+The additions dated 2026-12-24 were decided under grant 1123, grant id `2026-12-24T14-52-37-135Z-bae5a6fe`, text sha256 `bae5a6fec03bca7aee52cc364f9f2c67f2949d480003907b46be3544d2e09a2f` (owner decision 32, item 2).
 
 The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The Chief relayed that approval. The owner then decided the record under grant 907 (see Decisions 6 and 7). It authorizes no code, database or rule change.
 
