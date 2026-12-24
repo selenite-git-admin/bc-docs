@@ -18,7 +18,8 @@ MAKES = re.compile(r"CREATE DATABASE\b|\bcreatedb\b|\binitdb\b|\bdocker +run\b")
 SCRIPT = re.compile(r"\.(py|sh|zsh|mjs|cjs|js|ts|yml|yaml)$")
 SELF = "scripts/docs-control/test_rl67_scratch_target.py"
 # Each makes a database, and marks it before anything is written into it.
-TOOLS = (".github/workflows/adr-hygiene.yml", "scripts/docs-control/test_rulebook_round_trip.py")
+TOOLS = (".github/workflows/adr-hygiene.yml", "scripts/docs-control/test_rulebook_round_trip.py",
+         "scripts/docs-control/foundation_facts_zero.sh")
 
 
 def makers() -> list[str]:
@@ -40,6 +41,14 @@ class ScratchTargetTests(unittest.TestCase):
         self.assertIn("RAISE EXCEPTION 'REFUSED:", before)
         self.assertIn("current_database() !~ '^rb_", before)
         self.assertIn("IS DISTINCT FROM 'bc-scratch-database'", before)
+
+    def test_the_from_zero_build_guards_its_target_before_the_first_write(self):
+        script = (ROOT / TOOLS[2]).read_text(encoding="utf-8")
+        claim, create = script.index('scratch_claim "$NAME"'), script.index("CREATE DATABASE")
+        marked, apply = script.index('scratch_assert_marked "$NAME" "$DB"'), script.index("runner.js apply")
+        self.assertLess(claim, create)
+        self.assertLess(create, marked)
+        self.assertLess(marked, apply)
 
     def test_each_made_database_is_marked(self):
         workflow = (ROOT / TOOLS[0]).read_text(encoding="utf-8")

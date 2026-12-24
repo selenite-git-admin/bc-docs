@@ -86,6 +86,12 @@
     }
   ],
   "exclusions": [],
+  "not_applied_live": [
+    {
+      "migration": "0117_contract_canonical_mapping_dropped.sql",
+      "reason": "Recorded as excepted in the live schema ledger (infrastructure.schema_migration_event): the two Canonical Mapping tables are still live. The from-zero build leaves it out so that it builds the live schema."
+    }
+  ],
   "not_in_substrate": [
     {
       "subject": "contract.intervention_contract_version",
