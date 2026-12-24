@@ -1,7 +1,7 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert');
-const { mkdtempSync, writeFileSync } = require('node:fs');
+const { mkdtempSync, readFileSync, writeFileSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -32,6 +32,19 @@ test('planted breaches are refused', () => {
   }
 });
 
+test('a withdrawn rule and a rule the export does not hold are refused', () => {
+  // RUL-0382d2 is withdrawn and RUL-e8a974 is a DevHub working rule; the rulebook export holds neither.
+  for (const uid of ['RUL-0382d2', 'RUL-e8a974']) {
+    assert.strictEqual(run(`Rules: ${uid}\n`).status, 1, uid);
+  }
+});
+
+test('the register is exactly the in-force uids of the export', () => {
+  const file = join(root, 'docs', 'governance', 'rules', 'rulebook-export.json');
+  const inForce = JSON.parse(readFileSync(file, 'utf8')).rules.filter((rule) => rule.status === 'in_force');
+  assert.deepStrictEqual(loadRegister().rules.map((rule) => rule.uid), inForce.map((rule) => rule.uid).sort());
+});
+
 test('an empty register fails closed', () => {
   const file = join(mkdtempSync(join(tmpdir(), 'rules-')), 'register.json');
   writeFileSync(file, '{"rules": []}');
@@ -42,5 +55,5 @@ test('an empty register fails closed', () => {
 test('register.json is what the assembler writes, and holds no rule text', () => {
   execFileSync('python3', [join(root, 'scripts', 'docs-control', 'assemble_rules.py'), 'check']);
   const keys = new Set(loadRegister().rules.flatMap((rule) => Object.keys(rule)));
-  assert.deepStrictEqual([...keys].sort(), ['enforcement', 'kind', 'status', 'uid']);
+  assert.deepStrictEqual([...keys].sort(), ['enforcement', 'status', 'uid']);
 });
