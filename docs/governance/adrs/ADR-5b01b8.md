@@ -83,4 +83,4 @@ This record authorizes no code change, schema change, contract act or live apply
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — rules loaded in rulebook (8, ci/runtime); no concept_registry reads under bc-core boundary/evaluation/metrics. Left: named breach in canonical resolver and full CI refusal to confirm.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The RL-104 checks in bc-core have empty baselines. bc-db 0129 and 0173 are applied. The chain declaration reader names no concept registry table.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0129 and 0173 are applied. The RL-104 specs are in bc-core src/__architecture__. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

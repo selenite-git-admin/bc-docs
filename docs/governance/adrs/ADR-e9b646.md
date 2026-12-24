@@ -88,4 +88,4 @@ No Foundation statement changes. Foundation's Source Contract section already ma
 
 This record authorizes no code change, schema change, migration, contract act or live apply. Moving the cron out of the 25 canonical contract versions is a task under its own gates. This record's status change needs the owner's recorded grant.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. bc-db 0211 is applied (RL-46). Left: Reader and Connection run definitions (RL-123) and the business value list checks (RL-124).*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. bc-db 0211 is applied (RL-46). RL-123 and RL-124 read not yet enforced. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

@@ -70,4 +70,4 @@ This record authorizes no schema change, migration, contract act or live apply. 
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — 'Source-Canonical Contract Map' used across bc-docs (221 refs). Left: Business Field/Canonical Field retirement in code, 0117.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The vocabulary is in use and RL-102 reads enforced. The retired forms are in the prohibited-forms export that the RL-103 check reads. bc-db 0117 belongs to DEC-47c3fb.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. RL-102 reads enforced. The retired forms are in the prohibited-forms export that the RL-103 check reads. bc-db 0117 belongs to DEC-47c3fb. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

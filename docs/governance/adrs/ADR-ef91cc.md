@@ -64,4 +64,4 @@ The Contract Grammar, "Source agnosticism above the canonical boundary", and a n
 
 This record authorizes no code change, schema change, rulebook act or live apply. Its status change and the Foundation landing need the owner's recorded grant. The RL-01 amendment is a rulebook act (RL-130 (RUL-138d4e)) under its own grant.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0157 and 0215 are applied. The bc-core spec rl01-source-reference-readers and the bc-db layer reference check refuse a read.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0157 and 0215 are applied. The bc-core spec rl01-source-reference-readers and the bc-db layer reference check refuse a read. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

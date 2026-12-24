@@ -71,4 +71,4 @@ The legal-entity and evidence-immutability decision is **DEC-09fb2f (D575)**. An
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Live tenant.onboarding_record CHECK = initiated/in_progress/ready/activated/cancelled; tenant.tenants CHECK = active/suspended/archived/provisioning/failed; database-per-tenant in use. Left: Subscription lifecycle (active/suspended/terminated) has no table in the platform DB.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. Both status sets are live as CHECK constraints on tenant.onboarding_record and tenant.tenants. Each tenant has its own database. Section 1 leaves the subscription table out of the first version. DEC-cf6d3b carries that build.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. Both status sets are CHECK constraints on tenant.onboarding_record and tenant.tenants. Section 1 leaves the subscription table out of the first version. DEC-cf6d3b carries that build. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

@@ -31,4 +31,4 @@ N/A
 
 N/A
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. bc-website-v2 has a page scaffold. Left: the marketing copy and launch (TSK-ff6b7b). The homepage still uses system language.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. bc-website-v2 has a page scaffold (b0dbed1). TSK-ff6b7b carries the marketing copy and launch. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

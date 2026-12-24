@@ -490,4 +490,4 @@ These three follow-ups land in DevHub when this ADR is promoted from `proposed` 
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — src/registry/abc/orchestrator/abc-orchestrator.ts shell + panel (8fc1af73, 76dfbcb8); orchestrator untouched since 2026-06-17. Left: FSM orchestrator beyond Phase 1 shell; its inputs include retired contract.chain_status.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. bc-core 2f0d9fea (2026-12-10, PRG-63 unit R14, owner ruling G22) deleted the orchestrator and panel code. Nothing replaces them.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. bc-core 2f0d9fea (2026-12-10, PRG-63 unit R14, owner ruling G22) deleted the orchestrator and panel code. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

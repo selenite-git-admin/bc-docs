@@ -36,4 +36,4 @@ Delivery is a separate governed DBCP (additive column + CHECK + governed→testi
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core code: expungeTestingContract controller/service, D572 writer (8dae98d8), docker/redesign migration 58 phases A-C. Left: Live platform has no lifecycle_stage column and bc-db has no migration for it (docker/redesign is frozen): the testing/governed stage is not in the database.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. RL-53 (RUL-b2552f) says a contract is never deleted. bc-db 0187 and 0111 refuse the delete. bc-core refuses the act (contract.repository.ts). The database has no testing mark on a contract.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. RL-53 (RUL-b2552f) says a contract is never deleted. bc-db 0187 and 0111 refuse the delete. bc-core refuses the act (contract.repository.ts). Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

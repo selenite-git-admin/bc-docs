@@ -117,4 +117,4 @@ This record authorizes no schema change, migration, code change, rulebook act, r
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0126 proof pin MCV applied; DEC-1002c9 superseded. Left: MC pin-by-CC grammar in bc-core.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0138, 0173 and 0175 are applied. RL-03 reads enforced. The version 4 hash, the realization parity check and the activation check are on bc-core main.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0138, 0173 and 0175 are applied. RL-03 reads enforced. The version 4 hash, the realization parity check and the activation check are on bc-core main. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

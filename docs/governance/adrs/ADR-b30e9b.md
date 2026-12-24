@@ -50,4 +50,4 @@ This record authorizes no rule amendment, database change, code change or serve 
 
 Rule uids for the codes named above: RL-12 (RUL-a89634), RL-13 (RUL-40d601), RL-14 (RUL-7f4741), RL-19 (RUL-95dc6b), RL-30 (RUL-77f051), RL-41 (RUL-f4bb0b), RL-63 (RUL-c5de37).
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. The determinism check at proof is built (bc-core demo-commit-determinism.ts). Left: admission still carries outcome thresholds (TSK-664c24, TSK-d2afca).*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. The determinism check at proof is built (bc-core demo-commit-determinism.ts). TSK-664c24 and TSK-d2afca carry the outcome thresholds that admission still holds. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*

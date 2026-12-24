@@ -32,4 +32,4 @@ N/A
 
 N/A
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): superseded by DEC-23d95a. BareCount supplies no public reference data. bc-core 9701c6ad removed the reader.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): superseded by DEC-23d95a. BareCount supplies no public reference data. bc-core 9701c6ad removed the reader. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*
