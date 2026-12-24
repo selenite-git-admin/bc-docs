@@ -2,7 +2,7 @@
 uid: DEC-027ef6
 title: "Structural Integrity program — execution, method & sequencing"
 description: "The execution & sequencing ADR for the Structural Integrity program (Track S of Platform Readiness, anchor TSK-f38fb6). Locks the four-plane lane-anchored framework, the pin→verify→name coherence method, the design-cum-implementation package discipline (auditor-approved before code), the references-not-absorbs ownership rule, the safe-window peer discipline, and the sequencing. Re-decides no prior decision; locks HOW the program executes."
-status: in_progress
+status: implemented
 date: 2026-09-21T08:59:34.620Z
 project: platform
 domain: platform
@@ -35,3 +35,5 @@ Track S ("Structure") of Platform Readiness & Legibility (DEC-33d436/D606) was s
 This ADR re-decides no prior decision; it locks how the Structural Integrity program executes. Its D-code names the program's Codex exchange family.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — Packages exist (docs/implementation/structural-integrity-packages/SI-B-1, SI-D-1); bc-core commits cite it. Left: Program doc still status drafting; later SI items (self-closing hygiene checks, decided-not-implemented checks) not done.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The packages SI-B-1 and SI-D-1 are built, as the status line of 2026-12-03 records. PRG-10 and PRG-63 read active and carry rule enforcement and residue removal. The owner dropped the unbuilt part on 2026-12-24. Read at the DevHub program record on 2026-12-24.*
