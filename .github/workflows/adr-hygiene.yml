@@ -45,6 +45,10 @@ jobs:
         run: python scripts/docs-control/audit_adrs.py
       - name: One copy over every tracked text file, markdown or not (RL-128; scripts/docs-control/one_copy_tree.py)
         run: python scripts/docs-control/one_copy_tree.py --root .
+      - name: Reader navigation (docs/NAVIGATION.md is what seed_navigation.py writes; every reader document is placed or excluded by name)
+        run: |
+          python -m unittest discover -s scripts/docs-control -p 'test_navigation.py'
+          python scripts/docs-control/seed_navigation.py --check
       - name: Frontmatter vocabulary audit (merge-blocking on offenders outside the shrink-only baseline; DEC-e0a8ca)
         run: python scripts/docs-control/audit_frontmatter.py
       - name: Control-byte scan (RL-80; strict, no baseline; refuses a binary or -text marking on a text file type)
