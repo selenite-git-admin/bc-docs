@@ -239,7 +239,8 @@ def validate_rows(rows: object) -> dict:
 
 
 def head_issues(rules: list[dict], rows: dict) -> list[str]:
-    """Each exported rule's head must be the carried version it names, with the same digest."""
+    """Each exported platform rule's head must be the carried version it names, with the same digest."""
+    rules = [rule for rule in rules if rule.get("kind") != "working"]  # working rules have no stored row
     versions = {row["rule_version_id"]: row for row in rows["tables"]["rule_version"]}
     rule_ids = {row["rule_uid"]: row["rule_id"] for row in rows["tables"]["rule"]}
     successors = {row["supersedes_rule_version_id"] for row in rows["tables"]["rule_version"]}

@@ -100,7 +100,9 @@ class RulebookRoundTripTests(unittest.TestCase):
         snapshot = Path(cls.directory.name) / "snapshot.json"
         subprocess.run([sys.executable, str(SCRIPT_DIR / "rulebook_snapshot.py"),
                         "--psql", shlex.join(cls.psql(cls.source_db)), "--out", str(snapshot)], check=True)
-        subprocess.run([sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
+        register = Path(cls.directory.name) / "register.json"
+        register.write_text('{"rules": [{"uid": "RUL-fff900", "code": "RL-900", "kind": "working", "title": "A working rule", "draft_state": "agreed"}]}', encoding="utf-8")
+        subprocess.run([sys.executable, str(SCRIPT_DIR / "export_rulebook.py"), "--working-rules", str(register),
                         "--from-snapshot", str(snapshot), "--out", str(path)], check=True)
 
     def round_trip(self, export_path):

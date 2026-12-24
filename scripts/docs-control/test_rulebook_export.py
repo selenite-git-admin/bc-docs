@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from rulebook_fixture import export_rows, export_with_rows
+from export_rulebook import with_working_rules
 from rulebook_export import (
     ExportError,
     adr_rule_issues,
@@ -34,6 +35,19 @@ RULE = {
     "title": "An example rule",
     "content_sha256": "a" * 64,
 }
+
+
+REGISTER = {"rules": [
+    {"uid": "RUL-fff001", "code": "RL-64", "kind": "working", "title": "A working rule", "draft_state": "agreed"},
+    {"uid": "RUL-fff002", "code": "RL-65", "kind": "working", "title": "A merged one", "draft_state": "withdrawn"},
+    {"uid": "RUL-abc123", "code": "RL-01", "kind": "platform", "title": "Mirrored", "draft_state": "locked"},
+]}
+
+
+def working_file(directory, register=REGISTER):
+    path = Path(directory) / "register.json"
+    path.write_text(json.dumps(register), encoding="utf-8")
+    return ["--working-rules", str(path)]
 
 
 def snapshot_rows(*rules):
@@ -152,17 +166,21 @@ class RulebookExportTests(unittest.TestCase):
         snapshot.write_text(json.dumps({"rules": [withdrawn, {"draft_state": "agreed"}, locked],
                                         "rows": rows}), encoding="utf-8")
         command = [sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
-                   "--from-snapshot", str(snapshot), "--out", str(self.path)]
+                   "--from-snapshot", str(snapshot), "--out", str(self.path), *working_file(self.directory)]
         subprocess.run(command, check=True)
         first = self.path.read_bytes()
         subprocess.run(command, check=True)
         self.assertEqual(self.path.read_bytes(), first)
         export = load_export(self.path)
         self.assertEqual(first, (json.dumps(export, sort_keys=True, indent=2) + "\n").encode())
-        self.assertEqual(export["manifest"]["count"], 2)
+        self.assertEqual(export["manifest"]["count"], 4)
         digest_input = f"RUL-abc123:{RULE['content_sha256']}\nRUL-abc124:{RULE['content_sha256']}"
         self.assertEqual(export["manifest"]["set_sha256"], hashlib.sha256(digest_input.encode()).hexdigest())
-        self.assertEqual(export["rules"], [
+        self.assertEqual([rule for rule in export["rules"] if "kind" in rule], [
+            {"uid": "RUL-fff001", "code": "RL-64", "kind": "working", "title": "A working rule", "status": "working"},
+            {"uid": "RUL-fff002", "code": "RL-65", "kind": "working", "title": "A merged one", "status": "withdrawn"},
+        ])
+        self.assertEqual([rule for rule in export["rules"] if "kind" not in rule], [
             {
                 **RULE, "version_number": 3, "rule_version_id": V3,
                 "enforcement": [{"location": "ci", "check_target": "audit", "proving_test": "test"}],
@@ -190,7 +208,8 @@ class RulebookExportTests(unittest.TestCase):
             with self.subTest(body=str(body)[:60]):
                 snapshot.write_text(json.dumps(body), encoding="utf-8")
                 result = subprocess.run([sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
-                                         "--from-snapshot", str(snapshot), "--out", str(self.path)],
+                                         "--from-snapshot", str(snapshot), "--out", str(self.path),
+                                         *working_file(self.directory)],
                                         capture_output=True, text=True)
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertIn("could not export rulebook", result.stderr)
@@ -275,6 +294,43 @@ class RulebookExportTests(unittest.TestCase):
             ],
         )
 
+    def working_export(self):
+        fixture = export_with_rows([RULE])
+        export = with_working_rules(fixture, REGISTER)
+        self.path.write_text(json.dumps(export), encoding="utf-8")
+        return load_export(self.path)
+
+    def test_working_rule_uid_is_cited_and_its_bare_code_refused(self):
+        export = self.working_export()
+        self.assertEqual(adr_rule_issues({ADR: "RL-64 (RUL-fff001)."}, export), [])
+        self.assertEqual(adr_rule_issues({ADR: "Follow RL-64."}, export),
+                         ["ADR-000001 names RL-64 without its uid RUL-fff001"])
+        self.assertEqual(adr_rule_issues({ADR: "RUL-fff002 applies."}, export),
+                         ["ADR-000001 cites RUL-fff002 : cites a withdrawn rule as in force"])
+
+    def test_a_span_names_every_code_in_it(self):
+        rules = [{**RULE, "uid": f"RUL-00000{n}", "code": f"RL-0{n}"} for n in (1, 2, 3)]
+        export = self.load_fixture(rules)
+        for span in ("RL-01 to RL-03", "RL-01 through RL-03", "`RL-01`–`RL-03`", "RL-01..RL-03", "RL-01-RL-03"):
+            self.assertEqual(
+                rule_code_uid_issues({ADR: f"{span} (RUL-000001, RUL-000003)."}, export),
+                ["ADR-000001 names RL-02 without its uid RUL-000002"], span)
+        self.assertEqual(rule_code_uid_issues(
+            {ADR: "RL-01 and RL-03 (RUL-000001, RUL-000003)."}, export), [])
+
+    def test_working_entries_are_refused_when_malformed(self):
+        good = with_working_rules(export_with_rows([RULE]), REGISTER)
+        entry = next(rule for rule in good["rules"] if rule.get("kind") == "working")
+        for field, value in (("title", ""), ("status", "in_force"), ("kind", "other"), ("uid", "RUL-abc123")):
+            bad = {**good, "rules": [{**rule, field: value} if rule == entry else rule for rule in good["rules"]]}
+            self.path.write_text(json.dumps(bad), encoding="utf-8")
+            with self.assertRaises(ExportError, msg=field):
+                load_export(self.path)
+        for register in ({"rules": []}, {}, {"rules": [{**REGISTER["rules"][0], "uid": "RUL-abc123"}]},
+                         {"rules": [{**REGISTER["rules"][0], "title": " "}]}):
+            with self.assertRaises(ValueError):
+                with_working_rules(export_with_rows([RULE]), register)
+
     def test_load_fingerprints_rejects_bad_inputs(self):
         export = self.load_fixture()
         fp_path = self.directory / "fingerprints.json"
@@ -350,7 +406,7 @@ class RulebookExportTests(unittest.TestCase):
         fp_first = self.directory / "fp1.json"
         fp_second = self.directory / "fp2.json"
         base_cmd = [sys.executable, str(SCRIPT_DIR / "export_rulebook.py"),
-                    "--from-snapshot", str(snapshot)]
+                    "--from-snapshot", str(snapshot), *working_file(self.directory)]
         subprocess.run(base_cmd + ["--out", str(out_plain)], check=True)
         subprocess.run(base_cmd + ["--out", str(out_with_fp), "--fingerprints-out", str(fp_first)],
                        check=True)
