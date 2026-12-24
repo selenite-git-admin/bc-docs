@@ -4,14 +4,19 @@ A chapter is a markdown file under docs/ outside the history folders (docs/archi
 records (docs/governance: ADRs, errata, rules). An ADR is superseded when another ADR names it in `supersedes`, or it
 carries `superseded_by`; its successors are those uids. A citation is current unless the same sentence also names a
 successor uid. A sentence ends at . ! or ? before a capital, bracket or backtick; a blank line, list item, table row or
-heading also ends it. Fenced code blocks and frontmatter are not read.
+heading also ends it. A frontmatter line and a line inside a code fence each count as one sentence. The ADR-xxxxxx
+spelling (the record's file name) cites the same uid as DEC-xxxxxx.
 """
 from __future__ import annotations
 
 import re
 
 NOT_CHAPTERS = ("docs/archive/", "docs/evidence/", "docs/governance/")
-UID_RE = re.compile(r"\bDEC-[0-9a-f]{6}\b")
+UID_RE = re.compile(r"\b(?:DEC|ADR)-([0-9a-f]{6})\b")
+
+
+def uids(text: str) -> list[str]:
+    return [f"DEC-{tail}" for tail in UID_RE.findall(text)]
 BLOCK_START_RE = re.compile(r"^\s*(#{1,6}\s|[-*+]\s|\d+[.)]\s|\||>)")
 SENTENCE_END_RE = re.compile(r"(?<=[.!?])\s+(?=[\"'(\[*`A-Z])")
 
@@ -26,7 +31,7 @@ def successors(adrs: list[dict]) -> dict[str, set[str]]:
 
     def values(rec: dict, key: str) -> list[str]:
         v = rec.get(key) or []
-        return UID_RE.findall(" ".join(v) if isinstance(v, list) else v)
+        return uids(" ".join(v) if isinstance(v, list) else v)
 
     for rec in adrs:
         uid = rec.get("uid")
@@ -42,24 +47,24 @@ def successors(adrs: list[dict]) -> dict[str, set[str]]:
 
 
 def blocks(text: str):
-    """Yield each prose block as a list of (line number, line)."""
+    """Yield each block as a list of (line number, line): a prose block, or one frontmatter or fenced line."""
     lines = text.splitlines()
-    start = 0
+    end = 0
     if lines and lines[0].strip() == "---":
-        start = next((i + 1 for i in range(1, len(lines)) if lines[i].strip() == "---"), 0)
+        end = next((i + 1 for i in range(1, len(lines)) if lines[i].strip() == "---"), 0)
     block: list[tuple[int, str]] = []
     fence = ""
-    for number, line in enumerate(lines[start:], start + 1):
+    for number, line in enumerate(lines, 1):
         mark = line.lstrip()[:3]
-        if fence or mark in ("```", "~~~"):
+        alone = number <= end or bool(fence) or mark in ("```", "~~~")
+        if number > end and (fence or mark in ("```", "~~~")):
             fence = "" if fence and mark == fence else fence or mark
-            line = ""
-        if block and (not line.strip() or BLOCK_START_RE.match(line)):
+        if block and (alone or not line.strip() or BLOCK_START_RE.match(line)):
             yield block
             block = []
         if line.strip():
             block.append((number, line.strip()))
-            if line.lstrip().startswith(("#", "|")):
+            if alone or line.lstrip().startswith(("#", "|")):
                 yield block
                 block = []
     if block:
@@ -87,7 +92,7 @@ def stale_citations(documents: dict[str, str], adrs: list[dict]) -> list[tuple[s
     for name in sorted(filter(is_chapter, documents)):
         for block in blocks(documents[name]):
             for number, sentence in sentences(block):
-                named = set(UID_RE.findall(sentence))
+                named = set(uids(sentence))
                 flags.extend(
                     (name, number, uid, sorted(after[uid]))
                     for uid in sorted(named) if uid in after and not after[uid] & named

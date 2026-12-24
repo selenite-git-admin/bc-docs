@@ -32,6 +32,12 @@ class Flagged(unittest.TestCase):
         self.assertEqual(flags("| DEC-aaaaaa | a |\n| DEC-bbbbbb | b |\n- DEC-cccccc\n- DEC-bbbbbb"),
                          [(1, "DEC-aaaaaa"), (3, "DEC-cccccc")])
 
+    def test_a_frontmatter_line_a_fenced_line_and_the_adr_spelling(self):
+        self.assertEqual(flags("---\nrefs: DEC-aaaaaa\n---\ntext DEC-bbbbbb."), [(2, "DEC-aaaaaa")])
+        self.assertEqual(flags("```\n# DEC-aaaaaa\n```"), [(2, "DEC-aaaaaa")])
+        self.assertEqual(flags("See [ADR-aaaaaa](../governance/adrs/ADR-aaaaaa.md)."), [(1, "DEC-aaaaaa")])
+        self.assertEqual(flags("ADR-bbbbbb replaced DEC-aaaaaa."), [])
+
     def test_report_line_names_the_successor(self):
         found = stale_citations({"docs/ai/y.md": "DEC-aaaaaa."}, ADRS)
         self.assertEqual(describe(found[0]), "docs/ai/y.md:1 cites DEC-aaaaaa without its successor DEC-bbbbbb")
@@ -42,10 +48,9 @@ class Accepted(unittest.TestCase):
         self.assertEqual(flags("DEC-bbbbbb replaced DEC-aaaaaa."), [])
         self.assertEqual(flags("DEC-aaaaaa was replaced\nby DEC-bbbbbb."), [])
 
-    def test_a_current_uid_fenced_code_and_frontmatter(self):
+    def test_a_current_uid(self):
         self.assertEqual(flags("See DEC-dddddd."), [])
-        self.assertEqual(flags("```\nDEC-aaaaaa\n```"), [])
-        self.assertEqual(flags("---\nrefs: DEC-aaaaaa\n---\ntext"), [])
+        self.assertEqual(flags("---\nrefs: DEC-dddddd\n---\ntext"), [])
 
     def test_history_and_governance_records_are_not_chapters(self):
         for name in ("docs/archive/a.md", "docs/evidence/a.md", "docs/governance/adrs/ADR-bbbbbb.md", "README.md"):
