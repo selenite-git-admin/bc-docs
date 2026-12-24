@@ -59,4 +59,4 @@ Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-1
 
 The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The Chief relayed that approval. The owner then decided the record under grant 907 (see Decisions 6 and 7). It authorizes no code, database or rule change.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress: the checks are built in bc-core mcv-chain-status.service.ts. Left: the list in this record omits the correction_proven check the code records, and RL-44 is not yet enforced.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. The checks are built in bc-core mcv-chain-status.service.ts. Left: the list here omits the correction_proven check that the code records. RL-44 is not yet enforced.*

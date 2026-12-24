@@ -184,4 +184,4 @@ This record also does not decide:
 - the schema key that holds a declared combination;
 - the scope and size of one canonical evaluation run.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress: RL-10 (RUL-f79cea), RL-27 (RUL-99bb59), RL-51 (RUL-1eb779), RL-107 (RUL-0d1d04), RL-134 (RUL-3ba872) and RL-140 (RUL-104ee3) read enforced. Left: the open parts of RL-12, RL-108, RL-133 (RUL-f0334c) and RL-138 (RUL-630e49), and the admission currency requirement (TSK-289246).*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): in_progress. RL-10 (RUL-f79cea), RL-27 (RUL-99bb59), RL-51 (RUL-1eb779), RL-107 (RUL-0d1d04), RL-134 (RUL-3ba872) and RL-140 (RUL-104ee3) read enforced. Left: the open parts of RL-12, RL-108, RL-133 (RUL-f0334c) and RL-138 (RUL-630e49). Also left: the admission currency requirement (TSK-289246).*

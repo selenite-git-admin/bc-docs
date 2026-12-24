@@ -268,4 +268,4 @@ Cons: breaks the "one pane for the function head" product concept. Function admi
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core e69c0181 Function Admin Console API; bc-portal Navigation.tsx routes functions/<slug>. Left: No function_admin scope in bc-core or bc-portal; 403 route behaviour unverified.*
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed: bc-core 584cfe08 (2026-09-19, TSK-d21b97) removed the Function Admin Console API on the operator's direction; bc-portal has no function console route.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. bc-core 584cfe08 removed the Function Admin Console API (TSK-d21b97). The operator directed it. bc-portal has no function console route.*

@@ -1,6 +1,6 @@
 # ADR hygiene audit (D370 / DEC-623f8f)
 
-Generated: 2026-12-24T11:18:51.694906+00:00
+Generated: 2026-12-24T11:27:10.330461+00:00
 ADRs scanned: 695
 Status distribution: {'accepted': 1, 'cancelled': 7, 'decided': 25, 'implemented': 428, 'in_progress': 62, 'proposed': 9, 'reversed': 16, 'superseded': 147}
 

@@ -87,4 +87,4 @@ FND-ERR-014 names each affected statement. The boundary rule is added to `the-ev
 
 This record authorizes no schema change, migration, contract act, engine change, serve move or live apply. This record's status change needs the owner's recorded grant.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: canonical-v3 applies resolution rules over concepts at canonical evaluation; join reduce left with the canonical-v2 resolver (bc-core f344931f).*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The canonical-v3 evaluator applies resolution rules over concepts at canonical evaluation. Join reduce was removed with the canonical-v2 resolver (bc-core f344931f).*

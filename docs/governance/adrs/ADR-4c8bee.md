@@ -116,4 +116,4 @@ DSO mutation→divergence table: barecount-devhub `artifacts/metric-audit/calibr
   - **Narrowed the D2 claim** to structure, with correctness left to measurement.
   - **Made explicit that Appendix A lists candidates**, each admitted only on an observed, committed divergence.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: the calibration fixtures on bc-core main hold the real validated positive and the proven value negatives; no constructed positive control remains.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The calibration fixtures on bc-core main hold the real validated positive and the proven value negatives. No constructed positive control remains.*

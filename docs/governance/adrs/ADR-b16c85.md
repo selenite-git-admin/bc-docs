@@ -38,4 +38,4 @@ A design act (DEC-c48b0f) at storage. It serves Invariant III: the old state sta
 - The platform database baseline (PRG-69) is unaffected: the schema, its owners and grants, and the migration ledger are the same before and after.
 - The swap back is safe only until the first governed write in the new database. After that, a correction goes forward.
 
-*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented: the clean start ran on 2026-12-17 under desk request 1043; bc_platform_dev and bc_platform_archive both exist.*
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The clean start ran on 2026-12-17 under desk request 1043. bc_platform_dev and bc_platform_archive both exist.*
