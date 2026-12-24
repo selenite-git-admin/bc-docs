@@ -53,6 +53,40 @@ class WritingRules(unittest.TestCase):
         new, _ = c.diff(counts, base)
         self.assertEqual(len(new), 2)
 
+    def test_rl114_step_semicolon_code_as_one_word_and_table_cell_are_refused(self):
+        found = lambda s: [r for r, _ in c.sentence_findings_for(s)]
+        words = lambda n: ' '.join(['pin'] * n)
+        self.assertEqual(found(f'1. {words(21)}.'), ['RL-114'])
+        self.assertEqual(found(f'1. {words(20)}.'), [])
+        self.assertEqual(found('The pin is read; the key is bound.'), ['RL-114'])
+        self.assertEqual(found(f'{words(24)} `a b` "c d".'), ['RL-114'])
+        self.assertEqual(found(f'{words(23)} `a; b` "c; d".'), [])
+        self.assertEqual(found(f'| Term | {words(26)} |'), ['RL-114'])
+
+    def test_rl113_and_rl114_a_new_sentence_that_replaces_a_baselined_one_is_refused(self):
+        for rule, old, new in (('RL-113', 'In order to read, a pin is kept.', 'In order to bind, a key is kept.'),
+                               ('RL-114', 'The pin is read; it is kept.', 'The key is bound; it is kept.')):
+            base = {rule: {'docs/a.md': c.sentence_hit_ids(old)[rule]}}
+            head = {rule: {'docs/a.md': c.sentence_hit_ids(new)[rule]}}
+            self.assertEqual(len(head[rule]['docs/a.md']), len(base[rule]['docs/a.md']))
+            self.assertEqual(len(c.sentence_raises(head, base)), 1, rule)
+            self.assertEqual([len(x) for x in c.diff_sentences(head, base)], [1, 1], rule)
+            self.assertEqual(c.sentence_raises(base, base), [])
+
+    def test_rl113_and_rl114_read_architecture_decision_records(self):
+        rel = 'docs/governance/adrs/ADR-probe.md'
+        old = c.ROOT
+        with tempfile.TemporaryDirectory() as tmp:
+            target = pathlib.Path(tmp) / rel
+            target.parent.mkdir(parents=True)
+            target.write_text('It should be noted that a pin is read; it is kept.\n', encoding='utf-8')
+            c.ROOT = pathlib.Path(tmp)
+            try:
+                hits = c.scan_sentences([rel])
+            finally:
+                c.ROOT = old
+        self.assertEqual({r: len(v.get(rel, [])) for r, v in hits.items()}, {'RL-113': 1, 'RL-114': 1})
+
     def test_a_new_finding_in_a_file_fails_and_a_lower_count_is_stale(self):
         base = {r: {} for r in c.RULES}
         new, stale = c.diff({'RL-117': {'docs/a.md': 1}}, base)
