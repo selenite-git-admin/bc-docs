@@ -1,0 +1,774 @@
+{
+ "rules": [
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-018cff"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-03171b"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-0382d2"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-04b91b"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-06fd5a"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-0b0323"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-0ce275"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-0d1d04"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-0f6e76"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-103d92"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-104ee3"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-133ad6"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-138d4e"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-1526a8"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-171a99"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-173d54"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-181afe"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-19ea30"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-1aad88"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-1b51e6"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-1cfae5"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-1d3488"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-1eb779"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-2060cc"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-24a898"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-25d33f"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-2742d4"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-27abe7"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-2a0a41"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-2ad76f"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-3123e8"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-32f01d"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-34d999"
+  },
+  {
+   "kind": "platform",
+   "status": "agreed",
+   "uid": "RUL-34f19d"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-35fbb7"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-397cbb"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-3a3522"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-3ba872"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-3be17f"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-3d0d67"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-3d2bd5"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-3d72fe"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-3e0408"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-3f51aa"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-3f9a21"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-3fc408"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-4033e5"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-40cb96"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-40d601"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-414788"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-43b1ee"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-440163"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-4d355b"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-4e75c9"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-4f482f"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-5135a8"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-5158b7"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-5502d9"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-566a0b"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-570652"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-585be6"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-5933c0"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-598ce4"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-5cb07e"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-5dd2ec"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-5ee60a"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-630e49"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-64a403"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-650b74"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-68dadb"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-698341"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-6a041f"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-704df6"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-710998"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-71cc95"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-7549b0"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-75cc96"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-76ac7d"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-77f051"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-78c5f2"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-78ff6c"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-7a6249"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-7e6ca7"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-7f4741"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-824c8b"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-85295a"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-8732c2"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-886b4c"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-88dc41"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-8b5e29"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-8c845a"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-8dfacf"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-93800f"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-93d941"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-95ae67"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-95dc6b"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-961a00"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-988b4a"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-98d737"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-99bb59"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-9b06ca"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-9c3716"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-9e084d"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-a30144"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-a75f17"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-a75fde"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-a8301e"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-a89634"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-ab8110"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-ad0640"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-aeae68"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-aef96e"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-afcca5"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-b0f1e1"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-b2552f"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-b2ae74"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-b3c4fa"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-b51e3d"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-b5b012"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-b5c9b4"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-b6430c"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-b88e53"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-ba5b81"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-ba9864"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-baf887"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-c0d132"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-c15b89"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-c5de37"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-c74518"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-c7fdbe"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-c91be7"
+  },
+  {
+   "kind": "platform",
+   "status": "agreed",
+   "uid": "RUL-ce2e9e"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-ceeb20"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-d07892"
+  },
+  {
+   "kind": "working",
+   "status": "withdrawn",
+   "uid": "RUL-d37fff"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-da80e1"
+  },
+  {
+   "kind": "platform",
+   "status": "withdrawn",
+   "uid": "RUL-e3b16a"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-e4d37c"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-e5b82d"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-e8a974"
+  },
+  {
+   "kind": "platform",
+   "status": "agreed",
+   "uid": "RUL-e9ba9e"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-ec69c0"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-ed9b69"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-eecf66"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-f0334c"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-f2215f"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-f4bb0b"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-f581a9"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-f6bae9"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-f77784"
+  },
+  {
+   "kind": "working",
+   "status": "agreed",
+   "uid": "RUL-f78dc9"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-f79cea"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-fc139f"
+  },
+  {
+   "kind": "platform",
+   "status": "locked",
+   "uid": "RUL-fe535d"
+  }
+ ]
+}
