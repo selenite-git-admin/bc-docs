@@ -2,12 +2,13 @@
 uid: DEC-def930
 title: "Pilot master-data framework — shared profile spine + real-system seeding adapters + living data (extends DEC-b0839a, DEC-9ec48f)"
 description: "Trio data coherence = one shared profile ('mfg-in', promoted from Manufacturing Co) seeded into real Odoo/BC/SFDC via posting adapters; living catch-up continuation supersedes snapshot regeneration for real systems (exercises DEC-b0839a's parked-daemon clause); stable cross-system IDs; vendor engine = coherence gate"
-status: decided
+status: superseded
 date: 2026-07-29T16:40:55.904Z
 project: platform
 domain: sources
 subdomain: synthetic-data
 focus: master-data-framework
+superseded_by: DEC-1c5af4
 ---
 
 # Pilot master-data framework — shared profile spine + real-system seeding adapters + living data (extends DEC-b0839a, DEC-9ec48f)
@@ -39,3 +40,5 @@ Odoo CRM (crm + sale, Community/LGPL) is installed alongside ERP in the same ins
 ## Amendment (2026-08-07, DEC-908548 / D555)
 
 The scope boundary "no SC/AC/OC/CC or metrics (Track-C-gated)" is AMENDED per DEC-908548: SC + AC authoring for Odoo and D500 soft-references are RELEASED (Track-C condition satisfied by the D541 successor state). OC/CC + metric realization remain held. All other content of this ADR stands.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): superseded by DEC-1c5af4. DEC-1c5af4 scopes the Demo World Foundry to Odoo. DEC-39514f makes the Foundry a compiler over one typed world model. Read at bc-docs 54498b0 on 2026-12-24.*

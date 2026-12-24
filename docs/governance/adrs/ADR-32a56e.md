@@ -2,7 +2,7 @@
 uid: DEC-32a56e
 title: "MCF M12 Context Judge — semantic grounding via LLM, not regex"
 description: "Replace regex/substring semantic grounding in the M12 panel with a context-judge LLM call that evaluates Maker APPROVE claims per-claim against cited tool evidence. Rules at deterministic boundaries only. Vendor-pluggable; v1 uses an already-configured reliable vendor. Four-phase migration; no big-bang."
-status: decided
+status: implemented
 date: 2026-06-01T02:44:12.995Z
 project: platform
 domain: metrics
@@ -211,3 +211,5 @@ To keep this ADR practical and aimed at the first real metric:
 - This ADR does not change M12.5 materialization, M13 PE-MC evaluation, or M14 publication. It only specifies what materialization will trust once the judge ships.
 - This ADR does not create a hidden rule engine inside the judge prompt; the judge reads context and decides, it does not enumerate cases.
 - This ADR is not a broad-architecture rewrite of MCF. It locks the grounding-check decision and nothing else.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. DEC-09f86b replaces the earlier panel shape with the Judge role. bc-core metric-authoring-panel.service.ts reads the judge role. The owner dropped the unbuilt part on 2026-12-24. Read at bc-core f754bf41, bc-docs 54498b0 on 2026-12-24.*

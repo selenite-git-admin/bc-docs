@@ -2,7 +2,7 @@
 uid: DEC-f7d4fc
 title: "A tenant's adoption of a source contract is recorded in tenant.tenant_binding; a tenant's overrides of any contract, source included, stay in tenant.contract_binding (DEC-ec9e89)"
 description: "Settles the bound-source record (TSK-8376a8): adoption and override are two meanings with one home each; no database change; corrects the D250 mis-citation."
-status: in_progress
+status: implemented
 date: 2026-10-02T10:42:48.022Z
 project: bc-docs
 domain: tenants
@@ -75,3 +75,5 @@ The Context first said that bc-core already reads source overrides from contract
 Decided on 2026-10-02 by the operator's desk grant `2026-10-02T11-34-45-990Z-4d15d8da` (text SHA-256 `4d15d8daf6713b41dcd70fc7369ed84a0d88dee5725d8fa90111d398da719d49`, request 188), which approved this ADR as written in bc-docs pull request 155 at commit f2d87eb6. This status paragraph is the only change since.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — tenant.tenant_binding and tenant.contract_binding live; bc-db 0104/0105/0110 maintain them; no code reads contract_binding for source adoption. Left: The decided guard test (no code path reads contract_binding to decide source adoption) was not found.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0210 is applied. Source adoption is held in tenant.tenant_binding (bc-core src/database/contract-in-use-holders.ts). DEC-47c3fb carries the map for each source type. The owner dropped the unbuilt part on 2026-12-24. Read at bc-core f754bf41, bc-db 337f5de, the migration ledger on 2026-12-24.*

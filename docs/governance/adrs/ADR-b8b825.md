@@ -2,12 +2,13 @@
 uid: DEC-b8b825
 title: "OLS-14 Semantic Activation Gate — refusal rules, signature-hash comparison, intentional reuse pattern, MT-04971 specimen"
 description: "Locks the semantic activation gate for OLS-14: within one MC formula, two distinct variables MUST NOT resolve to an identical semantic signature unless explicitly declared as intentional reuse via a registered token. Defines the deterministic signature_hash computation, the metric.intentional_reuse_pattern registry table, the gate's emission codes, and records mc__ar_staff_productivity (MT-04971) as the canonical drift specimen."
-status: in_progress
+status: superseded
 date: 2026-05-03T01:49:45.469Z
 project: bc-core
 domain: metrics
 subdomain: metric-runtime
 focus: activation-gate
+superseded_by: DEC-d9fa49
 ---
 
 # OLS-14 Semantic Activation Gate — refusal rules, signature-hash comparison, intentional reuse pattern, MT-04971 specimen
@@ -219,3 +220,5 @@ It MUST NOT include the MC variable's local field code or the bound canonical_fi
 **Implementation reference:** Mls14SignatureHashService in bc-core (under `src/mls/gate/`).
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — metric.intentional_reuse_pattern live; src/mls gate; bc-core 91bc6355. Left: Semantic signature hashing not found in code.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): superseded by DEC-d9fa49. DEC-d9fa49 replaces the activation refusal of this record for metrics. bc-core 16a888fd deleted src/mls/gate. Read at bc-core f754bf41, bc-docs 54498b0 on 2026-12-24.*
