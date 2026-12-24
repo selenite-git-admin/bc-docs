@@ -407,7 +407,7 @@ class RulebookExportTests(unittest.TestCase):
         rules_dir = root / "docs" / "governance" / "rules"
         for folder in (scripts_dir, adrs_dir, rules_dir):
             folder.mkdir(parents=True)
-        for name in ("audit_adrs.py", "rulebook_export.py", "rulebook_rows.py"):
+        for name in ("audit_adrs.py", "rulebook_export.py", "rulebook_rows.py", "superseded_citations.py"):
             shutil.copy2(SCRIPT_DIR / name, scripts_dir / name)
 
         export_file = rules_dir / "rulebook-export.json"
@@ -425,7 +425,10 @@ class RulebookExportTests(unittest.TestCase):
         self.assertEqual(res.returncode, 2)
         self.assertIn("scans nothing", res.stderr)
 
-        subprocess.run(["git", "-C", str(root), "add", str(adr_file)], check=True)
+        chapter = root / "docs" / "foundation" / "chapter.md"  # the RL-88 scan needs a chapter (RL-65)
+        chapter.parent.mkdir()
+        chapter.write_text("# Chapter\n", encoding="utf-8")
+        subprocess.run(["git", "-C", str(root), "add", str(adr_file), str(chapter)], check=True)
         res = subprocess.run(cmd, capture_output=True, text=True, check=False)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
