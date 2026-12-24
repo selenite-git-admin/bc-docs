@@ -49,6 +49,9 @@ class Navigation(unittest.TestCase):
     def test_excluded_documents_are_not_listed(self):
         text = (DOCS / "NAVIGATION.md").read_text(encoding="utf-8")
         self.assertNotIn("source-systems/_template/", text)
+        self.assertNotIn("reference/glossary/", text)
+        self.assertNotIn("reference/code-index/", text)
+        self.assertNotIn("reference/data-dictionary/", text)
         self.assertNotIn("governance/", text.split("## Governance And Evidence")[0])
         self.assertNotIn("](evidence/", text)
         self.assertNotIn("](archive/", text)
@@ -61,6 +64,14 @@ class Navigation(unittest.TestCase):
                 code, err = quiet(nav.check)
         self.assertEqual(code, 1)
         self.assertIn("REFUSED", err)
+
+    def test_sections_as_the_owner_set_them(self):
+        nav_tree = nav.build(nav.Tree(DOCS))
+        overview = dict((label, nodes) for _key, label, nodes in nav_tree["primary"])["Overview"]
+        self.assertEqual([rel for _label, rel, _children in overview], ["overview/platform-overview.md"])
+        labels = [label for label, _nodes in nav_tree["reference_sections"]]
+        self.assertEqual(labels, ["Generated References", "Technical Notes", "Source Systems", "Unsorted Docs"])
+        self.assertEqual([rel for _label, rel, _children in nav_tree["reference_sections"][-1][1]], nav.UNSORTED)
 
     def test_frontmatter_title_is_kept_whole(self):
         fm, body = nav.frontmatter('---\ntitle: Record for PR #11)\norder: 45.05\nname: "Quoted: one"\n---\n# H\n')
@@ -90,7 +101,7 @@ class Navigation(unittest.TestCase):
                 ).fetchone()
                 total = conn.execute("SELECT COUNT(*) FROM reader_nav_items").fetchone()[0]
         self.assertEqual(child, ("Platform Refactor Program",))
-        self.assertGreater(total, 300)
+        self.assertGreater(total, 250)
 
 
 if __name__ == "__main__":

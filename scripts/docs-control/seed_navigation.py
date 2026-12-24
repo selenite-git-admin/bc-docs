@@ -45,10 +45,6 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
         "Overview",
         [
             "overview/platform-overview.md",
-            "overview/structural-differentiators.md",
-            "overview/audited-metrics-differentiator.md",
-            "overview/platform-db-foundation.md",
-            "overview/platform-readiness.md",
         ],
     ),
     (
@@ -248,6 +244,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
             "operations/runtime-runbook.md",
             "operations/runtime-operations.md",
             "operations/mac-auditor-operations.md",
+            "reference/runbooks/operations/cognito-identity-remediation.md",
         ],
     ),
     (
@@ -264,28 +261,27 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
     ),
 ]
 
-# Reference: documents shown directly under "## Reference", then its sections.
-REFERENCE_TOP = [
-    "reference/glossary/README.md",
-    "reference/vocabulary.md",
-    "reference/platform-workflow-catalog.md",
-    "reference/mfg-in-world-known-limitations.md",
-]
+# Reference: its sections, then the documents not yet given a place.
 REFERENCE_GENERATED = [
     "reference/api/README.md",
     "reference/schemas/README.md",
-    "reference/code-index/README.md",
-    "reference/data-dictionary/README.md",
     "reference/foundation-facts.md",
     "reference/lifecycle-map.md",
     "reference/enforcement-surface-map.md",
 ]
 # Sections filled from a folder, every document in it, ordered by path.
 REFERENCE_FOLDER_SECTIONS = [
-    ("Code Index", "reference/code-index"),
-    ("Data Dictionary", "reference/data-dictionary"),
     ("Technical Notes", "reference/technical-notes"),
-    ("Runbooks", "reference/runbooks"),
+]
+# Shown last, in this sequence: documents a reader can open that have no section yet.
+UNSORTED = [
+    "overview/structural-differentiators.md",
+    "overview/audited-metrics-differentiator.md",
+    "overview/platform-db-foundation.md",
+    "overview/platform-readiness.md",
+    "reference/vocabulary.md",
+    "reference/platform-workflow-catalog.md",
+    "reference/mfg-in-world-known-limitations.md",
 ]
 SOURCE_SYSTEMS = "reference/source-systems"
 
@@ -294,7 +290,6 @@ LABELS = {
     "implementation/product-specification.md": "Product Specification",
     "onboarding/link-a-directory-member-to-its-contract.md": "Link a directory member to its contract",
     "onboarding/metric-workstream.md": "Metric Workstream Playbook (superseded)",
-    "reference/code-index/README.md": "Code Index",
 }
 
 # The folders a human reader is shown. Every .md file in them is declared above
@@ -315,6 +310,9 @@ READER_FOLDERS = [
 # Excluded from reader navigation, each with its reason. A key ending in "/" is a folder.
 EXCLUDED = {
     "reference/source-systems/_template/": "the docket template, not a source system",
+    "reference/glossary/README.md": "stale; the Glossary in DevHub is the one a reader uses",
+    "reference/code-index/": "a generated export of 2026-07-06; DevHub's Codebase pages show the code as it is",
+    "reference/data-dictionary/": "a generated export of 2026-07-06; DevHub's Tables pages show the schema as it is",
     "implementation/platform-readiness-evidence-2026-09-19.md": "a dated evidence manifest (status evidence); evidence is not reader navigation",
 }
 
@@ -437,17 +435,17 @@ def source_system_nodes(tree: Tree) -> list[Node]:
 
 
 def build(tree: Tree) -> dict:
-    """The whole navigation: primary sections, and reference top items and sections."""
+    """The whole navigation: primary sections and reference sections."""
     primary = [(key, label, primary_nodes(tree, entries)) for key, label, entries in PRIMARY_SECTIONS]
     reference_sections = [("Generated References", [(tree.label(rel), rel, []) for rel in REFERENCE_GENERATED])]
-    declared = set(REFERENCE_TOP) | set(REFERENCE_GENERATED)
+    declared = set(REFERENCE_GENERATED)
     for label, folder in REFERENCE_FOLDER_SECTIONS:
         rels = [rel for rel in tree.folder(folder) if rel not in declared]
         reference_sections.append((label, [(tree.label(rel), rel, []) for rel in rels]))
     reference_sections.append(("Source Systems", source_system_nodes(tree)))
+    reference_sections.append(("Unsorted Docs", [(tree.label(rel), rel, []) for rel in UNSORTED]))
     return {
         "primary": primary,
-        "reference_top": [(tree.label(rel), rel, []) for rel in REFERENCE_TOP],
         "reference_sections": reference_sections,
     }
 
@@ -474,8 +472,6 @@ def render(nav: dict) -> str:
         lines.extend(node_lines(nodes))
         lines.append("")
     lines.extend(["## Reference", ""])
-    lines.extend(node_lines(nav["reference_top"]))
-    lines.append("")
     for label, nodes in nav["reference_sections"]:
         lines.extend([f"### {label}", ""])
         lines.extend(node_lines(nodes))
@@ -500,7 +496,6 @@ def listed_paths(nav: dict) -> list[str]:
     paths = []
     for _key, _label, nodes in nav["primary"]:
         paths.extend(walk(nodes))
-    paths.extend(walk(nav["reference_top"]))
     for _label, nodes in nav["reference_sections"]:
         paths.extend(walk(nodes))
     return paths
@@ -650,7 +645,7 @@ def seed_reader(conn: sqlite3.Connection, collections: dict[str, int], nav: dict
             continue
         seed_nodes(conn, collections, collection_key, nodes, counts)
     sections = [(label, None, nodes) for label, nodes in nav["reference_sections"]]
-    seed_nodes(conn, collections, "reference", nav["reference_top"] + sections, counts)
+    seed_nodes(conn, collections, "reference", sections, counts)
     return counts
 
 
