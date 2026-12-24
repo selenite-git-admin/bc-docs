@@ -414,9 +414,11 @@ This three-level model is recorded in DEC-ec9e89. Its tenant override is not in 
 
 ## Lifecycle and deprecation policy
 
-The states and edges of every contract family are stated in the generated sections of `docs/reference/foundation-facts.md` (section ids `<family>.states` and `<family>.transitions`).
+The generated sections of `docs/reference/foundation-facts.md` state the states and edges of every contract family.
+Their section ids are `<family>.states` and `<family>.transitions`.
 `scripts/docs-control/foundation_facts.py` produces them from the substrate and code snapshots in `docs-control/foundation-facts/`.
-bc-docs CI refuses a section that differs from its source (RL-61), and Foundation does not restate them.
+The bc-docs CI refuses a section that differs from its source (RL-61).
+Foundation does not restate them.
 
 Lifecycle is FAMILY-SCOPED (DEC-5a9dee). Foundation names each admitted family's states and the
 authority that holds its transition detail; it does not embed transition matrices — those are
@@ -453,9 +455,8 @@ Family-level retirement occurs only through a governance act recorded as a decis
 
 ### MCF Metric Contract family
 
-The generated section `mcf.states` states the family's states, and `mcf.transitions` states its transition matrix. The matrix — including the C6 invalidation cascade, the C7
-reintake gate, and the C8 activation gate — is enforced by substrate triggers and canonically
-rendered by the generated enforcement-surface map. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*.
+The generated section `mcf.states` states the family's states, and `mcf.transitions` states its transition matrix. The matrix includes the C6 invalidation cascade, the C7 reintake gate and the C8 activation gate.
+Substrate triggers enforce it, and the generated enforcement-surface map renders it. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*.
 
 **What `active` asserts.** A version reaches `active` only with a certification record, and
 `active` is the state of a Metric Certified version. It asserts three parts. *Meaning:* the metric's meaning is the
@@ -502,8 +503,8 @@ of use. At most one metric contract version is `active` per directory member (RL
 ### Business Concept Registry family
 
 Registry concepts follow the lifecycle that the generated section `concept_registry.states` states, for each registry table.
-It holds the DEC-02f5a9 states and, where the substrate CHECK allows it, the `archived` terminal introduced by
-admission-error withdrawal (DEC-1fbaf1). Change doctrine is decided and governs: supersession cascades
+It holds the DEC-02f5a9 states.
+Where the substrate CHECK allows it, it also holds the `archived` terminal of admission-error withdrawal (DEC-1fbaf1). Change doctrine is decided and governs: supersession cascades
 fail closed on live consumers (DEC-9d27a9); admission-error withdrawal is distinct from
 supersession (DEC-1fbaf1); active definitions are immutable atoms — editorial amendment is the
 narrow path and meaning-bearing change requires supersession (DEC-26b6e2, DEC-fb0b12).
