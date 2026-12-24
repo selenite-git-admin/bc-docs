@@ -7,10 +7,6 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 ### Overview
 
 - [Platform Overview](overview/platform-overview.md)
-- [Structural Differentiators](overview/structural-differentiators.md)
-- [Audited Metrics Differentiator](overview/audited-metrics-differentiator.md)
-- [Platform DB Foundation Program](overview/platform-db-foundation.md)
-- [Platform Readiness & Legibility — Overview](overview/platform-readiness.md)
 
 ### Foundation
 
@@ -174,6 +170,7 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [Runtime Runbook](operations/runtime-runbook.md)
 - [Runtime Operations — engines, triggers, runs, campaigns, retirement](operations/runtime-operations.md)
 - [Mac Auditor Operations](operations/mac-auditor-operations.md)
+- [Cognito Identity Remediation (Runbook)](reference/runbooks/operations/cognito-identity-remediation.md)
 
 ### Compliance
 
@@ -186,50 +183,13 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 
 ## Reference
 
-- [Glossary](reference/glossary/README.md)
-- [Vocabulary: status words](reference/vocabulary.md)
-- [Platform-Side Workflow Catalog (Design Plane)](reference/platform-workflow-catalog.md)
-- [mfg-in Pilot World — Known Limitations and Accepted Divergences](reference/mfg-in-world-known-limitations.md)
-
 ### Generated References
 
 - [API Reference](reference/api/README.md)
 - [Schema Reference](reference/schemas/README.md)
-- [Code Index](reference/code-index/README.md)
-- [Data Dictionary](reference/data-dictionary/README.md)
 - [Foundation facts (generated)](reference/foundation-facts.md)
 - [Lifecycle map (generated)](reference/lifecycle-map.md)
 - [Enforcement Surface Map](reference/enforcement-surface-map.md)
-
-### Code Index
-
-- [bc-core Config Index](reference/code-index/config.md)
-- [bc-core Module Index](reference/code-index/module.md)
-- [bc-core Script Index](reference/code-index/script.md)
-- [bc-core Service Index](reference/code-index/service.md)
-
-### Data Dictionary
-
-- [Admin Data Dictionary](reference/data-dictionary/admin.md)
-- [Contract Data Dictionary](reference/data-dictionary/contract.md)
-- [Envelope Data Dictionary](reference/data-dictionary/envelope.md)
-- [Evidence Data Dictionary](reference/data-dictionary/evidence.md)
-- [Execution Data Dictionary](reference/data-dictionary/execution.md)
-- [Fact Data Dictionary](reference/data-dictionary/fact.md)
-- [Infrastructure Data Dictionary](reference/data-dictionary/infrastructure.md)
-- [Master Data Dictionary](reference/data-dictionary/master.md)
-- [Metric Data Dictionary](reference/data-dictionary/metric.md)
-- [Operations Data Dictionary](reference/data-dictionary/operations.md)
-- [Organization Data Dictionary](reference/data-dictionary/organization.md)
-- [Pricing Data Dictionary](reference/data-dictionary/pricing.md)
-- [Progression Data Dictionary](reference/data-dictionary/progression.md)
-- [Runtime Data Dictionary](reference/data-dictionary/runtime.md)
-- [Source Data Dictionary](reference/data-dictionary/source.md)
-- [Support Data Dictionary](reference/data-dictionary/support.md)
-- [Tenant Data Dictionary](reference/data-dictionary/tenant.md)
-- [Tenant Dim Data Dictionary](reference/data-dictionary/tenant_dim.md)
-- [Test Bench Data Dictionary](reference/data-dictionary/test_bench.md)
-- [Users Data Dictionary](reference/data-dictionary/users.md)
 
 ### Technical Notes
 
@@ -262,10 +222,6 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [Metric Context Framework (MCF) — Requirements](reference/technical-notes/implementation/metric-context-framework-requirements.md)
 - [Repeatable Demoed runs of a metric version on the demo world, over every month the world holds data for (design)](reference/technical-notes/implementation/metric-demo-tests-open-and-repeatable-design.md)
 - [The structured metric group, concept-grounded (design)](reference/technical-notes/implementation/structured-group-design.md)
-
-### Runbooks
-
-- [Cognito Identity Remediation (Runbook)](reference/runbooks/operations/cognito-identity-remediation.md)
 
 ### Source Systems
 
@@ -358,6 +314,16 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
   - [Onboarding Log](reference/source-systems/zoho-books/onboarding-log.md)
 - [Zoho CRM](reference/source-systems/zoho-crm.md)
 - [Zoho People](reference/source-systems/zoho-people.md)
+
+### Unsorted Docs
+
+- [Structural Differentiators](overview/structural-differentiators.md)
+- [Audited Metrics Differentiator](overview/audited-metrics-differentiator.md)
+- [Platform DB Foundation Program](overview/platform-db-foundation.md)
+- [Platform Readiness & Legibility — Overview](overview/platform-readiness.md)
+- [Vocabulary: status words](reference/vocabulary.md)
+- [Platform-Side Workflow Catalog (Design Plane)](reference/platform-workflow-catalog.md)
+- [mfg-in Pilot World — Known Limitations and Accepted Divergences](reference/mfg-in-world-known-limitations.md)
 
 ## Governance And Evidence
 
