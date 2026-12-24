@@ -28,14 +28,29 @@ Rule RL-44 (RUL-8dfacf) needs one in-force ADR that lists every check that can m
    - `closed_set_conformance` (line 521): every closed-set value in a filter or a formula comparison is a canonical value (DEC-b01ed4 G2).
    - `pe_current` (line 536): the latest proof evaluations cover the current evaluator version's check set with a pass. A missing secondary check reads amber when the metric has no metric inputs.
    - `self_verification` (line 538): the latest self-verification passes and its fixture is not stale, or a current covered Demoed bridge head stands in for it.
+   - `correction_proven` (line 533, judged in `chain-status-correction.ts`): present only when an input correction waits on the pinned graph. It reads amber until a passed proof covers the correction (RL-108 (RUL-698341)). The code has held it since 2026-12-23 (bc-core `4819ce98`). This list has held it since 2026-12-24.
    `bindings_resolve` and `grain_cc_active` read the declarations of the old shape today. The metric contract version rules of DEC-485cd0 and RL-19 (RUL-95dc6b) recast them on the pinned canonical contract version and its fields. That recast changes what the two checks read and adds no check.
-2. **The verdict** (lines 540 to 543). Chain status reads red when any check fails, amber when none fails and any check reads amber, and green otherwise. The amber causes are an out-of-date pinned concept or input pin (`bindings_resolve`) and a missing secondary proof check (`pe_current`). The rulebook words the three as blocked, out of date and ready (RL-131 (RUL-3123e8)). Out of date does not stop a run (RL-19).
+2. **The verdict** (lines 540 to 543). Chain status reads red when any check fails, amber when none fails and any check reads amber, and green otherwise. Four causes read amber. A pinned concept or input pin is out of date (`bindings_resolve`). A pinned canonical contract version is handing over (`grain_cc_active`, `schedule_cc_active`). A secondary proof check is missing (`pe_current`). An input correction waits (`correction_proven`). The rulebook words the three as blocked, out of date and ready (RL-131 (RUL-3123e8)). Out of date does not stop a run (RL-19).
 3. **What refuses an act today.**
    - Activation requires a green chain. `admitMetric` and `readmitCorrectedMetric` recompute chain status inside the act and refuse unless it is green and has a dependency fingerprint (`src/registry/mcf/mcf-cert-writer.service.ts:1100-1109`, called at lines 3173 and 3301). Every check that fails, and every amber verdict, therefore refuses activation.
    - Certification (`request_audit`, line 2875), `admit` (line 3153) and `readmit` (line 3268) recompute the three declaration checks (`spec_assembles`, `currency_policy_supported`, `closed_set_conformance`) at the point of use and refuse while any fails (`src/registry/mcf/metric-lifecycle-gate.ts:91`; only a `fail` value refuses, `metric-declaration-checks.ts:98`).
    - A chain-status row records a dependency fingerprint. An absent, old or mismatched fingerprint reads stale and never green (`src/registry/mcf/chain-status-fingerprint.ts:118-127`). An absent fingerprint refuses activation (`mcf-cert-writer.service.ts:1103`).
    - Activation refuses unless a current Demoed record of the exact version exists (`assertCandidateDemoedInTx`, line 1115). This check is not part of chain status.
    - DEC-542722 (decided) calls the chain-declaration proof check PE-MC-11 the sole chain coupling at activation. The code at the commit above also refuses on the items listed above in this decision. This record does not change DEC-542722.
+   **Refusals of the two activation acts in bc-core.** Added 2026-12-24, read at bc-core `f754bf41` in `mcf-cert-writer.service.ts`. This part records what the code does and adds no check. `admitMetric` and `readmitCorrectedMetric` refuse in these cases.
+   - The framework policy named by the certificate is not active (`assertActiveMcfPolicy`).
+   - Another request claimed the idempotency key.
+   - The version is not in `audit_pending` (`lockMcvAndAssertState`).
+   - For `admitMetric`, the version is retired (`assertNotRetiredInTx`).
+   - A stored pin no longer holds (`assertStoredPins`, RL-03 (RUL-133ad6)).
+   - No effective decision exists, or it is not PASS (`resolveEffectivePassDecisionInTx`).
+   - The Demoed record, its proof subject, its canonical contract version or its matching values fail (`assertCandidateDemoedInTx`).
+   - A pinned input metric contract version is not active and Demoed (`assertPinnedInputsProvenActiveInTx`).
+   - The certificate actor or the authorizing role is refused (`insertCert`).
+   - The version is not intrinsic-decision-ready (`bindAdmitEvidenceAndAssertInTx`).
+   - For `readmitCorrectedMetric`, the version is not in an open accepted reintake batch.
+   - For `readmitCorrectedMetric`, not exactly one earlier live admit certificate exists.
+   - For `readmitCorrectedMetric`, the effective decision equals the one already admitted.
 4. **Certified state.** The owner ruled (from RL-45, merged into RL-44, 2026-11-30) that a Metric Directory member shows as certified only while the chain status of its metric contract version is not blocked.
 5. **The rule that follows.** A check that this record does not list blocks no metric contract version and refuses no activation once this record is decided. A new check enters the list in the same change that adds it.
 6. **What this record supersedes and amends.** This record supersedes DEC-a7f3d2. It amends DEC-542722: PE-MC-11 is one check of this list, not the sole chain coupling. It amends DEC-ca8943 D3: certification reads the chain status of the metric contract version, as Decision 4 states. RL-44 cites this record.
@@ -44,6 +59,8 @@ Rule RL-44 (RUL-8dfacf) needs one in-force ADR that lists every check that can m
 Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, items 1 and 6). The two open points below stay open. Deciding this record does not decide them.
 
 ## Open points for the owner
+
+- Database triggers can also refuse an activation, at write or at commit. They sit on `mcf.metric_contract_version`, `mcf.certification_record` and `metric_audit.transition_evidence`. This record does not yet list them.
 
 - RL-19 (agreed) states that certification refuses a metric contract version that pins a canonical contract version that is neither active nor approved. Whether the code refuses so is not verified here, and the record does not list it as a present check.
 - The recast of `bindings_resolve` and `grain_cc_active` on pinned canonical contract versions (Decision 1) changes their wording when it lands.
@@ -56,6 +73,8 @@ Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-1
 4. **Design act or execution act (DEC-c48b0f).** Design act.
 
 ## Provenance
+
+The additions dated 2026-12-24 were made on the Chief's direction. They are not part of the text decided under grant 907.
 
 The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The Chief relayed that approval. The owner then decided the record under grant 907 (see Decisions 6 and 7). It authorizes no code, database or rule change.
 
