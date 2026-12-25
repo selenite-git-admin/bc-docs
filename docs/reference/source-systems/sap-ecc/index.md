@@ -21,7 +21,7 @@ catalog_root: null                # source-catalog snapshot / mapping-root diges
 contract_set_ref: null            # SC/AC/OC/CC version-set UID or contract-set digest (⧗ pending)
 admission_contract_versions: []   # AC version UIDs realized against ECC — none authored (see contracts.md)
 official_research_refs: []        # structured {source, version, retrieved_at, digest} per official citation (⧗ digest capture pending — 3rd capability gate)
-last_verified_at: 2026-04-28
+last_verified_at: 2026-12-21
 official_docs_url: https://help.sap.com/docs/SAP_ERP
 system_type_code: sap_ecc         # label; authority = source_registry_ref
 reader_flavors:
@@ -33,7 +33,8 @@ docket_files:
   - onboarding-log.md
   - evidence.md
 governing_adrs:
-  - DEC-d2cdb9   # D384 — SAP API admission stance
+  - DEC-d2cdb9   # D384 — superseded by DEC-b390ef (2026-08-23); proposed successor: ADR-draft-sap-admission-stance.md
+  - DEC-0a614d   # Dormant real-SAP OData executors retained
   - DEC-6cb4f3   # D385 — Source Systems framework
   - DEC-8570d4   # D526 — Source-System Docket structure (+ Amendments 1/2/3)
 supersedes: legacy-v2-archive/docs/reference/sources/sap-ecc.md
@@ -48,11 +49,11 @@ supersedes: legacy-v2-archive/docs/reference/sources/sap-ecc.md
 > not an audit verdict**. Reference narrative is here; concrete artifacts are referenced via the sibling files
 > under [Docket Contents](#docket-contents).
 
-SAP ECC (ERP Central Component) is SAP's classic on-premise ERP system. Unlike S/4HANA, ECC predates the CDS-view API layer and historically exposed data through transparent tables, BAPIs, RFCs, and DataSources. Under the **SAP API Policy** (DEC-d2cdb9 / D384) BareCount researches Gateway-published OData services (when available) and customer-initiated ABAP transport runs (Indirect Static Read) as **candidate access paths**; the ODP RFC delta interface is restricted for third-party use per SAP Note 3255746. Which path is permissible for a given customer/release is a **clearance decision** made against the governed authority objects (see §4.A), not asserted here.
+SAP ECC (ERP Central Component) is SAP's classic on-premise ERP system. Unlike S/4HANA, ECC predates the CDS-view API layer and historically exposed data through transparent tables, BAPIs, RFCs, and DataSources. Under the **SAP API Policy** and proposed successor stance ([ADR-draft-sap-admission-stance.md](../../../governance/adrs/ADR-draft-sap-admission-stance.md), preserving `DEC-0a614d`'s dormant OData executors), BareCount researches Gateway-published OData services, **ODP-over-OData (`ODP-OData`)**, and customer-initiated ABAP transport runs (Indirect Static Read) as **candidate access paths**. SAP rejects unauthorised third-party ODP-RFC calls since its 9 June 2026 security patch (Note 3748819, CVE-2026-44754; [SAP ODP FAQ](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21). Which path is permissible for a given customer/release is a **clearance decision** made against the governed authority objects (see §4.A), not asserted here. This page is BareCount's reading of SAP's published terms, not legal advice; a customer's own SAP contract and counsel confirm it before a customer connects BareCount, and no live SAP connection exists today.
 
-SAP mainstream maintenance for ECC ends in **2027**; extended maintenance is available through **2030** at additional cost. Customers are expected to migrate to S/4HANA. BareCount supports ECC for the remaining maintenance window and recommends planning the S/4HANA migration path.
+SAP's Business Suite 7 maintenance strategy page (`https://support.sap.com/en/release-upgrade-maintenance/maintenance-information/maintenance-strategy/s4hana-business-suite7.html`, read 2026-12-21) states mainstream maintenance for SAP ERP 6.0 until the **end of 2027** and optional extended maintenance until the **end of 2030** at a surcharge. Customers are expected to migrate to S/4HANA. BareCount plans ECC as a candidate source for the remaining maintenance window and recommends planning the S/4HANA migration path; it has no live ECC connection today.
 
-This page is governed by **DEC-d2cdb9 (D384)** — the same SAP API admission stance applies to ECC as to S/4HANA.
+This page references proposed successor **[ADR-draft-sap-admission-stance.md](../../../governance/adrs/ADR-draft-sap-admission-stance.md)** (replacing superseded `DEC-d2cdb9`) and **[ADR-0a614d](../../../governance/adrs/ADR-0a614d.md)** (dormant `SapOdataV2Executor`).
 
 ---
 
@@ -124,21 +125,26 @@ ECC differs from S/4HANA in that it has **no CDS view layer**. The "object" we o
 > AuditHub/bc-core-owned). Which path is permissible for a given customer/release is a **clearance decision**
 > made against those objects — not asserted here. This is assurance research, not legal advice.
 
-**4.A.1 Access paths under the SAP API Policy (researched, pending exact-release verification).** The current
-[SAP API Policy](https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf) distinguishes
-Published APIs from non-published interfaces and restricts systematic/large-scale extraction to SAP-endorsed
-pathways; it does **not** render every Gateway-published custom service or every ABAP extraction automatically
+**4.A.1 Access paths under the SAP API Policy (rechecked 2026-12-21, pending exact-release verification).** The current [SAP API Policy v.4.2026a](https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf) (read 2026-12-21) distinguishes Published APIs from non-published interfaces (§1.1, §1.2), ties Published APIs to Documented Use, and in §2.2.2 prohibits (a) interaction with (semi-)autonomous or generative AI systems that plan, select, or execute API call sequences and (b) scraping or systematic and/or large-scale extraction or replication, except through SAP-endorsed architectures. It does **not** render every Gateway-published custom service or every ABAP extraction automatically permitted. Candidate paths BareCount researches for ECC:
+[SAP API Policy](https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf) (read 2026-12-19) distinguishes
+Published APIs from non-published interfaces, limits Published APIs to Documented Use, restricts systematic/large-scale extraction to SAP-endorsed
+pathways, and restricts using SAP APIs for (semi-)autonomous or generative AI systems that plan, select, or execute API call sequences (exact section label `§2.2.2` unconfirmed against direct PDF text). It does **not** render every Gateway-published custom service or every ABAP extraction automatically
 permitted. Candidate paths BareCount researches for ECC:
-- **Gateway-published OData** (customer's SAP_GWFND add-on) — *where the service qualifies as a Published API* under the policy.
-- **Customer-initiated ABAP report execution** under the customer's own licensed user — SAP's **Indirect Static Read** guidance ([Indirect Access guide](https://news.sap.com/wp-content/blogs.dir/1/files/Indirect_Access_Guide_for_SAP_Installed_Base.pdf)) is **conditional** and does not replace the customer's contract or a current clearance decision.
-- **BTP Integration Suite iFlow** for customers running BTP alongside ECC.
-- Paths BareCount does **not** use: ODP RFC modules (restricted per SAP Note 3255746), undocumented/non-Gateway direct table reads, scraping/screen-reading.
+- **Gateway-published OData** (customer's `SAP_GWFND` add-on) — *where the service qualifies as a Published API* under the policy.
+- **ODP-over-OData (`ODP-OData`)** via SAP Gateway — SAP's ODP FAQ ([PDF](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21) lists ODP via OData API as an alternative for data egress from on-premise SAP systems, including full and delta loads; the note text of 3255746 itself is login-gated and was not read. Requires `SAP_GWFND` on the customer system.
+- **Customer-initiated ABAP report execution** under the customer's own licensed user — SAP's **Indirect Static Read** guidance ([Indirect Access guide](https://news.sap.com/wp-content/blogs.dir/1/files/Indirect_Access_Guide_for_SAP_Installed_Base.pdf), April 2018, read 2026-12-21) is **conditional**: the query is created by an individual licensed to use the SAP system, runs automatically on a schedule, and the exported data's use triggers no updates or processing in SAP. It describes the legacy pricing model and does not replace the customer's contract or a current clearance decision.
+- **Customer-licensed SAP Integration Suite** delivery for customers running BTP alongside ECC.
+- Paths BareCount does **not** use: ODP-RFC modules (SAP rejects unauthorised calls since Note 3748819 / CVE-2026-44754; SAP's opt-out via Note 3731818 runs to 31 December 2027 per the [SAP ODP FAQ](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21), undocumented/non-Gateway direct table reads, and scraping/screen-reading.
 
-**4.A.2 Read vs write-back.** BareCount reads only today. If an Action Engine ever creates SAP documents, SAP **Digital Access** licensing considerations apply and must be resolved in the customer contract before activation.
+**Reader Rule (API Policy v.4.2026a §2.2.2):** Every SAP ECC reader in BareCount MUST execute only pre-declared, deterministic Admission Contract queries with fixed endpoints, fixed projections, and bounded filters. No LLM, autonomous agent, or generative AI component may plan, select, compose, or execute direct API calls against a customer ECC system.
+
+**4.A.2 Read vs write-back.** BareCount reads only today. SAP's 2020 Digital Access deck ([PDF](https://assets.dm.ux.sap.com/webinars/sap-user-groups-k4u/pdfs/20201014_digital_access.pdf), read 2026-12-21) says reads, updates, and deletes are not counted and only document creation is; DAAP's current status is **unconfirmed** (SAP's deck says it ran through 2021 and is not applicable to S/4HANA Cloud). If an Action Engine ever creates SAP documents, SAP **Digital Access** licensing considerations apply and must be resolved in the customer contract before activation.
 
 **4.A.3 User types (a technical type, not a licence category).** SAP describes **Communication/Communications** users as a technical **user type** for machine access ([SAP technical-user guidance](https://help.sap.com/docs/ABAP_PLATFORM_NEW/ad77b44570314f6d8c3a8a807273084c/c548fea2a3784ab39a1ba5b1d69ccdcf.html)), distinct from a human Named user — **not, by itself, a commercial licence category.** Machine integrations should use a technical user type; any commercial-licensing consequence is a customer/SAP determination, not a BareCount conclusion.
 
-**4.A.4 Maintenance/support horizon (researched).** Per SAP's [Business Suite 7 maintenance strategy](https://support.sap.com/en/release-upgrade-maintenance/maintenance-information/maintenance-strategy/s4hana-business-suite7.html3.html), ECC mainstream maintenance runs to 2027 with extended maintenance available thereafter at additional cost. Exact version + retrieval date + digest ⧗ pending. Bounds ECC-specific engineering investment.
+**4.A.4 Maintenance/support horizon (rechecked 2026-12-21).** Per SAP's [Business Suite 7 maintenance strategy](https://support.sap.com/en/release-upgrade-maintenance/maintenance-information/maintenance-strategy/s4hana-business-suite7.html) (read 2026-12-21), ECC mainstream maintenance runs until the end of 2027 with optional extended maintenance until the end of 2030 at a surcharge. Bounds ECC-specific engineering investment.
+
+**4.A.5 Vendor-side legitimacy.** BareCount's reading is that customer-authorized Gateway OData or Indirect Static Read exports do not require BareCount to hold an SAP partnership; the customer's contract confirms this. SAP PartnerEdge test sandboxes and SAP ICC certification benefits are **unconfirmed**, because the sap.com programme pages refused automated access (see [sap-licensing-reference.md](../sap-licensing-reference.md) §4A).
 
 Full SAP-side licensing research + public catalogue sources: [sap-licensing-reference.md](../sap-licensing-reference.md).
 
@@ -158,7 +164,7 @@ What **any** ECC customer must have/authorize before connection (stated generica
 
 General access-model and volume guidance (official/planning research; no tenant-specific commercial terms).
 
-### 5.1 Customer access models (post-Policy v.4/2026)
+### 5.1 Customer access models (post-Policy v.4.2026a)
 
 | Model | Path | Cost (SAP) | Volume suitability |
 |---|---|---|---|
@@ -210,7 +216,8 @@ ECC Gateway services have per-system rate limits configurable by Basis. The exec
 #### 6.4 Delta strategy
 
 - `$filter` by date field (`BUDAT`, `CPUDT`, `LAEDA`).
-- The DataSource **ODP RFC** delta interface is **restricted for third-party use** per SAP Note 3255746 (exact interface + authority named) — BareCount does not use it. This is the cited SAP restriction, not a BareCount conclusion.
+- **ODP-over-OData (`ODP-OData`)** via SAP Gateway where `SAP_GWFND` is available — an alternative SAP lists to ODP-RFC for on-premise systems ([SAP ODP FAQ](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21).
+- The DataSource **ODP-RFC** delta interface is restricted for third-party use (SAP Note 3255746) and unauthorised calls are rejected since the 9 June 2026 patch, SAP Note 3748819 / CVE-2026-44754 ([SAP ODP FAQ](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21) — BareCount does not use it.
 - ABAP Transport export can carry a delta flag if the report logic implements it.
 
 #### 6.5 Schema discovery
@@ -286,20 +293,28 @@ Smoke test: hit `/$metadata` then one entity with `$top=1` before activating the
 
 | Resource | Link |
 |---|---|
-| ADR — SAP API admission stance (D384) | [ADR-d2cdb9](../../../governance/adrs/ADR-d2cdb9.md) |
+| Proposed successor ADR — SAP admission stance (Dec 2026) | [ADR-draft-sap-admission-stance.md](../../../governance/adrs/ADR-draft-sap-admission-stance.md) |
+| ADR — Dormant real-SAP OData executors retained | [ADR-0a614d](../../../governance/adrs/ADR-0a614d.md) |
+| ADR — SAP API admission stance (D384, superseded by DEC-b390ef) | [ADR-d2cdb9](../../../governance/adrs/ADR-d2cdb9.md) |
 | ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../../governance/adrs/ADR-6cb4f3.md) |
 | ADR — Source-System Docket structure (D526) | [ADR-8570d4](../../../governance/adrs/ADR-8570d4.md) |
 | Companion source page | [SAP S/4HANA](../sap-s4hana.md) |
 | Companion appendix — SAP licensing & catalogue rules | [sap-licensing-reference.md](../sap-licensing-reference.md) |
-| SAP API Policy v.4/2026 | https://www.sap.com/docs/download/2026/04/dce9aee4-497f-0010-bca6-c68f7e60039b.pdf |
-| SAP Note 3255746 (ODP RFC ban) | https://me.sap.com/notes/3255746 |
-| SAP ERP Help Portal | https://help.sap.com/docs/SAP_ERP |
+| SAP API Policy v.4.2026a (read 2026-12-21) | https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf |
+| SAP ODP FAQ (Notes 3255746, 3748819, 3731818; read 2026-12-21) | https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf |
+| SAP Security Patch Day June 2026 (Note 3748819, CVE-2026-44754; read 2026-12-21) | https://support.sap.com/en/my-support/knowledge-base/security-notes-news/june-2026.html |
+| SAP Digital Access and DAAP, SAP User Groups deck of 14 Oct 2020 (read 2026-12-21) | https://assets.dm.ux.sap.com/webinars/sap-user-groups-k4u/pdfs/20201014_digital_access.pdf |
+| SAP Business Suite 7 maintenance strategy (read 2026-12-21) | https://support.sap.com/en/release-upgrade-maintenance/maintenance-information/maintenance-strategy/s4hana-business-suite7.html |
+| SAP Indirect Access Guide, April 2018 (read 2026-12-21) | https://news.sap.com/wp-content/blogs.dir/1/files/Indirect_Access_Guide_for_SAP_Installed_Base.pdf |
+| SAP ERP Help Portal (read 2026-12-19) | https://help.sap.com/docs/SAP_ERP |
 | SAP Gateway Foundation | https://help.sap.com/docs/SAP_NETWEAVER_750/68bf513362174d54b58cddec28794093 |
 | leanx.eu SAP table reference | https://leanx.eu/en/sap/table/ |
 | Predecessor — legacy v2 SAP ECC reference | legacy-v2-archive/docs/reference/sources/sap-ecc.md |
 
 ## 10. Changelog
 
+- **2026-12-21** — claim-by-claim recheck under `TSK-ac5b9e` (`SES-4a8cad`): see the changelog of [sap-licensing-reference.md](../sap-licensing-reference.md). Corrected the opt-out expiry (31 Dec 2027), the Indirect Static Read criteria, DAAP "indefinitely extended" (unconfirmed), the maintenance dates (end of 2027 / end of 2030) and the API Policy label; marked PartnerEdge/ICC benefits unconfirmed; added the reading-not-legal-advice and no-live-connection statements.
+- **2026-12-19** — revalidated under `TSK-ac5b9e` (`SES-36f566`): replaced superseded `DEC-d2cdb9` pointer with proposed successor [ADR-draft-sap-admission-stance.md](../../../governance/adrs/ADR-draft-sap-admission-stance.md) while keeping `DEC-0a614d` dormant executor unchanged (several vendor facts corrected on 2026-12-21).
 - **2026-07-13** — migrated flat `sap-ecc.md` → `sap-ecc/` docket folder per **DEC-8570d4 (D526)**. Reference narrative kept in `index.md`; sign-indicator OC pattern → `contracts.md`; table footprint → `catalog.md`; onboarding runbooks retained here with execution log in `onboarding-log.md`; simulator proof → `evidence.md`. Relative links re-depthed one level; inbound links rewritten. Content otherwise unchanged.
 - **2026-07-07** — added Source-System Semantics: Sign Handling (SHKZG debit/credit indicator on BSID/BSAD/BSIK/BSAK/BSEG, the `role: "sign_indicator"` OC pattern, currency rounding). Per TSK-04e6df ERP pitfall remediation. Now relocated to [contracts.md](contracts.md) §Sign-indicator OC pattern.
 - **2026-04-28** — initial v3 page. Supersedes `legacy-v2-archive/docs/reference/sources/sap-ecc.md`. Reconciled against **DEC-d2cdb9 (D384)**. *[Superseded wording: this entry's original "Gateway-published OData = sanctioned" and `proof_status: shape_tested` framings are superseded by the 2026-07-13 docket migration + Amendment 3 — access paths are now researched candidates pending the governed authority objects (§4.A), and maturity is `designed`. Retained here only as historical record.]* Dropped Named User access model. Maintenance-window framing tightened (2027 mainstream, extended thereafter).

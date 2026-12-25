@@ -9,29 +9,47 @@ domain: enterprise-erp
 subdomain: sap
 focus: governance
 proof_status: designed
-last_verified_at: 2026-04-28
-official_docs_url: https://www.sap.com/about/agreements/policies/digital-access.html
+last_verified_at: 2026-12-21
+official_docs_url: https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf
 reader_flavors: []
 admission_contract_versions: []
 governing_adrs:
-  - DEC-d2cdb9   # D384 — SAP API admission stance
+  - DEC-d2cdb9   # D384 — superseded by DEC-b390ef (2026-08-23); proposed successor: ADR-draft-sap-admission-stance.md
+  - DEC-0a614d   # Dormant real-SAP OData executors retained
   - DEC-6cb4f3   # D385 — Source Systems framework
 supersedes: legacy-v2/reference/sources/sap/
 ---
 
 # SAP Licensing & Public Catalogue Reference
 
-> Verification note: This appendix is retained for SAP vendor-context orientation. It is not current SAP licensing advice. Verify SAP policy, official catalogue status, and customer contract terms during source onboarding; DEC-d2cdb9 remains BareCount's admission authority.
+> Verification note: This appendix is BareCount's **reading of SAP's published terms**, revalidated against public SAP sources on 2026-12-21 (first pass 2026-12-19). It is **not legal advice and not formal SAP licensing advice**. Where this page says BareCount "may connect" by a given path, that is BareCount's own reading; **a customer's own SAP contract, and the customer's counsel, must confirm it before a customer connects BareCount**, and SAP policy and catalogue status are re-verified during source onboarding. **No live SAP connection exists today:** the real-SAP OData executors are dormant ([ADR-0a614d](../../governance/adrs/ADR-0a614d.md), `DEC-0a614d`), so everything below describes planned and candidate paths. Statements that rest only on a login-gated SAP page (me.sap.com notes) or on third-party commentary are marked **unconfirmed**. `DEC-d2cdb9` (D384) was superseded on 2026-08-23 by `DEC-b390ef`; a proposed successor stance is drafted in [ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md) (awaiting owner decision).
 
 This page consolidates the SAP-side reference material that informs the SAP source pages — [sap-s4hana](sap-s4hana.md), [sap-ecc](sap-ecc/index.md), [sap-bw4hana](sap-bw4hana.md), [sap-successfactors](sap-successfactors.md), [sap-dm](sap-dm.md). It is **appendix material**: it explains what SAP's own rules say so BareCount's onboarding playbook can reference the correct framing without reproducing it on every source page.
 
-The authoritative position on BareCount's SAP admission stance is **DEC-d2cdb9 (D384)** — read that first if you want the actionable rule. This page provides the supporting context.
+The proposed successor admission stance is **[ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md)** (replacing the superseded pointer to `DEC-d2cdb9`) — read that first for BareCount's reader rules. This page provides the supporting vendor context.
 
 ---
 
-## 1. SAP API Policy v.4/2026 — short pointer
+## 1. SAP API Policy v.4.2026a — short pointer
 
-SAP published API Policy v.4/2026 in April 2026. It restricts SAP system access to **Published APIs only** (those listed on SAP Business Accelerator Hub or in official product documentation) and explicitly prohibits use of internal, private, or non-published APIs. BareCount's stance is recorded in **[DEC-d2cdb9 (D384)](../../governance/adrs/ADR-d2cdb9.md)** — admit only via sanctioned paths (`sap-s4-cloud-odata`, `sap-s4-onprem-cds`, `sap-bdc-connect`). Sources for the policy text itself are linked in §7.
+SAP's API Policy (document label **v.4.2026a**; SAP's user-group overview states it was published on 27 April 2026, [overview deck](https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260530_sap_api_policy_overview.pdf), read 2026-12-21) is at [API_Policy_latest.pdf](https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf) (read 2026-12-21). Under §1.1 and §1.2 it makes **Published APIs** (those on SAP Business Accelerator Hub or identified in product documentation) available for their **Documented Use**, and forbids customer and third-party applications from invoking APIs that are not Published APIs (internal, private, or reserved-client interfaces) unless the documentation or SAP authorises it. §2.2.2 additionally prohibits scraping, harvesting, or systematic and/or large-scale data extraction or replication, except through SAP-endorsed architectures (see 1.1). §2.1 says SAP documents rate limits, quotas and bulk-extraction preconditions per API in the product documentation.
+
+### 1.1 Autonomous and generative AI restriction & BareCount Reader Rule
+
+SAP API Policy **§2.2.2** (read 2026-12-21, [PDF text](https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf)) prohibits API use for interaction or integration with **(semi-)autonomous or generative AI systems that plan, select, or execute sequences of API calls**, and (separately) for scraping, harvesting, or systematic and/or large-scale data extraction or replication — in both cases **except through and within the limits of SAP-endorsed architectures, data services, or service-specific pathways** expressly identified for those purposes. The section number is confirmed against the policy text.
+
+**Rule of the reader:** Every SAP reader in BareCount MUST execute only pre-declared, deterministic Admission Contract queries with fixed endpoints, fixed projections (`$select`), and bounded filters. No LLM, autonomous agent, or generative AI component may plan, select, compose, or execute direct API calls against a customer SAP system. Any AI capability in BareCount reads only already-admitted, governed BareCount records.
+
+### 1.2 Documented Use & S/4HANA Cloud OData limits
+
+Because the API Policy ties Published APIs to Documented Use, and §2.2.2(b) restricts systematic and/or large-scale extraction outside SAP-endorsed pathways, BareCount's **reading** is that it should operate strictly as a **narrow, contracted metric observation layer** (fixed fields, bounded filters) rather than a bulk ERP extractor. Whether a given customer's read volume stays within Documented Use is a point for that customer's contract and counsel; this page does not decide it. The one OData limit we could confirm from a public SAP page is **KBA 3658248** ([page](https://userapps.support.sap.com/sap/support/knowledge/en/3658248), read 2026-12-21; product: S/4HANA Cloud Public Edition): a *custom OData service* is limited to **5,000 records per fetch**. Other limits that earlier drafts listed — 8,000-character OData V4 URLs, 500 MB payloads, HTTP 429 throttling, and that the 5,000 cap cannot be raised — are **unconfirmed**: the public KBA text does not state them and the notes that might are behind SAP login. Adaptive backoff and bounded pages remain BareCount engineering practice, not an SAP-stated requirement.
+
+
+Communication Scenario **`SAP_COM_0531`** (*SAP Datasphere - ABAP CDS Extraction - OData Integration*) is a Datasphere-oriented extraction scenario; SAP's Datasphere connectivity guide (document version 2026.24, 2026-12-08, [PDF](https://help.sap.com/doc/5395a89391ff4332b7eedd5d6a2fc7d3/cloud/en-US/4e1c1e1d5d1947f5875e93e7597c4f4c.pdf), read 2026-12-21) still lists it as a current prerequisite, and we found **no SAP page marking it deprecated** (an earlier draft said "Deprecated": **unconfirmed**, withdrawn). BareCount does not use `SAP_COM_0531`: it is a bulk CDS-extraction scenario for Datasphere, and BareCount's reading is that Published OData APIs read through a customer's own Communication Arrangement fit the Documented Use framing better.
+
+### 1.3 SAP Business Data Cloud (BDC) & BDC Connect (2026 update)
+
+SAP's Business Data Cloud FAQ (last updated 13 July 2026, [PDF](https://d.dam.sap.com/x/M5w5v8n/External_-_SAP_Business_Data_Cloud_FAQ_v2.pdf), read 2026-12-21) says SAP Datasphere and SAP Analytics Cloud are now offered as key components of **SAP Business Data Cloud (BDC)**, and that existing customers continue without interruption. The claim that standalone Datasphere and SAC were **removed for new CPEA, BTPEA and PAYG agreements effective 2026-01-01** comes from third-party commentary only and is **unconfirmed**. **BDC Connect** provides bidirectional, zero-copy sharing of data products with partner platforms; the same SAP FAQ names Databricks and Snowflake among them, which is **confirmed**. Specific BDC Connect contractual clauses reported in secondary commentary (prohibition on onward distribution, SAP IP assertion over Data Products, mandatory usage telemetry) are **unconfirmed** pending direct review of the SAP BDC Cloud Service Supplement. BareCount keeps `sap-bdc-connect` **parked** until a BDC customer sponsors a formal partnership and contract review.
 
 ---
 
@@ -48,29 +66,29 @@ Indirect access occurs when users or systems interact with SAP software through 
 
 ### 2.2 SAP's "Use" definition
 
-> "Use" means to activate the processing capabilities of the Software, load, execute, access, employ the Software, or display information resulting from such capabilities. Use may occur by way of an interface delivered with or as a part of the Software, a Customer or third-party interface, or another intermediary system.
+> SAP's April 2018 Indirect Access Guide (footnote 2, "SAP's On Premise Contractual Definition of Use"; [PDF](https://news.sap.com/wp-content/blogs.dir/1/files/Indirect_Access_Guide_for_SAP_Installed_Base.pdf), read 2026-12-21) defines "Use" to include accessing the software or displaying information resulting from it, whether through an interface delivered with the software, a licensee or third-party interface, or another intermediary system.
 
-This broad definition explicitly covers programmatic access by third-party systems like BareCount. It is the legal foundation under which SAP measures indirect access in audits.
+Read broadly, this covers programmatic access by third-party systems like BareCount; it is the contractual frame under which SAP measures indirect access. Note that the guide is dated April 2018 and its examples use the *legacy pricing model*, so it may not match a customer's current contract.
 
 ### 2.3 Risk categories under SAP's framework
 
-| Risk | Examples |
+| BareCount's risk reading | Examples |
 |---|---|
 | **High** | RFC extraction by third-party tools (banned by SAP Note 3255746); unlicensed programmatic access by external systems; Named User sharing/multiplexing; automated document creation without Digital Access licensing |
 | **Medium** | OData access by external systems (defensible if read-only, but the broad "Use" definition creates ambiguity unless operating under a sanctioned Communication Arrangement); API-based metadata extraction (gray area absent a sanctioned path) |
-| **Low** | Customer-initiated data exports (Indirect Static Read); Integration Suite iFlows running inside the customer's licensed SAP; self-service ABAP reports run by licensed customer users |
+| **Low** | Customer-initiated data exports (Indirect Static Read); customer-licensed SAP Integration Suite orchestration; self-service ABAP reports run by licensed customer users |
 
-Under **D384**, BareCount routes admission only through the High/Medium → Low side of this table — the sanctioned paths in the policy.
+Under the proposed successor stance ([ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md)), BareCount routes admission only through sanctioned read-only paths.
 
 ### 2.4 Indirect Static Read exemption
 
-SAP exempts read-only data exports as "Indirect Static Read" — but only when:
+SAP's Indirect Access Guide (footnote 3, [PDF](https://news.sap.com/wp-content/blogs.dir/1/files/Indirect_Access_Guide_for_SAP_Installed_Base.pdf), read 2026-12-21) describes **Indirect Static Read**: information exported from an SAP system (excluding SAP Business Warehouse or a third-party runtime database) to a non-SAP system under a predefined query, which SAP's policy says need not be licensed **as long as all** of these criteria hold:
 
-1. **Initiated by a customer's licensed SAP user** (not by a third-party machine).
-2. **No further processing triggered** in SAP.
-3. **Data flows one-way OUT** of SAP.
+1. **The query was created by an individual licensed to use the SAP ERP system** from which the information is exported.
+2. **It runs automatically on a scheduled basis.**
+3. **The use of the exported information by the non-SAP system or its users does not result in updates to, or trigger processing capabilities of, the SAP ERP system.**
 
-For BareCount this means the customer ABAP-transport path (customer runs `ZBCNT_*` report under their own user, sends JSON to BareCount) is the only model that qualifies. Direct BareCount-to-SAP API calls do not, since BareCount initiates them.
+BareCount's **reading**: the customer ABAP-transport path (a customer-built `ZBCNT_*` report, created and scheduled by the customer under a licensed user, exporting JSON one way to BareCount) is the closest fit to these criteria. Direct BareCount-to-SAP API calls are a different scenario that this guide does not address; whether they are covered depends on the customer's contract and the API Policy, not on this exemption. The guide describes Indirect Static Read as SAP policy; it is not a contract term, so the customer's own SAP contract governs.
 
 ### 2.5 How SAP measures indirect access
 
@@ -90,27 +108,29 @@ The SAP audit process:
 
 ### 3.1 What it is
 
-SAP introduced Digital Access in 2018 as an alternative to user-based licensing for indirect scenarios. Instead of counting named users, the model charges based on **creation** of nine specific document types triggered by external systems.
+SAP introduced Digital Access (new ERP pricing, 10 April 2018 per the Indirect Access Guide) as an alternative to user-based licensing for indirect scenarios. Instead of counting named users, the model charges on **creation** of documents of nine document types, counted at line-item level and weighted by a multiplier (SAP User Groups deck of 14 Oct 2020, [PDF](https://assets.dm.ux.sap.com/webinars/sap-user-groups-k4u/pdfs/20201014_digital_access.pdf), read 2026-12-21; the current SAP Digital Access policy page refused automated access and was **not read**).
 
 ### 3.2 The nine charged document types
 
-1. Sales Orders
-2. Purchase Orders
-3. Financial Documents (Journal Entries)
-4. Goods Movements (Material Documents)
-5. Service Orders
-6. Service Confirmations
-7. Manufacturing Orders (Production Orders)
-8. Quality Inspection Lots
-9. Supplier Invoices
+1. Sales Document (sales order, contract, quote line items; scheduling agreement releases)
+2. Purchase Document (purchase order and requisition line items; scheduling agreement releases)
+3. Invoice Document (billing document, billing document request, supplier invoice line items)
+4. Manufacturing Document (production order, process order, repetitive manufacturing confirmation)
+5. Material Document (material document line items)
+6. Quality Management Document (defect, quality notification, inspection results)
+7. Service & Maintenance Document (maintenance, service orders, notifications, confirmations, warranty claim)
+8. Financial Document (financial document item)
+9. Time Management Document (time sheet and time management records)
+
+An earlier draft of this page listed a different nine (for example "Quality Inspection Lots", "Goods Movements"); that list did not match SAP's published table and is replaced by the list above. SAP's current policy may differ; check the customer's contract.
 
 ### 3.3 Key exemption — reads, updates, deletes
 
-**READS, UPDATES, and DELETES are NOT charged** under Digital Access. Only CREATION of the nine document types triggers licensing.
+SAP's deck states that license calculation is based on weighted numbers of initially created Documents and that **Read, Update, or Delete Documents are not counted**; only creation triggers licensing.
 
-This is the foundation of BareCount's commercial position: BareCount **only reads** — admission is a read operation. No Digital Access charges apply to BareCount's observation work.
+BareCount's **reading** is that its observation work only reads, so Digital Access creation charges should not arise; the customer's own contract confirms this.
 
-If BareCount's Action Engine ever creates SAP documents (out of scope today), full Digital Access licensing applies and must be in the customer contract before activation.
+If BareCount's Action Engine ever creates SAP documents (out of scope today), Digital Access licensing would have to be settled in the customer contract before activation.
 
 ### 3.4 Pricing options
 
@@ -118,54 +138,60 @@ If BareCount's Action Engine ever creates SAP documents (out of scope today), fu
 |---|---|
 | Per-document volume packs | Charged per document created |
 | Unlimited flat-fee licences | Fixed fee regardless of volume |
-| DAAP (Digital Access Adoption Program) | Up to 90% discount when converting from classic indirect access — incentive to switch licensing models |
+| DAAP (Digital Access Adoption Program) | 90% discount in SAP's 2020 deck when licensing at least 100% of estimated document use; SAP's deck says DAAP was extended through 31 Dec 2021 and is **not applicable to S/4HANA Cloud**; ASUG reported a further extension through 2022. A claim that DAAP is "indefinitely extended" is **unconfirmed** — no public SAP source found. Current availability: ask SAP or the customer's account team. |
 
 ### 3.5 What does NOT count as Digital Access
 
 - ABAP extensions made by the customer / partner — internal call, not external.
 - Logging into a client app — counts as logging into the digital core with a licensed user.
 - Documents created by a licensed SAP user through direct interaction — direct, not indirect.
-- Read-only data access (queries, reports, exports) — with caveats noted in §2.3.
+- Read-only data access (queries, reports, exports) — with caveats noted in §2.3 and the Indirect Static Read criteria in §2.4.
 
 ---
 
-## 4. SAP Note 3255746 — RFC extraction ban
+## 4. SAP Note 3255746 & Note 3748819 — ODP-RFC ban and technical enforcement
 
-### 4.1 The note
+### 4.1 Policy ban and June 2026 technical enforcement
 
-SAP issued **Note 3255746** on 2 February 2024 explicitly prohibiting the use of RFC (Remote Function Call) modules in the **Operational Data Provisioning (ODP) Data Replication API**. The restriction applies to customer and third-party applications extracting ABAP data from SAP systems — whether on-premise or cloud-based. RFC modules are designated for "SAP-internal applications only" and can be modified without notice.
+SAP's ODP FAQ (November 2026, v2.00 April 2026; [PDF](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21) states that the RFC modules of the ODP Data Replication API (**ODP-RFC**) were designed exclusively for data transfer between SAP applications, lack strict caller identification of permitted SAP-internal applications, and were misused by customer and third-party applications. **SAP Note 3255746** is listed there as the informative note "Unpermitted usage of ODP Data Replication APIs"; the note text itself is login-gated (me.sap.com) and was not read.
 
-### 4.2 Key restrictions
+SAP moved to **technical enforcement** with **SAP Security Note 3748819** (CVE-2026-44754, "Missing caller identification check-in for ODP Data Replication APIs"; released 9 June 2026, Medium, CVSS 6.6; [SAP Security Patch Day June 2026](https://support.sap.com/en/my-support/knowledge-base/security-notes-news/june-2026.html), read 2026-12-21). The patch checks every ODP-RFC call against patterns of authorised subscriber types and rejects unauthorised calls; code corrections are in Note 3635619. **SAP Note 3731818** provides a time-limited option to revert to unrestricted ODP-RFC calls, which SAP's FAQ says expires on **31 December 2027**, at the customer's own risk. (An earlier draft said 2026-12-31; that was wrong.) The name of the opt-out report (`RODPS_REPL_SECUREACCESS_OPTOUT`) appears only in third-party documentation and is **unconfirmed**. Note 3439624 provides SAP's self-assessment report for identifying unpermitted ODP-RFC calls.
 
-- Strict usage prohibitions for external data extraction via RFC.
-- SAP reserves the right to implement technical measures restricting unauthorised RFC use.
-- SAP reserves the right to conduct audits.
-- SAP disclaims responsibility for issues arising from non-compliant usage — problems are "entirely at the risk of the customer."
-- Existing integrations relying on RFC are subject to disruption.
 
-### 4.3 Underlying rationale
+### 4.2 ODP-over-OData (`ODP-OData`) — permitted alternative
 
-- Security vulnerabilities from improperly guarded RFC interfaces.
-- Regulatory compliance needs (GDPR, HIPAA, SOX).
-- Excessive exposure risk from broad system access permissions.
-- Shift toward modern APIs (REST, OData).
-- System performance concerns from high RFC call volumes.
+SAP's ODP FAQ (question 8) lists **ODP via OData API (`ODP-OData`)** as a supported alternative: direct data egress from **on-premise SAP systems** to third-party destinations, with full and delta loads, and states that ODP-OData is not affected by the ODP-RFC patch (question 15; [PDF](https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf), read 2026-12-21). BareCount's reading is that this makes ODP-over-OData a candidate delta-capable read path on SAP ECC and S/4HANA On-Premise with SAP Gateway. That it also applies to **S/4HANA Private Cloud** is **unconfirmed** (SAP's FAQ says "on-premise").
 
-### 4.4 SAP-certified alternatives
+### 4.3 Key restrictions
 
-Under D384 BareCount uses the following sanctioned paths instead of RFC-based extraction:
+- Strict usage prohibitions and technical caller-identification blocks on third-party ODP-RFC extraction.
+- SAP reserves the right to conduct audits (the API Policy §3 also allows SAP to monitor API usage and throttle, suspend or terminate access).
+- SAP states that reverting to unrestricted ODP-RFC calls is "at the customer's risk" (FAQ question 16).
+
+### 4.4 SAP-sanctioned alternatives
+
+Under BareCount's proposed successor stance ([ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md)), BareCount uses the following candidate read-only paths instead of ODP-RFC:
 
 | Path | When |
 |---|---|
-| **Published OData APIs (Business Accelerator Hub)** | S/4HANA Cloud (Public + Private Edition); preferred for new tenants |
-| **CDS-view Published APIs** | S/4HANA on-prem with CDS released views activated |
-| **BDC Connect** | Tenants on SAP Business Data Cloud (separate partnership posture) |
-| **Customer ABAP Transport (Indirect Static Read)** | ECC and on-prem S/4 — customer runs report under their own user |
-| **BTP Integration Suite iFlow** | Customers running BTP alongside ECC or S/4 |
+| **Published OData APIs (Business Accelerator Hub)** | S/4HANA Cloud (Public + Private Edition); preferred for new tenants (BareCount does not use `SAP_COM_0531`) |
+| **CDS Published OData APIs or ODP-over-OData (`ODP-OData`)** | S/4HANA on-prem with SAP Gateway (Private Cloud: ODP-OData **unconfirmed**) |
+| **Customer ABAP Transport (Indirect Static Read)** | ECC and on-prem S/4 — customer runs report under their own licensed user |
+| **Customer SAP Integration Suite** | Customers running licensed BTP alongside ECC or S/4 |
+| **BDC Connect** | Parked — tenants on SAP Business Data Cloud (separate partnership and supplement review required) |
 
 ### 4.5 BareCount rule
 
-BareCount **never** uses RFC for data extraction from customer SAP systems. The internal bc-sdg ECC simulator at port 6100 emulates RFC/table-grain shapes for **internal testing only** — it is not a production reader path.
+BareCount **never** uses ODP-RFC for data extraction from customer SAP systems. The historical `bc-sdg` simulator was archived on 2026-09-06 ([ADR-0a614d](../../governance/adrs/ADR-0a614d.md)).
+
+---
+
+## 4A. Vendor-side legitimacy (SAP PartnerEdge & SAP ICC)
+
+BareCount's **reading** is that customer-authorized OData connections (via a customer's own Communication Arrangement) or Indirect Static Read exports are not published by SAP as requiring BareCount to hold an SAP partnership; the customer's own contract confirms this. For enterprise sales and real-system verification, two SAP programmes are relevant:
+
+- **SAP PartnerEdge (Build)**: SAP's partner support portal has a "Test, Demo & Development" tab for partners' Cloud test, demo and development licences ([page](https://support.sap.com/content/s4m/help/pship/tdd.html), read 2026-12-21). That these include legal S/4HANA Cloud TDD environments for BareCount's use is **unconfirmed** (the sap.com programme page refused automated access); BareCount has not joined PartnerEdge.
+- **SAP Integration and Certification Center (SAP ICC)** ([SAP certification page](https://www.sap.com/partners/partner-program/certify-my-solution), refused automated access, **not read**): per search-result summaries of that page, ICC certification of S/4HANA Cloud Public Edition integrations concerns use of released SAP APIs. Claims that it reduces procurement friction or unlocks SAP Store eligibility are **unconfirmed**. BareCount holds no SAP certification.
 
 ---
 
@@ -286,24 +312,38 @@ Authorisations: SAP Note 2930269 (CDS extraction authorisations); SAP Note 28550
 
 ## 7. References
 
-| Resource | Link |
-|---|---|
-| ADR — SAP API admission stance (D384) | [ADR-d2cdb9](../../governance/adrs/ADR-d2cdb9.md) |
-| ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../governance/adrs/ADR-6cb4f3.md) |
-| SAP API Policy v.4/2026 (PDF) | https://www.sap.com/docs/download/2026/04/dce9aee4-497f-0010-bca6-c68f7e60039b.pdf |
-| SAP Note 3255746 (ODP RFC ban) | https://me.sap.com/notes/3255746 |
-| SAP Digital Access licensing | https://www.sap.com/about/agreements/policies/digital-access.html |
-| SAP Note 2930269 — CDS extraction authorisations | https://launchpad.support.sap.com/#/notes/2930269 |
-| SAP Note 2855052 — additional CDS extraction authorisations | https://launchpad.support.sap.com/#/notes/2855052 |
-| SAP Note 2433354 — missing Business Content DataSources with ODP | https://launchpad.support.sap.com/#/notes/2433354 |
-| SAP Cloudification Repository | https://github.com/SAP/abap-atc-cr-cv-s4hc |
-| SAP Business Accelerator Hub | https://api.sap.com/ |
-| Finding the right CDS extractor (SAP community) | https://community.sap.com/t5/technology-blog-posts-by-sap/finding-the-right-cds-extractor-in-sap-s-4hana/ba-p/13521296 |
-| CDS Finder Excel cheat sheet (SAP community) | https://community.sap.com/t5/technology-blog-posts-by-sap/how-to-find-a-cds-view-for-a-classic-table-in-abap-cheat-sheet/ba-p/13901500 |
-| `leanx.eu` SAP table reference | https://leanx.eu/en/sap/table/ |
-| `se80.co.uk` SAP tables | https://www.se80.co.uk/saptables/ |
-| SAP ERP Help Portal | https://help.sap.com/docs/SAP_ERP |
-| SAP S/4HANA Help Portal | https://help.sap.com/docs/SAP_S4HANA_CLOUD |
+All external SAP sources below were read on **2026-12-21** unless the date column says otherwise; rows marked "not read" were login-gated or refused automated access and support no claim on this page.
+
+| Resource | Link | Date read |
+|---|---|---|
+| Proposed successor ADR — SAP admission stance (Dec 2026) | [ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md) | 2026-12-19 |
+| ADR — Dormant real-SAP OData executors retained | [ADR-0a614d](../../governance/adrs/ADR-0a614d.md) | 2026-12-19 |
+| ADR — SAP API admission stance (D384, superseded by DEC-b390ef) | [ADR-d2cdb9](../../governance/adrs/ADR-d2cdb9.md) | 2026-12-19 |
+| ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../governance/adrs/ADR-6cb4f3.md) | 2026-12-19 |
+| SAP API Policy v.4.2026a (latest canonical PDF; §1.1, §1.2, §2.2.2) | https://help.sap.com/doc/sap-api-policy/latest/en-US/API_Policy_latest.pdf | 2026-12-21 |
+| SAP API Policy overview for user groups (publication date 27 April 2026) | https://assets.dm.ux.sap.com/sap-user-groups/pdfs/260530_sap_api_policy_overview.pdf | 2026-12-21 |
+| SAP ODP FAQ (Notes 3255746, 3748819, 3635619, 3731818, 3439624; ODP-RFC and ODP-OData) | https://d.dam.sap.com/x/mtLbmjf/SAP_Operational_Data_Provisioning__ODP_.pdf | 2026-12-21 |
+| SAP Security Patch Day June 2026 (Note 3748819, CVE-2026-44754) | https://support.sap.com/en/my-support/knowledge-base/security-notes-news/june-2026.html | 2026-12-21 |
+| NVD entry CVE-2026-44754 (page did not render for our reader; not relied on) | https://nvd.nist.gov/vuln/detail/CVE-2026-44754 | not read |
+| SAP Notes 3255746 / 3731818 on me.sap.com (login-gated; not read) | https://me.sap.com/notes/3731818 | not read |
+| SAP KBA 3658248 (custom OData service: 5,000 records per fetch) | https://userapps.support.sap.com/sap/support/knowledge/en/3658248 | 2026-12-21 |
+| SAP Digital Access and DAAP (SAP User Groups deck, 14 Oct 2020; the sap.com policy page refused automated access) | https://assets.dm.ux.sap.com/webinars/sap-user-groups-k4u/pdfs/20201014_digital_access.pdf | 2026-12-21 |
+| SAP Indirect Access Guide, April 2018 (Indirect Static Read, definition of "Use") | https://news.sap.com/wp-content/blogs.dir/1/files/Indirect_Access_Guide_for_SAP_Installed_Base.pdf | 2026-12-21 |
+| SAP Business Data Cloud FAQ (13 July 2026) | https://d.dam.sap.com/x/M5w5v8n/External_-_SAP_Business_Data_Cloud_FAQ_v2.pdf | 2026-12-21 |
+| SAP Business Suite 7 / ECC maintenance strategy ("mainstream maintenance until end of 2027"; optional extended maintenance until end of 2030) | https://support.sap.com/en/release-upgrade-maintenance/maintenance-information/maintenance-strategy/s4hana-business-suite7.html | 2026-12-21 |
+| SAP partner support portal, Test, Demo & Development tab | https://support.sap.com/content/s4m/help/pship/tdd.html | 2026-12-21 |
+| SAP certification page (ICC; refused automated access) | https://www.sap.com/partners/partner-program/certify-my-solution | not read |
+| SAP Note 2930269 — CDS extraction authorisations | https://launchpad.support.sap.com/#/notes/2930269 | 2026-04-28 |
+| SAP Note 2855052 — additional CDS extraction authorisations | https://launchpad.support.sap.com/#/notes/2855052 | 2026-04-28 |
+| SAP Note 2433354 — missing Business Content DataSources with ODP | https://launchpad.support.sap.com/#/notes/2433354 | 2026-04-28 |
+| SAP Cloudification Repository | https://github.com/SAP/abap-atc-cr-cv-s4hc | 2026-04-28 |
+| SAP Business Accelerator Hub | https://api.sap.com/ | 2026-12-19 |
+| Finding the right CDS extractor (SAP community) | https://community.sap.com/t5/technology-blog-posts-by-sap/finding-the-right-cds-extractor-in-sap-s-4hana/ba-p/13521296 | 2026-04-28 |
+| CDS Finder Excel cheat sheet (SAP community) | https://community.sap.com/t5/technology-blog-posts-by-sap/how-to-find-a-cds-view-for-a-classic-table-in-abap-cheat-sheet/ba-p/13901500 | 2026-04-28 |
+| `leanx.eu` SAP table reference | https://leanx.eu/en/sap/table/ | 2026-04-28 |
+| `se80.co.uk` SAP tables | https://www.se80.co.uk/saptables/ | 2026-04-28 |
+| SAP ERP Help Portal | https://help.sap.com/docs/SAP_ERP | 2026-12-19 |
+| SAP Datasphere connectivity guide (lists `SAP_COM_0531` as current, v2026.24) | https://help.sap.com/doc/5395a89391ff4332b7eedd5d6a2fc7d3/cloud/en-US/4e1c1e1d5d1947f5875e93e7597c4f4c.pdf | 2026-12-21 |
 
 ### Predecessor v2 guides (now consolidated here)
 
@@ -322,4 +362,6 @@ Authorisations: SAP Note 2930269 (CDS extraction authorisations); SAP Note 28550
 
 ## 8. Changelog
 
+- **2026-12-21** — claim-by-claim recheck under `TSK-ac5b9e` (`SES-4a8cad`) against public SAP pages. Corrected: API Policy label (`v.4.2026a`, §2.2.2 now confirmed from the policy text); Note 3731818 opt-out expiry (31 Dec 2027 per SAP's ODP FAQ, not 2026-12-31); the nine Digital Access document types (SAP's published list); Indirect Static Read criteria (licensed user creates the query, scheduled run, no updates or processing triggered; April 2018 guide, legacy pricing); DAAP "indefinitely extended" (unconfirmed); `SAP_COM_0531` "deprecated" (not found; SAP Datasphere guide still lists it as current); OData limits other than 5,000 records per fetch (unconfirmed); BDC 2026-01-01 consolidation (unconfirmed); PartnerEdge and ICC benefits (unconfirmed). Added the reading-not-legal-advice statement and the no-live-connection statement. Login-gated sources are no longer cited as proof.
+- **2026-12-19** — revalidated under `TSK-ac5b9e` (`SES-36f566`). Replaced superseded `DEC-d2cdb9` pointer with proposed successor [ADR-draft-sap-admission-stance.md](../../governance/adrs/ADR-draft-sap-admission-stance.md) while keeping `DEC-0a614d` dormant executors intact. Added June 2026 ODP-RFC technical enforcement (SAP Note 3748819 / `CVE-2026-44754`, opt-out Note 3731818), ODP-over-OData (`ODP-OData`) compliant alternative, `SAP_COM_0531` deprecation, API Policy v.4/2026 autonomous/generative AI restriction with the hard reader rule, S/4HANA Cloud OData limits (SAP KBA 3658248), BDC/Datasphere 2026-01-01 standalone consolidation, DAAP indefinite extension, and vendor-side SAP PartnerEdge/ICC legitimacy. Unverified details explicitly marked `unconfirmed`.
 - **2026-04-28** — initial v3 page. Consolidates the 8 SAP deep-dive guides at `legacy-v2/reference/sources/sap/`. Drops the v2 "Models 1–4" framing (replaced by D384's sanctioned-path framing). Drops the v2 "Named User Consultant Access" wrong-model option. Reconciles indirect-access guidance against DEC-d2cdb9 (D384). Public catalogue source counts (Cloudification Repository: 44,541 entries / 7,626 released CDS views; CDS Finder Excel: 106,946 mapping rows; CDS extractor count by release: ~4,700 in 2025 with ~18% delta-capable) preserved.
