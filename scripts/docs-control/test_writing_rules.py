@@ -1,6 +1,7 @@
 """Writing rules RL-113, RL-114, RL-116, RL-117 and RL-119: each mechanical check refuses its probe, passes the nearest valid case, and the gate is shrink-only."""
 import contextlib
 import io
+import json
 import pathlib
 import tempfile
 import unittest
@@ -85,7 +86,7 @@ class WritingRules(unittest.TestCase):
                 hits = c.scan_sentences([rel])
             finally:
                 c.ROOT = old
-        self.assertEqual({r: len(v.get(rel, [])) for r, v in hits.items()}, {'RL-113': 1, 'RL-114': 1})
+        self.assertEqual({r: len(v[rel]) for r, v in hits.items() if rel in v}, {'RL-113': 1, 'RL-114': 1})
 
     def test_a_new_finding_in_a_file_fails_and_a_lower_count_is_stale(self):
         base = {r: {} for r in c.RULES}
@@ -95,6 +96,65 @@ class WritingRules(unittest.TestCase):
         new, stale = c.diff({}, {**base, 'RL-117': {'docs/a.md': 2}})
         self.assertEqual(new, [])
         self.assertEqual(len(stale), 1)
+
+    @contextlib.contextmanager
+    def _chapter(self, body):
+        rel = 'docs/foundation/a.md'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            target = root / rel
+            target.parent.mkdir(parents=True)
+            target.write_text(body, encoding='utf-8')
+            saved = (c.ROOT, c.BASELINE, c.tracked_files, c.MIN_FILES)
+            c.ROOT, c.BASELINE, c.tracked_files, c.MIN_FILES = root, root / 'baseline.json', lambda: [rel], 1
+            try:
+                yield target, c.BASELINE
+            finally:
+                c.ROOT, c.BASELINE, c.tracked_files, c.MIN_FILES = saved
+
+    def _run(self, argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            rc = c.main(argv)
+        return rc, out.getvalue() + err.getvalue()
+
+    def test_a_breach_that_replaces_a_baselined_one_at_the_same_count_is_refused_and_named(self):
+        with self._chapter('The jobs run.\n') as (target, baseline):
+            self.assertEqual(self._run(['--write-baseline'])[0], 0)
+            self.assertEqual(self._run([])[0], 0)
+            committed = baseline.read_text(encoding='utf-8')
+            target.write_text('The pipeline reads the rows.\n', encoding='utf-8')
+            rc, out = self._run([])
+            self.assertEqual(rc, 1)
+            self.assertIn('NEW   RL-117 docs/foundation/a.md', out)
+            self.assertIn('The pipeline reads the rows.', out)
+            rc, out = self._run(['--write-baseline'])
+            self.assertEqual(rc, 1)
+            self.assertIn('may only shrink', out)
+            self.assertEqual(baseline.read_text(encoding='utf-8'), committed)
+            # the same swap written into the baseline by hand is refused against the base ref
+            baseline.unlink()
+            self.assertEqual(self._run(['--write-baseline'])[0], 0)
+            doc = json.loads(committed)
+            saved = (c.base_baseline, c.base_sentence_hits)
+            c.base_baseline = lambda _ref: (doc['counts'], doc['rl103_hits'])
+            c.base_sentence_hits = lambda _ref: c._stored_hits(doc)
+            try:
+                rc, out = self._run(['--against-base', 'BASE'])
+            finally:
+                c.base_baseline, c.base_sentence_hits = saved
+            self.assertEqual(rc, 1)
+            self.assertIn('RAISED RL-117 docs/foundation/a.md: id', out)
+
+    def test_a_baseline_without_the_ids_of_a_rule_is_refused(self):
+        with self._chapter('The jobs run.\n') as (_, baseline):
+            self.assertEqual(self._run(['--write-baseline'])[0], 0)
+            doc = json.loads(baseline.read_text(encoding='utf-8'))
+            del doc['finding_ids'][c.UID_KEYS[c.RULES[4]]]
+            baseline.write_text(json.dumps(doc), encoding='utf-8')
+            rc, out = self._run([])
+            self.assertEqual(rc, 1)
+            self.assertIn('finding_ids', out)
 
     def test_a_raised_or_new_baseline_count_is_refused_and_a_lowered_one_passes(self):
         base = {r: {} for r in c.RULES}
