@@ -14,6 +14,8 @@ superseded_by:
 
 # DBCP — metric output declaration (bc-db migration 0032)
 
+> **Withdrawn, 2026-12-25 note.** Migration 0032 was withdrawn unapplied from bc-db `main` (commit `ec22bd6`, 2026-11-15, ruling G12). The text below records the state before that.
+
 **Decision:** ADR DEC-b1e9eb (D636, proposed). The design was accepted with boundary by the auditor on gen-fe8f9d-03, after three rounds.
 
 **Task:** TSK-af9706.
