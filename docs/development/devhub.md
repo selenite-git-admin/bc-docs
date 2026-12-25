@@ -224,7 +224,7 @@ These are the gaps between the substrate as documented and the substrate as impl
 | Twelve-hour token TTL on the AWS profile that some MCP tools consume | Recorded; the token-renewal procedure is owned by Build and Release |
 | Chain-status gate fails open on bc-core or Cognito outages (unless the host is set to refuse) | Recorded |
 
-**Governing source.** `barecount-devhub/src/db.js` and CLAUDE.md (Don't section, Session Protocol section).
+**Governing source.** `barecount-devhub/src/db.js` and CLAUDE.md (the `Don't` section and the Session Protocol section).
 
 ## Boundaries with Other Chapters
 
@@ -252,4 +252,4 @@ These are the gaps between the substrate as documented and the substrate as impl
 - DEC-ebf0b4 (Session Discipline and Data Integrity Rules)
 - DEC-79b62f (The Foundation gate)
 - DEC-3395bc (bc-docs SSOT cutover)
-- CLAUDE.md (Session Protocol section, DevHub internals section, Don't section)
+- CLAUDE.md (the Session Protocol, DevHub internals and `Don't` sections)
