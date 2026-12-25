@@ -50,7 +50,12 @@ The service's behaviour:
 | Deploy a desk change | You | Record the exact deploy grant on the desk (§4.2). |
 | Anything live (database apply, serve move, cloud, secrets) | You | Your own recorded grant for that act. |
 
-**Review rounds:** at most two per unit. If blocking findings remain after round two, Codex stops and escalates to the operator. A third round needs an operator grant. One exception: in the Kaveri KPI arc (plan PLN-c96901), one more round may review a narrow fix at a new pinned head. Sources: grants `6d37cbfc` and `d8b54d8c`, restated as desk rule R3 on the Configuration page.
+**Review rounds:** desk rule R3 (grants `6d37cbfc` and `d8b54d8c`) set the first cap. It allows at most two rounds per unit, then escalation to the operator. Two later standing grants widen it:
+- Grant `06d8838c` (2026-12-16) lets the auditor go past round two on the same thread while each round closes findings. After round five the auditor stops and comes to the operator. This grant also ends by itself on the day the first live tenant is declared.
+- Grant `ad3d7a6e` (2026-12-03) covers a pull request that changes no platform behaviour: code, tests, docs or tooling of DevHub, bc-infra, bc-docs or the exchange. If one still has a finding after two rounds, the auditor may open one more unit on a new thread. That unit has up to two rounds.
+- The Kaveri KPI arc (plan PLN-c96901) keeps the exception of `d8b54d8c`: one more round, limited to a narrow fix at a new pinned head.
+
+Each grant holds until the operator ends it. The exact texts are on the desk's grants list.
 
 A request on the desk is never authority. Only a grant recorded with your phone code is. You can also answer a request with **Ask for changes** or **Decline** plus a comment; the requesting session reads it at `GET /api/requests/<id>`.
 
