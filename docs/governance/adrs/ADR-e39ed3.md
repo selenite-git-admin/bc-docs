@@ -2,7 +2,7 @@
 uid: DEC-e39ed3
 title: "AWS resource naming and tagging convention — scope/stage/region/domain, immutable tenant id, Aspect-enforced"
 description: "A single, machine-enforceable naming and tagging convention for all BareCount AWS resources, so the infrastructure stays legible and maintainable as it grows beyond the first database stack. Names are bcp/bct scope, stage, region, a closed domain code, an optional immutable tenant id, and a closed role; the human tenant slug lives only in tags. Region sits in the base for multi-region readiness. A CDK Aspect enforces the format, the closed registries, the five required tags, and per-service length limits at synth time. Ratified after an adversarial review that surfaced global-namespace, length, and stateful-rename failure modes."
-status: proposed
+status: implemented
 subdomain: infrastructure
 focus: naming-convention
 date: 2026-09-17
@@ -117,3 +117,5 @@ The type→name-property map, the non-nameable set, the length limits, and the e
 - The multi-account boundary (whether `dev`/`stg`/`prod` are separate accounts) — the convention is correct under either, and the region segment plus the account-suffixed global-namespace exceptions keep names unique in both.
 - The tenant-fleet stack topology and quotas (owned by the tenant-lifecycle decision).
 - The guardrails package's internal structure and release process (its own decision).
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): implemented. Owner decision 63 of 2026-12-25. The decision is released from ruling G15 and accepted. The naming guardrail and its conformance tests are in bc-infra, and the `sct` and `cir` stacks are deployed under the convention.*

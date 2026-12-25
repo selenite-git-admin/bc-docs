@@ -2,7 +2,7 @@
 uid: DEC-e6d5f0
 title: "Platform-scoped tenant-readiness projection"
 description: "bc-admin surfaces a tenant's downstream onboarding readiness (connections, readers, first metric snapshot) as a thin platform-scoped read model with an explicit tenant subject, composed from existing platform-side SSOTs and the sanctioned attestation bridge — never faked, and never a metric-page scope error (reconciles DEC-57c6d9)."
-status: proposed
+status: decided
 subdomain: tenant-onboarding
 focus: readiness-read-model
 date: 2026-09-16
@@ -75,3 +75,5 @@ DEC-57c6d9 forbids tenant-runtime stages on a platform **metric** page because t
 - The exact endpoint shape, field names, and DTO — a follow-on bc-core implementation unit under review. That unit must **build and prove the settled first-snapshot contract above**: the new bounded tenant-wide `getTenantSnapshotPresence` attestation operation, its three-state (`produced`/`none`/`unavailable`) fail-closed semantics, and that `unavailable` never renders as `none` and ledger-absence never renders as `none`.
 - Any bc-admin UI beyond the existing onboarding surface consuming this endpoint.
 - Anything requiring a live database write or a gate crossing — this is a read model.
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): decided. Owner decision 63 of 2026-12-25. The tenant-readiness projection is not built: no `TenantReadinessProjectionService` exists in bc-core.*

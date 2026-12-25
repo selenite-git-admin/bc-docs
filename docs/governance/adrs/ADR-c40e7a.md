@@ -95,3 +95,5 @@ Every Layer-B unit states a cost ceiling and a teardown plan; the numbers below 
 2. W1.6 is realized and the W2 cloud exit items (#4 credentials, #6 recovery drill) are completed on real infrastructure; W4 durability is opened with explicit objectives.
 3. The rejected Aurora option is removed from bc-infra, ending the dormant-construct drift (aligns with DEC-1918d0).
 4. No resource is created by this brief; non-production provisioning proceeds under the standing conditions (auditor-reviewed unit + stated cost ceiling + teardown plan), and production remains operator-only (Gate-④).
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): proposed. Owner decision 63 of 2026-12-25. The decision stays proposed under ruling G15, a standing exception to the 30-day rule of DEC-623f8f. It is decided when a deployment of those cloud units is first asked for.*
