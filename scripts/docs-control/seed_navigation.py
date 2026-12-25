@@ -282,6 +282,7 @@ UNSORTED = [
     "reference/vocabulary.md",
     "reference/platform-workflow-catalog.md",
     "reference/mfg-in-world-known-limitations.md",
+    "diagrams-index/index.md",
 ]
 SOURCE_SYSTEMS = "reference/source-systems"
 

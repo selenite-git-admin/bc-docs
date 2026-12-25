@@ -324,6 +324,7 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [Vocabulary: status words](reference/vocabulary.md)
 - [Platform-Side Workflow Catalog (Design Plane)](reference/platform-workflow-catalog.md)
 - [mfg-in Pilot World — Known Limitations and Accepted Divergences](reference/mfg-in-world-known-limitations.md)
+- [Diagram Index](diagrams-index/index.md)
 
 ## Governance And Evidence
 

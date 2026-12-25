@@ -26,7 +26,18 @@ diagrams: []
 
 ## Scope
 
-This chapter records the developer-experience substrate as the platform's engineering team consumes it: the per-repo CLAUDE.md files that govern Claude Code agent behavior, the SOP catalog under legacy v2 archive that records recurring procedures, the .claude harness directory in barecount-devhub that holds launch configurations and worktree directories, the MCP server registration in `.claude/settings.json`, the worktree harness that lets multiple sessions run concurrently, the port reservation discipline that governs which service binds where, the verification tool surface that the agent uses to render and read the running platform, the AWS profile discipline, the database change protocol, and the session protocol that every Claude session honors.
+This chapter records the developer-experience substrate as the platform's engineering team consumes it. The substrate has these parts:
+
+- the per-repo CLAUDE.md files that govern Claude Code agent behavior
+- the Onboarding chapters that record recurring procedures
+- the .claude harness directory in barecount-devhub, with its launch configurations and worktree directories
+- the MCP server registration in `.claude/settings.json`
+- the worktree harness that lets multiple sessions run concurrently
+- the port reservation discipline that governs which service binds where
+- the verification tool surface that the agent uses to render and read the running platform
+- the AWS profile discipline
+- the database change protocol
+- the session protocol that every Claude session honors
 
 This chapter does not redefine the DevHub MCP tool surface (DevHub), the change-record substrate (Decision and Change Procedure), the build commands (Build and Release), the QA tooling (Quality Assurance), or the documentation surface (Documentation System).
 
@@ -53,23 +64,13 @@ The CLAUDE.md files are committed; the agent reads them at session start and tre
 
 **Governing source.** Per-repo `CLAUDE.md` (barecount-devhub master, bc-core, bc-admin, bc-portal, bc-ai, bc-qa).
 
-## The SOP Catalog
+## Standard Operating Procedures
 
-The Standard Operating Procedures live under `legacy-v2/docs/sops/` (twenty SOP files in the v2 archive). Each SOP records a recurring procedure: source registration, seed catalog management, metric registration, contract creation, data seeding, demo execution, and similar.
+The standard operating procedures are the Onboarding chapters in `docs/onboarding/`, listed from [Onboarding: Overview](../onboarding/onboarding-overview.md). Platform-side workflows are listed in the [Platform-Side Workflow Catalog](../reference/platform-workflow-catalog.md). No separate SOP index is kept.
 
-| Core SOP | Scope |
-|---|---|
-| `source-registration-sop.md` | Register a system, add tables, add fields (manual-and-AI plus programmatic paths) |
-| `seed-catalog-sop.md` | Add or enrich systems in the MongoDB seed catalog (programmatic only) |
-| `metric-seed-catalog-sop.md` | Add or enrich metrics in the MongoDB seed catalog (programmatic only) |
-| `metric-registration-sop.md` | Register metrics from seed to platform with AI gates (manual-and-AI plus programmatic) |
-| `data-seeding-sop.md` | Contract chain build order |
+A session that performs a recurring procedure follows its Onboarding chapter step by step. The session records each deviation (the step skipped, the reason, and what was done instead) through `devhub_session_checkpoint`. A recurring procedure with no chapter is recorded as a task tagged `sop-gap` through `devhub_task_add`.
 
-Per CLAUDE.md, every Claude session that performs a recurring procedure first checks whether an SOP exists, then follows it step by step. SOP deviation is recorded explicitly (which step was skipped, why, what was done instead) via `devhub_session_checkpoint`. SOPs that are missing are flagged via `devhub_task_add` with tag `sop-gap`.
-
-The SOPs have not yet been migrated from legacy v2 archive to bc-docs. Per Documentation System the migration is queued; until then the v2 archive is the canonical SOP surface and the agent reads against the v2 path.
-
-**Governing source.** CLAUDE.md (SOP Compliance section); `legacy-v2/docs/sops/`.
+**Governing source.** CLAUDE.md (SOP Compliance section).
 
 ## The .claude Harness Directory
 
@@ -258,7 +259,6 @@ The cold-read is the gate that flips a chapter from `drafting` to `reviewing`; l
 | Drift item | Status |
 |---|---|
 | CLAUDE.md `preview_*` instruction is stale | Recorded; auto-memory operational checklist supersedes; CLAUDE.md amendment is queued |
-| SOPs have not been migrated from legacy v2 archive to bc-docs | Recorded; queued per Documentation System |
 | `bc-core-dashboard` and `bc-core` launch.json entries are stubs | Recorded; pending full pm2 removal completion |
 | Per-repo CLAUDE.md files have not been audited for consistency with the master harness | Recorded; periodic audit is queued |
 | Worktree cleanup on abrupt session termination relies on the next session's sweep | Recorded; the harness cleanup is best-effort |
