@@ -39,9 +39,9 @@ cert-writer state machine for metrics. Neither is bypassed by any authoring path
 | **Source catalog** (6-tier registration, seed read, discovery, retirement) | ~8 | B | Mostly API; system reg + AI-verify have UI | Source Registration; Seed Catalog Management |
 | **Contract authoring** (generic contract + lifecycle; SC/AC; OC/CC chain; mapping-binding; kpi-spec) | ~10 | B | SC/AC have UI; **OC/CC no UI**; lifecycle transitions have UI | SC/AC, OC, CC Creation |
 | **BCF concept authoring** (panel → cert → write; publication; adjudication; operator-direct recommendations) | ~13 | A | Browse + publish have UI; **authoring a new concept has no UI** | Business Concept Authoring |
-| **MCF metric authoring + audit** (intake → panel → materialize → publication-eligibility → request-audit → admit → supersede/retire/restore/rebind; audit-exchange lane) | ~42 | A | Seed-intake registration + governed detail (view) have UI; **activate/supersede/materialize have no UI** | Metric workstream (five SOPs archived — see gap below) |
+| **MCF metric authoring + audit** (intake → panel → materialize → publication-eligibility → request-audit → admit → supersede/retire/restore/rebind; audit-exchange lane) | ~42 | A | Seed-intake registration + governed detail (view) have UI; **activate/supersede/materialize have no UI** | Onboard one metric to the Metric Catalog (five SOPs archived; see gap below) |
 | **Readers** (authoring, flavors, bindings, registry, unbind/repoint) | ~6 | B | Reader CRUD has UI; **bindings read-only in UI** | Reader Creation |
-| **Connector / onboarding / provisioning** (connector reg, connection, connector-onboard, metric-onboard, drift-check, nightly-reconcile) | ~6 | B | Connector/connection CRUD has UI; onboarding orchestrators API only | Connectors and Readers (descriptive) |
+| **Connector / onboarding / provisioning** (connector reg, connection, connector-onboard, metric-onboard, drift-check; the reconcile sweep is `provisioning-worker-cli --sweep`, not an API route) | ~6 | B | Connector/connection CRUD has UI; onboarding orchestrators API only | Connectors and Readers (descriptive) |
 | **Tenant** (management, **governed `POST /tenants`**, tenant-binding, tax-reg, packages) | ~8 | B | Tenant create/edit + **governed provisioning API**; onboarding UI + metric-binding no UI | Tenant Onboarding; Tenant Metric Binding |
 
 ## Entry-point map (which one-time acts have a door)
@@ -72,8 +72,9 @@ under the Platform Readiness program. This catalog is the design-plane half.
 
 - The five metric-side SOPs (Metric Contract Creation, Metric Registration, MC
   Chain Integrity, Metric Seed Catalog Management, Data Seeding and Build Order)
-  are in `docs/archive/onboarding/`; the live metric procedure is the reference
-  playbook `onboarding/metric-workstream.md`.
+  are in `docs/archive/onboarding/`. The metric procedure is
+  `onboarding/onboard-one-metric-to-the-metric-catalog.md` (status drafting); it
+  replaces the superseded `onboarding/metric-workstream.md`.
 - Several Operating Model chapters still teach the retired BF/BO/CF vocabulary;
   the current model is the Business Concept Framework (see Business Concept
   Registry). Migration is in progress.

@@ -99,3 +99,16 @@ Governance procedure and vocabulary, not platform semantics: no Foundation state
 This record authorizes no code change, CI change, schema change, migration, live apply, package publish or npm dependency. It does not load any rule. This record's status change needs the owner's recorded grant.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-db 0102 rulebook applied; export in bc-docs; vocabulary cites chain-status words. Left: ADR citation by RUL uid across all ADRs; glossary entry point.*
+
+## Rule uids
+
+The rules this record names by code, with their uids.
+
+| Code | Uid | State |
+|---|---|---|
+| RL-64 | RUL-43b1ee | listed |
+| RL-103 | RUL-824c8b | listed |
+| RL-118 | RUL-650b74 | withdrawn |
+| RL-119 | RUL-570652 | listed |
+| RL-120 | RUL-3d0d67 | withdrawn |
+| RL-121 | RUL-27abe7 | withdrawn |

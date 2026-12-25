@@ -4,7 +4,7 @@ title: "DEC-623f8f names an enforcer that does not exist and two automations tha
 status: adopted
 authority: authoritative
 affected: DEC-623f8f (D370) — rule 1 (the CI enforcer's name), rule 2 (stuck-proposed task spawner), rule 3 (the post-merge hook that flips status on closes: tokens), rule 4 (monthly audit and adr-audit-history.md), and the Rollout list
-resolution: correction recorded here; the policy's eight rules stand; the live enforcer is scripts/docs-control/audit_adrs.py, run by .github/workflows/adr-hygiene.yml on every push and pull request; rules 2 and 4 are unbuilt until a structural-integrity package delivers them (TSK-914ab4 successor)
+resolution: correction recorded here; the policy's eight rules stand; the live enforcer is scripts/docs-control/audit_adrs.py, run by .github/workflows/adr-hygiene.yml on every push and pull request; rules 2, 3 (the post-merge hook) and 4 are unbuilt until a structural-integrity package delivers them (TSK-914ab4 successor)
 opened: 2026-09-30
 ---
 
