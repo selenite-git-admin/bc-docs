@@ -19,6 +19,8 @@ diagrams: []
 
 # Cognito Identity Remediation (Runbook)
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 ## Purpose
 
 This runbook is the procedural document the operator follows to bring the Cognito user pool `ap-south-1_bM5xehxIx` into compliance with the authority-class invariant declared in DEC-f0e78e D-1:
@@ -108,6 +110,7 @@ AWS_PROFILE=barecount aws cognito-idp list-users \
   --filter 'status = "CONFIRMED"' \
   --output json \
   | jq -c '.Users[] | {
+      username:   .Username,
       sub:        (.Attributes[] | select(.Name=="sub").Value),
       email:      (.Attributes[] | select(.Name=="email").Value),
       enabled:    .Enabled,
@@ -131,8 +134,8 @@ jq -c 'select(
 
 Every line printed here is a user who must be remediated. The named remediation candidates for this runbook instance include:
 
-- `anant@selenite.co` (intended platform admin, stale `custom:tenant_id=demo-selenite`)
-- `anant+sandbox1@selenite.co` (intended sandbox1 operator, holds `platform_admin`)
+- `[operator address redacted]` (intended platform admin, stale `custom:tenant_id=demo-selenite`)
+- `[operator sandbox1 address redacted]` (intended sandbox1 operator, holds `platform_admin`)
 
 ### 2c — flag orphan-shape violators
 
@@ -154,7 +157,7 @@ psql "$DATABASE_URL" -t -c "SELECT slug FROM tenant.tenants WHERE status_code = 
   > active-tenant-slugs.txt
 ```
 
-Compare each non-null `tenant_id` from `2a` against the active tenant list. Any non-match is a violator; the named stale-tenant example in this runbook instance is `anant@selenite.co` with stale `demo-selenite`.
+Compare each non-null `tenant_id` from `2a` against the active tenant list. Any non-match is a violator; the named stale-tenant example in this runbook instance is `[operator address redacted]` with stale `demo-selenite`.
 
 ## Step 3 — per-user remediation table
 
@@ -162,28 +165,55 @@ Three named cases plus a generic recipe. Two are dual-shape violators. The runbo
 
 | User | Current shape | Action | Result |
 |------|---------------|--------|--------|
-| `anant+sandbox1@selenite.co` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` from `custom:roles`. Keep `custom:tenant_id=sandbox1`. Keep tenant-side roles (`operator`, `analyst`). | Tenant identity for sandbox1. |
-| `anant@selenite.co` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Strip `operator` and `analyst` from `custom:roles`. Unset `custom:tenant_id` entirely. Keep `platform_admin` and `schema_author`. | Platform identity. |
+| `[operator sandbox1 address redacted]` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` from `custom:roles`. Keep `custom:tenant_id=sandbox1`. Keep tenant-side roles (`operator`, `analyst`). | Tenant identity for sandbox1. |
+| `[operator address redacted]` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Strip `operator` and `analyst` from `custom:roles`. Unset `custom:tenant_id` entirely. Keep `platform_admin` and `schema_author`. | Platform identity. |
 | Any other dual-shape violator | `(platform_admin in roles) AND (tenant_id set)` | Decide the **intended** authority class for the human. If tenant: strip platform-side roles, keep `tenant_id`. If platform: strip tenant-side roles, unset `tenant_id`. If both are required: open a split-account ticket per Step 4. | Single-shape identity matching intent. |
 | Any orphan-shape violator | `NOT platform_admin AND NOT tenant_id` | Decide intent. Either assign roles (and `tenant_id` if tenant) or disable the user. | Single-shape identity or disabled. |
 
-### 3a — apply attribute updates
+### 3a — verify the target, then apply attribute updates
+
+Never pass a label from this page to `--username`. Before every update and every sign-out, read the user and match the pool, sub, email and roles. Take the expected values from the user's line in `cognito-pool-projection.jsonl`.
+
+```bash
+POOL=ap-south-1_bM5xehxIx
+CANDIDATE=''        # username from the projection line
+EXPECTED_SUB=''     # sub from the projection line
+EXPECTED_EMAIL=''   # email from the projection line
+EXPECTED_ROLES=''   # roles the user must hold now, as a JSON array
+
+verify_target() {
+  VERIFIED_USERNAME=''
+  if [ -z "$CANDIDATE" ] || [ -z "$EXPECTED_SUB" ] || [ -z "$EXPECTED_EMAIL" ] || [ -z "$EXPECTED_ROLES" ]; then
+    echo "refused: an expected value is empty" >&2; return 1
+  fi
+  found=$(AWS_PROFILE=barecount aws cognito-idp admin-get-user \
+    --user-pool-id "$POOL" --username "$CANDIDATE" --output json) || return 1
+  jq -e --arg s "$EXPECTED_SUB" --arg e "$EXPECTED_EMAIL" --arg r "$EXPECTED_ROLES" '
+    (.UserAttributes | map({(.Name): .Value}) | add) as $a
+    | $a.sub == $s and $a.email == $e
+      and (($a["custom:roles"] | fromjson | sort) == ($r | fromjson | sort))' \
+    <<<"$found" >/dev/null || { echo "refused: the user does not match" >&2; return 1; }
+  VERIFIED_USERNAME=$(jq -r .Username <<<"$found")
+}
+```
+
+The roles written by each command are the intended roles. Check them against the Step 3 table before running it.
 
 For a user being moved to **tenant identity**:
 
 ```bash
-AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
-  --user-pool-id ap-south-1_bM5xehxIx \
-  --username "anant+sandbox1@selenite.co" \
+verify_target && AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
+  --user-pool-id "$POOL" \
+  --username "$VERIFIED_USERNAME" \
   --user-attributes Name=custom:roles,Value='["operator","analyst"]'
 ```
 
 For a user being moved to **platform identity** (note `custom:tenant_id` is set to empty string to unset; CLI does not accept removal directly):
 
 ```bash
-AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
-  --user-pool-id ap-south-1_bM5xehxIx \
-  --username "anant@selenite.co" \
+verify_target && AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
+  --user-pool-id "$POOL" \
+  --username "$VERIFIED_USERNAME" \
   --user-attributes \
       Name=custom:roles,Value='["platform_admin","schema_author"]' \
       Name=custom:tenant_id,Value=''
@@ -194,12 +224,12 @@ AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
 A JWT issued before the attribute update does not reflect the new attributes. The next sign-in mints a JWT against the new shape; until then, the existing JWT may attempt operations the new contract no longer permits. Force a global sign-out so the next call has to re-authenticate:
 
 ```bash
-AWS_PROFILE=barecount aws cognito-idp admin-user-global-sign-out \
-  --user-pool-id ap-south-1_bM5xehxIx \
-  --username "anant+sandbox1@selenite.co"
+verify_target && AWS_PROFILE=barecount aws cognito-idp admin-user-global-sign-out \
+  --user-pool-id "$POOL" \
+  --username "$VERIFIED_USERNAME"
 ```
 
-Repeat for each remediated user. Not optional. Skipping this leaves a window in which a JWT and the user's true authority class disagree.
+Set `EXPECTED_ROLES` to the new roles before the sign-out. Repeat for each remediated user. Not optional. Skipping this leaves a window in which a JWT and the user's true authority class disagree.
 
 ### 3c — verify
 
@@ -211,10 +241,10 @@ A human who legitimately needs both views (e.g. founder reviewing tenant data wh
 
 ### 4a — naming convention
 
-The existing alias-plus-tenant pattern (`anant+sandbox1@selenite.co`) is the model. For a person `<base>@<domain>` who needs platform admin + sandbox1 tenant:
+The existing alias-plus-tenant pattern (`[operator sandbox1 address redacted]`) is the model. For a person `<base>@<domain>` who needs platform admin + sandbox1 tenant:
 
-- Platform identity: `<base>@<domain>` (e.g. `anant@selenite.co`)
-- Tenant identity: `<base>+<tenant-slug>@<domain>` (e.g. `anant+sandbox1@selenite.co`)
+- Platform identity: `<base>@<domain>` (e.g. `[operator address redacted]`)
+- Tenant identity: `<base>+<tenant-slug>@<domain>` (e.g. `[operator sandbox1 address redacted]`)
 
 For multiple tenant identities (one human, multiple tenants): one alias per tenant.
 

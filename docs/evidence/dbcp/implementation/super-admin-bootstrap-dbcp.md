@@ -1,6 +1,6 @@
 ---
 uid: super-admin-bootstrap-dbcp
-title: Super-Admin Bootstrap DBCP — one-time AWS-side provisioning of the first super_admin role on anant@selenite.co (PR-BS-1; sibling of Catalog DBCP PR-4; prerequisite of PR-G1.5 service-first first-grant; bc-infra R12 IAM and PR-G1.5 execution explicitly out of scope)
+title: Super-Admin Bootstrap DBCP — one-time AWS-side provisioning of the first super_admin role on [operator address redacted] (PR-BS-1; sibling of Catalog DBCP PR-4; prerequisite of PR-G1.5 service-first first-grant; bc-infra R12 IAM and PR-G1.5 execution explicitly out of scope)
 description: One-shot governance document authorizing the operator to grant the literal `super_admin` role to a single named identity via the operator's own AWS credentials (Cognito Console or AWS CLI). Required because no `super_admin` exists in the Cognito user pool today, which means no application endpoint (`POST /api/admin/mcf/role-grants` guarded by `SuperAdminGuard`) can be invoked. This is the genuine exception to the service-first discipline locked in Catalog DBCP PR-4 + PR-G1 D-6 + Catalog HR1; every subsequent role grant — including all 11 non-super-admin roles and any future super_admin promotion — MUST go through the service.
 status: proposed
 date: 2026-05-31
@@ -11,6 +11,8 @@ focus: super-admin-bootstrap
 supersedes:
 superseded_by:
 ---
+
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
 
 ## 1. Authority + scope
 
@@ -71,7 +73,7 @@ The bootstrap MUST land on exactly ONE Cognito identity:
 
 | Field | Value | Source |
 |---|---|---|
-| email | `anant@selenite.co` | Catalog DBCP §2.3 + PR-E1 JWT decode evidence (bc-core `3adacbd`, PR #173) |
+| email | `[operator address redacted]` | Catalog DBCP §2.3 + PR-E1 JWT decode evidence (bc-core `3adacbd`, PR #173) |
 | sub (Cognito UUID) | `actor-sub-removed` | Catalog DBCP §2.3 + PR-E1 JWT decode evidence |
 | display_name | (operator-supplied; not material to bootstrap) | — |
 | tenant_id (custom:tenant_id) | `demo-selenite` | Catalog DBCP §2.3 (note: legacy slug; demo tenant apex switchover per memory `demo_tenant_apex.md` does not affect this bootstrap) |
@@ -118,7 +120,7 @@ Two equivalent paths. Operator chooses one.
 
 1. Sign in to AWS Console with credentials linked to AWS profile `barecount` (account `546549546538`, region `ap-south-1`)
 2. Navigate: Cognito → User pools → `ap-south-1_bM5xehxIx` → Users
-3. Locate `anant@selenite.co` (or search by sub `actor-sub-removed`)
+3. Locate `[operator address redacted]` (or search by sub `actor-sub-removed`)
 4. Open user → "User attributes" tab
 5. Locate `custom:roles` attribute; copy the current JSON string verbatim into evidence as "before-roles" raw value
 6. Edit `custom:roles` to the after-state JSON: `["platform_admin","schema_author","operator","analyst","super_admin"]`
@@ -214,7 +216,7 @@ Where `<YYYY-MM-DD>` is the UTC date of bootstrap execution. The file is the del
 | `aws_account_id` | `546549546538` | verbatim from `aws sts get-caller-identity` |
 | `aws_region` | `ap-south-1` | verbatim |
 | `cognito_user_pool_id` | `ap-south-1_bM5xehxIx` | verbatim |
-| `target_user_email` | `anant@selenite.co` | verbatim |
+| `target_user_email` | `[operator address redacted]` | verbatim |
 | `target_user_sub` | `actor-sub-removed` | verbatim |
 | `mechanism_used` | `aws-console` OR `aws-cli` | operator records which §5 path was taken |
 | `before_roles_observed` | JSON array (raw from admin-get-user or Console copy) | empirical capture at start |
@@ -233,7 +235,7 @@ Where `<YYYY-MM-DD>` is the UTC date of bootstrap execution. The file is the del
 
 The evidence MUST include a free-text attestation block ≥ 100 characters in length, signed by the operator (email + UTC timestamp), confirming:
 
-- "I am `anant@selenite.co`, the operator authorized by Catalog DBCP §2.3"
+- "I am `[operator address redacted]`, the operator authorized by Catalog DBCP §2.3"
 - "I executed this bootstrap action under my own AWS credentials linked to AWS profile `barecount`"
 - "I verified the before-roles empirically before mutating and the after-roles empirically after mutating"
 - "I confirm only `super_admin` was added; all 4 pre-existing roles are preserved"
@@ -349,7 +351,7 @@ bc-infra R12  bc-infra  IAM policy PR for     — proposed → review → merge
 PR-G1.5    bc-core      first service-driven   — operator invokes
                         role grant via
                         POST /api/admin/mcf/role-grants
-                        (target: anant@selenite.co,
+                        (target: [operator address redacted],
                         desired_mcf_roles: ["mcf_author"])
 ```
 
@@ -381,7 +383,7 @@ PR-G1.5    bc-core      first service-driven   — operator invokes
 
 - Status: gated on §8.2 AND §8.3
 - Authority: PR-G1 design DBCP + PR-G1.0 implementation DBCP + PR-G1.1 service code (merged `f8e8042`)
-- Action: operator POSTs to `/api/admin/mcf/role-grants` with target `anant@selenite.co`, desired_mcf_roles `["mcf_author"]`, reason_text ≥ 20 chars, source_pr_or_dbcp_text citing PR-G1 + this DBCP
+- Action: operator POSTs to `/api/admin/mcf/role-grants` with target `[operator address redacted]`, desired_mcf_roles `["mcf_author"]`, reason_text ≥ 20 chars, source_pr_or_dbcp_text citing PR-G1 + this DBCP
 - Expected effect: Cognito custom:roles attribute on anant updated to add `mcf_author`; audit row written to `mcf.role_grant_audit`; 201 response with `NOTE_TEXT_ON_GRANT_SUCCESS` per PR-G1.0 §I-7
 - Phase0Impact: none (does not touch Phase 0 substrate)
 

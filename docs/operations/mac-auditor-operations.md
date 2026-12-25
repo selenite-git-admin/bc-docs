@@ -214,7 +214,7 @@ How the auditor was built, for a rebuild on a new Mac or after a loss. Where a s
 **2. Tools inside the account.**
 - **Node:** nvm with Node 22.18.0. The services use `/Users/bcauditor/.nvm/versions/node/v22.18.0/bin/node`.
 - **Codex:** the Homebrew cask, shared with the Mac. Install it with `brew install --cask codex`, then clear the flag on the two binaries exactly as in §4.4 steps 4 and 5 (Homebrew 7 has no `--no-quarantine`).
-- **Sign-in:** sign Codex in as `bcauditor@selenite.co` (paid plan) with `codex login`, run as bcauditor (`sudo -u bcauditor -H zsh -l`).
+- **Sign-in:** sign Codex in with the auditor's own account (paid plan) with `codex login`, run as bcauditor (`sudo -u bcauditor -H zsh -l`).
 
 **3. Codex's standing instructions.**
 - These are `AGENTS.md` and the `barecount-auditor-session` skill, versioned in `bc-external-audit` under `service/codex/`.

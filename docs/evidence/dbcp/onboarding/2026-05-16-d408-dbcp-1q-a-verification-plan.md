@@ -11,6 +11,8 @@ status: proposed
 
 # D408 DBCP-1q-A verification plan
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 **This is the verification plan only. It does not authorise SQL execution. Steps run in order in dev → staging → prod; each environment requires operator sign-off before promoting.**
 
 ## 0. Authority and artifacts under test
@@ -131,7 +133,7 @@ SELECT conname, pg_get_constraintdef(oid)
 SELECT field_name, owner_email, char_length(rationale_text) AS rationale_len
   FROM contract.business_field_foundational_whitelist
  ORDER BY field_name;
--- Expected: 3 rows: country_code / currency_code / language_code, owner_email='anant@selenite.co', rationale_len >= 40.
+-- Expected: 3 rows: country_code / currency_code / language_code, owner_email='[operator address redacted]', rationale_len >= 40.
 ```
 
 ```sql

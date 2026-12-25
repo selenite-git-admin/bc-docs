@@ -8,6 +8,8 @@ session: SES-982650
 
 # Platform Readiness — Evidence Manifest (2026-09-19)
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 Durable, reproducible evidence for the function × {backend, DB, UI} readiness matrix in
 `platform-readiness-program.md` §3. Every RAG rating there resolves to a row below. Where an
 input could **not** be verified (notably the tenant-DB runtime plane), the matrix marks the
@@ -176,7 +178,7 @@ through the current metric-pulled UI is NOT established by this evidence and is 
 ### L8 — Metric Directory create doors (rows created 2026-09-19, SES-b20b26; rows verified to EXIST this pass)
 
 Read-only substrate confirms these governed rows **exist** (persistence), all `created_by_name`
-`anant@selenite.co`. Read-only rows establish persistence, **not the client path that wrote them** — so
+`[operator address redacted]`. Read-only rows establish persistence, **not the client path that wrote them** — so
 provenance is attributed **per action** (auditor docs#43 P2). The bc-admin PR #45 acceptance/merge
 (`800cdca`) did **not** certify live UI execution or live counts.
 

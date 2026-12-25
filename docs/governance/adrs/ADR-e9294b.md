@@ -47,6 +47,8 @@ superseded_by: DEC-b390ef
 
 # bc-ai — Platform AI Orchestration Service
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 ## Context
 
 ### The Trust Problem
@@ -181,7 +183,7 @@ Every AI interaction produces an immutable evidence record:
   routing: 'amber',
 
   human_decision: {
-    decided_by: 'anant@selenite.co',
+    decided_by: '[operator address redacted]',
     decided_at: '2026-03-27T12:00:00Z',
     action: 'approved_with_changes',
     changes_json: { ... },

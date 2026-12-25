@@ -699,8 +699,8 @@ is the operator approval reported in a session checkpoint, and it is logged as s
   (`stage7c/live-7c-a-20260926T005423Z/closure.json`). Cleared by RESPONSE-Codex-d617-070 (driver
   `410a3e66…`); closure accepted by d617-071.
 - **B1: canonical meta-schema v2 gains the derivation function `resolve_source_entity_binding` (04:39Z).**
-  *(source-reported)* Change request `2175096c…` was made by the operator and approved by a second
-  identity, `bc-dbadmin@selenite.co` (`stage7c/b1-live-20260926T043857Z/closure.json`). The closure
+  *(source-reported)* Change request `2175096c…` was made by the operator. The second approver
+  account approved it (`stage7c/b1-live-20260926T043857Z/closure.json`). The closure
   cites clearance RESPONSE-Codex-gen-e9bcab-05.
 - **7c-b act 1: move of the served build to `9d0dc5aa` (05:25Z).** *(source-reported)* The script
   **stopped at its "move" step, exit 1**. Codex checked read-only and accepted that the intended

@@ -12,6 +12,8 @@ supersedes:
 superseded_by:
 ---
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 ## 1. Authority + scope
 
 ### 1.1 Authority chain
@@ -184,7 +186,7 @@ The PR-G1.5 evidence file MUST be committed to `bc-docs-v3/docs/operations/role-
 
 Free-text attestation block ≥ 100 chars confirming:
 
-1. "I am `anant@selenite.co`, the invoking operator"
+1. "I am `[operator address redacted]`, the invoking operator"
 2. "I executed this PR-G1.5 invocation under my own AWS credentials linked to AWS profile `barecount`"
 3. "I confirm the local bc-core process at `<local_bc_core_base_url>` used those credentials to call Cognito Admin APIs"
 4. "I verified the before-roles and after-roles empirically"
