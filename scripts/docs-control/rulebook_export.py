@@ -42,26 +42,56 @@ def reject_json_constant(value: str) -> None:
     raise ValueError(f"{value} is not a JSON value")
 
 
-def load_export(path: str | Path) -> dict:
-    """Load a nonempty export, rejecting malformed or ambiguous records."""
+def _read_json_object(path: str | Path, label: str) -> dict:
     try:
         raw = Path(path).read_text(encoding="utf-8")
     except FileNotFoundError as exc:
-        raise ExportError(f"rulebook export missing: {path}") from exc
+        raise ExportError(f"{label} missing: {path}") from exc
     except (OSError, UnicodeError) as exc:
-        raise ExportError(f"rulebook export unreadable: {path}: {exc}") from exc
+        raise ExportError(f"{label} unreadable: {path}: {exc}") from exc
     if not raw.strip():
-        raise ExportError(f"rulebook export empty: {path}")
+        raise ExportError(f"{label} empty: {path}")
     try:
-        export = json.loads(raw, parse_constant=reject_json_constant)
+        data = json.loads(raw, parse_constant=reject_json_constant)
     except (ValueError, RecursionError) as exc:
-        raise ExportError(f"rulebook export unparsable: {path}: {exc}") from exc
+        raise ExportError(f"{label} unparsable: {path}: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ExportError(f"{label} invalid: {path}: expected a JSON object")
+    return data
+
+
+def _validate_export_rule(index: int, rule: object, uids: set[str], codes: set[str]) -> str | None:
+    kind = rule.get("kind", "platform") if isinstance(rule, dict) else "platform"
+    if kind not in tuple(KIND_STATUSES):
+        return f"rule {index} has an unknown kind {kind!r}"
+    required = WORKING_FIELDS if kind == WORKING_KIND else REQUIRED_FIELDS
+    if not isinstance(rule, dict) or any(
+        not isinstance(rule.get(field), str) or not rule[field].strip()
+        for field in required
+    ):
+        return f"rule {index} needs nonempty string fields {', '.join(required)}"
+    uid = rule["uid"]
+    code = rule["code"]
+    if not UID_RE.fullmatch(uid):
+        return f"bad rule uid {uid!r}"
+    if uid.lower() in uids:
+        return f"duplicate rule uid {uid}"
+    if code in codes:
+        return f"duplicate rule code {code}"
+    if rule["status"] not in KIND_STATUSES[kind]:
+        return f"bad status for {uid}: {rule['status']!r}"
+    uids.add(uid.lower())
+    codes.add(code)
+    return None
+
+
+def load_export(path: str | Path) -> dict:
+    """Load a nonempty export, rejecting malformed or ambiguous records."""
+    export = _read_json_object(path, "rulebook export")
 
     def invalid(reason: str) -> ExportError:
         return ExportError(f"rulebook export invalid: {path}: {reason}")
 
-    if not isinstance(export, dict):
-        raise invalid("expected a JSON object")
     rules = export.get("rules")
     if not isinstance(rules, list) or not rules:
         raise invalid("expected a nonempty rules list")
@@ -76,27 +106,9 @@ def load_export(path: str | Path) -> dict:
     uids: set[str] = set()
     codes: set[str] = set()
     for index, rule in enumerate(rules, start=1):
-        kind = rule.get("kind", "platform") if isinstance(rule, dict) else "platform"
-        if kind not in tuple(KIND_STATUSES):
-            raise invalid(f"rule {index} has an unknown kind {kind!r}")
-        required = WORKING_FIELDS if kind == WORKING_KIND else REQUIRED_FIELDS
-        if not isinstance(rule, dict) or any(
-            not isinstance(rule.get(field), str) or not rule[field].strip()
-            for field in required
-        ):
-            raise invalid(f"rule {index} needs nonempty string fields {', '.join(required)}")
-        uid = rule["uid"]
-        code = rule["code"]
-        if not UID_RE.fullmatch(uid):
-            raise invalid(f"bad rule uid {uid!r}")
-        if uid.lower() in uids:
-            raise invalid(f"duplicate rule uid {uid}")
-        if code in codes:
-            raise invalid(f"duplicate rule code {code}")
-        if rule["status"] not in KIND_STATUSES[kind]:
-            raise invalid(f"bad status for {uid}: {rule['status']!r}")
-        uids.add(uid.lower())
-        codes.add(code)
+        reason = _validate_export_rule(index, rule, uids, codes)
+        if reason is not None:
+            raise invalid(reason)
 
     # The stored rows of every rule version are required: a from-zero build restores the
     # rulebook from them and recomputes each digest (rulebook_round_trip.py).
@@ -173,24 +185,11 @@ def _validate_fingerprint_entry(
 
 def load_fingerprints(path: str | Path, export: dict) -> dict:
     """Load and validate rule copy fingerprints against a loaded export."""
-    try:
-        raw = Path(path).read_text(encoding="utf-8")
-    except FileNotFoundError as exc:
-        raise ExportError(f"rule fingerprints missing: {path}") from exc
-    except (OSError, UnicodeError) as exc:
-        raise ExportError(f"rule fingerprints unreadable: {path}: {exc}") from exc
-    if not raw.strip():
-        raise ExportError(f"rule fingerprints empty: {path}")
-    try:
-        data = json.loads(raw, parse_constant=reject_json_constant)
-    except (ValueError, RecursionError) as exc:
-        raise ExportError(f"rule fingerprints unparsable: {path}: {exc}") from exc
+    data = _read_json_object(path, "rule fingerprints")
 
     def invalid(reason: str) -> ExportError:
         return ExportError(f"rule fingerprints invalid: {path}: {reason}")
 
-    if not isinstance(data, dict):
-        raise invalid("expected a JSON object")
     if type(data.get("fingerprint_version")) is not int or data["fingerprint_version"] != 1:
         raise invalid("expected fingerprint_version 1")
     rules = data.get("rules")

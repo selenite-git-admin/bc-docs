@@ -2,14 +2,24 @@
 """Convert machine-local and cross-repo Markdown links into inert code references."""
 from __future__ import annotations
 
-import argparse
 import re
 import sqlite3
 from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote
+
+from docs_control_common import (
+    append_missing_files_section,
+    clean_link,
+    code_text,
+    is_external_or_special,
+    markdown_escape_pipes as markdown_escape,
+    parse_apply_args,
+    within,
+    write_markdown_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
@@ -26,34 +36,6 @@ class Replacement:
     old_target: str
     replacement: str
     reason: str
-
-
-def clean_link(raw: str) -> str:
-    raw = raw.strip()
-    if raw.startswith("<") and raw.endswith(">"):
-        raw = raw[1:-1].strip()
-    return raw
-
-
-def is_external_or_special(target: str) -> bool:
-    parsed = urlparse(target)
-    return parsed.scheme in {"http", "https", "mailto", "tel", "mcp", "app", "data"}
-
-
-def within(child: Path, parent: Path) -> bool:
-    try:
-        child.relative_to(parent)
-        return True
-    except ValueError:
-        return False
-
-
-def code_text(label: str, target: str) -> str:
-    value = label.strip() or target.strip()
-    if value.startswith("`") and value.endswith("`") and len(value) >= 2:
-        value = value[1:-1]
-    value = value.replace("`", "'")
-    return f"`{value}`"
 
 
 def link_reason(source_path: Path, target: str) -> str | None:
@@ -106,10 +88,6 @@ def rewrite_text(canonical_path: str, text: str) -> tuple[str, list[Replacement]
     return LINK_RE.sub(replace, text), replacements
 
 
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|")
-
-
 def write_report(dry_run: bool, replacements: list[Replacement], missing_files: list[str]) -> None:
     by_doc = Counter(replacement.canonical_path for replacement in replacements)
     by_reason = Counter(replacement.reason for replacement in replacements)
@@ -147,22 +125,12 @@ def write_report(dry_run: bool, replacements: list[Replacement], missing_files: 
             )
             + " |"
         )
-    if missing_files:
-        lines.extend(["", "## Missing Registered Files", ""])
-        for path in missing_files[:80]:
-            lines.append(f"- `{path}`")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="write changes to Markdown files")
-    return parser.parse_args()
+    append_missing_files_section(lines, "Missing Registered Files", missing_files)
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def main() -> None:
-    args = parse_args()
+    args = parse_apply_args(__doc__)
     if not DB_PATH.exists():
         raise SystemExit(f"database not found: {DB_PATH}")
     with sqlite3.connect(DB_PATH) as conn:

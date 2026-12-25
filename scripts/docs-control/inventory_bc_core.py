@@ -2,50 +2,26 @@
 """Inventory bc-core coverage targets and rough documentation links."""
 from __future__ import annotations
 
-import argparse
-import hashlib
-import json
-import re
 import sqlite3
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from docs_control_common import (
+    EXCLUDED_DIRS,
+    class_identifier_from_text,
+    finish_inventory_run,
+    parse_core_root_args,
+    resolve_core_root,
+    sha256,
+    within,
+    write_markdown_report,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "bc-core-coverage.md"
 DEFAULT_CORE_ROOT = Path("C:/MyProjects/bc-core")
-
-EXCLUDED_DIRS = {
-    ".git",
-    ".github",
-    ".claude",
-    ".idea",
-    "node_modules",
-    "dist",
-    "tmp",
-    "var",
-    "_archives",
-    "private-docs",
-}
-
-CLASS_RE = re.compile(r"\bexport\s+class\s+([A-Za-z0-9_]+)")
-
-
-def within(child: Path, parent: Path) -> bool:
-    try:
-        child.relative_to(parent)
-        return True
-    except ValueError:
-        return False
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
 
 
 def repo_id(conn: sqlite3.Connection, core_root: Path) -> int:
@@ -77,20 +53,6 @@ def start_run(conn: sqlite3.Connection, repo_id_value: int) -> int:
     return int(cursor.lastrowid)
 
 
-def finish_run(conn: sqlite3.Connection, run_id: int, status: str, summary: dict[str, object], error: str | None = None) -> None:
-    conn.execute(
-        """
-        UPDATE inventory_runs
-        SET completed_at = CURRENT_TIMESTAMP,
-            status = ?,
-            summary_json = ?,
-            error_text = ?
-        WHERE run_id = ?
-        """,
-        (status, json.dumps(summary, sort_keys=True), error, run_id),
-    )
-
-
 def should_skip(path: Path, root: Path) -> bool:
     rel_parts = path.relative_to(root).parts
     return any(part in EXCLUDED_DIRS for part in rel_parts)
@@ -101,19 +63,7 @@ def class_identifier(path: Path, target_type: str) -> str | None:
         text = path.read_text(encoding="utf-8", errors="replace")
     except UnicodeDecodeError:
         return None
-    matches = CLASS_RE.findall(text)
-    if not matches:
-        return None
-    preferred_suffix = {
-        "controller": "Controller",
-        "service": "Service",
-        "module": "Module",
-    }.get(target_type)
-    if preferred_suffix:
-        for name in matches:
-            if name.endswith(preferred_suffix):
-                return name
-    return matches[-1]
+    return class_identifier_from_text(text, target_type)
 
 
 def add_candidate(candidates: dict[str, tuple[str, Path]], target_type: str, path: Path, root: Path) -> None:
@@ -290,6 +240,24 @@ def link_docs_to_targets(
     return counts
 
 
+def _append_unlinked_section(conn: sqlite3.Connection, lines: list[str], title: str, target_type: str) -> None:
+    lines.extend(["", f"## {title}", "", "| Path | Identifier |", "|---|---|"])
+    for row in conn.execute(
+        """
+        SELECT ct.target_path, COALESCE(ct.identifier, '')
+        FROM coverage_targets ct
+        LEFT JOIN coverage_links cl ON cl.coverage_target_id = ct.coverage_target_id
+        WHERE ct.repo_key = 'bc-core'
+          AND ct.target_type = ?
+          AND cl.coverage_link_id IS NULL
+        ORDER BY ct.target_path
+        LIMIT 80
+        """,
+        (target_type,),
+    ):
+        lines.append(f"| {row[0]} | {row[1]} |")
+
+
 def write_report(conn: sqlite3.Connection, run_id: int, counts: Counter[str]) -> None:
     lines = [
         "# bc-core Coverage Inventory",
@@ -320,49 +288,14 @@ def write_report(conn: sqlite3.Connection, run_id: int, counts: Counter[str]) ->
     lines.extend(["", "## Link Match Counts", "", "| Match | Links |", "|---|---|"])
     for key, count in sorted(counts.items()):
         lines.append(f"| {key} | {count} |")
-    lines.extend(["", "## Unlinked Controllers", "", "| Path | Identifier |", "|---|---|"])
-    for row in conn.execute(
-        """
-        SELECT ct.target_path, COALESCE(ct.identifier, '')
-        FROM coverage_targets ct
-        LEFT JOIN coverage_links cl ON cl.coverage_target_id = ct.coverage_target_id
-        WHERE ct.repo_key = 'bc-core'
-          AND ct.target_type = 'controller'
-          AND cl.coverage_link_id IS NULL
-        ORDER BY ct.target_path
-        LIMIT 80
-        """
-    ):
-        lines.append(f"| {row[0]} | {row[1]} |")
-    lines.extend(["", "## Unlinked Schema Files", "", "| Path | Identifier |", "|---|---|"])
-    for row in conn.execute(
-        """
-        SELECT ct.target_path, COALESCE(ct.identifier, '')
-        FROM coverage_targets ct
-        LEFT JOIN coverage_links cl ON cl.coverage_target_id = ct.coverage_target_id
-        WHERE ct.repo_key = 'bc-core'
-          AND ct.target_type = 'schema'
-          AND cl.coverage_link_id IS NULL
-        ORDER BY ct.target_path
-        LIMIT 80
-        """
-    ):
-        lines.append(f"| {row[0]} | {row[1]} |")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--core-root", type=Path, default=DEFAULT_CORE_ROOT)
-    return parser.parse_args()
+    _append_unlinked_section(conn, lines, "Unlinked Controllers", "controller")
+    _append_unlinked_section(conn, lines, "Unlinked Schema Files", "schema")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def main() -> None:
-    args = parse_args()
-    core_root = args.core_root.resolve()
-    if not core_root.exists():
-        raise SystemExit(f"bc-core root not found: {core_root}")
+    args = parse_core_root_args(__doc__, DEFAULT_CORE_ROOT)
+    core_root = resolve_core_root(args.core_root)
     if not within(core_root, core_root):
         raise SystemExit("invalid core root")
     if not DB_PATH.exists():
@@ -382,11 +315,11 @@ def main() -> None:
                 "target_types": dict(type_counts),
                 "links": dict(link_counts),
             }
-            finish_run(conn, run_id, "completed", summary)
+            finish_inventory_run(conn, run_id, "completed", summary)
             write_report(conn, run_id, link_counts)
             conn.commit()
         except Exception as exc:
-            finish_run(conn, run_id, "failed", {}, str(exc))
+            finish_inventory_run(conn, run_id, "failed", {}, str(exc))
             conn.commit()
             raise
     print(f"bc-core targets={len(candidates)} links={sum(link_counts.values())}")

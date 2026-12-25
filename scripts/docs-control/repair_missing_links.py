@@ -2,14 +2,18 @@
 """Repair missing Markdown links using v4 file aliases and unique basename matches."""
 from __future__ import annotations
 
-import argparse
-import posixpath
 import re
 import sqlite3
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
+
+from docs_control_common import (
+    append_missing_files_section, clean_link, code_text, latest_audit_run,
+    markdown_escape_pipes as markdown_escape, normalize_posix, parse_apply_args,
+    relative_link, split_fragment, write_markdown_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS_ROOT = ROOT / "docs"
@@ -32,42 +36,6 @@ class Repair:
     new_target: str
     reason: str
     label: str
-
-
-def clean_link(raw: str) -> str:
-    raw = raw.strip()
-    if raw.startswith("<") and raw.endswith(">"):
-        raw = raw[1:-1].strip()
-    return raw
-
-
-def split_fragment(target: str) -> tuple[str, str]:
-    if "#" not in target:
-        return target, ""
-    path, fragment = target.split("#", 1)
-    return path, "#" + fragment
-
-
-def normalize_posix(path: str) -> str:
-    normalized = posixpath.normpath(path.replace("\\", "/"))
-    return "" if normalized == "." else normalized
-
-
-def code_text(label: str, target: str) -> str:
-    value = label.strip() or target.strip()
-    if value.startswith("`") and value.endswith("`") and len(value) >= 2:
-        value = value[1:-1]
-    value = value.replace("`", "'")
-    return f"`{value}`"
-
-
-def latest_audit_run(conn: sqlite3.Connection) -> int:
-    row = conn.execute(
-        "SELECT MAX(run_id) FROM inventory_runs WHERE tool_name = 'audit_target_docs.py'"
-    ).fetchone()
-    if row is None or row[0] is None:
-        raise SystemExit("no audit_target_docs.py run found; run docs:audit first")
-    return int(row[0])
 
 
 def missing_targets(conn: sqlite3.Connection, run_id: int) -> dict[str, set[str]]:
@@ -98,12 +66,6 @@ def file_index() -> dict[str, list[str]]:
         canonical = path.relative_to(ROOT).as_posix()
         by_name[path.name].append(canonical)
     return dict(by_name)
-
-
-def relative_link(from_canonical: str, to_canonical: str, fragment: str) -> str:
-    from_parent = posixpath.dirname(from_canonical)
-    rel = posixpath.relpath(to_canonical, from_parent or ".")
-    return rel + fragment
 
 
 def target_name(target: str) -> str:
@@ -167,10 +129,6 @@ def rewrite_text(
     return LINK_RE.sub(replace, text), repairs, unresolved
 
 
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|")
-
-
 def write_report(
     dry_run: bool,
     run_id: int,
@@ -220,22 +178,12 @@ def write_report(
         for path, targets in sorted(unresolved.items()):
             for target in sorted(set(targets)):
                 lines.append(f"| {markdown_escape(path)} | {markdown_escape(target)} |")
-    if missing_files:
-        lines.extend(["", "## Missing Candidate Files", ""])
-        for path in missing_files[:80]:
-            lines.append(f"- `{path}`")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="write changes to Markdown files")
-    return parser.parse_args()
+    append_missing_files_section(lines, "Missing Candidate Files", missing_files)
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def main() -> None:
-    args = parse_args()
+    args = parse_apply_args(__doc__)
     if not DB_PATH.exists():
         raise SystemExit(f"database not found: {DB_PATH}")
     with sqlite3.connect(DB_PATH) as conn:

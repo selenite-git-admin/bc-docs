@@ -5,6 +5,8 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
+from docs_control_common import latest_run_id
+
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
 CLASSIFIER = "classifier-v0.1"
@@ -118,15 +120,6 @@ CANONICAL_CHAPTERS = {
 }
 
 
-def latest_run_id(conn: sqlite3.Connection) -> int:
-    row = conn.execute(
-        "SELECT run_id FROM inventory_runs WHERE run_kind='source_inventory' AND status='completed' ORDER BY run_id DESC LIMIT 1"
-    ).fetchone()
-    if not row:
-        raise SystemExit("no completed source inventory run found")
-    return int(row[0])
-
-
 def is_retired_or_superseded(status: str | None, authority: str | None) -> bool:
     blob = " ".join(part for part in [status, authority] if part).lower()
     return any(token in blob for token in ["superseded", "retired", "reversed", "abandoned"])
@@ -144,132 +137,161 @@ def evidence_subdir(kind: str) -> tuple[str, str]:
     return "work-records", "evidence_work_record"
 
 
+def _decision(
+    decision_code: str,
+    target_path: str,
+    target_kind: str,
+    reader_visibility: str,
+    current_truth: int,
+    rationale: str,
+) -> dict[str, object]:
+    return {
+        "decision_code": decision_code,
+        "target_path": target_path,
+        "target_kind": target_kind,
+        "reader_visibility": reader_visibility,
+        "current_truth": current_truth,
+        "rationale": rationale,
+    }
+
+
+def _classify_special_path(rel_path: str) -> dict[str, object] | None:
+    if rel_path == "operations/metric-onboarding-case-book.md":
+        return _decision(
+            "migrate_evidence",
+            "docs/evidence/work-records/operations/metric-onboarding-case-book.md",
+            "evidence_work_record",
+            "evidence",
+            0,
+            "Living metric-onboarding case register is evidence/work-record material, not primary Operations doctrine.",
+        )
+    if rel_path == "source-systems/sap-licensing-reference.md":
+        return _decision(
+            "migrate_reference",
+            "docs/reference/source-systems/sap-licensing-reference.md",
+            "source_system_reference",
+            "reference",
+            0,
+            "SAP licensing appendix is vendor/legal context that must be verified during onboarding, not current truth.",
+        )
+    return None
+
+
+def _classify_reference(top: str, file_name: str, retired: bool) -> dict[str, object]:
+    if top in {"api", "schemas", "data-dictionary"}:
+        return _decision(
+            "regenerate_from_source",
+            f"docs/reference/{top}/{file_name}",
+            "generated_reference",
+            "hidden",
+            0,
+            "Generated references must be rebuilt from current source, not copied from stale v3 output.",
+        )
+    if top == "glossary":
+        return _decision(
+            "migrate_reference",
+            f"docs/reference/glossary/{file_name}",
+            "curated_reference",
+            "reference",
+            0 if retired else 1,
+            "Glossary is curated reference material.",
+        )
+    return _decision(
+        "undecided",
+        f"docs/reference/{top}/{file_name}",
+        "curated_reference",
+        "hidden",
+        0,
+        "Reference-like file needs review before migration.",
+    )
+
+
+def _classify_by_kind(kind: str, top: str, file_name: str, retired: bool) -> dict[str, object] | None:
+    truth = 0 if retired else 1
+    if kind == "adr":
+        return _decision(
+            "migrate_governance",
+            f"docs/governance/adrs/{file_name}",
+            "adr",
+            "governance",
+            truth,
+            "ADR files are governance records; superseded/retired records remain governance history, not current truth.",
+        )
+    if kind == "errata":
+        return _decision(
+            "migrate_governance",
+            f"docs/governance/errata/{file_name}",
+            "errata",
+            "governance",
+            truth,
+            "Errata are governance records and must move with provenance.",
+        )
+    if kind == "source_system_reference":
+        return _decision(
+            "migrate_reference",
+            f"docs/reference/source-systems/{file_name}",
+            "source_system_reference",
+            "reference",
+            truth,
+            "Source-system pages are curated reference material; preserve separately from reader-flow chapters.",
+        )
+    if kind == "generated_or_curated_reference":
+        return _classify_reference(top, file_name, retired)
+    if kind.startswith("evidence_"):
+        subdir, target_kind = evidence_subdir(kind)
+        return _decision(
+            "migrate_evidence",
+            f"docs/evidence/{subdir}/{top}/{file_name}",
+            target_kind,
+            "evidence",
+            0,
+            "Dated execution/governance evidence is preserved outside the main reader flow.",
+        )
+    if kind == "current_chapter_candidate":
+        return _decision(
+            "undecided",
+            f"docs/archive/{top}/{file_name}",
+            "archive_only",
+            "hidden",
+            0,
+            "Located in a reader-flow folder but not in the canonical chapter allowlist; requires review before promotion.",
+        )
+    return None
+
+
 def classify(row: sqlite3.Row) -> dict[str, object]:
     rel_path = row["rel_path"]
     file_name = Path(rel_path).name
     top = row["top_level_dir"]
     kind = row["guessed_kind"]
-    status = row["frontmatter_status"]
-    authority = row["frontmatter_authority"]
-    retired = is_retired_or_superseded(status, authority)
+    retired = is_retired_or_superseded(row["frontmatter_status"], row["frontmatter_authority"])
 
-    if rel_path == "operations/metric-onboarding-case-book.md":
-        return {
-            "decision_code": "migrate_evidence",
-            "target_path": "docs/evidence/work-records/operations/metric-onboarding-case-book.md",
-            "target_kind": "evidence_work_record",
-            "reader_visibility": "evidence",
-            "current_truth": 0,
-            "rationale": "Living metric-onboarding case register is evidence/work-record material, not primary Operations doctrine.",
-        }
-
-    if rel_path == "source-systems/sap-licensing-reference.md":
-        return {
-            "decision_code": "migrate_reference",
-            "target_path": "docs/reference/source-systems/sap-licensing-reference.md",
-            "target_kind": "source_system_reference",
-            "reader_visibility": "reference",
-            "current_truth": 0,
-            "rationale": "SAP licensing appendix is vendor/legal context that must be verified during onboarding, not current truth.",
-        }
+    special = _classify_special_path(rel_path)
+    if special is not None:
+        return special
 
     if file_name in CANONICAL_CHAPTERS.get(top, set()):
-        return {
-            "decision_code": "migrate_current",
-            "target_path": f"docs/{top}/{file_name}",
-            "target_kind": "current_chapter",
-            "reader_visibility": "primary",
-            "current_truth": 0 if retired else 1,
-            "rationale": "Canonical reader-flow chapter candidate.",
-        }
+        return _decision(
+            "migrate_current",
+            f"docs/{top}/{file_name}",
+            "current_chapter",
+            "primary",
+            0 if retired else 1,
+            "Canonical reader-flow chapter candidate.",
+        )
 
-    if kind == "adr":
-        return {
-            "decision_code": "migrate_governance",
-            "target_path": f"docs/governance/adrs/{file_name}",
-            "target_kind": "adr",
-            "reader_visibility": "governance",
-            "current_truth": 0 if retired else 1,
-            "rationale": "ADR files are governance records; superseded/retired records remain governance history, not current truth.",
-        }
+    by_kind = _classify_by_kind(kind, top, file_name, retired)
+    if by_kind is not None:
+        return by_kind
 
-    if kind == "errata":
-        return {
-            "decision_code": "migrate_governance",
-            "target_path": f"docs/governance/errata/{file_name}",
-            "target_kind": "errata",
-            "reader_visibility": "governance",
-            "current_truth": 0 if retired else 1,
-            "rationale": "Errata are governance records and must move with provenance.",
-        }
-
-    if kind == "source_system_reference":
-        return {
-            "decision_code": "migrate_reference",
-            "target_path": f"docs/reference/source-systems/{file_name}",
-            "target_kind": "source_system_reference",
-            "reader_visibility": "reference",
-            "current_truth": 0 if retired else 1,
-            "rationale": "Source-system pages are curated reference material; preserve separately from reader-flow chapters.",
-        }
-
-    if kind == "generated_or_curated_reference":
-        if top in {"api", "schemas", "data-dictionary"}:
-            return {
-                "decision_code": "regenerate_from_source",
-                "target_path": f"docs/reference/{top}/{file_name}",
-                "target_kind": "generated_reference",
-                "reader_visibility": "hidden",
-                "current_truth": 0,
-                "rationale": "Generated references must be rebuilt from current source, not copied from stale v3 output.",
-            }
-        if top == "glossary":
-            return {
-                "decision_code": "migrate_reference",
-                "target_path": f"docs/reference/glossary/{file_name}",
-                "target_kind": "curated_reference",
-                "reader_visibility": "reference",
-                "current_truth": 0 if retired else 1,
-                "rationale": "Glossary is curated reference material.",
-            }
-        return {
-            "decision_code": "undecided",
-            "target_path": f"docs/reference/{top}/{file_name}",
-            "target_kind": "curated_reference",
-            "reader_visibility": "hidden",
-            "current_truth": 0,
-            "rationale": "Reference-like file needs review before migration.",
-        }
-
-    if kind.startswith("evidence_"):
-        subdir, target_kind = evidence_subdir(kind)
-        return {
-            "decision_code": "migrate_evidence",
-            "target_path": f"docs/evidence/{subdir}/{top}/{file_name}",
-            "target_kind": target_kind,
-            "reader_visibility": "evidence",
-            "current_truth": 0,
-            "rationale": "Dated execution/governance evidence is preserved outside the main reader flow.",
-        }
-
-    if kind == "current_chapter_candidate":
-        return {
-            "decision_code": "undecided",
-            "target_path": f"docs/archive/{top}/{file_name}",
-            "target_kind": "archive_only",
-            "reader_visibility": "hidden",
-            "current_truth": 0,
-            "rationale": "Located in a reader-flow folder but not in the canonical chapter allowlist; requires review before promotion.",
-        }
-
-    return {
-        "decision_code": "archive_only",
-        "target_path": f"docs/archive/{rel_path}",
-        "target_kind": "archive_only",
-        "reader_visibility": "archive",
-        "current_truth": 0,
-        "rationale": "Not part of current navigation or governed reference categories.",
-    }
+    return _decision(
+        "archive_only",
+        f"docs/archive/{rel_path}",
+        "archive_only",
+        "archive",
+        0,
+        "Not part of current navigation or governed reference categories.",
+    )
 
 
 def main() -> None:

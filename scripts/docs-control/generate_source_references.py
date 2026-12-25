@@ -4,14 +4,20 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import re
 import sqlite3
-import subprocess
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+
+from docs_control_common import (
+    HTTP_DECORATORS,
+    markdown_escape,
+    source_commit,
+    upsert_target_document_row,
+    write_markdown_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
@@ -19,16 +25,6 @@ REPORT_PATH = ROOT / "docs-control" / "reports" / "source-reference-generation-r
 DEFAULT_CORE_ROOT = Path("C:/MyProjects/bc-core")
 GENERATOR_NAME = "generate_source_references.py"
 GENERATOR_VERSION = "0.1.0"
-
-HTTP_DECORATORS = {
-    "Get": "GET",
-    "Post": "POST",
-    "Put": "PUT",
-    "Patch": "PATCH",
-    "Delete": "DELETE",
-    "Options": "OPTIONS",
-    "Head": "HEAD",
-}
 
 DATA_DICTIONARY_DOMAINS = [
     "admin",
@@ -119,27 +115,12 @@ class SchemaInfo:
     exports: list[str]
 
 
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|").replace("\n", " ")
-
-
 def slug_title(slug: str) -> str:
     return slug.replace("_", "-").replace("-", " ").title()
 
 
 def now_iso() -> str:
     return datetime.now(timezone.utc).isoformat()
-
-
-def source_commit(core_root: Path) -> str:
-    try:
-        return subprocess.check_output(
-            ["git", "-C", str(core_root), "rev-parse", "--short", "HEAD"],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-    except Exception:
-        return "unknown"
 
 
 def load_targets(conn: sqlite3.Connection) -> list[CoverageTarget]:
@@ -487,28 +468,16 @@ def upsert_target_doc(
     title: str,
     source_doc_id: int | None,
 ) -> int:
-    conn.execute(
-        """
-        INSERT INTO target_documents(
-          canonical_path,
-          title,
-          document_kind,
-          authority,
-          lifecycle_status,
-          reader_visibility,
-          current_truth,
-          source_doc_id
-        ) VALUES (?, ?, 'generated_reference', 'reference', 'generated', 'reference', 1, ?)
-        ON CONFLICT(canonical_path) DO UPDATE SET
-          title = excluded.title,
-          document_kind = excluded.document_kind,
-          authority = excluded.authority,
-          lifecycle_status = excluded.lifecycle_status,
-          reader_visibility = excluded.reader_visibility,
-          current_truth = excluded.current_truth,
-          updated_at = CURRENT_TIMESTAMP
-        """,
-        (canonical_path, title, source_doc_id),
+    upsert_target_document_row(
+        conn,
+        canonical_path,
+        title,
+        "generated_reference",
+        "reference",
+        "generated",
+        "reference",
+        1,
+        source_doc_id,
     )
     row = conn.execute("SELECT target_doc_id FROM target_documents WHERE canonical_path = ?", (canonical_path,)).fetchone()
     return int(row[0])
@@ -570,8 +539,7 @@ def write_report(generated: list[str], skipped: list[str], dry_run: bool, commit
         lines.extend(["", "## Skipped", ""])
         for path in skipped:
             lines.append(f"- `{path}`")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:

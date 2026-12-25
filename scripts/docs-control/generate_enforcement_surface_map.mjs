@@ -204,4 +204,4 @@ function populationSection() {
 populationSection();
 
 writeFileSync(OUT, lines.join('\n') + '\n');
-console.log(`wrote ${OUT} (${lines.length} lines)`);
+process.stdout.write(`wrote ${OUT} (${lines.length} lines)\n`);

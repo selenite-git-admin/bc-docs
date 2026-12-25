@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import csv
-import os
 import re
 import sqlite3
 import subprocess
@@ -12,6 +11,11 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+
+from docs_control_common import (
+    MAX_FILE_BYTES, SERVED_COPY_DIRS, SKIP_DIRS, SKIP_EXTENSIONS,
+    clip, reference_class, scan_roots, walk_text_files, write_markdown_report, write_table,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 PROJECTS_ROOT = ROOT.parent
@@ -25,81 +29,6 @@ TOKEN_PATTERNS = [
     (re.compile(r"\bbc-docs-v3\b", flags=re.IGNORECASE), "bc-docs"),
 ]
 TOKEN_RE = re.compile("|".join(pattern.pattern for pattern, _ in TOKEN_PATTERNS), flags=re.IGNORECASE)
-
-INCLUDED_TOP_LEVEL = {
-    "BareCount-Customer-Portal",
-    "barecount-devhub",
-    "bc-admin",
-    "bc-ai",
-    "bc-core",
-    "bc-core-dashboard",
-    "bc-core-runtime",
-    "bc-pg-mcp",
-    "bc-portal",
-    "bc-qa",
-    "bc-sdg",
-    "bc-seed",
-    "bc-website",
-    "github-mcp",
-    "platform-infra-stack",
-    "Web-BareCount",
-}
-
-EXCLUDED_TOP_LEVEL = {
-    "Archived",
-    "bc-docs-safe-delete",
-    "bc-docs-v3",
-    "bc-docs-v4",
-}
-
-SKIP_DIRS = {
-    ".angular",
-    ".cache",
-    ".git",
-    ".gradle",
-    ".hg",
-    ".next",
-    ".svn",
-    ".turbo",
-    ".venv",
-    "__pycache__",
-    "coverage",
-    "data",
-    "dist",
-    "build",
-    "logs",
-    "node_modules",
-    "out",
-    "target",
-    "tmp",
-    "uploads",
-    "venv",
-}
-
-SERVED_COPY_DIRS = {"private-docs"}
-
-SKIP_EXTENSIONS = {
-    ".7z",
-    ".bin",
-    ".bmp",
-    ".class",
-    ".dll",
-    ".exe",
-    ".gif",
-    ".ico",
-    ".jar",
-    ".jpg",
-    ".jpeg",
-    ".lock",
-    ".mp4",
-    ".pdf",
-    ".png",
-    ".pyc",
-    ".sqlite",
-    ".zip",
-}
-
-MAX_FILE_BYTES = 1_000_000
 
 
 @dataclass(frozen=True)
@@ -117,24 +46,6 @@ class QueueRow:
     replacement_preview: str
 
 
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|").replace("\n", " ")
-
-
-def write_table(lines: list[str], headers: list[str], rows: list[tuple[object, ...]]) -> None:
-    lines.append("| " + " | ".join(headers) + " |")
-    lines.append("|" + "|".join("---" for _ in headers) + "|")
-    for row in rows:
-        lines.append("| " + " | ".join(markdown_escape(value) for value in row) + " |")
-
-
-def clip(value: str, limit: int = 220) -> str:
-    value = " ".join(value.strip().split())
-    if len(value) <= limit:
-        return value
-    return value[: limit - 3].rstrip() + "..."
-
-
 def replacement_for(token: str) -> str:
     for pattern, replacement in TOKEN_PATTERNS:
         if pattern.fullmatch(token):
@@ -149,20 +60,6 @@ def replace_line(line: str) -> str:
     for pattern, replacement in TOKEN_PATTERNS:
         replaced = pattern.sub(lambda _match, value=replacement: value, replaced)
     return replaced
-
-
-def reference_class(path: Path) -> str:
-    parts = {part.lower() for part in path.parts}
-    name = path.name.lower()
-    if ".claude" in parts or name == "claude.md":
-        return "claude_handoff_or_memory"
-    if parts.intersection(SERVED_COPY_DIRS):
-        return "served_docs_copy"
-    if parts.intersection({"docs", "documentation", "reports"}):
-        return "documentation_or_report"
-    if path.suffix.lower() in {".sql", ".ts", ".tsx", ".js", ".jsx", ".json", ".yaml", ".yml", ".toml", ".ps1", ".py", ".md"}:
-        return "code_or_config"
-    return "other"
 
 
 def historical_context(line: str, path: str) -> bool:
@@ -302,14 +199,6 @@ def scan_internal_docs(conn: sqlite3.Connection) -> list[QueueRow]:
     return rows
 
 
-def scan_roots() -> list[Path]:
-    return [
-        path
-        for path in sorted(PROJECTS_ROOT.iterdir(), key=lambda item: item.name.lower())
-        if path.is_dir() and path.name in INCLUDED_TOP_LEVEL and path.name not in EXCLUDED_TOP_LEVEL
-    ]
-
-
 def iter_text_files(root: Path, include_served_copies: bool):
     skip_dirs = set(SKIP_DIRS)
     if not include_served_copies:
@@ -340,23 +229,12 @@ def iter_text_files(root: Path, include_served_copies: bool):
                     continue
                 yield path
             return
-    for current_root, dirs, files in os.walk(root):
-        dirs[:] = [directory for directory in dirs if directory not in skip_dirs]
-        for filename in files:
-            path = Path(current_root) / filename
-            if path.suffix.lower() in SKIP_EXTENSIONS:
-                continue
-            try:
-                if path.stat().st_size > MAX_FILE_BYTES:
-                    continue
-            except OSError:
-                continue
-            yield path
+    yield from walk_text_files(root, skip_dirs)
 
 
 def scan_external_refs(include_served_copies: bool) -> list[QueueRow]:
     rows: list[QueueRow] = []
-    for root in scan_roots():
+    for root in scan_roots(PROJECTS_ROOT):
         repo = root.name
         for path in iter_text_files(root, include_served_copies):
             try:
@@ -424,15 +302,29 @@ def write_csv(rows: list[QueueRow]) -> None:
             )
 
 
-def write_report(rows: list[QueueRow], include_served_copies: bool) -> None:
+def _append_truncated_table(
+    lines: list[str],
+    heading: str,
+    headers: list[str],
+    rows: list[tuple[object, ...]],
+    total_count: int,
+    limit: int,
+    truncation_label: str,
+    intro: str | None = None,
+) -> None:
+    lines.extend(["", f"## {heading}", ""])
+    if intro:
+        lines.extend([intro, ""])
+    write_table(lines, headers, rows[:limit])
+    if total_count > limit:
+        lines.append("")
+        lines.append(f"{truncation_label} truncated to {limit} rows; full queue is in `{CSV_PATH.relative_to(ROOT)}`.")
+
+
+def _build_report_summary_lines(rows: list[QueueRow], include_served_copies: bool) -> list[str]:
     action_counts = Counter(row.action for row in rows)
     scope_counts = Counter((row.scope, row.action) for row in rows)
     repo_counts = Counter((row.repo, row.action) for row in rows if row.scope == "external_repo")
-    ready_rows = [row for row in rows if row.action == "replace_after_cutover"]
-    claude_rows = [row for row in rows if row.action == "defer_claude_ecosystem"]
-    manual_rows = [row for row in rows if row.action == "manual_review"]
-    historical_rows = [row for row in rows if row.action == "preserve_historical_provenance"]
-
     lines = [
         "# Cutover Replacement Queue",
         "",
@@ -456,57 +348,54 @@ def write_report(rows: list[QueueRow], include_served_copies: bool) -> None:
     write_table(lines, ["Scope", "Action", "Rows"], [(scope, action, count) for (scope, action), count in sorted(scope_counts.items())])
     lines.extend(["", "## External Repo Summary", ""])
     write_table(lines, ["Repo", "Action", "Rows"], [(repo, action, count) for (repo, action), count in sorted(repo_counts.items())])
+    return lines
 
-    lines.extend(
-        [
-            "",
-            "## Ready Replace Candidates",
-            "",
-            "These rows are candidates for direct `bc-docs-v3` -> `bc-docs` replacement during the approved cutover window.",
-            "",
-        ]
-    )
-    write_table(
+
+def write_report(rows: list[QueueRow], include_served_copies: bool) -> None:
+    ready_rows = [row for row in rows if row.action == "replace_after_cutover"]
+    claude_rows = [row for row in rows if row.action == "defer_claude_ecosystem"]
+    manual_rows = [row for row in rows if row.action == "manual_review"]
+    historical_rows = [row for row in rows if row.action == "preserve_historical_provenance"]
+    lines = _build_report_summary_lines(rows, include_served_copies)
+
+    _append_truncated_table(
         lines,
+        "Ready Replace Candidates",
         ["Scope", "Repo", "Path", "Line", "Token", "Replacement", "Reason"],
-        [(row.scope, row.repo, row.path, row.line_number, row.token, row.replacement, row.reason) for row in ready_rows[:200]],
+        [(row.scope, row.repo, row.path, row.line_number, row.token, row.replacement, row.reason) for row in ready_rows],
+        len(ready_rows),
+        200,
+        "Ready replace table",
+        "These rows are candidates for direct `bc-docs-v3` -> `bc-docs` replacement during the approved cutover window.",
     )
-    if len(ready_rows) > 200:
-        lines.append("")
-        lines.append(f"Ready replace table truncated to 200 rows; full queue is in `{CSV_PATH.relative_to(ROOT)}`.")
-
-    lines.extend(["", "## Claude Ecosystem Hold", ""])
-    write_table(
+    _append_truncated_table(
         lines,
+        "Claude Ecosystem Hold",
         ["Repo", "Path", "Line", "Token", "Replacement"],
-        [(row.repo, row.path, row.line_number, row.token, row.replacement) for row in claude_rows[:120]],
+        [(row.repo, row.path, row.line_number, row.token, row.replacement) for row in claude_rows],
+        len(claude_rows),
+        120,
+        "Claude hold table",
     )
-    if len(claude_rows) > 120:
-        lines.append("")
-        lines.append(f"Claude hold table truncated to 120 rows; full queue is in `{CSV_PATH.relative_to(ROOT)}`.")
-
-    lines.extend(["", "## Manual Review Samples", ""])
-    write_table(
+    _append_truncated_table(
         lines,
+        "Manual Review Samples",
         ["Scope", "Repo", "Path", "Line", "Reason", "Excerpt"],
-        [(row.scope, row.repo, row.path, row.line_number, row.reason, row.excerpt) for row in manual_rows[:80]],
+        [(row.scope, row.repo, row.path, row.line_number, row.reason, row.excerpt) for row in manual_rows],
+        len(manual_rows),
+        80,
+        "Manual review table",
     )
-    if len(manual_rows) > 80:
-        lines.append("")
-        lines.append(f"Manual review table truncated to 80 rows; full queue is in `{CSV_PATH.relative_to(ROOT)}`.")
-
-    lines.extend(["", "## Historical Provenance Samples", ""])
-    write_table(
+    _append_truncated_table(
         lines,
+        "Historical Provenance Samples",
         ["Scope", "Repo", "Path", "Line", "Reason", "Excerpt"],
-        [(row.scope, row.repo, row.path, row.line_number, row.reason, row.excerpt) for row in historical_rows[:80]],
+        [(row.scope, row.repo, row.path, row.line_number, row.reason, row.excerpt) for row in historical_rows],
+        len(historical_rows),
+        80,
+        "Historical provenance table",
     )
-    if len(historical_rows) > 80:
-        lines.append("")
-        lines.append(f"Historical provenance table truncated to 80 rows; full queue is in `{CSV_PATH.relative_to(ROOT)}`.")
-
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:

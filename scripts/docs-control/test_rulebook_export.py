@@ -452,8 +452,7 @@ class RulebookExportTests(unittest.TestCase):
             "ADR-000001 names RL-01 without its uid RUL-abc123",
         ])
 
-    def test_audit_adrs_end_to_end(self):
-        rule_text = "Every platform rule must have one authoritative copy in the rulebook."
+    def _setup_audit_adrs_repo(self, rule_text: str):
         export = self.load_fixture()
         fps = {"fingerprint_version": 1, "rules": rule_fingerprints({RULE["uid"]: rule_text})}
 
@@ -473,11 +472,19 @@ class RulebookExportTests(unittest.TestCase):
         fp_file.write_text(json.dumps(fps), encoding="utf-8")
 
         subprocess.run(["git", "init", "-q", str(root)], check=True)
-        header = "---\nuid: DEC-000001\nstatus: accepted\ndate: 2026-01-01\n---\n"
         cmd = [sys.executable, str(scripts_dir / "audit_adrs.py")]
+        return root, adr_file, export_file, cmd
+
+    def _run_audit_adrs(self, cmd: list[str], *extra_args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(cmd + list(extra_args), capture_output=True, text=True, check=False)
+
+    def test_audit_adrs_end_to_end(self):
+        rule_text = "Every platform rule must have one authoritative copy in the rulebook."
+        root, adr_file, export_file, cmd = self._setup_audit_adrs_repo(rule_text)
+        header = "---\nuid: DEC-000001\nstatus: accepted\ndate: 2026-01-01\n---\n"
 
         adr_file.write_text(header + "Cites RL-01 (RUL-abc123).\n", encoding="utf-8")
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = self._run_audit_adrs(cmd)
         self.assertEqual(res.returncode, 2)
         self.assertIn("scans nothing", res.stderr)
 
@@ -485,7 +492,7 @@ class RulebookExportTests(unittest.TestCase):
         chapter.parent.mkdir()
         chapter.write_text("# Chapter\n", encoding="utf-8")
         subprocess.run(["git", "-C", str(root), "add", str(adr_file), str(chapter)], check=True)
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = self._run_audit_adrs(cmd)
         self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
 
         # A copy outside the ADR folder, as written and as a wrapped blockquote (RL-128).
@@ -495,27 +502,25 @@ class RulebookExportTests(unittest.TestCase):
             with self.subTest(body=body):
                 other.write_text(f"# Notes\n\n{body}\n", encoding="utf-8")
                 subprocess.run(["git", "-C", str(root), "add", str(other)], check=True)
-                res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                res = self._run_audit_adrs(cmd)
                 self.assertEqual(res.returncode, 1, res.stdout + res.stderr)
                 self.assertIn("notes/Elsewhere.MD repeats full text of RUL-abc123", res.stdout)
         other.write_text("Cites the rule by RUL-abc123.\n", encoding="utf-8")
 
         adr_file.write_text(header + f"Mentions RL-01.\n\n{rule_text}\n", encoding="utf-8")
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = self._run_audit_adrs(cmd)
         self.assertEqual(res.returncode, 1)
         self.assertIn("ADR-000001 names RL-01 without its uid RUL-abc123", res.stdout)
         self.assertIn("docs/governance/adrs/ADR-000001.md repeats full text of RUL-abc123", res.stdout)
 
         alt_fp = self.directory / "missing-fp.json"
-        res = subprocess.run(
-            cmd + ["--rule-fingerprints", str(alt_fp)], capture_output=True, text=True, check=False,
-        )
+        res = self._run_audit_adrs(cmd, "--rule-fingerprints", str(alt_fp))
         self.assertEqual(res.returncode, 1)
         self.assertIn("rule fingerprints missing:", res.stdout)
         self.assertIn("ADR-000001 names RL-01 without its uid RUL-abc123", res.stdout)
 
         export_file.unlink()
-        res = subprocess.run(cmd, capture_output=True, text=True, check=False)
+        res = self._run_audit_adrs(cmd)
         self.assertEqual(res.returncode, 1)
         self.assertIn("rulebook export missing:", res.stdout)
         self.assertNotIn("rule fingerprints missing:", res.stdout)

@@ -2,7 +2,6 @@
 """Rewrite copied v3 Markdown links to their v4 migration targets."""
 from __future__ import annotations
 
-import argparse
 import posixpath
 import re
 import sqlite3
@@ -10,7 +9,13 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote
+
+from docs_control_common import (
+    append_missing_files_section, clean_link, is_external_or_special,
+    markdown_escape_pipes as markdown_escape, normalize_posix, parse_apply_args,
+    relative_link, split_fragment, write_markdown_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
@@ -35,30 +40,6 @@ class Rewrite:
     mapped_target: str
 
 
-def is_external_or_special(target: str) -> bool:
-    parsed = urlparse(target)
-    return parsed.scheme in {"http", "https", "mailto", "tel", "mcp", "app", "data"}
-
-
-def clean_link(raw: str) -> str:
-    raw = raw.strip()
-    if raw.startswith("<") and raw.endswith(">"):
-        raw = raw[1:-1].strip()
-    return raw
-
-
-def split_fragment(target: str) -> tuple[str, str]:
-    if "#" not in target:
-        return target, ""
-    path, fragment = target.split("#", 1)
-    return path, "#" + fragment
-
-
-def normalize_posix(path: str) -> str:
-    normalized = posixpath.normpath(path.replace("\\", "/"))
-    return "" if normalized == "." else normalized
-
-
 def source_link_target(source_rel: str, raw_target: str) -> str | None:
     target = clean_link(raw_target)
     if not target or target.startswith("#") or is_external_or_special(target):
@@ -77,12 +58,6 @@ def source_link_target(source_rel: str, raw_target: str) -> str | None:
     if source_parent == ".":
         source_parent = ""
     return normalize_posix(posixpath.join(source_parent, path_part))
-
-
-def relative_link(from_canonical: str, to_canonical: str, fragment: str) -> str:
-    from_parent = posixpath.dirname(from_canonical)
-    rel = posixpath.relpath(to_canonical, from_parent or ".")
-    return rel + fragment
 
 
 def load_docs(conn: sqlite3.Connection) -> list[DocRow]:
@@ -159,10 +134,6 @@ def rewrite_text(doc: DocRow, text: str, source_map: dict[str, str]) -> tuple[st
     return LINK_RE.sub(replace, text), rewrites
 
 
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|")
-
-
 def write_report(dry_run: bool, rewrites: list[Rewrite], skipped_missing_files: list[str]) -> None:
     by_doc = Counter(rewrite.canonical_path for rewrite in rewrites)
     lines = [
@@ -195,22 +166,12 @@ def write_report(dry_run: bool, rewrites: list[Rewrite], skipped_missing_files: 
             )
             + " |"
         )
-    if skipped_missing_files:
-        lines.extend(["", "## Missing Registered Files", ""])
-        for path in skipped_missing_files[:80]:
-            lines.append(f"- `{path}`")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="write changes to Markdown files")
-    return parser.parse_args()
+    append_missing_files_section(lines, "Missing Registered Files", skipped_missing_files)
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def main() -> None:
-    args = parse_args()
+    args = parse_apply_args(__doc__)
     if not DB_PATH.exists():
         raise SystemExit(f"database not found: {DB_PATH}")
     with sqlite3.connect(DB_PATH) as conn:
