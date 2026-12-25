@@ -44,7 +44,7 @@ Per `DEC-3395bc`, bc-docs is the documentation source of truth. Filesystem layou
 | Status axis | The `status` field's values are per document kind, each kind keeping the lifecycle its own governing source defines: chapters and reference notes `drafting`, `reviewing`, `locked`, `superseded`, `retired`; ADRs `proposed`, `decided`, `in_progress`, `implemented`, `superseded`, `reversed`, `cancelled` (DEC-623f8f); errata `open`, `adopted`, `rejected`, `deferred`, `closed` (the errata ledger README); source-system dockets `draft`, `published`, `retired` (DEC-8570d4); generated references `generated`, with `generator`, `source_repo`, `source_commit` and `generated_at` required; evidence records `drafting`, `locked`, `superseded`, `retired`, always with `authority: evidentiary`; archived files `retired`. Binding force requires `authority: authoritative` plus `status: locked`. `scripts/docs-control/audit_frontmatter.py` enforces both axes in CI on every push and pull request, behind a shrink-only baseline until the sweep empties it (DEC-e0a8ca) |
 | Naming | Chapter filenames are slugs (no `ch-NN-` prefix); section directories are slugs; ADR filenames are `ADR-{uid}.md`; errata filenames are `FND-ERR-XXX.md` |
 
-The legacy `legacy v2 archive` archive at `legacy-v2-docs-root` is read-only reference. New ADRs land in v3, not v2; new chapters land in v3, not v2. v2 remains as a historical record until the SOPs and reference materials are migrated.
+The legacy `legacy v2 archive` archive at `legacy-v2-docs-root` is read-only reference. New ADRs land in v3, not v2. New chapters land in v3, not v2. v2 remains as a historical record until the reference materials are migrated. The standard operating procedures are the Onboarding chapters in `docs/onboarding/`.
 
 This chapter records the section structure, the chapter list, the voice discipline, and the editorial gates. It is authoritative for the framework, and each chapter is authoritative for its own content. The planning file that once held the framework in draft was never tracked in the repository (DEC-3395bc, DEC-e0a8ca).
 
@@ -252,10 +252,9 @@ Every text that enters bc-docs, a rule or a brief passes the writing review befo
 |---|---|
 | `private-docs/` rate limit and audit log are in-memory and JSONL respectively | Recorded; DB-backed access log and `@nestjs/throttler` are queued per `DEC-3395bc` deferral |
 | Markdown watermark mechanism is per `DEC-3395bc` | Recorded; the invisible-marker scheme is named in the ADR; per-line wiring lives in the docs service module |
-| SOPs not yet migrated from legacy v2 archive | Recorded; SOP Index reference material is queued per DEC-3395bc |
 | Screen Registry generator is queued | Recorded as `TSK-416138`; deferred until both frontends stabilize |
 | API Reference generator is queued | Recorded; the DevHub API scanner will produce the inventory; the chapter (API Surface) is the rationale authority |
-| Glossary, Diagram Index, Contract Schemas references are queued | Recorded as future top-level peers under `docs/` |
+| Glossary and Contract Schemas references are queued | Recorded as future top-level peers under `docs/` |
 | sync-docs `SECTION_LABELS` table requires manual amendment when a new section folder is added | Recorded; the amendment lands in the same change as the section's first chapter |
 | ADR audit script `bc-docs/scripts/docs-control/audit_adrs.py` runs in CI on every push and pull request | Recorded; the monthly run of `DEC-623f8f` rule four is not built (ADR-ERR-005) |
 

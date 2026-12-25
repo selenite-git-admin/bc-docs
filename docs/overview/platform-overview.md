@@ -77,7 +77,7 @@ The documentation supports the audiences named by the Documentation System chapt
 |---|---|---|
 | Architect | Foundation; Operating Model; selective chapters in Implementation; reference Decisions and Data Dictionary as needed | A complete mental model of the execution invariants, authoritative objects, evaluation boundaries, contract taxonomy, and authority model; capacity to evaluate a proposed change against the invariants |
 | Developer | Operating Model; Implementation; reference Data Dictionary, the Contract Schemas reference (when built), and the API Reference (when built) | Working knowledge of how each component is built, what it exposes, and what it depends on; capacity to implement or modify a component without violating the invariants |
-| Operator | Operations; selective chapters in Onboarding; reference the SOP Index (when built) and Decisions | The deployment topology, the telemetry, the incident protocols, and the escalation paths; capacity to run the platform, diagnose failures, and coordinate response |
+| Operator | Operations, then the procedures in the Onboarding chapters. Decisions for reference | The deployment topology, the telemetry, the incident protocols, and the escalation paths; capacity to run the platform, diagnose failures, and coordinate response |
 | Auditor | Compliance; reference Decisions and Errata; selective chapters in Operations and in Audit and Activity Logging | The control mapping, the evidence sources, and the governance discipline; capacity to complete an ISO 27001 or SOC 2 engagement using preserved state alone |
 | New hire | Foundation cover-to-cover; then the audience-specific path that matches the role | The vocabulary, the invariants, and the platform's core claim; capacity to participate in design conversations without rebuilding context from scratch |
 | Enterprise buyer | Foundation; Compliance; selective chapters in Operating Model | The platform's thesis, the governance posture, and the compliance story; capacity to evaluate BareCount against internal standards |
@@ -139,9 +139,10 @@ The reference materials sit as first-class top-level peers under `docs/`. Each h
 | Contract Schemas | `docs/schemas/` (queued) | Reference; per-contract-family JSON schemas plus body pages |
 | API Reference | `docs/api/` (queued) | Reference; per-endpoint request and response shape; generated from the DevHub API scanner |
 | Screen Registry | `docs/screen-registry/` (queued) | Reference; per-screen route, layout, child screens, API consumption, auth scope; generated from DevHub when both frontends stabilize |
-| SOP Index | `docs/sops/` (queued) | Reference; per-SOP governing chapter, prerequisites, steps, post-verification; migration from legacy v2 archive queued |
 | Glossary | `docs/glossary/` (queued) | Reference; every defined term with its first-use chapter |
-| Diagram Index | `docs/diagrams-index/` (queued) | Reference; every diagram with its source chapter |
+| Diagram Index | [Diagram Index](../diagrams-index/index.md) | Reference. Every diagram file with the chapters that declare it |
+
+The standard operating procedures are the Onboarding chapters in `docs/onboarding/`, listed from [Onboarding: Overview](../onboarding/onboarding-overview.md). Platform-side workflows are listed in the [Platform-Side Workflow Catalog](../reference/platform-workflow-catalog.md). No separate SOP index is kept.
 
 The chapter is the authority for the rationale and the design intent; the reference is the authority for the inventory. Chapters describe; references enumerate.
 
@@ -151,7 +152,7 @@ The chapter is the authority for the rationale and the design intent; the refere
 
 The documentation lives at the bc-docs repository per `DEC-3395bc`. The bc-admin embedded reader is the canonical reader per `DEC-b97390`. The reader fetches manifest, Markdown, and assets from bc-core's JWT-guarded `/api/docs/*` endpoints; the bc-admin sync-docs script bridges bc-docs to bc-core's `private-docs/` directory; the bc-core docs controller serves the content with rate limiting, audit logging, and the anti-scraping discipline. Documentation System (within Development) records the substrate; this overview locates it.
 
-The legacy `legacy v2 archive` repository is read-only archive. New chapters land in v3; the v2 SOPs migration is queued.
+The legacy `legacy v2 archive` repository is read-only archive. New chapters land in v3.
 
 **Governing source.** Documentation System; DEC-3395bc; DEC-b97390.
 
