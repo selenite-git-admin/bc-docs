@@ -1,0 +1,1432 @@
+{
+ "export_set_sha256": "a54026faecde1dfb661b72cb43483ccd5366d36df7c2ca2836d05a7223a97d41",
+ "register_version": 1,
+ "rules": [
+  {
+   "enforcement": [
+    {
+     "check_target": "none yet: TSK-22a4b7",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-9c9a42",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-018cff"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0107_master_fiscal_calendar_frozen.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl42-metric-arithmetic-no-fiscal-calendar.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts stampOf and admission-stamp-outcomes.ts: admission records the fiscal calendar assigned to the legal entity on the business date, and refuses a record with no assigned calendar (fiscal_calendar_absent) or no period for that date (fiscal_period_absent).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-map-acts.ts checkRecordTimeBusinessDate, run by mapActivationViolations in CanonicalV3MapActService at map approval and activation, refuses an input whose source field mapped to the canonical record time is not the business date field of its admission contract (map_record_time_business_date_mismatch); an unreadable field is refused, never skipped.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-24a29a",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-03171b"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "the Q4 restore proof",
+     "location": "procedure"
+    },
+    {
+     "check_target": "nothing yet (\"historical selection\" has 0 hits, R03)",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-06fd5a"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "canonical contract validation gate",
+     "location": "runtime"
+    },
+    {
+     "check_target": "convergence declaration spec",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/meta-schemas/canonical-v3.schema.json requires a tie_break_concept_version_id for a latest or earliest resolution rule, checked at canonical contract validation by assertCanonicalV3Contract.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-resolution.ts refuses tie_unresolved and assert_equal_disagreement; the whole canonical Evaluation Run stops before any write, with a fault evidence row.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-0b0323"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/concept-registry/directory-concept-pins.ts, at both concept withdrawal doors (withdrawCharacteristic, withdrawDraftBusinessConcept)",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-0ce275"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "canonical contract validation gate (cycle and pin check)",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-0d1d04"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-map-acts.ts mapActivationViolations, run by CanonicalV3MapActService at map approval and activation, refuses a map that carries anything but observation contract versions, input roles and supplied concept versions, or that names an observation contract version which does not produce a concept it says it supplies.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/meta-schemas/source-canonical-contract-map-v1.schema.json is closed: the map document takes no join, filter, reduction, canonical value, sign, source table or source field. The act of row 1 checks every map against this file.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-map-act.integration.spec.ts (second map for one canonical contract and source version refused by uq_scc_map_contract_source_version of bc-db 0115, and by the act)",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-103d92"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "admission: compare each source date and time presented to admission with the value about to be preserved in the Source Object payload, before the write; refuse and emit refusal evidence when they differ",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0191_object_store_keeps_datetime_text.sql: a Source Object store made by demo.fn_make_object_store keeps a source date and time in a text column, with a check that the text is an instant with an explicit zone; a date stays a date.",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-104ee3"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/mcf/metric-pins/metric-pin-writer.ts prepareDraftPins and assertStoredPins, called by McfCertWriterService, refuse a metric contract version with a missing pin, a field the pinned canonical contract version does not declare, or a concept or entity reference. bc-db 0138 and 0173 refuse approval without a grain pin.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl03-evaluation-reads-pinned-cc-only.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts refuseOtherVersionOnly refuses (canonical_version_not_pinned) a read that finds only Canonical Objects of another canonical contract version than the pinned one; demo-commit.service.ts refuseRefusedCell records the refusal. A recorded proof names the canonical contract versions it read (bc-db 0176).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/metric-pins/amount-currency-check.ts and bc-core:src/boundary/amount-currency-field.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/metric-evaluation-orchestrator.service.ts versionsReadDiffer refuses (versions_read_differ) a run that read another canonical contract version than the pins, and runSummaryEvidence records canonicalVersionsRead. bc-core:src/boundary/co-candidate-reader.ts refuses a stored row of another version.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/mcv-successor-definition.ts assertSuccessorRealizesSameDefinitionInTx, called by McfCertWriterService createMetricDraftInTx, supersedeMetricInTx, refuses a successor metric contract version with no definition or another directory member than its predecessor. bc-db:migrations/0173_metric_contract_pins_only.sql freezes the approved pins, and src/boundary/metric-evaluation-orchestrator.service.ts versionsReadDiffer refuses a run that read another canonical contract version.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-133ad6"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-external-audit:docs/LANDING-CHECKLIST.md line L-RL130",
+     "location": "auditor"
+    },
+    {
+     "check_target": "bc-core:src/rulebook/rulebook-act.checks.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-ca792b",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0102_rulebook.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "barecount-devhub:src/lib/rule-act-record.js recordActRecordsForSync, called inside the sync transaction of src/lib/rule-sync.js and src/lib/term-sync.js (HTTP mirror-sync routes and the two CLIs, dry runs too): a mirror sync that adds a rule or term version is refused unless an act record names it with the auditor's before and after desk-check replies (thread, message, commit, sha256).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "barecount-devhub:test/rl130-devhub-never-writes-rulebook.test.js",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-138d4e"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-docs:scripts/docs-control/audit_adrs.py",
+     "location": "ci"
+    },
+    {
+     "check_target": "barecount-devhub:src/lib/rule-copy-mark.js markCopy, applied by src/lib/rule-store.js getRule (locked_version of GET /api/rules/:ref and devhub_rule_get), with COPY_NOTICE on the term sheet (src/lib/rule-term-sheet.js) and the rule page: rule text DevHub serves from rule_mirror is marked authoritative false, copy_of 'platform rulebook'.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-docs:scripts/docs-control/one_copy_tree.py from a reviewed bc-docs commit, run as the CI step \"One copy of each rule's text (RL-128)\" of bc-core (PR 1415), bc-db (PR 346), bc-portal (PRs 34, 35) and bc-infra (PRs 159, 160) over every tracked text file: a full copy of a platform rule's text fails the job.",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-1aad88"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/mcf/mcf-cert-writer.service.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0124_mcv_aggregation_currency_no_default.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl40-no-default-currency-policy.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-1cfae5"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0109_contract_canonical_one_active_version.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:tools/check-canonical-one-active.sh",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0023_contract_version_transition_evidence.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-platform-reads.ts: the canonical-v3 run path refuses a canonical contract version that is handing over (canonical_version_handing_over)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0186_canonical_run_start_and_references.sql refuses a demo canonical run start on a version not in force (run_version_not_in_force); bc-db:migrations/0194_canonical_run_start_locks_version.sql locks the version row",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-hand-over-sweep.ts and contract-hand-over-window.ts end a hand-over at its declared end or when its runs finish",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-1d3488"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl51-evidence-write-fails-act.spec.ts (no evidence write is swallowed), with the one-transaction writes of admission, observation, metric evaluation, the Source Reading and the campaign.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3-run.integration.spec.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/reader-runtime/reader-runtime.service.ts: a demo world Source Reading writes its admissions, stamps and run summary in one transaction; a failed write leaves nothing standing and the reading is marked failed.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-1eb779"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "Reader and Connection validation: the Source Reading definition fields (to build)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core CI check: no @Cron constant or BC_SCHEDULE_* variable defines a Source Reading (to build; baseline: the scheduler service)",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-25d33f"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0105_tenant_contract_binding_override_refused.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0105_tenant_contract_binding_override_refused.sql: the binding override stays null or empty (enforced by the bc-db 0105 constraint ck_contract_binding__override_json_empty)",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-2742d4"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0127_contract_version_state_legality.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl54-state-writers-have-db-guard.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:tools/check-state-columns.sh",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl54-state-writers-have-db-guard.spec.ts with both registers empty: every direct writer of a governed table, and every route of the route snapshot that reaches one, has a named database guard; a writer or route without one fails the gate.",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-2a0a41"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl131-chain-status-words.spec.ts: a colour is no stored or written chain status, and a verdict is read through chainStatusReadState (bc-core only)",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3123e8"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0106_mcf_one_active_version_per_member.sql",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-32f01d"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0128_group_version_pins.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl02-directory-pins-versions-only.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:tools/tests/check-layer-references.test.sh",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0161_member_version_json_names_no_identity.sql: triggers refuse a directory member version, constant or discriminator whose JSON holds a canonical contract name or the id of a canonical contract version (member_version_json_references_identity).",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-35fbb7"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl55-read-then-write.spec.ts (inventory of read-then-write sites; shrink-only registers unguarded and tx-no-lock)",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl55-read-then-write.spec.ts (shrink-only register no-race-spec)",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/rl55-competing-writes.integration.spec.ts and the RL-55 part 3 cases of the *.race.integration.spec.ts files: two competing writes, and the standing row is unchanged",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-397cbb"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "the Metric Realization assert of B2 revision 2",
+     "location": "runtime"
+    },
+    {
+     "check_target": "an E3 variant with a second binding that lacks a part",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts refuses a read through a map version without its own proof (canonical_map_version_not_proven); the proof act is src/boundary/map-version-proof.ts; src/registry/mcf/realization-map-gaps.ts names a usable map version that lacks a pinned field, and refuses nothing. Not shown here: no value where a map version lacks a pinned field (TSK-efb02f).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/empty-input-value.ts, called by governed-metric-runtime.ts: a run that meets an empty value in a field the metric contract reads gives no value. bc-core:src/registry/mcf/metric-pins/required-field-check.ts refuses at authoring a read of a field the canonical contract version declares optional.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0203_map_version_proof.sql: a map version is proven once (demo.fn_record_map_version_proof); a metric proof input naming a map version without a proof for that canonical contract version is refused (trg_metric_proof_input_map_version_proven).",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3a3522"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "remark: required with the write of a source change that touches a final result; no update or delete of the remark or the final result",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3ba872"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core `src/registry/mcf/__integration__/second-source-invariance.integration.spec.ts` in `e6b-db-integration`",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3d72fe"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/mcf/mcf-cert-writer.service.ts (assertPinnedInputsProvenActiveInTx)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/chain-status-fingerprint.ts (inputPinState) and mcv-chain-status.service.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl33-no-is-current-in-composite.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "none yet: TSK-48777a",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl33-no-is-current-in-composite.spec.ts (empty shrink-only list) and src/boundary/composite-metric-inputs.service.spec.ts: the composite reads its own version by the pinned uid and no composite file selects a current version",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3f51aa"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:tools/check-layer-references.sh",
+     "location": "database"
+    },
+    {
+     "check_target": "none yet: TSK-4bf401",
+     "location": "database"
+    },
+    {
+     "check_target": "none yet: TSK-604c8d",
+     "location": "restore_proof"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/layer-references.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl01-source-references-below-canonical.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "none yet: TSK-37e119",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0171_canonical_contract_version_source_free_on_active.sql: trigger trg_cv_v3_on_active on contract.canonical_contract_version refuses, by insert or state change into active or pending_provisioning, a version that is not whole canonical v3 or that holds a source-bound name or id at any depth.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/metric-pins/metric-pin-resolver.ts refuses (metric_pin_names_source) a metric contract version that pins a canonical contract version naming a source. McfCertWriterService calls it when a draft is written (prepareDraftPins) and again at the later acts (assertStoredPins).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-d66117",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3f9a21"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "metric evaluation: refuse finalization of a period without a complete reading of each source that can feed the total, or with a withheld total",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-4033e5"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl104-no-concept-registry-reads.spec.ts: a new read of the concept registry in a file on an evaluation path fails the gate. The known reads are listed in its baseline, which may only shrink (row 2).",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl104-no-concept-registry-reads.spec.ts 'matches the shrink-only baseline', against rl104-no-concept-registry-reads.baseline.json, empty since bc-core PR 1396: any non-comment concept_registry. in src/boundary/** or the 3 named files (mcf-chain-declaration-reader.ts, filter-typing.ts, demoed-evidence-bridge.service.ts) fails as NEW. The last 2 reads moved to the authoring reader src/registry/resolvers/legal-entity-authoring-reader.ts, which is not scanned.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:tools/run-reads/check-run-reads.js, step 'Run reads' of job baseline-runner in .github/workflows/ci.yml (bc-db PR 344): on from-zero platform and tenant databases, a database function reached from a run root declared in tools/run-reads/register.json that names concept_registry. (a table, view or function) is a NEW forbidden_schema breach and fails the build. The register baseline holds no concept_registry entry.",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-40cb96"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-acts.ts checkValues (run by canonicalV3ActViolations from assertCanonicalV3Contract) refuses a pinned value that is not a value of the concept version; src/registry/contracts/canonical-v3-map-acts.ts mapActivationViolations (run by CanonicalV3MapActService at map approval and activation) refuses a feeding input without a rejecting code_lookup inside the pinned values.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "the concept-value removal report written by the concept successor act: bc-core:src/registry/contracts/concept-value-removal-report.ts, into contract.concept_value_removal_report and its lines, for canonical, observation (observation-value-pins.ts) and metric contract versions (metric-value-pins.ts: a filter clause pinned to a canonical contract version field of the concept names the value)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-activation-map-values.ts assertCanonicalPinnedValuesAgainstActiveMaps, called by ContractService in the transaction that moves a canonical contract version into pending_provisioning or active (hold leg, active leg, bulk transition): the move is refused (canonical_activation_refused, map_in_force_value_outside_pinned) while an active map's feeding observation contract version can produce a value outside the pinned canonical values.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl13-run-judges-no-value.spec.ts: every production file of the canonical-v3 run path and each local module one imports, read from the syntax tree; a site that names the pinned canonical values, their codes or signs, or the registry values fails unless it is on an exact list with a reason (the declaration parse; the declared sign lookup of RL-17 row 1).",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-40d601"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rulebook-boundary.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/evidence/evidence.service.ts EvidenceService.createEvidence stamps ruleUids, derived from the compiled-in constants of src/evidence/rule-citations.ts (no rule table read), into admission_rejected and metric_rejected evidence and refuses a caller-supplied ruleUids (evidence_rule_uids_supplied); demo-commit-refusal-record.ts and plane/demo-canonical-run-refusal.ts carry them on demo refusal findings.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-5135a8"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "an FK from the binding to the source-type row; procedure until the D1 design",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-5158b7"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "reviewer refuses, at source contract review: a full-schema check that also fails when every source contract is projected (to build)",
+     "location": "procedure"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-585be6"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/route-scope-roles.metadata.spec.ts, block RL-50: the tenant-key guard is registered for every route, and no controller or request type takes a tenant key under a name the guard does not read",
+     "location": "ci"
+    },
+    {
+     "check_target": "FK",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/auth/guards/tenant-key.guard.ts TenantKeyGuard, a global guard: a platform-scoped route refuses a tenant key that tenant.tenants does not have (404 unknown_tenant_key)",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-598ce4"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "shared eslint config rule against literal business-value lists (to build); bc-db migration review check for CHECK lists (to build)",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-5ee60a"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "starting position confirmation: refuse while a needed record is unread or refused; no overwrite of a confirmed position",
+     "location": "database"
+    },
+    {
+     "check_target": "metric evaluation: withhold a state on or after the start day until the starting position is confirmed",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-630e49"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/database/served-identity/tenant-probe-set.ts and served-identity-probe.service.ts: zero in-scope tenants is a valid served state and adds no violation",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-64a403"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/contracts/contract.service.ts activateCanonicalUnderLock with canonical-correction-set-gate.ts: a correction an active derived canonical contract reads, directly or through others, is refused unless one set holds a new version of each; a derived member must pin the set's version and read only active or set versions; POST /contracts/canonical/correction-sets/activate activates the set in one transaction or not at all.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/chain-status-correction.ts, check correction_proven of mcv-chain-status.service.ts: a chain status refresh marks a metric contract version out_of_date, naming each correction waiting in pending_provisioning on its pinned canonical graph, until its admissible proof covers that correction.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-808540",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-698341"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-docs, a generated-section diff",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-6a041f"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0125_certification_record_subject_keys.sql, bc-db:migrations/0126_proof_pin_metric_contract_version.sql, bc-db:migrations/0164_proofs_name_version_and_map.sql and bc-db:migrations/0165_certificate_subject.sql: a certification record, a metric proof pin, a proof input and a Registry certificate name their subject by uid and version in typed columns; a missing subject, or one that disagrees with the artifact, is refused at the write.",
+     "location": "database"
+    },
+    {
+     "check_target": "the consumer's refusal code",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl35-digest-input-sensitivity.spec.ts and the five sibling specs (other-builders, class-and-policy-builders, closure-chain-and-audit-builders, governed-digests, demo-proof-sql-digests): each function in src that makes a digest is registered or judged, and each registered digest changes when a declared input changes, order and non-material fields aside. Absent, null and empty give different bytes or are refused.",
+     "location": "ci"
+    },
+    {
+     "check_target": "none yet: TSK-863f39",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-704df6"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-docs:docs/onboarding/canonical-contract-creation.md",
+     "location": "procedure"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/contract.service.ts (holdUnderEntityLock, activateCanonicalUnderLock) and src/registry/resolvers/canonical-concept-resolver.service.ts (assertSingleActiveCanonicalForEntity)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/metric-evaluation-orchestrator.service.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-platform-reads.ts refuses (canonical_contract_not_active) a canonical evaluation run whose canonical contract has no version active or pending provisioning, before anything is read, with one refusal evidence row.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0158_canonical_entity_version_required_corrected.sql: check ck_canonical_contract_version_entity_version_required refuses a canonical contract version in any state that records no entity version.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-pre-read.ts (map_input_source_type_mismatch), through evaluateCanonical: one canonical contract version serves each source type only through that source type's own Source-Canonical Contract Map version; a source type with no map version, records of one type through another's map, a map input on another source type, or a map of another canonical contract is refused with nothing written.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0115_source_canonical_contract_map.sql: one Source-Canonical Contract Map per canonical contract and source version (uq_scc_map_contract_source_version), and every map version and input is tied by foreign key to the map's own source version.",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-7549b0"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:tools/check-migration-review.sh",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl57-no-new-json-queries.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-75cc96"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/contracts/contract.service.ts assertCanonicalActivationProven (canonical-activation-proof-facts.ts) refuses the activation of a canonical contract correction while an active metric contract version that reads its entity directly has no admissible proof on the new version.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0156_proof_names_map_version.sql and 0176: a recorded metric proof names each canonical contract version and map version it read (mcf.metric_version_demoed_cc_version); an input that is not pinned is refused. The gate of row 1 reads these rows.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-activation-proof-gate.ts derivedEntities (through assertCanonicalActivationProven): a canonical contract correction is not activated while an active metric contract version reading the corrected entity through a derived entity has no passed proof on a version of that derived canonical contract that pins the correction.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/metric-evaluation-orchestrator.service.ts versionsReadDiffer and src/schema-provisioner/shared-canonical-object-read.ts refuseOtherVersionOnly refuse a run on a canonical contract version other than the pins; src/boundary/demo-commit.service.ts refuses a proof input that is not pinned (proof_input_not_pinned), so the proof names exactly the pins.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-2f2802",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts: a new map version is read after its own proof act only (src/boundary/map-version-proof.ts); no metric proof is written for it.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-77f051"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl56-dry-run-read-only.spec.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-591f67",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/__tests__/rl56-rehearsals-leave-tables-unchanged.integration.spec.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl56-act-id-on-governed-routes.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/database/dry-run-scope.ts runDryRunReadOnly binds one REPEATABLE READ READ ONLY transaction to the whole call graph of each dry run (orchestrator dryEvaluateMetricForPeriod, e3-demo-plane-dry-eval-cli, ProvisioningSweepService sweep and repairPendingProvisioning, provisioning-worker-cli runWork); a nested transaction stays on it (25006) and every other pool refuses inside a dry run (refuseInDryRun, dry_run_write_refused).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/common/keyed-act/keyed-act-runner.service.ts KeyedActRunner.runInTx, on the 20 governed routes with @RequiredActId(): the same act id and request after a final act returns the committed receipt and runs nothing; the same id with another request or action is refused (409 idempotency_key_request_mismatch); a result that is not final records no receipt, so a retry checks the data again.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl56-dry-run-read-only.spec.ts, row 5 coverage: every bc-core dry run entry found in src, scripts and tools binds its whole call graph to runDryRunReadOnly, or is on the shrink-only list. 13 entries unproven (shrink-only list).",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-78c5f2"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts readSharedCanonicalObjects: the canonical read names the pinned canonical contract and map versions and returns only rows no later row replaced, without exit rows. bc-db 0176 fn_record_demo_metric_proof records snapshots per period, legal entity and currency.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl24-v3-shared-table-insert-only.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl24-no-new-per-version-table.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0148_demo_canonical_object_source_record_identity.sql and 0172: on the demo world a correcting Canonical Object row names the row it replaces; one row has one successor; an older cut-off cannot displace a later row; no row is updated or deleted.",
+     "location": "database"
+    },
+    {
+     "check_target": "none yet: TSK-bea604",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/demo-resolve/demo-correction-reevaluation.ts (command demo-correction-reevaluation-cli.ts): after a canonical contract correction, each past cut-off of a completed run of an earlier version is evaluated again under the new version on a new world label, oldest first, as a new recorded act; a cut-off already done under the new version is not run again and earlier rows stay unchanged.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0051_demo_proof_substrate.sql and bc-db:migrations/0059_demo_proof_grid_ccy.sql: the served login updates and deletes no demo Metric Snapshot row",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-7e6ca7"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/boundary/admission-translation-check.ts refuses an untranslated value at admission (RL-12). bc-core:src/registry/contracts/canonical-v3-map-acts.ts refuses, at map approval and activation, a map through which an unmapped code or an empty value could reach a concept.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-evaluator.ts: one finding stops the whole canonical evaluation run and records one refusal row. The objects, values, evidence, lineage and summary are written by one call of demo_staging.fn_record_demo_canonical_run (bc-db 0172). A tenant run is refused by name before any read.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl14-canonical-refuses-no-single-record.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl14-canonical-refuses-no-single-record.baseline.json holds no key",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-7f4741"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "time-zone version write: refuse a version without a start date, a default zone, or a correction that does not name and preserve the version it corrects",
+     "location": "runtime"
+    },
+    {
+     "check_target": "Reader, before its source request or an onboarding sample: refuse when a legal entity in scope has no time zone set",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0145_legal_entity_fact_versions.sql and bc-db:migrations/0146_demo_admission_stamps.sql: admission keeps a date given on its own, records for an instant the business date and zone version under the earlier-zone midnight rule, and refuses with no zone version in force (time_zone_version_absent); bc-core admission-tenant-facts.ts asks it for every business record.",
+     "location": "database"
+    },
+    {
+     "check_target": "metric evaluation: withhold a total that still needs affected records admitted again",
+     "location": "runtime"
+    },
+    {
+     "check_target": "original result write: refuse a change to an original result; a corrected result uses the original cut-off and records the reason and date",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-88dc41"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "reviewer compares the in-force Architecture Decision Record's list of chain-status and activation checks with mcv-chain-status.service.ts and the activation gate, one for one",
+     "location": "procedure"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-8dfacf"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-sign.ts applySignOnce, called once by canonical-v3-evaluator.ts, applies the sign of the pinned canonical contract version to unsigned_magnitude amounts only; canonical-run.service.ts refuses any version that is not canonical-v3 (canonical_contract_version_not_v3).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core architecture gate rl17-sign-once.spec.ts, no amount sign is applied outside the canonical evaluator (shrink-only baseline, enrolled in the growth check)",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/metric-pins/formula-sign-check.ts refuseFormulaSigns, called by metric-pin-writer.ts and metric-pin-draft-plan.ts, refuses a metric contract that applies a sign (metric_formula_applies_sign) at authoring.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-95ae67"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/mcf/mcv-chain-status.service.ts judges grain_cc_active and schedule_cc_active on the pinned canonical contract version: out_of_date while it is handing over, blocked when it no longer serves. No check compares a concept with the Business Concept Registry.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/admit-bridge-cc-certifiable.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/__integration__/chain-status-concept-version.integration.spec.ts (a ready metric whose pinned canonical contract version is superseded, or whose canonical contract is archived, reads blocked with grain_cc_active fail:no_active_cc)",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl19-out-of-date-does-not-stop-a-run.spec.ts (no evaluation-path file reads the chain status; the scheduler only refreshes it)",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl19-chain-status-reads-no-concept-registry.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-95dc6b"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl102-no-metric-directory-reads.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-961a00"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:tools/tests/platform-refusal-vectors.test.sh, RL-28: concept_registry trg_business_concept_meaning_immutable refuses an edit of unit, data_type or representation_term of a business concept",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-988b4a"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts: the candidate read returns only unreplaced rows of the pinned canonical contract and map versions of one world binding, and refuses by name when only another version stands. A refused read stops the metric evaluation and leaves a refusal evidence row.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0148_demo_canonical_object_source_record_identity.sql: a Canonical Object version identity on the source record, the canonical contract version and the map version",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-source-record.ts selectLatestEligible: a canonical evaluation run reads, per source record, only the latest Source Object up to its cut-off, in the order of source time then admission; a tied order stops the run.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0193_admission_order_per_observation_contract.sql: with 0190, each admission records, per observation contract, the admission it replaces, or the nearest newer one it names and leaves in place (demo.admission_order_reference).",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0172_demo_canonical_run_general_writer.sql and bc-db:migrations/0186_canonical_run_start_and_references.sql: on the demo world a new row names the row it replaces, and a row that does not replace the last row of its source record is refused (canonical_run_overtaken).",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0196_admission_source_time.sql: each admission records its source time, and the order of the admissions of one record is source time, then admission time",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-99bb59"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0101_concept_value_rows_and_recommendation_intake.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:tools/tests/rl06-concept-registry-meaning.test.sh, R1: a new value code in the spelling of a technical code is refused (the guard of row 1). Spelling only; a source name that fits the pattern, or one in a definition, provenance or label, still passes.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:tools/tests/rl06-concept-registry-meaning.test.sh, R2: the only foreign key from concept_registry into source is concept_source_reference.source_field_id",
+     "location": "ci"
+    },
+    {
+     "check_target": "none yet: TSK-2c7481",
+     "location": "database"
+    },
+    {
+     "check_target": "none yet: TSK-d66117",
+     "location": "ci"
+    },
+    {
+     "check_target": "the registry authoring panel and the operator read each new concept version for a source name that the list of row 4 does not hold",
+     "location": "procedure"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-9e084d"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-docs:docs/development/decision-and-change-procedure.md, Landing review steps 8 to 10",
+     "location": "procedure"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl58-reads-never-evaluate.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-a8301e"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "the activation refusal of a direct mapping onto a closed value set (bc-core:src/registry/mcf/closed-set-conformance.ts judgeOcMappingClosedSet, direct_mapping_onto_closed_set) and the gate bc-core:src/__architecture__/rl12-direct-code-mapping.spec.ts, whose baseline is the six direct mappings listed in the technical scope",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-translation-check.ts untranslatedFieldsOf, called in AdmissionBatchService.judgeRecord (src/boundary/admission-batch.service.ts), refuses a record whose source value has no translation under a rejecting code_lookup; the refusal names the field and is recorded per record (source_value_untranslated). The served path is reader-runtime.service.ts admitReaderBatch.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-a89634"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0147_demo_source_reading_exit_proof.sql: an exit is refused unless two complete readings of one scope prove it (trigger trg_source_record_exit_guard), and the writer records the refusal in demo.source_record_exit_refusal.",
+     "location": "database"
+    },
+    {
+     "check_target": "canonical evaluation: refuse an exit row that is not an empty replacement row",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-afcca5"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0120_contract_version_frozen_after_approval.sql",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:tools/tests/platform-refusal-vectors.test.sh",
+     "location": "ci"
+    },
+    {
+     "check_target": "none yet: TSK-40a06d",
+     "location": "database"
+    },
+    {
+     "check_target": "none yet: TSK-8dba05",
+     "location": "database"
+    },
+    {
+     "check_target": "none yet: TSK-05b2b8",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:tools/check-served-login-write-surface.sh",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-b2552f"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "unique index `uq_reader_obs_binding__active` (reader_id, flavor_id, source_entity, environment_code) WHERE unbound_at IS NULL (present)",
+     "location": "database"
+    },
+    {
+     "check_target": "a guard refusing a non-null `contract.observation_contract.reader_id` (to build)",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-b6430c"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/__architecture__/rl110-run-reads-only-pinned-inputs.spec.ts: structural, value-path and observation-step file sets, against two shrink-only baselines (rl110-run-reads-only-pinned-inputs.baseline.json; rl110-observation-step.baseline.json, one verified reason per key, no key in both). A new head, latest, current, master, registry, directory, clock or setting read in a scanned file fails as NEW; a strict key lookup on a table of rl110-immutable-tables.json counts as pinned.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/boundary/demo-commit-determinism.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0185_metric_numeric_profile.sql: every metric contract version declares numeric_profile_code (NOT NULL, closed list); bc-core metric-spec-loader.ts refuses a version without one (NumericProfileRefusal).",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-batch.service.ts requireResolvedContexts, first act of AdmissionBatchService.admitReaderBatch: a batch admission with no run-pinned resolved admission contexts is refused (AdmissionContextsAbsentError, admission_contexts_absent) before any read or write, so the observation step never reads current reader bindings; the service does not inject ReaderRepository.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-as-of.ts admissionAsOfOf (admission_as_of_refused), called by reader-runtime.service.ts for a live run and admission.controller.ts for /t/admission/validate, and AdmissionAsOfAbsentError (admission_as_of_absent) in admission-batch.service.ts requireDeclaredAsOf: admission is judged by the declared asOf, never the clock. runtime-scheduler.service.ts takes the nightly period from declared BC_SCHEDULE_AS_OF and skips when unset.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/run-versions-used.ts runVersionsUsedOf, called by metric-evaluation-orchestrator.service.ts inside the run act: the metric_evaluation_run summary evidence (outputsRef.versionsUsed) names the metric contract version, numeric profile, map version per canonical input, fiscal calendar row and legal entity id; a run that cannot name one is refused (run_versions_incomplete) and rolls back.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:tools/run-reads/check-run-reads.js, step 'Run reads' of job baseline-runner in .github/workflows/ci.yml (bc-db PR 344): on from-zero platform and tenant databases, a function reached from a run root in tools/run-reads/register.json that reads concept_registry, metric_directory or master, current master rows, a head or latest version, the clock, a setting, dynamic SQL or an unallowed table is NEW and fails the build; the baseline may only shrink.",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-b88e53"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "metric contract version activation: before the version becomes active, read the Metric Demoed declaration, proof currency, eligible demo evidence (two different values agreeing with the locked reference, no-value months and cross-currency pairs excluded) and the derived not-tested mark; refuse and record the refusal otherwise",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-ba5b81"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0176_general_demo_metric_proof.sql: a pin of the demo world requires the Source-Canonical Contract Map version, and refuses a missing, unknown or draft map version and one of another canonical contract.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts refuseUnpinnedMapVersion, called by readSharedCanonicalObjects: the demo world plane read is refused as a whole (canonical_map_version_not_pinned) when any tier 1 Canonical Object came from another Source-Canonical Contract Map version, or none, than the plane pins; no row is dropped.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:tools/tests/platform-rl31-restore-proof.sh with tools/tests/rl31-bccore-plane-read.ts: the four mismatch vectors (other map version, other derived version, replaced input, other world) run against bc-core's demo plane read (shared-canonical-object-read.ts) on an owner- and grant-faithful restore of a fresh read-only live dump.",
+     "location": "restore_proof"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-ba9864"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:tools/tests/platform-refusal-vectors.test.sh, RL-38: no relation of schema contract has a tenant column",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-baf887"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "the bc-core BCF and MCF panel service",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-c0d132"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/boundary/standing-canonical-refusal.reader.ts, called by MetricEvaluationOrchestrator before and after the read, withholds a total on the demo world while a reading is missing or partial, a refused record or a due canonical run can touch it, or another binding replaced its rows, and when a demo canonical pin names no map version (reading_not_complete, before any map read or transaction); the refusal leaves an evidence row.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-531c66",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-c5de37"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts and admission-stamp-outcomes.ts, called by AdmissionBatchService for every chunk: admission stamps the legal entity and the legal-entity binding version selected by the business date, and refuses a record with no binding, no business date or no source company.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts unpostedRefusal refuses a record whose declared posting state is not a posted value (record_not_posted). bc-core:src/registry/contracts/canonical-v3-map-acts.ts refuses a map for a posting fact whose source declares no posting state; posting-state.ts keeps the observation source_filter to the posted values.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-24a29a",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0171_canonical_contract_version_source_free_on_active.sql refuses a canonical contract version that names a source-bound object at any depth at its move into force.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0055_demo_admit_canonical_progression.sql: source_key_value is NOT NULL and not blank (ck_source_entity_binding_key); bc-core admission stampPlanOf refuses a business record with no source company (source_company_absent).",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-c74518"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0087_demo_world_proof_fact_records.sql and bc-db:migrations/0051_demo_proof_substrate.sql: the two plane pin records (demo.world_label_cc_pin, demo.world_label_metric_pin) and the proof pin record (demo.metric_proof_pin) are written only through their owner routines and refuse UPDATE, DELETE and TRUNCATE.",
+     "location": "database"
+    },
+    {
+     "check_target": "a gate refusing new pin constants",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-c91be7"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0173_metric_contract_pins_only.sql and 0175: trigger trg_realization_event_role_parity calls fn_realization_role_parity_check, which refuses a realization when a grounded part has no pin, the pinned field carries another concept or entity version, or a discriminator operator differs; a constant part is refused.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0175_realization_refusal_and_filter_value.sql: the same check refuses (realization_filter_value) a realization whose filter value differs from the value the member version declares; the refusal is recorded, and a direct assert that skips the act is refused.",
+     "location": "database"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-da80e1"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/boundary/proof-input-provenance.ts proofInputFindings, called by DemoCommitService.refuseSnapshotInputs (src/boundary/demo-commit.service.ts) before any dry evaluation, refuses a Metric Demoed proof whose input binds a stored Metric Snapshot (proof_input_reads_metric_snapshot) or a derived input with no pinned version (proof_input_snapshot_not_pinned), and records the refusal as evidence.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/demo-commit.service.ts assertEvaluatedInputsMatchPinned and bc-db 0176 demo.fn_record_demo_metric_proof refuse (proof_input_not_pinned) a proof whose canonical inputs are not exactly the canonical contract versions that the metric contract version pins.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/metric-pins/amount-currency-check.ts and bc-core:src/boundary/amount-currency-field.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/metric-spec-assembler.ts findGateFieldBlocker refuses (metric_gate_field_undeclared) a temporal gate field that the pinned grain canonical contract version does not declare, at spec load, before any evaluation.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-e5b82d"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "(unverified whether it exists)",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-ec69c0"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "E2 extended per layer",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-eecf66"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "currency assignment versions: no overwrite; a correction names its predecessor",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts: admission records the currency version selected by the business date and refuses a record with no applicable version (currency_version_absent), or with a required local currency that is missing (local_currency_absent) or differs (local_currency_differs).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/governed-metric-runtime.ts mixedLocalCurrencyDefect refuses a single local-currency sum across currencies (MC_DEFECT_MIXED_CURRENCY); values per currency stay allowed; the refusal leaves an evidence row.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-24a29a",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-f0334c"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "canonical contract validation gate",
+     "location": "runtime"
+    },
+    {
+     "check_target": "metric contract authoring check",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl109-resolution-aggregation-boundary.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-f2215f"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/mcf/mcv-definition-reference.ts requireCurrencyPolicy and mcf-envelope-prespend-checks.ts declaredCurrencyConversionKeys, called by McfCertWriterService before any database call, refuse a metric contract that declares a currency conversion or a rate.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/metric-evaluation-orchestrator.service.ts crossLegalEntityRefusal: a metric evaluation that names no single legal entity is refused (cross_legal_entity_total_refused), cited to RL-41 in src/evidence/rule-citations.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "none yet: TSK-7f6594",
+     "location": "restore_proof"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-f4bb0b"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "canonical evaluation records concept versions; the Metric Realization assert of B2 revision 2 compares, role by role, the concept version the member version pins with the one the pinned canonical contract version records",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-acts.ts checkConceptPair and the canonical-v3 schema refuse a canonical contract version that selects a concept without its version. bc-db:migrations/0171_canonical_contract_version_source_free_on_active.sql refuses any version that is not whole canonical-v3 at its move into force.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl104-no-concept-registry-reads.spec.ts, baseline empty since bc-core PR 1396: no non-comment concept_registry. in src/boundary/** (canonical evaluation: src/boundary/canonical-v3/**, canonical-run.service.ts). The Legal Entity entity read moved to src/registry/resolvers/legal-entity-authoring-reader.ts, imported only by canonical-concept-resolver.service.ts and reached only through canonicalIdentityFactsForPin from contract.service.ts authoring acts.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/metric-directory/realization.service.ts realizeMemberVersionInTx calls metric_directory.fn_realize_member_version (bc-db 0175, 0183): a refused realization (realization_role_parity, realization_filter_value) stays refused on retry, registry head moves or a canonical version still recording the old concept version; only a successor metric contract version pinned on a canonical contract version that records the member's concept version realizes.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-f581a9"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/registry/contracts/contract.service.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts stampPlanOf and stampOf, called by AdmissionBatchService for every chunk, refuse a business record with no source company or no legal entity on its business date. bc-core:src/common/contract-grammar/admission-v2-declaration.ts requires a source company field on a business record; reference data needs none.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-source-record.ts selectLatestEligible and canonical-v3-source-state.ts sourceRecordKeyOf: canonical evaluation gives one Canonical Object per source record, never per business number. canonical-v3-pre-read.ts refuses a combination by name while no canonical contract can declare one (RL-105).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-map-acts.ts checkInput, run at Source-Canonical Contract Map activation: an input whose admission contract version declares record_kind reference_data is refused (map_input_reference_data_without_legal_entity) where the canonical contract carries the legal entity.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/admission-batch.demo-stamps.integration.spec.ts test N: two source records that share one business number, company and date are both admitted, each with its stamp and admission, with no refusal.",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-f79cea"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:tools/tests/platform-refusal-vectors.test.sh, RL-23: trg_member_legacy_pointer refuses a write of metric_directory.member.realized_metric_contract_uid, and the column list of the member is pinned",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-fc139f"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-db:migrations/0171_canonical_contract_version_source_free_on_active.sql: trigger trg_cv_v3_on_active refuses a canonical contract version that names a source artifact at its move into active or pending_provisioning, by insert or by update.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0171_canonical_contract_version_source_free_on_active.sql: the same trigger checks the whole canonical v3 schema at the move into force (CCV_ACTIVE_SCHEMA_REFUSED) and so refuses a version that lacks a part of the evaluation map or declares one without its concept version.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl07-no-new-leg-reader.spec.ts",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl07-no-new-leg-reader.baseline.json holds no key",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-fe535d"
+  }
+ ]
+}

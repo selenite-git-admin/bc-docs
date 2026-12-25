@@ -55,6 +55,8 @@ jobs:
         run: |
           python -m unittest discover -s scripts/docs-control -p 'test_control_bytes.py'
           python scripts/docs-control/check_control_bytes.py
+      - name: Rule register package (RL-100; register.json matches its sources, planted Rules headers are refused)
+        run: node --test packages/rule-register/test/rule-register.test.cjs
       - name: Rule codes are never keys (RL-127; shrink-only register tools/rule-code-keys.baseline.json)
         env:
           RL127_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
