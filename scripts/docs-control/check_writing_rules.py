@@ -6,7 +6,8 @@ Each rule below is checked only in the part a machine can judge; the judgement r
           code, quotations, and exempt business terms; context-dependent forms emit WARNING RL-103-review and never fail
   RL-113  a sentence that starts with a filler opener ("This rule requires that", "It should be noted that", "In order to", ...)
   RL-114  a descriptive sentence over 25 words, a numbered procedure step over 20 words, or a semicolon chain; a table
-          cell is read, and a code identifier or a quotation counts as one word
+          cell is read, and a code identifier or a quotation counts as one word. A step is judged whole: a step of several
+          sentences over 20 words is tracked under its own key (STEP_KEY)
   RL-116  a contraction, or the words you, we, our, I, outside code and quotations; a curly apostrophe reads as a straight one
   RL-117  a forbidden word (pipeline, ingest, transform, materialize, flow, stage, job, downstream, upstream, refresh,
           recompute, process, with their inflections) outside code and quotations
@@ -60,6 +61,9 @@ COUNT_KEYS = [r for r in RULES if r not in SENTENCE_RULES] + list(ADR_KEYS.value
 # The ids of the counted rules are stored under "finding_ids" by rule uid, never by rule code (RL-127).
 UID_KEYS = dict(zip([k for k in COUNT_KEYS if k != RULES[0]],
                     ['RUL-f77784', 'RUL-2060cc', 'RUL-570652', 'RUL-f77784/adr', 'RUL-2060cc/adr']))
+# A numbered step of two or more sentences whose words together pass the step limit (RL-114), tracked by the whole step.
+STEP_KEY = 'RL-114/step'
+UID_KEYS[STEP_KEY] = 'RUL-4f482f/step'
 # Rules tracked by finding identity: every rule but RL-103, which has its own ids.
 ID_KEYS = SENTENCE_RULES + list(UID_KEYS)
 TRAILING_PAREN = re.compile(r'\s*\([^)]*\)\s*$')
@@ -451,7 +455,12 @@ def sentence_findings_for(source):
             continue
         prose = re.sub(r'`[^`]*`', 'X', text)
         prose = re.sub(r'"[^"]*"|\u201c[^\u201d]*\u201d', _one_word, prose)
-        for sent in sentences(strip_inline(prose, quotes=False)):
+        parts = sentences(strip_inline(prose, quotes=False))
+        if kind == 'step' and len(parts) > 1:
+            whole = ' '.join(parts)
+            if wordcount(whole) > 20:
+                found.append((STEP_KEY, whole))
+        for sent in parts:
             if any(re.match(o, sent.lower().lstrip('([ ')) for o in OPENERS):
                 found.append(('RL-113', sent))
             if wordcount(sent) > (20 if kind == 'step' else 25) or ';' in re.sub(r'&#?\w+;', ' ', sent):

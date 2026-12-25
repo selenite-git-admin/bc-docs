@@ -30563,6 +30563,1992 @@
     "92355ec1b1|0",
     "ea28f79539|0"
    ]
+  },
+  "RUL-4f482f/step": {
+   "docs/development/continuous-integration.md": [
+    "01ff17a977|0",
+    "131642b8d4|0",
+    "7b0cbdf972|0",
+    "94b098bb6e|0",
+    "db1221b16d|0",
+    "f0834abd90|0",
+    "fda2c132a5|0"
+   ],
+   "docs/development/decision-and-change-procedure.md": [
+    "336f9acd90|0",
+    "41c3e8a0ca|0",
+    "62aa52349f|0",
+    "c21b254ae3|0"
+   ],
+   "docs/development/dev-workstation-mac-mini.md": [
+    "3e0bfca109|0",
+    "41b9c2c34c|0",
+    "78d765c413|0"
+   ],
+   "docs/development/platform-refactor-program.md": [
+    "75f8bb55f2|0",
+    "77841f9ba6|0",
+    "801df85d65|0",
+    "85d1641c22|0",
+    "a8d342949c|0"
+   ],
+   "docs/development/platform-refactor-program/chapters.md": [
+    "c19b35f687|0",
+    "e11fd87a4a|0"
+   ],
+   "docs/development/platform-refactor-program/definition-ai-services.md": [
+    "1290964aa0|0",
+    "2e46b11103|0",
+    "43a5264ee7|0",
+    "50ae0c1c70|0",
+    "581e6d86a6|0",
+    "8032b0579a|0",
+    "8a2766f330|0",
+    "a833f57363|0",
+    "d9cad7f8b0|0"
+   ],
+   "docs/development/platform-refactor-program/definition-observation-contracts.md": [
+    "1f8f3f74c8|0",
+    "321c464142|0",
+    "7250bff4e6|0",
+    "88d018b46c|0",
+    "9d3cc3282a|0",
+    "a3817146fd|0",
+    "a5a372ad9e|0",
+    "ac84ba59d7|0",
+    "b94f0b4470|0",
+    "d9116e32d5|0",
+    "de70f85d67|0",
+    "e2983781d7|0",
+    "f62fc33a2a|0"
+   ],
+   "docs/development/platform-refactor-program/definition-operations.md": [
+    "03403f6b83|0",
+    "0c9ef5b238|0",
+    "15879618f1|0",
+    "539eef8af3|0",
+    "6731f58789|0",
+    "77ae390ff1|0",
+    "811d5db593|0",
+    "923114ccf8|0",
+    "95c64d2ba7|0",
+    "9b43b0c3d5|0",
+    "ac8061ed84|0",
+    "b09dbbc2df|0",
+    "b629ed7e92|0",
+    "e14d8f3fbd|0",
+    "e84baaaa54|0",
+    "ec0b74c3c2|0",
+    "f0b993fe1a|0",
+    "f59f65d45a|0"
+   ],
+   "docs/development/platform-refactor-program/definition-vocabulary.md": [
+    "29f5297271|0",
+    "c8a85bb255|0"
+   ],
+   "docs/development/platform-refactor-program/functions-authoring-lanes.md": [
+    "01ca696ce1|0",
+    "05a3ae1b89|0",
+    "0cbebcb5ce|0",
+    "0dc7c5ded4|0",
+    "16fd512856|0",
+    "3308dbf2d6|0",
+    "4ac865ad65|0",
+    "648baeebb5|0",
+    "6806d9a3f0|0",
+    "6d732acdde|0",
+    "6ff32c95be|0",
+    "7162cc9f19|0",
+    "72846aec93|0",
+    "7c54093fd5|0",
+    "87af5c2ac8|0",
+    "8975cb0117|0",
+    "919f587e39|0",
+    "9d509aec3e|0",
+    "a110b42348|0",
+    "a955b11e86|0",
+    "ab67e192ca|0",
+    "afba6560e9|0",
+    "b494c46404|0",
+    "babb96925c|0",
+    "bf94fc47ff|0",
+    "c1ba71ddcc|0",
+    "d89b8ee4a6|0",
+    "e29e061529|0",
+    "ea96bc86fb|0",
+    "edc98ca504|0",
+    "f7e326e7ea|0",
+    "fd8af9e09a|0"
+   ],
+   "docs/development/platform-refactor-program/functions-runtime-delivery-support.md": [
+    "65fba221b8|0",
+    "f0d3c4b0be|0"
+   ],
+   "docs/development/platform-refactor-program/functions-shared-services-operations-development.md": [
+    "0194cd1288|0",
+    "19dc90fbce|0",
+    "280248f5a6|0",
+    "373c49426f|0",
+    "38131beefd|0",
+    "40912ef36b|0",
+    "44f34979bd|0",
+    "52fe61f9ee|0",
+    "7e843112fd|0",
+    "888339203a|0",
+    "93280f4669|0",
+    "957249edbb|0",
+    "9c136f7b59|0",
+    "ad053f1f3d|0",
+    "b279b8070f|0",
+    "b4b8a35e45|0",
+    "c396eb5c4b|0",
+    "cce9b58345|0",
+    "dfa0fb1713|0",
+    "e2f6718f1c|0",
+    "e3e4d2b86f|0",
+    "e4a5e0e339|0",
+    "e5b7c1ac9e|0",
+    "ea2df2c486|0",
+    "edf62c2b6c|0"
+   ],
+   "docs/development/platform-refactor-program/how-the-work-is-done.md": [
+    "04cd36b4cf|0",
+    "1673ba152d|0",
+    "7a29c979e3|0",
+    "8a511a72e3|0",
+    "9f79ebeebc|0",
+    "c1bc05d184|0",
+    "c1d4bda0d4|0",
+    "f91743d177|0"
+   ],
+   "docs/development/platform-refactor-program/stitch-contracts.md": [
+    "03118cb6c3|0",
+    "032ea535dc|0",
+    "072b69c6e5|0",
+    "1d77c6b0ce|0",
+    "2aeab56a27|0",
+    "2bb7c0e4b0|0",
+    "2bd93bbb8a|0",
+    "3c89090a3e|0",
+    "3df0b62f87|0",
+    "4ddbb1e4e9|0",
+    "50662ed427|0",
+    "548e90b6d5|0",
+    "5e222daa4d|0",
+    "5e60301274|0",
+    "5f42313d5d|0",
+    "622698c99c|0",
+    "638972f4ca|0",
+    "6f1609a612|0",
+    "6f62eed508|0",
+    "72b3faedc3|0",
+    "73698deb9a|0",
+    "7436a5178e|0",
+    "77ade5cc61|0",
+    "78807b975a|0",
+    "7f7899187f|0",
+    "886ad4c113|0",
+    "8925d50837|0",
+    "94b70e8c4b|0",
+    "9c4b554b9e|0",
+    "9e97cd30cc|0",
+    "a06187c198|0",
+    "ab66bf8fa4|0",
+    "ae7cc6173b|0",
+    "af5e17e4b1|0",
+    "b64c0c6942|0",
+    "ba564bf50d|0",
+    "bbe2fea0da|0",
+    "beb98ab2c8|0",
+    "c9fc7f4b10|0",
+    "cc17263a18|0",
+    "d867daa710|0",
+    "d8b263416b|0",
+    "e15e9d8ea7|0",
+    "e351c53449|0",
+    "e58868ead2|0",
+    "e6ab96e1d5|0",
+    "e77346acb5|0",
+    "e94bd20078|0",
+    "f9c0a5c0e1|0"
+   ],
+   "docs/governance/adrs/ADR-011ed2.md": [
+    "0ac9275f15|0",
+    "3b09378c62|0",
+    "cde8b1ea8b|0"
+   ],
+   "docs/governance/adrs/ADR-018138.md": [
+    "18a3bd7968|0",
+    "d51126663e|0"
+   ],
+   "docs/governance/adrs/ADR-027ef6.md": [
+    "2317ebc310|0",
+    "445d26331a|0",
+    "7f0bd58543|0",
+    "82c40a2edf|0",
+    "d5c29101ef|0",
+    "e02acd333e|0"
+   ],
+   "docs/governance/adrs/ADR-03db11.md": [
+    "b5f1c4d07e|0"
+   ],
+   "docs/governance/adrs/ADR-049cb1.md": [
+    "7a3ba1b937|0",
+    "93f30b7e84|0",
+    "b0bd865aa9|0"
+   ],
+   "docs/governance/adrs/ADR-04dade.md": [
+    "076c1285d9|0",
+    "0a9fd924e8|0",
+    "67563affb5|0",
+    "6bfd4c43a5|0",
+    "85724d305b|0",
+    "a6584d375b|0",
+    "b2e8d5d0ac|0",
+    "e7cce6ae61|0"
+   ],
+   "docs/governance/adrs/ADR-05815d.md": [
+    "48befc3918|0",
+    "ef65d7c84a|0",
+    "f92c4802dc|0",
+    "fab2bea036|0"
+   ],
+   "docs/governance/adrs/ADR-07fcff.md": [
+    "4173812739|0",
+    "47cd778a14|0",
+    "4b2cb23f7b|0",
+    "7f870fe3a1|0",
+    "8258cafc7b|0",
+    "b50c38c968|0"
+   ],
+   "docs/governance/adrs/ADR-081931.md": [
+    "03a2b256fc|0",
+    "0e6a9fa6da|0",
+    "152b4c8b94|0",
+    "26d5f7e5fb|0",
+    "78aff1769a|0",
+    "a9905097c6|0",
+    "f7b4678521|0"
+   ],
+   "docs/governance/adrs/ADR-08dc92.md": [
+    "cb4d79b335|0",
+    "f9be21437c|0"
+   ],
+   "docs/governance/adrs/ADR-093e56.md": [
+    "3bd9ac0473|0",
+    "48c6f1a9a4|0",
+    "5710b20564|0",
+    "6bfa63dc64|0",
+    "a5cf706e0b|0"
+   ],
+   "docs/governance/adrs/ADR-09f86b.md": [
+    "50198ef2b1|0",
+    "9eceb2ac47|0",
+    "bf630c7649|0",
+    "cb06010001|0",
+    "edb689790a|0"
+   ],
+   "docs/governance/adrs/ADR-0a0843.md": [
+    "1db5f1850b|0",
+    "5e6c072bd7|0",
+    "d99f04a914|0"
+   ],
+   "docs/governance/adrs/ADR-0b5a4c.md": [
+    "110a6d710d|0",
+    "6e0ae18dc9|0",
+    "77bde35c7d|0",
+    "b72efe765f|0",
+    "e70eb46be8|0",
+    "ecce377724|0",
+    "f63bc644ff|0"
+   ],
+   "docs/governance/adrs/ADR-0f3e57.md": [
+    "445e6872ea|0",
+    "a161afa004|0",
+    "bd1aa8cb8f|0",
+    "d9c80714b0|0"
+   ],
+   "docs/governance/adrs/ADR-1002c9.md": [
+    "14459b0d45|0",
+    "25c696e1f6|0",
+    "47960d93b3|0",
+    "6811514155|0",
+    "93f014ea2b|0",
+    "b7a198316d|0",
+    "c76697f475|0"
+   ],
+   "docs/governance/adrs/ADR-116641.md": [
+    "0b8d796e66|0",
+    "6944d6b004|0",
+    "833fba07d1|0",
+    "b163b53add|0",
+    "dd3f9dd59c|0",
+    "e5e5690f17|0",
+    "e7945c632c|0",
+    "f98d176dfa|0"
+   ],
+   "docs/governance/adrs/ADR-149ab2.md": [
+    "feea262220|0"
+   ],
+   "docs/governance/adrs/ADR-14f5b6.md": [
+    "2c12cdc357|0",
+    "4c58b27d9c|0",
+    "57df893ecb|0",
+    "dbefad76bd|0",
+    "ee41eef7a2|0"
+   ],
+   "docs/governance/adrs/ADR-17112b.md": [
+    "124b681e17|0",
+    "b73a92a710|0",
+    "b92d54d14a|0",
+    "e2076a0726|0",
+    "f14eb0bf4b|0"
+   ],
+   "docs/governance/adrs/ADR-1c5af4.md": [
+    "1f50461828|0",
+    "de9f8c221c|0",
+    "ea604dba48|0"
+   ],
+   "docs/governance/adrs/ADR-1ce490.md": [
+    "07d3ef5234|0",
+    "383217a2fa|0",
+    "51c164751a|0",
+    "75a7655c3e|0"
+   ],
+   "docs/governance/adrs/ADR-1db6e9.md": [
+    "28045253aa|0"
+   ],
+   "docs/governance/adrs/ADR-1e55d3.md": [
+    "5516230260|0",
+    "b403fea255|0",
+    "cb2d335c6b|0",
+    "e2d34b90d3|0"
+   ],
+   "docs/governance/adrs/ADR-1efa47.md": [
+    "17e12684cd|0",
+    "d7eeefe38f|0"
+   ],
+   "docs/governance/adrs/ADR-1f6659.md": [
+    "2f6b5ff195|0"
+   ],
+   "docs/governance/adrs/ADR-1fa08f.md": [
+    "0ce4780c34|0",
+    "c14982bf6c|0",
+    "df064dfd76|0",
+    "fec17c6209|0"
+   ],
+   "docs/governance/adrs/ADR-1fbaf1.md": [
+    "247bbc393e|0",
+    "46aba05dea|0",
+    "702d13339e|0"
+   ],
+   "docs/governance/adrs/ADR-20d545.md": [
+    "2e505e7bdd|0",
+    "5081b3e4e1|0",
+    "5d767fedeb|0",
+    "b746129f70|0",
+    "fddf29193e|0"
+   ],
+   "docs/governance/adrs/ADR-21ca17.md": [
+    "07a914c181|0",
+    "25c9325bad|0",
+    "5c94d057c5|0",
+    "95a09d565a|0",
+    "fde5080365|0"
+   ],
+   "docs/governance/adrs/ADR-23d95a.md": [
+    "1edf3b9791|0",
+    "f81964752c|0"
+   ],
+   "docs/governance/adrs/ADR-2411e4.md": [
+    "1b2550ddbf|0",
+    "34a18cfcc6|0",
+    "4d95c882d8|0",
+    "8c9c601e0b|0",
+    "8f065fac8f|0",
+    "a8f3eb6bd0|0",
+    "ab440e9c25|0",
+    "b8ae4d0e62|0",
+    "bb718d3cf3|0"
+   ],
+   "docs/governance/adrs/ADR-24e06e.md": [
+    "09e508c268|0",
+    "156ba7f72d|0",
+    "457399008a|0",
+    "4b29742273|0",
+    "53370baa61|0",
+    "7d6512da9a|0"
+   ],
+   "docs/governance/adrs/ADR-253be2.md": [
+    "35fa9632c6|0"
+   ],
+   "docs/governance/adrs/ADR-28b176.md": [
+    "60c6d923e4|0"
+   ],
+   "docs/governance/adrs/ADR-291614.md": [
+    "4fa2449f70|0",
+    "5e3fc895a3|0"
+   ],
+   "docs/governance/adrs/ADR-296505.md": [
+    "353af6b71f|0",
+    "ae00720fc0|0",
+    "bb7e92a15d|0"
+   ],
+   "docs/governance/adrs/ADR-29b518.md": [
+    "4751fd3eac|0",
+    "6bd1fe6b41|0",
+    "a74ed44c50|0",
+    "d4814fb97d|0",
+    "f06de7a531|0"
+   ],
+   "docs/governance/adrs/ADR-29c324.md": [
+    "3f8997b326|0"
+   ],
+   "docs/governance/adrs/ADR-2cf250.md": [
+    "763856f8a6|0",
+    "899e83bbe2|0",
+    "97e3958e74|0",
+    "c0fa68ff27|0",
+    "c7c3b1ccc7|0",
+    "e511815b36|0",
+    "e87e49b7ff|0",
+    "eb927f0944|0"
+   ],
+   "docs/governance/adrs/ADR-2d5df2.md": [
+    "4d659149c0|0"
+   ],
+   "docs/governance/adrs/ADR-2f406b.md": [
+    "0bcb3331d4|0",
+    "aa7ce6c620|0",
+    "c3f8f00ec9|0",
+    "c5b79810a0|0",
+    "c6aacc3f0c|0"
+   ],
+   "docs/governance/adrs/ADR-3016e4.md": [
+    "40dedfaed8|0",
+    "dbc64fe5d0|0"
+   ],
+   "docs/governance/adrs/ADR-3078ce.md": [
+    "20a534b38b|0",
+    "4bcedd9ba7|0",
+    "575d87a1db|0",
+    "6529e81e1b|0",
+    "f9a4d15a4b|0"
+   ],
+   "docs/governance/adrs/ADR-31c212.md": [
+    "4c304ae7ca|0",
+    "b7e88f28fe|0",
+    "b8d88fd4ad|0",
+    "c2457c190f|0",
+    "d261e1d5a7|0",
+    "f06c28609f|0"
+   ],
+   "docs/governance/adrs/ADR-327d4e.md": [
+    "0d95377128|0",
+    "0f693f5ef8|0",
+    "408cc5b1a1|0",
+    "8602fc7c4a|0",
+    "b9ff36bd9a|0",
+    "d0d505ea80|0",
+    "d3a03e64fc|0",
+    "e245dc91d0|0"
+   ],
+   "docs/governance/adrs/ADR-32a56e.md": [
+    "70953e315c|0"
+   ],
+   "docs/governance/adrs/ADR-3300f3.md": [
+    "69ebb2d376|0",
+    "c81f9acd93|0",
+    "ff63f092ce|0"
+   ],
+   "docs/governance/adrs/ADR-33d436.md": [
+    "58cdcfde41|0",
+    "a481d6b717|0",
+    "b7610cf4e8|0",
+    "ce01b21eeb|0"
+   ],
+   "docs/governance/adrs/ADR-351108.md": [
+    "0e9fc0e5ac|0",
+    "8fbbeb9be9|0"
+   ],
+   "docs/governance/adrs/ADR-354552.md": [
+    "3074e7de4f|0",
+    "b488165df8|0"
+   ],
+   "docs/governance/adrs/ADR-3562a5.md": [
+    "22f2cbe4ce|0",
+    "5ee4778870|0",
+    "7309d89ac8|0"
+   ],
+   "docs/governance/adrs/ADR-36913d.md": [
+    "16d6bdabc9|0"
+   ],
+   "docs/governance/adrs/ADR-37967b.md": [
+    "184f1d49c3|0",
+    "6c83ce2468|0",
+    "e720f45291|0"
+   ],
+   "docs/governance/adrs/ADR-37ee92.md": [
+    "9c5b228fb9|0"
+   ],
+   "docs/governance/adrs/ADR-38b354.md": [
+    "1f0ca403b4|0"
+   ],
+   "docs/governance/adrs/ADR-3b2ff9.md": [
+    "33fbd9b2ec|0",
+    "8a28c461d7|0"
+   ],
+   "docs/governance/adrs/ADR-3b5831.md": [
+    "0cb79b6073|0",
+    "25a3b5c9bc|0",
+    "4843f5ad57|0",
+    "5b43ff822c|0",
+    "6008b87f4a|0",
+    "81f67d99f9|0",
+    "8d0b58568f|0",
+    "9121a32436|0",
+    "cacbba5119|0",
+    "e40c079f10|0"
+   ],
+   "docs/governance/adrs/ADR-3c1084.md": [
+    "408161409b|0"
+   ],
+   "docs/governance/adrs/ADR-3cc8a1.md": [
+    "1d95fd082e|0",
+    "9ae24376db|0"
+   ],
+   "docs/governance/adrs/ADR-3d4304.md": [
+    "5198059603|0",
+    "7fbe8e33ba|0",
+    "9888816088|0",
+    "a0f7e98e15|0"
+   ],
+   "docs/governance/adrs/ADR-3d5070.md": [
+    "18c0c74c54|0",
+    "32a70d8b50|0",
+    "445641e8d7|0",
+    "6266687517|0",
+    "dd0030c261|0",
+    "e1d51d148d|0",
+    "e2f3d94d4e|0",
+    "e5ada0e21f|0",
+    "eefbe5e9b5|0"
+   ],
+   "docs/governance/adrs/ADR-3d6eeb.md": [
+    "21ddc0ade7|0",
+    "3a16d5acac|0",
+    "5dac0cd266|0",
+    "886a139336|0"
+   ],
+   "docs/governance/adrs/ADR-3d8726.md": [
+    "8a958fb1c6|0",
+    "b66e916dde|0",
+    "c5c0f93196|0"
+   ],
+   "docs/governance/adrs/ADR-3f093f.md": [
+    "a1d8a2e097|0",
+    "ec07a2c84a|0"
+   ],
+   "docs/governance/adrs/ADR-3fe389.md": [
+    "2347ffe562|0",
+    "955b95f1d8|0",
+    "a98b4f4a59|0",
+    "ef3e823749|0"
+   ],
+   "docs/governance/adrs/ADR-40066c.md": [
+    "4b4a496e49|0",
+    "a4dc3c1bfd|0",
+    "fe57dc0270|0"
+   ],
+   "docs/governance/adrs/ADR-40b650.md": [
+    "33ae484604|0",
+    "8f4b65e484|0",
+    "c1ee995d15|0"
+   ],
+   "docs/governance/adrs/ADR-414ba2.md": [
+    "240068fc23|0",
+    "6afbf5286e|0",
+    "c88fe250c0|0"
+   ],
+   "docs/governance/adrs/ADR-41e4bc.md": [
+    "0d82f41cdc|0",
+    "258d7c373a|0",
+    "4b0c7cbdd6|0",
+    "80af49cba1|0",
+    "be3eca4c94|0",
+    "cc30e47cac|0",
+    "d86000dd85|0",
+    "dd183900ab|0"
+   ],
+   "docs/governance/adrs/ADR-422db8.md": [
+    "508f048b1c|0"
+   ],
+   "docs/governance/adrs/ADR-44456d.md": [
+    "d639de20c8|0",
+    "f0af3b8b9c|0"
+   ],
+   "docs/governance/adrs/ADR-4472ca.md": [
+    "ebc4edb7ad|0"
+   ],
+   "docs/governance/adrs/ADR-457ed1.md": [
+    "4743d3944a|0",
+    "69b8c8dd32|0",
+    "774f740c5f|0",
+    "a828d27e29|0"
+   ],
+   "docs/governance/adrs/ADR-46ff0a.md": [
+    "1cbddd29b5|0",
+    "5e609c689f|0",
+    "f558f7f48d|0"
+   ],
+   "docs/governance/adrs/ADR-470a41.md": [
+    "170805d295|0",
+    "4714052e8e|0",
+    "690a013594|0",
+    "bc5fa0638b|0",
+    "d8e59f7234|0",
+    "db8226f680|0",
+    "fc34a1a31d|0"
+   ],
+   "docs/governance/adrs/ADR-47a4e7.md": [
+    "9176da60e3|0",
+    "924ef0ece5|0",
+    "e21b7e037b|0",
+    "f198a3911a|0"
+   ],
+   "docs/governance/adrs/ADR-47c3fb.md": [
+    "12a2aa1b83|0",
+    "26cc105a6b|0",
+    "358cf606af|0",
+    "5564f08327|0",
+    "6ec3463b53|0",
+    "76efeecc17|0",
+    "8a694ea96c|0",
+    "b2c38eeb64|0"
+   ],
+   "docs/governance/adrs/ADR-47eff5.md": [
+    "3fc86c3e9c|0",
+    "7f51aea465|0",
+    "a7776a1196|0",
+    "b2f7fae62f|0",
+    "bb83bf4d9a|0",
+    "c27766be84|0",
+    "d799852754|0",
+    "eb747dbe83|0",
+    "f0cc1acf8f|0"
+   ],
+   "docs/governance/adrs/ADR-482fa1.md": [
+    "1625fd3e52|0",
+    "5206c08499|0",
+    "afa8800785|0",
+    "c8746094a7|0"
+   ],
+   "docs/governance/adrs/ADR-483f1e.md": [
+    "72afc0e836|0",
+    "c32593cf88|0",
+    "da589a3f92|0",
+    "f5bec31fbb|0"
+   ],
+   "docs/governance/adrs/ADR-485cd0.md": [
+    "07f8d78519|0",
+    "14f87ae35d|0",
+    "4022f6ed20|0",
+    "409ed95b06|0",
+    "5e46836d38|0",
+    "8e275f4ae8|0",
+    "927c7ae8a9|0",
+    "974c844c57|0",
+    "a0deed86db|0",
+    "a2fb69b9e4|0",
+    "b3e80f49fd|0",
+    "b8f15aeb13|0",
+    "c780cb3183|0",
+    "e2be621492|0",
+    "e704c1baff|0",
+    "eac9df7d0c|0",
+    "f3d639e425|0"
+   ],
+   "docs/governance/adrs/ADR-49ea38.md": [
+    "22d2149d0f|0",
+    "3f75c66cc2|0",
+    "85605e226c|0",
+    "947f772fed|0",
+    "96cc054e61|0",
+    "9bcebbb405|0",
+    "abfb438bf2|0",
+    "ec96d6fdc7|0"
+   ],
+   "docs/governance/adrs/ADR-4a17e0.md": [
+    "7a9c08fa4c|0",
+    "a0a975e65f|0",
+    "b34d717790|0",
+    "e172ec4740|0",
+    "e7510c7649|0"
+   ],
+   "docs/governance/adrs/ADR-4aa1ff.md": [
+    "08e70b3ae9|0",
+    "5a5a700416|0",
+    "608df941fe|0",
+    "f0cb1b3432|0"
+   ],
+   "docs/governance/adrs/ADR-4aa2fd.md": [
+    "22669b99f0|0",
+    "356cd0b14e|0",
+    "992b5dfc3b|0",
+    "9cfb83556c|0",
+    "eaa7fc62b4|0"
+   ],
+   "docs/governance/adrs/ADR-4c1396.md": [
+    "27595c26ee|0",
+    "4d697d0e79|0",
+    "6ea13f27de|0"
+   ],
+   "docs/governance/adrs/ADR-4c1f0c.md": [
+    "21da37876b|0",
+    "6b7152be2e|0",
+    "a1f875abe7|0",
+    "ca677c3278|0"
+   ],
+   "docs/governance/adrs/ADR-4c8bee.md": [
+    "30794c1804|0",
+    "43e5b35996|0",
+    "5f3213fbf3|0"
+   ],
+   "docs/governance/adrs/ADR-4ca5a5.md": [
+    "0f25e80c3b|0",
+    "19e55579f0|0"
+   ],
+   "docs/governance/adrs/ADR-523a5d.md": [
+    "214c4ef9e7|0",
+    "b19bb330f7|0",
+    "d51e522574|0"
+   ],
+   "docs/governance/adrs/ADR-53dc2d.md": [
+    "7caab0b1e3|0",
+    "92a5dbd1a8|0",
+    "9b12807dd4|0",
+    "bd72e825e7|0",
+    "c677afd83f|0",
+    "d785731be9|0",
+    "dfdcc1450d|0",
+    "e44e243ea7|0"
+   ],
+   "docs/governance/adrs/ADR-542722.md": [
+    "2b47dbc40b|0",
+    "7fba0f3b49|0",
+    "94d4f99408|0",
+    "9f9a02d4fc|0"
+   ],
+   "docs/governance/adrs/ADR-568d0b.md": [
+    "937ca0b79d|0",
+    "a36846edbc|0"
+   ],
+   "docs/governance/adrs/ADR-56d140.md": [
+    "0b68367704|0",
+    "440fc21e49|0",
+    "9fd9cae316|0",
+    "9ffee704a2|0",
+    "f24f1a4a94|0"
+   ],
+   "docs/governance/adrs/ADR-5842d4.md": [
+    "3f112be660|0",
+    "d707da9948|0"
+   ],
+   "docs/governance/adrs/ADR-58b56c.md": [
+    "347222afe0|0",
+    "c3290d0009|0"
+   ],
+   "docs/governance/adrs/ADR-594211.md": [
+    "52360385da|0",
+    "60eb1a8b02|0",
+    "77d9b06250|0",
+    "de8dcb1b4b|0"
+   ],
+   "docs/governance/adrs/ADR-5a9dee.md": [
+    "18967e2531|0",
+    "28d0a74c6c|0",
+    "4d60c06373|0",
+    "b888f8ff02|0",
+    "d2277530f3|0",
+    "e3f1dfce52|0",
+    "f5a1b76527|0"
+   ],
+   "docs/governance/adrs/ADR-5b01b8.md": [
+    "9032e4b28f|0",
+    "95fc97da6b|0",
+    "bd43568d9e|0",
+    "cd6bd91254|0"
+   ],
+   "docs/governance/adrs/ADR-5cb154.md": [
+    "16ad6b83a6|0",
+    "5cce1b87c5|0",
+    "bf13d9d120|0",
+    "bf6075f53b|0",
+    "cefe11c1c4|0",
+    "da960c8792|0"
+   ],
+   "docs/governance/adrs/ADR-5ea578.md": [
+    "1522fe4ffb|0",
+    "4f14b2e5bf|0",
+    "52a50f8dc8|0",
+    "7a241921c7|0",
+    "beacc387d6|0",
+    "c3a22ac14d|0",
+    "dbc6460948|0",
+    "f4b3e09d25|0"
+   ],
+   "docs/governance/adrs/ADR-5eed17.md": [
+    "6ea5b200a1|0",
+    "816b3c5196|0"
+   ],
+   "docs/governance/adrs/ADR-616e02.md": [
+    "641b157d86|0"
+   ],
+   "docs/governance/adrs/ADR-61850f.md": [
+    "d5509820af|0"
+   ],
+   "docs/governance/adrs/ADR-6187a8.md": [
+    "2a53063b8f|0",
+    "59d277c647|0",
+    "950f092a79|0",
+    "a4e993e21e|0",
+    "e97ce7d412|0",
+    "effa79107e|0"
+   ],
+   "docs/governance/adrs/ADR-65dc86.md": [
+    "1be19c2b51|0",
+    "4d91272067|0",
+    "9ab84b6abc|0",
+    "a6312b8c2a|0",
+    "cc83f5fb89|0",
+    "ce978674a9|0",
+    "feaee96651|0"
+   ],
+   "docs/governance/adrs/ADR-67a7df.md": [
+    "11836e9365|0",
+    "b76a841b66|0",
+    "f9fa92cfe5|0"
+   ],
+   "docs/governance/adrs/ADR-69b802.md": [
+    "3f9b19ec8d|0",
+    "50fef16096|0",
+    "a29abf5ae3|0",
+    "b1e80100c3|0",
+    "b50311661e|0",
+    "e79dfd8166|0"
+   ],
+   "docs/governance/adrs/ADR-69bde7.md": [
+    "81d0c61d0f|0"
+   ],
+   "docs/governance/adrs/ADR-6b35e0.md": [
+    "3614e264e6|0",
+    "3d0ef13588|0",
+    "775e2fb71c|0",
+    "9309ba7a0d|0",
+    "9d5ce4cd1d|0",
+    "a03276e823|0",
+    "aaef132880|0",
+    "dcd81b3709|0",
+    "ef93413cce|0"
+   ],
+   "docs/governance/adrs/ADR-6c57e2.md": [
+    "0c6ff0404b|0",
+    "af1276e862|0",
+    "afbf48b5a0|0",
+    "bc5940ee8f|0",
+    "d03058a079|0"
+   ],
+   "docs/governance/adrs/ADR-6caf62.md": [
+    "1a7c500c65|0"
+   ],
+   "docs/governance/adrs/ADR-6cb4f3.md": [
+    "15825a85af|0",
+    "15e1ffca93|0",
+    "295142f851|0"
+   ],
+   "docs/governance/adrs/ADR-6cdceb.md": [
+    "16d560e00b|0",
+    "6458ab5ac1|0",
+    "91ccffab5d|0",
+    "979e35e5ff|0",
+    "b53542ed3b|0",
+    "bcdd0aa186|0"
+   ],
+   "docs/governance/adrs/ADR-6e951e.md": [
+    "2ef36aa574|0",
+    "4796287929|0",
+    "4ec5ff10d0|0",
+    "5d495c51a1|0",
+    "7ac7dc3fdd|0",
+    "84852862b4|0",
+    "d81aa166fd|0"
+   ],
+   "docs/governance/adrs/ADR-6ee36c.md": [
+    "d5628f92bd|0",
+    "eb904f43bc|0"
+   ],
+   "docs/governance/adrs/ADR-6f7615.md": [
+    "00522b4f88|0",
+    "086c36fbcf|0",
+    "6c08e7d874|0",
+    "a826e90721|0",
+    "bcec282c85|0",
+    "c3e3f1c223|0",
+    "d9799f3554|0",
+    "f8eb59b4c0|0"
+   ],
+   "docs/governance/adrs/ADR-6fc629.md": [
+    "20dc34de27|0",
+    "25f9650490|0",
+    "4c53d2c85d|0"
+   ],
+   "docs/governance/adrs/ADR-71c50d.md": [
+    "1368da402a|0",
+    "18244ac10a|0",
+    "5154db4163|0",
+    "5c0439e4c6|0"
+   ],
+   "docs/governance/adrs/ADR-739e23.md": [
+    "04e5c4fc40|0",
+    "2dea70ca75|0",
+    "541f6e1fa4|0",
+    "5925ea7fa5|0",
+    "63fc5fb5b4|0"
+   ],
+   "docs/governance/adrs/ADR-75cb8a.md": [
+    "d084162c27|0",
+    "eee2ffdea0|0",
+    "fc2a15aba9|0"
+   ],
+   "docs/governance/adrs/ADR-762336.md": [
+    "3cb48744f7|0",
+    "b4311f9983|0"
+   ],
+   "docs/governance/adrs/ADR-79b62f.md": [
+    "21e1a9592f|0",
+    "48156b0b30|0",
+    "48a364e481|0",
+    "5beca2516b|0",
+    "65d4c20016|0",
+    "bce63faded|0",
+    "d50d969a19|0"
+   ],
+   "docs/governance/adrs/ADR-7a1c98.md": [
+    "49658ad686|0",
+    "605ee3f568|0"
+   ],
+   "docs/governance/adrs/ADR-7a8cbc.md": [
+    "5675c3ba3c|0",
+    "82713eb9e6|0",
+    "fbe6ebab2e|0"
+   ],
+   "docs/governance/adrs/ADR-7b15c7.md": [
+    "0231f91548|0",
+    "ca3e298f39|0"
+   ],
+   "docs/governance/adrs/ADR-7bdd03.md": [
+    "9cde801f02|0",
+    "9e66ed0591|0",
+    "d548ddd8b4|0"
+   ],
+   "docs/governance/adrs/ADR-7c4c39.md": [
+    "4eb5ef5d31|0",
+    "b90ee1fc47|0",
+    "df066d3621|0"
+   ],
+   "docs/governance/adrs/ADR-7d2f8c.md": [
+    "24a34bf62d|0",
+    "291fdf9ea2|0",
+    "b693e45545|0",
+    "da95be6748|0",
+    "e2a4984ec0|0"
+   ],
+   "docs/governance/adrs/ADR-7e76b9.md": [
+    "a9db95558b|0",
+    "e302c010af|0"
+   ],
+   "docs/governance/adrs/ADR-7f2e73.md": [
+    "80543e5808|0",
+    "b0e2599f73|0"
+   ],
+   "docs/governance/adrs/ADR-7f9597.md": [
+    "22cd3fbacb|0",
+    "5b7c33e755|0",
+    "8939c9da75|0"
+   ],
+   "docs/governance/adrs/ADR-804874.md": [
+    "309a3572b8|0",
+    "6fbd3fe669|0",
+    "7c70b9329b|0",
+    "d88834b2c9|0",
+    "f9b1d693c4|0"
+   ],
+   "docs/governance/adrs/ADR-81cd26.md": [
+    "9e0da1f3c7|0"
+   ],
+   "docs/governance/adrs/ADR-8570d4.md": [
+    "29ba0c097c|0",
+    "9c8ed69557|0",
+    "dd3a412cb8|0",
+    "eec7385440|0"
+   ],
+   "docs/governance/adrs/ADR-85fd8d.md": [
+    "576a1c3ed3|0"
+   ],
+   "docs/governance/adrs/ADR-8672d0.md": [
+    "3694a27166|0",
+    "8bdac285c0|0",
+    "ecc34d0a9d|0"
+   ],
+   "docs/governance/adrs/ADR-8849c8.md": [
+    "0e02485d27|0",
+    "3a373d0c26|0",
+    "a2a9669db8|0",
+    "fe25f0c869|0"
+   ],
+   "docs/governance/adrs/ADR-889238.md": [
+    "01486f28f9|0",
+    "19a0447299|0",
+    "337f35c913|0",
+    "5218d5b40e|0",
+    "55c15ec161|0",
+    "5efd2cbc06|0",
+    "a98cf23acb|0",
+    "df8c03560c|0"
+   ],
+   "docs/governance/adrs/ADR-8a6acb.md": [
+    "03fa097077|0",
+    "c3500031a5|0"
+   ],
+   "docs/governance/adrs/ADR-8b17b1.md": [
+    "8d546b8e90|0"
+   ],
+   "docs/governance/adrs/ADR-8d180b.md": [
+    "1611ebb1b2|0",
+    "7ad5af681a|0",
+    "8ce63feb35|0"
+   ],
+   "docs/governance/adrs/ADR-8f09d9.md": [
+    "6503ed3207|0"
+   ],
+   "docs/governance/adrs/ADR-908a69.md": [
+    "9f40dbd14a|0"
+   ],
+   "docs/governance/adrs/ADR-92f709.md": [
+    "146d6d8209|0",
+    "17b0260357|0",
+    "d47db4d854|0"
+   ],
+   "docs/governance/adrs/ADR-938450.md": [
+    "a214c8739e|0"
+   ],
+   "docs/governance/adrs/ADR-93be49.md": [
+    "25b7e44a51|0",
+    "2e8735d6c0|0",
+    "37a6081bb8|0",
+    "45acf36135|0",
+    "5975403970|0",
+    "8685b3836d|0"
+   ],
+   "docs/governance/adrs/ADR-94d478.md": [
+    "1e3a66fc4d|0",
+    "7c2f236570|0",
+    "8423ae20e4|0",
+    "9c629e5e25|0",
+    "ac38963d2d|0"
+   ],
+   "docs/governance/adrs/ADR-952faa.md": [
+    "29e51bbfc2|0",
+    "2cb1b3d8ec|0",
+    "3a023fcc2e|0",
+    "5a326a2ca9|0",
+    "5cee9036c0|0",
+    "70d1faaece|0",
+    "768f4937bc|0",
+    "906a84fb98|0",
+    "d7860d2d94|0"
+   ],
+   "docs/governance/adrs/ADR-95687d.md": [
+    "8795d56a10|0",
+    "9f6d9f870c|0",
+    "eaf6bf396d|0"
+   ],
+   "docs/governance/adrs/ADR-958d3a.md": [
+    "99df683a5c|0",
+    "cf895b6d5a|0"
+   ],
+   "docs/governance/adrs/ADR-96cc78.md": [
+    "2685d30ff0|0",
+    "52f5559eff|0",
+    "5bc0d8d706|0",
+    "93aeda264b|0",
+    "e055650962|0"
+   ],
+   "docs/governance/adrs/ADR-974ff3.md": [
+    "0e6c2ad977|0",
+    "6f393237f1|0",
+    "bdd78eaa50|0",
+    "e344efc58a|0"
+   ],
+   "docs/governance/adrs/ADR-9b23a7.md": [
+    "0e2b901a2f|0",
+    "134dab825f|0",
+    "38764a02a9|0"
+   ],
+   "docs/governance/adrs/ADR-9b2e64.md": [
+    "200a5b9b8d|0",
+    "b61a342f5b|0",
+    "be60952e80|0"
+   ],
+   "docs/governance/adrs/ADR-9dce29.md": [
+    "5ac5f98a00|0"
+   ],
+   "docs/governance/adrs/ADR-9dd4eb.md": [
+    "3624ae3476|0",
+    "43e71d7c4b|0",
+    "fbe4298210|0"
+   ],
+   "docs/governance/adrs/ADR-9f7c18.md": [
+    "1b0061d99c|0",
+    "280d385eec|0",
+    "50edbb2a68|0",
+    "b0fbc79303|0"
+   ],
+   "docs/governance/adrs/ADR-a0e92e.md": [
+    "17b2f2e31b|0",
+    "64858e9257|0",
+    "7c73059fcb|0",
+    "95b4e486c5|0",
+    "c5e5bc29b7|0"
+   ],
+   "docs/governance/adrs/ADR-a17d0f.md": [
+    "4c80432e02|0",
+    "6bc4ed47a1|0",
+    "72864acf73|0",
+    "89372f7723|0",
+    "defe45ea1d|0",
+    "e8ab755a77|0"
+   ],
+   "docs/governance/adrs/ADR-a19428.md": [
+    "1c1805bee4|0",
+    "4c595a19ee|0",
+    "5e5a40537d|0",
+    "60dad8a571|0",
+    "625cc44a37|0",
+    "6cd56255d9|0",
+    "94961659ac|0",
+    "b1c15f379c|0"
+   ],
+   "docs/governance/adrs/ADR-a49413.md": [
+    "67cc26e696|0"
+   ],
+   "docs/governance/adrs/ADR-a57eb8.md": [
+    "6904f65681|0",
+    "75b2f0664c|0",
+    "8811ab9ce7|0",
+    "e43f8505ef|0",
+    "f82ae9d6dc|0"
+   ],
+   "docs/governance/adrs/ADR-a6258b.md": [
+    "33f1a82280|0",
+    "c6fa4acf82|0"
+   ],
+   "docs/governance/adrs/ADR-a67bae.md": [
+    "06fe7d2d48|0",
+    "8e3e37834e|0"
+   ],
+   "docs/governance/adrs/ADR-a6cdae.md": [
+    "de74650362|0",
+    "fb129b7e45|0"
+   ],
+   "docs/governance/adrs/ADR-a7c0f9.md": [
+    "73b5df967c|0"
+   ],
+   "docs/governance/adrs/ADR-ab630a.md": [
+    "2557e0f883|0",
+    "749c6d41b4|0",
+    "c2dd348148|0"
+   ],
+   "docs/governance/adrs/ADR-acce2b.md": [
+    "20db8655b3|0",
+    "4f5adf444e|0"
+   ],
+   "docs/governance/adrs/ADR-af8247.md": [
+    "64d5b4284a|0",
+    "ba14abec15|0",
+    "ddef83a1b0|0"
+   ],
+   "docs/governance/adrs/ADR-afedb9.md": [
+    "071dc2147f|0",
+    "1497f8d3c1|0",
+    "95154c945e|0",
+    "95c96912d7|0",
+    "a65b231852|0",
+    "b585c5dd27|0",
+    "b7d2e9697a|0",
+    "cbed9885fa|0",
+    "d5bc37dbaa|0"
+   ],
+   "docs/governance/adrs/ADR-b01ed4.md": [
+    "4928908a00|0",
+    "f7845f22fa|0",
+    "fcd4bde9de|0"
+   ],
+   "docs/governance/adrs/ADR-b049f6.md": [
+    "2e048fd89d|0",
+    "5b17a190be|0",
+    "6e0fbcb597|0",
+    "d55475bfee|0",
+    "f7b5572f57|0"
+   ],
+   "docs/governance/adrs/ADR-b0839a.md": [
+    "0bfac99604|0",
+    "1616764d76|0",
+    "652f902276|0",
+    "8ae598b7b0|0",
+    "93b9f09409|0",
+    "e2a57b7a2c|0",
+    "fe0134b4fc|0"
+   ],
+   "docs/governance/adrs/ADR-b16c85.md": [
+    "045cf8bab3|0",
+    "1bb46702c6|0",
+    "36f1a10daf|0",
+    "6bb424f03b|0",
+    "fd8563995f|0"
+   ],
+   "docs/governance/adrs/ADR-b1e9eb.md": [
+    "366aeca1a7|0",
+    "a614a111f0|0",
+    "ba1e7b84bc|0"
+   ],
+   "docs/governance/adrs/ADR-b30e9b.md": [
+    "076ee5e546|0",
+    "3251e0b3d4|0",
+    "666bfb4c21|0",
+    "9780b827dc|0",
+    "c0807d3b34|0",
+    "c6295f83e6|0"
+   ],
+   "docs/governance/adrs/ADR-b36e15.md": [
+    "33a3592ca4|0"
+   ],
+   "docs/governance/adrs/ADR-b390ef.md": [
+    "83858eb733|0"
+   ],
+   "docs/governance/adrs/ADR-b53011.md": [
+    "263188b9c2|0",
+    "2d39819e0b|0",
+    "f456879a8c|0"
+   ],
+   "docs/governance/adrs/ADR-b7349d.md": [
+    "4b69cae553|0"
+   ],
+   "docs/governance/adrs/ADR-b7affa.md": [
+    "21074c2483|0",
+    "5c88e83af0|0",
+    "cdfe3390ba|0"
+   ],
+   "docs/governance/adrs/ADR-b7d985.md": [
+    "1ba5164fa7|0"
+   ],
+   "docs/governance/adrs/ADR-b80330.md": [
+    "3333c3ddd7|0",
+    "3a7727e34e|0"
+   ],
+   "docs/governance/adrs/ADR-b97390.md": [
+    "075a0be61f|0",
+    "3cc656e435|0",
+    "3d4232af6a|0",
+    "51bcc67826|0",
+    "538c7a7662|0",
+    "c1aa2caaa5|0",
+    "effe2e1c73|0"
+   ],
+   "docs/governance/adrs/ADR-bacbf5.md": [
+    "021513ba81|0",
+    "3b75565e85|0",
+    "eb389f4f59|0"
+   ],
+   "docs/governance/adrs/ADR-bc7281.md": [
+    "a4b8c71a5a|0"
+   ],
+   "docs/governance/adrs/ADR-bd6894.md": [
+    "10226d7b32|0",
+    "8b61516676|0",
+    "9f37e8e71b|0",
+    "c431c97c93|0"
+   ],
+   "docs/governance/adrs/ADR-beef5c.md": [
+    "961d50475d|0"
+   ],
+   "docs/governance/adrs/ADR-c012c0.md": [
+    "2e5887f5fb|0",
+    "47d8d086e0|0",
+    "85962326ff|0",
+    "be02f279b8|0"
+   ],
+   "docs/governance/adrs/ADR-c027fb.md": [
+    "077ec3e78a|0",
+    "595d4a939a|0",
+    "8d3b2cdaa1|0",
+    "a0f6a32d06|0",
+    "a4fdad23b7|0",
+    "b7001a3fef|0"
+   ],
+   "docs/governance/adrs/ADR-c193a1.md": [
+    "0de257568a|0"
+   ],
+   "docs/governance/adrs/ADR-c220e4.md": [
+    "5abb933186|0",
+    "82a0fde51e|0",
+    "86803e3dbf|0",
+    "883efd8799|0",
+    "cdd3f80571|0",
+    "e90cfb5dbe|0"
+   ],
+   "docs/governance/adrs/ADR-c338b3.md": [
+    "3d8396b24a|0",
+    "4954d84a91|0",
+    "4a9e62e19d|0",
+    "69b54264fc|0",
+    "c483dcd472|0",
+    "e28b64086c|0"
+   ],
+   "docs/governance/adrs/ADR-c3e57f.md": [
+    "e13028644f|0",
+    "f67879b1ca|0"
+   ],
+   "docs/governance/adrs/ADR-c40e7a.md": [
+    "226ae8600b|0",
+    "26c30a0e64|0",
+    "7af171feef|0",
+    "9b56f1cb86|0"
+   ],
+   "docs/governance/adrs/ADR-c4619b.md": [
+    "05e30f9222|0",
+    "7a6a7a91d2|0",
+    "9f2abc84db|0",
+    "a5b607f416|0",
+    "bc704c7aea|0",
+    "f5553ede8d|0",
+    "f9c0829263|0"
+   ],
+   "docs/governance/adrs/ADR-c48b0f.md": [
+    "008c80c8c3|0",
+    "0140933349|0",
+    "5f097b7b14|0",
+    "78537b1542|0",
+    "ecc315621e|0",
+    "eef7e1b0cc|0"
+   ],
+   "docs/governance/adrs/ADR-c4c742.md": [
+    "27008636e5|0",
+    "8553924100|0"
+   ],
+   "docs/governance/adrs/ADR-c562d5.md": [
+    "1801737fba|0",
+    "3e510974c2|0",
+    "b88d93f3b2|0",
+    "ce47b6ee82|0"
+   ],
+   "docs/governance/adrs/ADR-c6180d.md": [
+    "038bb53ef8|0"
+   ],
+   "docs/governance/adrs/ADR-c741a3.md": [
+    "25fc75eee0|0",
+    "98148f3f76|0",
+    "e689d4f8e3|0",
+    "f05df855f8|0"
+   ],
+   "docs/governance/adrs/ADR-c7762c.md": [
+    "5ed8417125|0"
+   ],
+   "docs/governance/adrs/ADR-c897cd.md": [
+    "677eb04f19|0",
+    "fce701069e|0"
+   ],
+   "docs/governance/adrs/ADR-c9b838.md": [
+    "31aa44df7d|0",
+    "8049d71eaa|0"
+   ],
+   "docs/governance/adrs/ADR-ca8943.md": [
+    "27a036d54c|0"
+   ],
+   "docs/governance/adrs/ADR-cb9d4f.md": [
+    "0a7de95a49|0",
+    "1a5d81b9fb|0",
+    "460e0627e1|0",
+    "8023ec2fad|0",
+    "92002a7268|0"
+   ],
+   "docs/governance/adrs/ADR-cbc07b.md": [
+    "fcbb784b0e|0"
+   ],
+   "docs/governance/adrs/ADR-ccfa3f.md": [
+    "3a18948ba8|0",
+    "aa96df7de7|0"
+   ],
+   "docs/governance/adrs/ADR-cecdfc.md": [
+    "705dc85de0|0",
+    "71e9818f1d|0",
+    "74fca48120|0",
+    "77610fd720|0",
+    "feea120875|0"
+   ],
+   "docs/governance/adrs/ADR-ced5dc.md": [
+    "2088ce3082|0",
+    "a8e29575dc|0",
+    "c65548caf0|0"
+   ],
+   "docs/governance/adrs/ADR-cf2cbc.md": [
+    "32c6000a60|0",
+    "7f9c3a0064|0",
+    "d146f4a69a|0"
+   ],
+   "docs/governance/adrs/ADR-cf6d3b.md": [
+    "1c51d01cbf|0",
+    "1d70b52b1a|0",
+    "29ed5a70bc|0",
+    "2fa0c5c38e|0",
+    "3eed04400e|0",
+    "48d941b8e8|0",
+    "5130cd9be1|0",
+    "72e5297357|0",
+    "7f4a686315|0",
+    "b7a1f0df1a|0",
+    "d6c2bd121e|0"
+   ],
+   "docs/governance/adrs/ADR-cff0cf.md": [
+    "01273333db|0",
+    "06346bdf61|0",
+    "1237a32f03|0",
+    "7045bea43f|0",
+    "ae99ca070a|0"
+   ],
+   "docs/governance/adrs/ADR-d0b66a.md": [
+    "0a94858bbc|0",
+    "2f66077c34|0",
+    "624f3cf70e|0",
+    "66fe50d823|0",
+    "89949f87fe|0"
+   ],
+   "docs/governance/adrs/ADR-d2eeb8.md": [
+    "9f56a376c9|0",
+    "be387cb914|0"
+   ],
+   "docs/governance/adrs/ADR-d316mr.md": [
+    "00a34b675c|0",
+    "c25302b563|0"
+   ],
+   "docs/governance/adrs/ADR-d3b916.md": [
+    "2747ee4c16|0",
+    "2ddbc4ff66|0",
+    "88dbe0eebf|0"
+   ],
+   "docs/governance/adrs/ADR-d6a1d4.md": [
+    "2534d5e053|0"
+   ],
+   "docs/governance/adrs/ADR-d7c1dd.md": [
+    "45fc5bd532|0",
+    "e19dcb6e29|0"
+   ],
+   "docs/governance/adrs/ADR-d9fa49.md": [
+    "4214a89ce3|0",
+    "4ec4eeb3a0|0",
+    "bee8007afe|0",
+    "f21beb4fa7|0"
+   ],
+   "docs/governance/adrs/ADR-da4c51.md": [
+    "cac89d345f|0"
+   ],
+   "docs/governance/adrs/ADR-db1c63.md": [
+    "5b716f275f|0"
+   ],
+   "docs/governance/adrs/ADR-dbb511.md": [
+    "b0fd50cdb8|0"
+   ],
+   "docs/governance/adrs/ADR-dc5d52.md": [
+    "2aae8f247b|0",
+    "71706ed52c|0",
+    "8bf38837b2|0",
+    "a039e4023c|0",
+    "bdeda159e5|0",
+    "e4ba73459c|0",
+    "e57c32bd13|0"
+   ],
+   "docs/governance/adrs/ADR-dd11e3.md": [
+    "06258dc0cf|0",
+    "2becc637e8|0",
+    "7b7a02b2ed|0",
+    "a9e07ca292|0",
+    "bcc076e513|0",
+    "bf804f7620|0"
+   ],
+   "docs/governance/adrs/ADR-ddbce8.md": [
+    "856be17c9f|0",
+    "f0670994f8|0"
+   ],
+   "docs/governance/adrs/ADR-ddc13e.md": [
+    "8059c6301e|0",
+    "f849672b26|0"
+   ],
+   "docs/governance/adrs/ADR-deb4d4.md": [
+    "0adbc6a856|0",
+    "199279f6ae|0",
+    "8ef978a452|0",
+    "9cb8765264|0"
+   ],
+   "docs/governance/adrs/ADR-def930.md": [
+    "6a7959052e|0",
+    "89f6e3231a|0",
+    "b948361abf|0",
+    "fff823b5c9|0"
+   ],
+   "docs/governance/adrs/ADR-e01fcf.md": [
+    "1a12b88bff|0",
+    "284cc36efc|0",
+    "49d89b2a0b|0",
+    "8838ed64c2|0",
+    "b902cf0c6e|0",
+    "b97b6a65b8|0",
+    "dce6241358|0",
+    "e34234d861|0"
+   ],
+   "docs/governance/adrs/ADR-e1241a.md": [
+    "0097d1f67a|0",
+    "43a811fd69|0",
+    "5fd0b1c50a|0",
+    "61f18117f8|0",
+    "a3b5772743|0",
+    "ba4a83f56f|0",
+    "c70ecd0875|0"
+   ],
+   "docs/governance/adrs/ADR-e1312a.md": [
+    "5455f2b013|0",
+    "a01479759d|0",
+    "e2bf338f76|0",
+    "ecb7c6dce1|0",
+    "efea9cb987|0"
+   ],
+   "docs/governance/adrs/ADR-e14211.md": [
+    "6d00e72fa7|0",
+    "fa6c134615|0"
+   ],
+   "docs/governance/adrs/ADR-e27625.md": [
+    "c6b6d02b8e|0"
+   ],
+   "docs/governance/adrs/ADR-e39ed3.md": [
+    "8aaee09b4d|0",
+    "b3e0254676|0"
+   ],
+   "docs/governance/adrs/ADR-e44afd.md": [
+    "4d0e6b77a2|0",
+    "ad9c80fe43|0"
+   ],
+   "docs/governance/adrs/ADR-e48fde.md": [
+    "014e51ec04|0",
+    "29e0da6b84|0",
+    "969f1a541f|0",
+    "be1559263a|0",
+    "d6932a5068|0",
+    "e07e65a42e|0"
+   ],
+   "docs/governance/adrs/ADR-e6d5f0.md": [
+    "3f09fdcfd1|0",
+    "527a56732e|0"
+   ],
+   "docs/governance/adrs/ADR-e7b7b3.md": [
+    "46585368c5|0",
+    "ce4de12f80|0",
+    "dafbe691cd|0"
+   ],
+   "docs/governance/adrs/ADR-e8c6ed.md": [
+    "24ef9282d3|0",
+    "353ba03fcf|0",
+    "35c1893448|0",
+    "7a922bc146|0",
+    "bb2f5641a5|0"
+   ],
+   "docs/governance/adrs/ADR-e9294b.md": [
+    "0dab4b29ad|0",
+    "10a01e7fb9|0",
+    "a771f85931|0",
+    "e2bf4eaa00|0"
+   ],
+   "docs/governance/adrs/ADR-e98827.md": [
+    "144ea724aa|0",
+    "2ed7fb386c|0",
+    "40bf43d17b|0",
+    "58165d3d98|0",
+    "684c60bb38|0",
+    "75c351c6a1|0",
+    "aec29b1673|0",
+    "edda04e6ad|0"
+   ],
+   "docs/governance/adrs/ADR-e99811.md": [
+    "1f5359a893|0",
+    "37835922b6|0",
+    "7a06f81347|0",
+    "8108f011da|0",
+    "8deb98d013|0",
+    "9bc90ccdc8|0",
+    "a8f3154328|0",
+    "ba72371e04|0"
+   ],
+   "docs/governance/adrs/ADR-e9b646.md": [
+    "a01060add1|0",
+    "dbec00b799|0",
+    "e15bb7cb03|0",
+    "f07a1a1a92|0"
+   ],
+   "docs/governance/adrs/ADR-ea9bdc.md": [
+    "37a7e5369e|0",
+    "86912b7f46|0",
+    "9bc5848cc8|0"
+   ],
+   "docs/governance/adrs/ADR-ebb3cd.md": [
+    "2b39c01503|0",
+    "314ded2dd2|0",
+    "d7e92b257f|0",
+    "ed6ac398ff|0"
+   ],
+   "docs/governance/adrs/ADR-ec00f2.md": [
+    "581134ae34|0",
+    "ad1ba64a1e|0",
+    "d2fc4ddba7|0",
+    "f84753569f|0"
+   ],
+   "docs/governance/adrs/ADR-ec1434.md": [
+    "7acb2c12ca|0",
+    "89b0743053|0",
+    "ab5edc2548|0",
+    "cc8a6a654e|0",
+    "f3c5e25536|0",
+    "f9dcbfeecb|0",
+    "fa59be6d84|0"
+   ],
+   "docs/governance/adrs/ADR-ec1991.md": [
+    "8c9d2efbd1|0"
+   ],
+   "docs/governance/adrs/ADR-ec341c.md": [
+    "4c63de0a32|0",
+    "61104bc4b6|0",
+    "73a2d91a63|0",
+    "a7fdf777c5|0",
+    "f211f55e38|0"
+   ],
+   "docs/governance/adrs/ADR-ec9e89.md": [
+    "8888ab7c55|0",
+    "ef24523d1e|0"
+   ],
+   "docs/governance/adrs/ADR-ecd55c.md": [
+    "ad2aeb2a61|0",
+    "e328ac16c4|0",
+    "eca1ae5e10|0"
+   ],
+   "docs/governance/adrs/ADR-eea376.md": [
+    "0012ef9667|0",
+    "212936483a|0",
+    "3d4e390595|0",
+    "b1356910ea|0",
+    "dca2d5e62b|0"
+   ],
+   "docs/governance/adrs/ADR-ef91cc.md": [
+    "1795411bba|0",
+    "2db43ec9a5|0",
+    "63c18f3bf9|0",
+    "970c2df2e0|0",
+    "aa1f5e409e|0",
+    "e6c5938cec|0"
+   ],
+   "docs/governance/adrs/ADR-f02230.md": [
+    "0b30955cfa|0",
+    "3bccaafccd|0",
+    "7078f3e153|0",
+    "73451a6128|0",
+    "df9c172d82|0",
+    "e1a0b6a8e8|0",
+    "f25d1d0279|0"
+   ],
+   "docs/governance/adrs/ADR-f0e78e.md": [
+    "1c2aa70801|0",
+    "20505ee74e|0"
+   ],
+   "docs/governance/adrs/ADR-f1565d.md": [
+    "82e965ead6|0"
+   ],
+   "docs/governance/adrs/ADR-f44a71.md": [
+    "33fd66c0cb|0",
+    "4f69b48f62|0",
+    "4fcacf3bd7|0",
+    "58e49e3fa3|0",
+    "960fb22563|0"
+   ],
+   "docs/governance/adrs/ADR-f4b2b0.md": [
+    "33394fea9f|0",
+    "631e78f95d|0",
+    "c314cbe0de|0"
+   ],
+   "docs/governance/adrs/ADR-f4e9a0.md": [
+    "1750d5dd8e|0",
+    "1c7b0d2bd8|0"
+   ],
+   "docs/governance/adrs/ADR-f7d4fc.md": [
+    "2207cd83f4|0",
+    "a109466241|0"
+   ],
+   "docs/governance/adrs/ADR-f83b8a.md": [
+    "14cfd08b40|0",
+    "8bc4455a17|0",
+    "dbedc2ecf0|0"
+   ],
+   "docs/governance/adrs/ADR-f8f925.md": [
+    "02ae5e44ce|0",
+    "1f3a57a3e1|0",
+    "8a88a9f365|0",
+    "f67879b1ca|0"
+   ],
+   "docs/governance/adrs/ADR-f90ba3.md": [
+    "920d6f8914|0",
+    "9530d95099|0",
+    "a80add174c|0",
+    "e068da118a|0"
+   ],
+   "docs/governance/adrs/ADR-fa9424.md": [
+    "1517e6eb80|0",
+    "5ecc193bfa|0",
+    "8e1858d6d3|0",
+    "8f35057a76|0",
+    "cadd8b0dc5|0"
+   ],
+   "docs/governance/adrs/ADR-fbc085.md": [
+    "0a32e18724|0",
+    "0e25c8f5e1|0",
+    "11794a8b34|0",
+    "c3c904b4ba|0",
+    "cc70fd2d9f|0",
+    "f4c9fbec8f|0"
+   ],
+   "docs/governance/adrs/ADR-fc41a3.md": [
+    "199b7e7a1e|0",
+    "a2e445544a|0",
+    "b3bf678ad0|0",
+    "b3ddc8fd83|0",
+    "d820889ad8|0",
+    "fb9943fd5f|0"
+   ],
+   "docs/governance/adrs/ADR-fea2a6.md": [
+    "5e3a1d9820|0",
+    "68c34f9fd8|0",
+    "7b021b0059|0",
+    "b789d68562|0",
+    "f59f909d80|0"
+   ],
+   "docs/governance/adrs/ADR-ffbc24.md": [
+    "0203ba035d|0",
+    "3493384afe|0",
+    "6931b41d00|0",
+    "731698e7e4|0",
+    "f26e2a99df|0"
+   ],
+   "docs/governance/adrs/ADR-ffee4e.md": [
+    "693728678a|0",
+    "70134f7e2b|0",
+    "876d0415f3|0"
+   ],
+   "docs/implementation/data-model-and-schema.md": [
+    "4de8409431|0",
+    "779c672fe0|0",
+    "840d379c9a|0",
+    "92032dad99|0",
+    "f3e3ade4ee|0"
+   ],
+   "docs/implementation/demo-estate-max-coverage-rescope.md": [
+    "2e2095f30b|0",
+    "726bfbb377|0",
+    "92c47a48cf|0",
+    "a08c80bd55|0",
+    "dc89ec6df5|0"
+   ],
+   "docs/implementation/demo-estate-simulator-requirements.md": [
+    "03cdb510dc|0",
+    "54cca5706a|0",
+    "8a7beba47f|0",
+    "d64555bf62|0",
+    "f499228f7e|0"
+   ],
+   "docs/implementation/infrastructure.md": [
+    "3bd9717905|0"
+   ],
+   "docs/implementation/metric-catalog-and-source-reference.md": [
+    "800e27b453|0",
+    "8bf072982e|0",
+    "bbe779d195|0"
+   ],
+   "docs/implementation/platform-db-foundation-requirements.md": [
+    "0a5a38f959|0",
+    "b2c3b7bc98|0",
+    "cc658b7697|0",
+    "e783c008f0|0"
+   ],
+   "docs/implementation/platform-readiness-evidence-2026-09-19.md": [
+    "f85e05511c|0"
+   ],
+   "docs/implementation/platform-readiness-program.md": [
+    "060fbcfa9a|0"
+   ],
+   "docs/implementation/structural-integrity-packages/SI-D-1-doc-number-reconciliation.md": [
+    "38fdb2c58a|0",
+    "86e9bfabef|0"
+   ],
+   "docs/implementation/tenant-onboarding.md": [
+    "2367e74cf3|0",
+    "28a825e941|0",
+    "5a076697c2|0",
+    "c1e0b42334|0"
+   ],
+   "docs/implementation/tenant-readiness-program.md": [
+    "0e3e17813b|0",
+    "2d38bf64c7|0",
+    "50f4c89c76|0",
+    "aa79ed8c55|0",
+    "b6fe7f253e|0",
+    "c081787af4|0",
+    "ca82706afd|0"
+   ],
+   "docs/onboarding/metric-workstream.md": [
+    "0b0051d778|0",
+    "0b6de7b538|0",
+    "14a3e20485|0",
+    "1c3ad7ea10|0",
+    "25667b0a7b|0",
+    "5487d11efd|0",
+    "64a9777b8d|0",
+    "9ac6085991|0",
+    "a4694267b2|0",
+    "c8805ccc53|0",
+    "d22a734e04|0",
+    "d23d79ebeb|0",
+    "d4bd3d0a31|0",
+    "eafb8d7832|0",
+    "eba62037b3|0",
+    "f81545fa1b|0",
+    "ffbf7ee62b|0"
+   ],
+   "docs/onboarding/source-registration.md": [
+    "2d0a07df08|0",
+    "43540989dc|0"
+   ],
+   "docs/operating-model/action-evaluation.md": [
+    "15b4356cb0|0",
+    "3b43c729b6|0",
+    "7157436e18|0",
+    "7ddd04722c|0",
+    "cd4533de72|0",
+    "d69a62e1c2|0"
+   ],
+   "docs/operating-model/evidence-and-lineage.md": [
+    "571e5a4f19|0",
+    "b921273814|0"
+   ],
+   "docs/operating-model/finance-core-vocabulary-manifest.md": [
+    "09b2b4c9a7|0",
+    "55b49c9b82|0",
+    "5d95baeeb6|0",
+    "6632021a93|0",
+    "75c307e7b3|0",
+    "f2661b7b13|0"
+   ],
+   "docs/operating-model/fiscal-time-and-temporal-gates.md": [
+    "5a4090f0b9|0"
+   ],
+   "docs/operating-model/mcf-legacy-bridge.md": [
+    "af48098c8b|0",
+    "fdd10d7984|0"
+   ],
+   "docs/operating-model/metric-directory.md": [
+    "4e9695bec0|0",
+    "516caf4ab3|0",
+    "b54958b589|0"
+   ],
+   "docs/operating-model/metric-evaluation.md": [
+    "5274fda07c|0",
+    "713d99fb45|0",
+    "724073690f|0",
+    "84cf161ea2|0"
+   ],
+   "docs/operating-model/metric-lifecycle.md": [
+    "2fcaf84878|0"
+   ],
+   "docs/operating-model/metric-management-system-recovery-track.md": [
+    "141f1a48cd|0",
+    "2baaafe332|0",
+    "4ce6ed05c5|0",
+    "59f05c6b71|0",
+    "720d039400|0",
+    "99f88bd470|0",
+    "fc260fbe91|0"
+   ],
+   "docs/operating-model/metric-management-system.md": [
+    "4274455668|0",
+    "58371de1dc|0",
+    "826774d80a|0"
+   ],
+   "docs/operating-model/source-change-classification.md": [
+    "2ef0c978f7|0",
+    "7f686f2d43|0"
+   ],
+   "docs/operations/deployment-topology.md": [
+    "6416bd30f1|0",
+    "7f0e29fd98|0"
+   ],
+   "docs/operations/evaluation-evidence-dbcp-application.md": [
+    "6089df3db3|0",
+    "6961a84a26|0"
+   ],
+   "docs/operations/mac-auditor-operations.md": [
+    "1e55c92134|0",
+    "5f72ea7adc|0",
+    "7d257765e0|0",
+    "efcb2bc425|0",
+    "f9382bf195|0"
+   ],
+   "docs/operations/odoo-enterprise-subscription.md": [
+    "00d84e8d45|0",
+    "0a49c44cf7|0",
+    "0cef9d00c6|0",
+    "2a7e4dc128|0",
+    "3439a2d0d9|0",
+    "3e16d4531d|0",
+    "6098fe01cc|0",
+    "84c9bfd216|0",
+    "9c3c88a637|0",
+    "ad4ba3a156|0"
+   ],
+   "docs/operations/serve-moves-and-live-windows.md": [
+    "026af20689|0",
+    "3bdaa85c93|0",
+    "3e05f60c3e|0",
+    "46860c1d5d|0",
+    "952474da5c|0",
+    "9be3397d5b|0",
+    "a9be49ff3e|0",
+    "ca87a8fbb4|0",
+    "cf628aa3c7|0",
+    "d167fb8481|0",
+    "dc3c6cdad8|0",
+    "ff0a83da0b|0"
+   ],
+   "docs/overview/audited-metrics-differentiator.md": [
+    "937ac6f210|0",
+    "cb4960a943|0",
+    "de0b0245e3|0"
+   ],
+   "docs/reference/runbooks/operations/cognito-identity-remediation.md": [
+    "356dcb4b62|0",
+    "f4ac396b2c|0"
+   ]
   }
  }
 }
