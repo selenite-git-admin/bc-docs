@@ -42,7 +42,7 @@ A panel flag sends a meaning or formula question to a person. It never rejects a
 
 Each panel seats models from more than one family. The registry panel seats Claude Opus, DeepSeek and GLM, per DEC-53629b.
 
-The seats are declared in `src/registry/ai-panel-roster/panel-rosters.json`. `PanelRosterCheckService` compares the running seats with that declaration when a command's `check` step asks.
+`src/registry/ai-panel-roster/panel-rosters.json` declares the seats. `PanelRosterCheckService` compares the running seats with that declaration when a command's `check` step asks.
 
 The roster is calibration-locked. A change needs the operator's recorded sign-off.
 

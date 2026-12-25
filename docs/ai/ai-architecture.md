@@ -44,7 +44,7 @@ The AI panels run inside bc-core. No separate AI service exists. DEC-ffee4e reti
 
 The project instructions call that retirement D483. DEC-b390ef and DEC-793e13 cite DEC-ffee4e as D483, so the decision record for D483 is DEC-ffee4e.
 
-The registry panel is wired in `src/registry/bcf/panel/registry-authoring-panel.module.ts`. The `REGISTRY_AUTHORING_PANEL_CLIENT` token resolves to `InProcessRegistryAuthoringPanelClient` with no other choice. The `BCF_PANEL_MODE` switch named in DEC-ffee4e no longer appears in `src/`.
+`src/registry/bcf/panel/registry-authoring-panel.module.ts` wires the registry panel. The `REGISTRY_AUTHORING_PANEL_CLIENT` token resolves to `InProcessRegistryAuthoringPanelClient` with no other choice. The `BCF_PANEL_MODE` switch named in DEC-ffee4e no longer appears in `src/`.
 
 Every panel has three seats. The seat names and duties differ per panel.
 
@@ -55,13 +55,13 @@ Every panel has three seats. The seat names and duties differ per panel.
 | Certification panel | `src/registry/mcf/audit-panel/`, `src/registry/mcf/certification-panel-decision.service.ts` | assessor `qwen.qwen3-235b-a22b-2507-v1:0`, adversary `deepseek.v3.2`, moderator `moonshotai.kimi-k2.5` | DEC-05815d, DEC-d3b916 |
 | Characteristic editorial check | `src/registry/bcf/recommendations/characteristic-definition-amendment/editorial-check/` | the same three models as the Registry Authoring Panel, each judging alone | DEC-fb0b12 |
 
-The seats are declared once, in `src/registry/ai-panel-roster/panel-rosters.json`. The models above are read from that file.
+`src/registry/ai-panel-roster/panel-rosters.json` declares the seats once. bc-core reads the models above from that file.
 
 `PanelRosterCheckService` reads the declaration at start. It answers, per panel, whether the seats the code would run equal the declared seats. A command's `check` step calls it for its panel.
 
 The roster is calibration-locked. A roster change needs the operator's recorded sign-off, as DEC-53629b records for the registry moderator seat.
 
-bc-core calls each vendor directly. Anthropic and OpenAI models are called over their own APIs. `deepseek-v4-pro` is called over the DeepSeek API, which speaks the OpenAI wire protocol. The `deepseek.`, `zai.`, `qwen.` and `moonshotai.` models are served by AWS Bedrock.
+bc-core calls each vendor directly. It calls Anthropic and OpenAI models over their own APIs. It calls `deepseek-v4-pro` over the DeepSeek API, which speaks the OpenAI wire protocol. AWS Bedrock serves the `deepseek.`, `zai.`, `qwen.` and `moonshotai.` models.
 
 For metrics, a panel flags and never decides correctness. DEC-346ae7 makes the panel a flagger, and the deterministic checks carry the calculation claim.
 
@@ -79,7 +79,7 @@ The Registry Authoring Panel returns `APPROVE_FOR_DRAFT`, `OPERATOR_REVIEW` or `
 
 AI Usage Visibility records who writes the two ledger tables.
 
-DEC-ffee4e deferred a hard daily spend cap. It records that spend is watched in the vendor consoles and that cost is kept as advisory telemetry.
+DEC-ffee4e deferred a hard daily spend cap. It records that the operator watches spend in the vendor consoles and that bc-core keeps cost as advisory telemetry.
 
 ## Historical Record: The Retired Service
 

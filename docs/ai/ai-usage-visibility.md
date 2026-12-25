@@ -33,7 +33,7 @@ Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
 
 The AI panels run inside bc-core, as AI Architecture records. DEC-ffee4e retired the `bc-ai` service, its local store and its KPI assistant.
 
-AI usage is recorded in two Platform Database tables of the `ai_telemetry` schema.
+Two Platform Database tables of the `ai_telemetry` schema record AI usage.
 
 | Table | What one row records |
 |---|---|

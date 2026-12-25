@@ -817,7 +817,7 @@ CHANGES REQUIRED (d617-030, -031) before the corrected successors of 09-25.
   - the periods came from the `*` calendar, not per legal entity (which D623 then set out to fix);
   - the metric is `total_journal_entries`, not DSO (§5.0);
   - its one E6-B evidence emit is reported as written by the superuser, and its atomicity is unproven, so it does not satisfy MLS-24 (§3.0);
-  - nothing had been shown in the portal yet (MLS-25). *(2026-09-28: MLS-25 shown 🟢, bc-portal #5, merge `034ecbd0`. See §3.0 row 25.)*
+  - nothing has been shown in the portal (MLS-25). *(2026-09-28: MLS-25 shown 🟢, bc-portal #5, merge `034ecbd0`. See §3.0 row 25.)*
 
 ### 2026-09-21 — MLS-17 wiring attempted, MLS-19 source binding fail-closed on a grain mismatch
 

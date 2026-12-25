@@ -198,6 +198,6 @@ The chapter records the absence honestly. A mature support function will need au
 - CLAUDE.md (Session Protocol section)
 - DEC-3395bc: Operations
 
-[^residual-bc-portal]: **Verified 2026-12-25.** Read against bc-portal `origin/main` at `d449782` and bc-core `origin/main` at `160bed87`. `apps/web/src/components/AppRouter.tsx` line 143 routes `/support` to `SupportSurface`. `apps/web/src/api/support.ts` reads `/support/tickets?limit=100`. bc-core `src/support/support.controller.ts` marks that controller `@PlatformOnly()`, which refuses tenant scope with 403. `SupportSurface.tsx` then shows its built-in sample tickets under a notice. Its Create Ticket button has no click handler. This replaces the earlier GAP-010 residual risk.
+[^residual-bc-portal]: Verified on 2026-12-25 against bc-portal `origin/main` at `d449782` and bc-core `origin/main` at `160bed87`. The bc-portal router `apps/web/src/components/AppRouter.tsx` sends `/support` to `SupportSurface` at line 143. The client `apps/web/src/api/support.ts` reads `/support/tickets?limit=100`. In bc-core, `src/support/support.controller.ts` marks that controller `@PlatformOnly()`, which refuses tenant scope with 403. The page `SupportSurface.tsx` then shows its built-in sample tickets under a notice. Its Create Ticket button has no click handler. This replaces the earlier GAP-010 residual risk.
 
 

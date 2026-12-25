@@ -29,7 +29,7 @@ Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
 
 DEC-ffee4e retired the `bc-ai` service, its model registry and its Bedrock client. bc-core now calls each vendor itself.
 
-The seats and models are declared in `src/registry/ai-panel-roster/panel-rosters.json`. AI Architecture lists them per panel.
+`src/registry/ai-panel-roster/panel-rosters.json` declares the seats and models. AI Architecture lists them per panel.
 
 `vendorForModelId` in `src/registry/mcf/panel-agents/model-defaults.ts` maps a model id to a vendor. A provider prefix such as `deepseek.`, `zai.`, `qwen.` or `moonshotai.` routes the call to AWS Bedrock.
 

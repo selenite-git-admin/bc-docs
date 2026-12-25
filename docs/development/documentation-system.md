@@ -111,7 +111,7 @@ Run it from bc-admin: `BC_DOCS_ROOT=<bc-docs checkout> BC_CORE_PRIVATE_DOCS=<dir
 | Manifest shape | The manifest carries the outline entry, the section list, the chapters of each section with a frontmatter excerpt, and the collections |
 | Output | The manifest writes alongside the copied chapters and assets in `private-docs/` |
 
-The script must be run again after any change to bc-docs that the reader is to show. On the next request, bc-core reads the new files without a restart. Both label tables are defined in `bc-admin/scripts/docs-manifest.mjs`, where the collection table is named `COLLECTION_SOURCES`. Per pattern 81: the `SECTION_LABELS` table is the source-of-truth for which sections the reader knows about; a section folder created in bc-docs without a corresponding `SECTION_LABELS` entry does not surface in the reader.
+The script must be run again after any change to bc-docs that the reader is to show. On the next request, bc-core reads the new files without a restart. `bc-admin/scripts/docs-manifest.mjs` defines both label tables and names the collection table `COLLECTION_SOURCES`. Per pattern 81: the `SECTION_LABELS` table is the source-of-truth for which sections the reader knows about; a section folder created in bc-docs without a corresponding `SECTION_LABELS` entry does not surface in the reader.
 
 **Governing source.** `bc-admin/scripts/sync-docs.js`; DEC-b97390.
 

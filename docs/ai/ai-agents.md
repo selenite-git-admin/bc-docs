@@ -32,7 +32,7 @@ Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
 
 The AI agents today are the seats of the four AI panels inside bc-core. AI Architecture lists each panel with its seats, models, code home and authority.
 
-The seats are declared in `src/registry/ai-panel-roster/panel-rosters.json`. That file, not this chapter, is the inventory of record.
+`src/registry/ai-panel-roster/panel-rosters.json` declares the seats. That file, not this chapter, is the inventory of record.
 
 The retired service's twelve acts, eight housekeeping agents, session auditor and KPI acts no longer run. DEC-ffee4e retired them with the service.
 

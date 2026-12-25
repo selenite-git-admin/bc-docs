@@ -38,7 +38,7 @@ The L-node semantic gate named below no longer exists. DEC-b390ef superseded DEC
 
 ## Historical Record: The Retired Service
 
-The sections after this one were written while the `bc-ai` service ran. Where they describe that service, they are a historical record.
+Authors wrote the sections after this one while the `bc-ai` service ran. Where they describe that service, they are a historical record.
 
 ## Scope
 

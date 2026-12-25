@@ -38,7 +38,7 @@ The L-node semantic gate of DEC-804874 no longer exists. DEC-b390ef superseded D
 
 For metrics, DEC-346ae7 makes every AI panel a flagger. A panel flag sends a question to a person and never rejects a metric.
 
-The Registry Authoring Panel still decides whether a registry draft is written. It returns `APPROVE_FOR_DRAFT`, `OPERATOR_REVIEW` or `REJECT`, as AI Architecture records.
+The Registry Authoring Panel still decides whether bc-core writes a registry draft. It returns `APPROVE_FOR_DRAFT`, `OPERATOR_REVIEW` or `REJECT`, as AI Architecture records.
 
 ## Historical Record: The Retired Service
 
