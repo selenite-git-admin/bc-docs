@@ -53,6 +53,7 @@ The chapter does not assert SLA hours, response-time guarantees, or escalation-t
 | The bc-admin documentation reader | Per DEC-b97390; the bc-admin embedded reader serves the platform's documentation under JWT-guarded access; the customer reads the same documentation the platform team reads |
 | Email to the platform team | The general support inbox; no automated triage or ticketing surface in the readiness baseline |
 | The bc-portal customer frontend | The customer's day-to-day operational surface; not a support surface per se but the place the customer surfaces concerns through the in-app behavior |
+| The bc-portal Support page | The `/support` route renders `SupportSurface`, which reads `GET /api/support/tickets`. That route is platform-scope only, so a tenant session sees sample tickets [^residual-bc-portal] |
 
 A customer ticketing system (ServiceDesk, Zendesk, Intercom, Front, or equivalent) is not part of the readiness baseline. A customer concern arrives through the email inbox or through direct sales-led channels for Professional and Enterprise tiers.
 
@@ -120,7 +121,7 @@ The chapter records the absence honestly. A mature support function will need au
 | On-call rotation (customer-facing) | No on-call schedule for customer-facing support; the platform team responds during business hours |
 | Status page (public or tenant-facing) | No status.example.com; the platform's chain status SSOT is operator-facing only |
 | Customer health score | No per-tenant health score that aggregates chain status, AI verdict mix, Connection liveness, login frequency |
-| In-app customer support widget | No widget in bc-portal or bc-admin that opens a support conversation [^residual-bc-portal] |
+| In-app customer support entry point | bc-portal has a `/support` page, but a tenant session can neither read nor create a ticket there today [^residual-bc-portal] |
 | Knowledge base separate from documentation | No FAQ or "how do I" library separate from the chapter-by-chapter documentation; the documentation is the knowledge base |
 | Per-customer escalation contact list | No per-customer contact registry; sales-led tier customers have implicit contacts via the Account Executive relationship; self-service tier customers have only the support inbox |
 
@@ -148,7 +149,7 @@ The chapter records the absence honestly. A mature support function will need au
 | No automated communication | Subscription tier changes, demo-tier suspensions, incidents, and major releases all rely on operator-driven email |
 | No status page | No public or tenant-facing status surface |
 | No customer health score | No per-tenant aggregation of chain status, AI verdict mix, Connection liveness |
-| No in-app support widget | bc-portal and bc-admin have no embedded support entry point [^residual-bc-portal] |
+| bc-portal Support page cannot reach tickets | The page reads a platform-scope route and its Create Ticket button has no handler, so it shows sample tickets [^residual-bc-portal] |
 | No knowledge base separate from chapter documentation | The documentation is the knowledge base; no FAQ or "how do I" library |
 | No per-customer escalation registry | Per-customer contact information is sales-led for Professional and Enterprise; self-service tier has only the support inbox |
 | Customer notification queued through Notifications and Webhooks | The Notifications and Webhooks chapter (Implementation) records the slim "not-yet-built" state of the notification surface; customer notifications are blocked behind that surface's realization |
@@ -197,6 +198,6 @@ The chapter records the absence honestly. A mature support function will need au
 - CLAUDE.md (Session Protocol section)
 - DEC-3395bc: Operations
 
-[^residual-bc-portal]: **Residual risk (audit GAP-010).** bc-portal and BareCount-Customer-Portal repos were not readable in the referenced platform code/docs gap audit. Claims about bc-portal frontend behavior, design system, tenant override, embedded widgets, and information architecture rest on prior grounding, not on this-pass verification. Treat as unverified until a dedicated readable bc-portal pass confirms the frontend state. Source: `bc-docs/reports/platform-code-doc-gap-report.md` GAP-010.
+[^residual-bc-portal]: **Verified 2026-12-25.** Read against bc-portal `origin/main` at `d449782` and bc-core `origin/main` at `160bed87`. `apps/web/src/components/AppRouter.tsx` line 143 routes `/support` to `SupportSurface`. `apps/web/src/api/support.ts` reads `/support/tickets?limit=100`. bc-core `src/support/support.controller.ts` marks that controller `@PlatformOnly()`, which refuses tenant scope with 403. `SupportSurface.tsx` then shows its built-in sample tickets under a notice. Its Create Ticket button has no click handler. This replaces the earlier GAP-010 residual risk.
 
 

@@ -228,6 +228,7 @@ The constraints below apply uniformly to Subscription records, Onboarding Record
 | Dedicated subscription lifecycle service not located | Readable bc-core source exposes package/catalog and tenant registry surfaces, but not a full subscription state service. | Lifecycle semantics can become procedural unless the service boundary is implemented. |
 | Onboarding record persistence not located | The chapter describes the operating object; readable source did not show a durable onboarding-record table or service. | Sales-to-tenant traceability remains partly manual. |
 | External billing integration not active | Stripe and invoicing remain integration boundaries, not active governors of tenant authority. | Commercial state can diverge from platform entitlement state. |
+| Tenant subscription and billing pages are placeholders | bc-portal routes `/workspace/subscription` to `SubscriptionSeatsPage` and `/workspace/billing-payments` to `BillingPaymentsPage`. Both are static pages that show only a not-connected notice. Read 2026-12-25 against bc-portal `origin/main` at `d449782`, `apps/web/src/components/AppRouter.tsx` lines 99 to 101. | A tenant cannot see its plan, seats, payment method or invoices in bc-portal. |
 | Tier envelope registry not located | Tier and hosting semantics are documented, but a single runtime envelope registry was not found. | Operators may enforce limits by convention rather than source-backed policy. |
 ## Failure Modes
 
