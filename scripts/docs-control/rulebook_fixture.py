@@ -12,11 +12,11 @@ import copy
 import hashlib
 import uuid
 
-from rulebook_rows import ACTOR_SUB_MARKER, DIGEST_ROUTINES, ROWS_FORMAT, TABLES
+from rulebook_rows import ACTOR_SUB_MARKER, CREATOR_MARKER, DIGEST_ROUTINES, ROWS_FORMAT, TABLES
 
 NAMESPACE = uuid.UUID("6f1d3c52-8b0e-4a7c-9d21-0c5e7a4b3f10")
 STAMP = "2026-01-02T03:04:05.123456+00:00"
-WRITER = "synthetic writer"
+WRITER = CREATOR_MARKER
 ACT_ID = str(uuid.uuid5(NAMESPACE, "act"))
 TERM_ID = str(uuid.uuid5(NAMESPACE, "term"))
 
