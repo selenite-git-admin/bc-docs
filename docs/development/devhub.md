@@ -27,7 +27,7 @@ diagrams: []
 
 ## Scope
 
-This chapter records DevHub as the platform's engineering-coordination substrate. It states the deployable shape of DevHub (a Node and Express HTTP server backed by a SQLite database, paired with a stdio MCP server that exposes DevHub operations to a Claude Code agent), the DevHub registry surface (sessions, tasks, plans, decisions, change records, document index, screen registry, API registry, MCP tool registry, risk register, QA non-conformity records), the DevHub MCP tool families that Claude sessions consume, the DevHub activity log as the cross-domain trail, and the boundaries between DevHub-owned state and the artifact-owning chapters that consume it.
+This chapter records DevHub as the platform's engineering-coordination substrate. It states the deployable shape of DevHub: a Node and Express HTTP server backed by a SQLite database. A stdio MCP server exposes DevHub operations to Claude Code sessions. It lists the registry surface: sessions, tasks, plans, decisions, change records and the document, screen, API, MCP tool, risk and QA non-conformity registries. It also covers the MCP tool families that sessions use, and the activity log as the cross-domain trail. It also draws the boundary between DevHub-owned state and the chapters that own the artifacts.
 
 This chapter does not redefine the decision and change procedure (Decision and Change Procedure), the audit and change-record substrate (Audit and Activity Logging), or the QA tool surface (Quality Assurance). Those chapters consume DevHub and own their own claims.
 
@@ -35,19 +35,19 @@ This chapter does not redefine the decision and change procedure (Decision and C
 
 ## What DevHub Is
 
-DevHub is a single Node service plus a single SQLite database plus a stdio MCP server. The combination is the platform's coordination registry for engineering work: the substrate where sessions are opened and closed, where tasks are recorded and tracked, where decisions are recorded as ADR registry rows that point at ADR files in bc-docs, where change records pair plan with report per session, and where cross-domain registries (documents, screens, API endpoints, MCP tools, risks, QA non-conformities) hold metadata that other surfaces scan into.
+DevHub is a single Node service plus a single SQLite database plus a stdio MCP server. The combination is the platform's coordination registry for engineering work. Sessions are opened and closed there, and tasks are recorded and tracked. Decisions are recorded as ADR registry rows that point at ADR files in bc-docs. Change records pair plan with report per session. Cross-domain registries hold metadata about documents, screens, API endpoints, MCP tools, risks and QA non-conformities.
 
 | Property | Form |
 |---|---|
-| Deployable shape | One Node service on port 4000, served from the AWS box (systemd unit `devhub.service`, bound to `127.0.0.1`); one SQLite database file in `data/devhub.db`; one stdio MCP server, started on the Mac by `scripts/mcp-server-launch.zsh` (named in `.mcp.json`), which calls the service over HTTP. The Mac reaches the box through a port forward. Reserved-port detail is owned by Infrastructure |
+| Deployable shape | One Node service on port 4000, served from the AWS box (systemd unit `devhub.service`, bound to `127.0.0.1`). One SQLite database file in `data/devhub.db`. One stdio MCP server, started on the Mac by `scripts/mcp-server-launch.zsh` (named in `.mcp.json`), which calls the service over HTTP. The Mac reaches the box through a port forward. Reserved-port detail is owned by Infrastructure |
 | Storage substrate | better-sqlite3, WAL journal mode, FK constraints enabled (`src/db.js`) |
-| Registry tables | `src/db.js` and the schema modules under `src/lib/` declare the tables, among them session, task, plan, decision, change-record, document, screen, MCP-tool, risk, QA-NC, program and rule domains |
+| Registry tables | `src/db.js` and the schema modules under `src/lib/` declare the tables. Their domains include sessions, tasks, plans, decisions, change records, documents, screens, MCP tools, risks, QA NCs, programs and rules |
 | MCP server | `src/mcp-server.js` defines the `devhub_*` tools. Tools listed in `src/lib/stopped-tools.js` stay defined but are not registered. The server speaks stdio to the Claude Code harness |
 | Activity log | Every governed action writes a row in `activity` with `session_id`, `project_id`, `activity_type`, and `message_text`; reads do not log |
 
 DevHub is deliberately a coordination registry, not a runtime. It does not run contract evaluation, does not write tenant-database authoritative state, does not host tenant-facing surfaces. It records what engineering intends, what engineering did, and what governance bodies authored, and it surfaces that record back to the Claude session at session boot.
 
-**Governing source.** `barecount-devhub/src/db.js` (table declarations); `barecount-devhub/src/mcp-server.js` (tool registration); CLAUDE.md (DevHub internals section); `bc-infra/ops/devhub-box/README.md` (hosting).
+**Governing source.** `barecount-devhub/src/db.js` (table declarations), `barecount-devhub/src/mcp-server.js` (tool registration), CLAUDE.md (DevHub internals section) and `bc-infra/ops/devhub-box/README.md` (hosting).
 
 ## The MCP Tool Surface
 
@@ -87,7 +87,7 @@ Sessions are the unit of governed engineering work. Each session opens against a
 | Open | `devhub_session_open` | Inserts a row into `sessions` with `uid` (`SES-xxxxxx`), `project_id` (FK to `projects.id`), `branch_name`, `actor_name`, and `started_ts`; logs `session_start` |
 | Plan | `devhub_session_save_plan` | Updates `sessions.plan_text`; auto-writes the plan side of `change_records` for the session UID; logs `session_plan` |
 | Checkpoint | `devhub_session_checkpoint` | Inserts a row into `session_checkpoints` with `session_id` FK, auto-numbered `checkpoint_number`, `checkpoint_status`, `summary_text`, `remaining_text`; logs `session_checkpoint` |
-| Close | `devhub_session_close` | Runs the close gates. If they pass, writes the report side of `change_records`, sets `sessions.ended_ts`, `summary_text`, `state_at_end_text`, `next_steps_text` in one transaction and logs `session_end`; then computes a discipline report. If a gate fails, nothing is written and every failure is named |
+| Close | `devhub_session_close` | Runs the close gates. If they pass, it writes the report side of `change_records` and sets `sessions.ended_ts`, `summary_text`, `state_at_end_text` and `next_steps_text`, all in one transaction. It logs `session_end` and then computes a discipline report. If a gate fails, nothing is written and every failure is named |
 
 The plan side is mandatory before any work begins. CLAUDE.md (Session Protocol step 4) states this explicitly: a session that starts coding without a saved plan has no crash-recovery substrate and no plan-side change record.
 
@@ -97,7 +97,7 @@ The session UID is the linkage that joins the `activity` rows, the `session_chec
 
 ## The Gated Close
 
-A session closes only through the one gated close. DevHub first gathers the session's commits, its deliverables, its open `gen-` threads, the memory map and the chain status. It then runs every gate and reports all failures together. The gates cover, among other things, the report fields and commits, deliverables, required checks, open threads, the self-audit, the chapters consulted, chain status and unattributed memory changes.
+A session closes only through the one gated close. DevHub first gathers the session's commits, its deliverables, its open `gen-` threads, the memory map and the chain status. It then runs every gate and reports all failures together. The gates include the report fields and commits, deliverables, required checks, open threads and the self-audit. They also include the chapters consulted, chain status and unattributed memory changes.
 
 The chain-status gate reads the persisted MCF chain status (`mcf.mcv_chain_status`) from bc-core. It looks for `blocked` verdicts computed after the session started. It never asks bc-core to evaluate chain status again.
 
@@ -105,7 +105,7 @@ The chain-status gate reads the persisted MCF chain status (`mcf.mcv_chain_statu
 |---|---|
 | No new blocked verdict | The gate passes |
 | New blocked verdicts, no override supplied | Close is refused |
-| New blocked verdicts, override supplied | `self_audit_json.chain_status_override` carries a rationale of at least forty characters; close proceeds; one task tagged `chain-status-regression` is created; the rationale is preserved in the change record |
+| New blocked verdicts, override supplied | `self_audit_json.chain_status_override` carries a rationale of at least forty characters. The close proceeds and creates one task tagged `chain-status-regression`. The change record keeps the rationale |
 | bc-core or Cognito cannot be reached | Gate fails open with a warning. A DevHub host that sets `DEVHUB_CHAIN_UNREACHABLE=refuse` instead refuses the close without the override |
 | bc-core refuses the query (HTTP 400) or answers with something other than a list | Close is refused without the override |
 
@@ -113,7 +113,7 @@ A second override, `self_audit_json.foundation_gate_override`, records a Foundat
 
 The earlier L-node gate is retired. Its ADR, `DEC-804874`, is superseded by `DEC-b390ef`, and the L-node tables and tools are gone.
 
-**Governing source.** `barecount-devhub/src/lib/session-close.js`, `src/lib/close-gates.js`, `src/lib/close-gather.js`; `DEC-79b62f`; `DEC-e8c6ed` (the chain-status checks); CLAUDE.md (Session Protocol section).
+**Governing source.** `barecount-devhub/src/lib/session-close.js`, `src/lib/close-gates.js` and `src/lib/close-gather.js`, with `DEC-79b62f`, `DEC-e8c6ed` (the chain-status checks) and CLAUDE.md (Session Protocol section).
 
 ## Sign-in Identities and Credentials
 
@@ -130,7 +130,7 @@ A test fails if a call names no identity, or if a governed write or the exported
 
 | Page | What it shows |
 |---|---|
-| Systems > Access, Credentials tab | Every credential and access-setting name the code reads, where each is read, where it is supplied on the DevHub server, and flags: supplied in several places, a fallback value in code, supplied nowhere. The scanner reads only masked code (comments, strings, templates and regex literals blanked), so no value can surface as a name. **Run checks** starts a separate probe program. It reports which of those names are in the dev secret, with other keys only as a count, and whether Cognito sign-in works for each account. Results are held in memory. Runs are operator-triggered, at most one a minute |
+| Systems > Access, Credentials tab | Every credential and access-setting name the code reads, where each is read, and where it is supplied on the DevHub server. Flags mark a name supplied in several places, a fallback value in code, or a name supplied nowhere. The scanner reads only masked code (comments, strings, templates and regex literals blanked), so no value can surface as a name. **Run checks** starts a separate probe program. It reports which of those names are in the dev secret, with other keys only as a count, and whether Cognito sign-in works for each account. Results are held in memory. Runs are operator-triggered, at most one a minute |
 | Systems > Tools | Development-only Terminal tools, run by the operator, with hidden input: reset a dev user's password and the matching dev-secret key in one run; update one dev-secret key; check DevHub's sign-ins. Also the read-only user list of the dev pool. The page itself never takes or shows a value |
 
 The probe also checks GitHub tokens. Still to come (`TSK-84783a`): probe checks for database connections, and the MFA-bound rotation helper under the boundaries recorded in `DEC-6be41d`.
@@ -157,13 +157,13 @@ DevHub holds derived registries built from repositories. The document and MCP to
 | Registry | Scanner tool | Source | Written rows |
 |---|---|---|---|
 | Document | `devhub_doc_scan` | `bc-docs` at `origin/main`, read by frontmatter (env override `BC_DOCS_PATH`) | `documents` rows with `id`, `type`, `domain`, `authority`, `status`, `governing_adrs` derived from path and frontmatter |
-| Screen | No scanner tool; `devhub_screen_update` and the screen registry routes write | Screen metadata for bc-portal and bc-admin | `screen_registry`, `screen_children`, `screen_api_map`, `screen_data_needs`, `screen_dependencies`, `screen_tests` |
-| API | `devhub_api_scan` | bc-core, bc-admin, bc-portal source, read by the code scan (TypeScript parser) | The saved code scan; no endpoint tables. `api_cross_cutting` holds declared dependencies |
+| Screen | No scanner tool. `devhub_screen_update` and the screen registry routes write the rows | Screen metadata for bc-portal and bc-admin | `screen_registry`, `screen_children`, `screen_api_map`, `screen_data_needs`, `screen_dependencies`, `screen_tests` |
+| API | `devhub_api_scan` | bc-core, bc-admin, bc-portal source, read by the code scan (TypeScript parser) | The saved code scan, with no endpoint tables. `api_cross_cutting` holds declared dependencies |
 | MCP tool | `devhub_mcp_scan` | DevHub's own `src/mcp-server.js` | `mcp_tool_registry` |
 
 Per pattern 81: the registries are derived. They are an index for navigation, not the authority for the artifacts they index. Authority is the file (the chapter under `bc-docs/docs/`, the route handler under `bc-core/src/`, the screen component under `bc-admin/src/`, the MCP tool registration under `barecount-devhub/src/mcp-server.js`). When a registry row contradicts the file, the file wins and the registry is rescanned.
 
-**Governing source.** `barecount-devhub/src/lib/doc-scanner.js`, `barecount-devhub/src/lib/code-scan.js`, `barecount-devhub/src/routes/api-registry.js`, `barecount-devhub/src/lib/mcp-tool-scanner.js`; CLAUDE.md (Documentation section).
+**Governing source.** `barecount-devhub/src/lib/doc-scanner.js`, `barecount-devhub/src/lib/code-scan.js`, `barecount-devhub/src/routes/api-registry.js`, `barecount-devhub/src/lib/mcp-tool-scanner.js` and CLAUDE.md (Documentation section).
 
 ## Activity Log Coverage
 
@@ -186,29 +186,29 @@ Per pattern 79: audit-emission scope names the code paths that emit and the ones
 
 | Constraint | Form |
 |---|---|
-| Hosted on the AWS box | DevHub runs on one AWS host (since 2026-12-03). The box has no inbound rules; the Mac reaches it through a port forward. The SQLite file is the single store; no replication, no multi-writer coordination |
+| Hosted on the AWS box | DevHub runs on one AWS host (since 2026-12-03). The box has no inbound rules, and the Mac reaches it through a port forward. The SQLite file is the single store; no replication, no multi-writer coordination |
 | Single SQLite writer | better-sqlite3 with WAL journal mode handles concurrent reads but serializes writes; concurrent decision recording is serialized at the transaction layer |
-| Foreign-key enforcement | Foreign keys are switched on and declared in the schema for many links; other cross-table linkages are by UID convention without explicit FK enforcement |
-| MCP server is stdio | The MCP server is spawned by the Claude Code harness as a stdio child; there is no network MCP transport. It calls DevHub over HTTP |
+| Foreign-key enforcement | Foreign keys are switched on and declared in the schema for many links. Other cross-table links rely on UID convention, with no FK enforcement |
+| MCP server is stdio | The Claude Code harness starts the MCP server as a stdio child. There is no network MCP transport. It calls DevHub over HTTP |
 | Read does not log | Read calls do not write to `activity`; the trail is governed-writes only |
-| ADR file is not required for the row | The registry row is created even when the ADR file is not sent. The box records metadata only (`DEVHUB_ADR_SEND=off`): `devhub_decision_record` returns the file text, and the session writes the file and opens the bc-docs pull request from the Mac |
+| ADR file is not required for the row | The registry row is created even when the ADR file is not sent. The box records metadata only (`DEVHUB_ADR_SEND=off`). `devhub_decision_record` returns the file text. The session writes the file and opens the bc-docs pull request from the Mac |
 | Service supervisor | systemd runs `node src/index.js` on the box without watch mode, so new code serves only after a restart |
 
-**Governing source.** `barecount-devhub/src/db.js` (FK declarations and journal mode); `barecount-devhub/src/mcp-server.js` (stdio transport); `barecount-devhub/src/routes/decisions.js` (ADR file); `bc-infra/cdk/lib/stacks/devhub-box/user-data.sh` (service unit).
+**Governing source.** `barecount-devhub/src/db.js` (FK declarations and journal mode), `barecount-devhub/src/mcp-server.js` (stdio transport), `barecount-devhub/src/routes/decisions.js` (ADR file) and `bc-infra/cdk/lib/stacks/devhub-box/user-data.sh` (service unit).
 
 ## Failure Modes
 
 | Failure | What happens |
 |---|---|
-| SQLite database file missing or corrupt | DevHub does not serve; the box unit does not start without the file. The operator restores from a backup. `npm run seed` builds a clean schema with seed data for a development copy |
+| SQLite database file missing or corrupt | DevHub does not serve, because the box unit does not start without the file. The operator restores from a backup. `npm run seed` builds a clean schema with seed data for a development copy |
 | Concurrent decision-record calls allocate the same D-code | Cannot occur: `decision_code_counter` is updated under `db.transaction()` and rows are serialized |
-| ADR file not sent while registry row succeeds | Registry row is created; the response says why and carries the file text; the session writes the file and opens the pull request by hand |
-| Session close refused by the chain-status gate | Operator reads the verdicts with `devhub_chain_status`; either fixes them and reruns close, or supplies a `chain_status_override` rationale of forty characters or more. A refused close writes nothing, so it can be rerun |
+| ADR file not sent while registry row succeeds | The registry row is created. The response says why and carries the file text. The session writes the file and opens the pull request by hand |
+| Session close refused by the chain-status gate | The operator reads the verdicts with `devhub_chain_status`. The operator then fixes them and reruns the close, or supplies a `chain_status_override` rationale of forty characters or more. A refused close writes nothing, so it can be rerun |
 | Chain-status gate cannot reach bc-core | See The Gated Close: fails open with a warning, or refuses without an override where the host sets `DEVHUB_CHAIN_UNREACHABLE=refuse` |
 | Activity log write fails | Where the write and its `activity` row share a transaction (plan, checkpoint, close), both roll back. Elsewhere the write stays and the missing row is a trail gap |
-| MCP server crash mid-session | Claude harness reports the MCP error; the operator reconnects the MCP server; in-flight write transactions either committed or rolled back per SQLite atomicity; the session itself remains open until `devhub_session_close` is called |
+| MCP server crash mid-session | The Claude harness reports the MCP error, and the operator reconnects the MCP server. Each in-flight write transaction has either committed or rolled back, by SQLite atomicity. The session stays open until `devhub_session_close` is called |
 
-**Governing source.** `barecount-devhub/src/db.js`; `barecount-devhub/src/mcp-server.js`; `barecount-devhub/src/routes/projects.js`; CLAUDE.md (Session Protocol section).
+**Governing source.** `barecount-devhub/src/db.js`, `barecount-devhub/src/mcp-server.js`, `barecount-devhub/src/routes/projects.js` and CLAUDE.md (Session Protocol section).
 
 ## Drift Inventory
 
@@ -219,12 +219,12 @@ These are the gaps between the substrate as documented and the substrate as impl
 | Twenty-four historical D-code duplicates | Recorded; not retroactively renumbered per `DEC-623f8f` rule 5 |
 | Activity log records governed writes only; tool-invocation log is owned by the harness, not DevHub | Recorded; tool-invocation logging is a future concern owned by the harness layer |
 | Read calls do not log | Recorded; per pattern 79 the chapter does not overstate audit coverage |
-| `devhub_session_boot` runs no scan | Recorded; scans run at server start, when a repository's main moves, or on demand |
+| `devhub_session_boot` runs no scan | Recorded. Scans run at server start, when a repository's main moves, or on demand |
 | No explicit FK between `change_records.ref_uid` and `sessions.uid` or `tasks.uid` | Soft-link by UID convention; orphaned change records can occur and are surfaced by `devhub_change_record_list` review |
 | Twelve-hour token TTL on the AWS profile that some MCP tools consume | Recorded; the token-renewal procedure is owned by Build and Release |
 | Chain-status gate fails open on bc-core or Cognito outages (unless the host is set to refuse) | Recorded |
 
-**Governing source.** `barecount-devhub/src/db.js`; CLAUDE.md (Don't section, Session Protocol section).
+**Governing source.** `barecount-devhub/src/db.js` and CLAUDE.md (Don't section, Session Protocol section).
 
 ## Boundaries with Other Chapters
 
@@ -232,9 +232,9 @@ These are the gaps between the substrate as documented and the substrate as impl
 |---|---|---|
 | Decision and Change Procedure | The ADR-first procedure (D221), the eight ADR hygiene rules (D370), the supersession-pair discipline, the change-record plan-and-report pair semantics | The DevHub registry tables and tools that the procedure writes through |
 | Audit and Activity Logging | The DevHub activity log as the cross-domain governance trail; the JSONL docs trail; the bc-core operational logging | The activity-log write semantics and the per-domain event-type enumeration as DevHub-side facts |
-| Quality Assurance | QA enforcement in each repository's CI (`DEC-5b760c`; bc-qa is archived), the eslint-config package, the commit hooks | The DevHub QA NC tables and tools |
-| Documentation System | bc-docs as the documentation SSOT; the bc-admin reader; bc-core JWT-served document endpoints | The DevHub document registry as a derived index; `devhub_decision_record` producing the ADR file text for `bc-docs/docs/governance/adrs/` |
-| Operating Model: Chain Completeness and Verdict | The chain-status SSOT in bc-core | The DevHub `devhub_chain_status` MCP tool that reads it from bc-core; the session-close gate that reads it |
+| Quality Assurance | QA enforcement in each repository's CI (`DEC-5b760c`, with bc-qa archived), the eslint-config package and the commit hooks | The DevHub QA NC tables and tools |
+| Documentation System | bc-docs as the documentation SSOT; the bc-admin reader; bc-core JWT-served document endpoints | The DevHub document registry as a derived index, and `devhub_decision_record` returning the ADR file text for `bc-docs/docs/governance/adrs/` |
+| Operating Model: "Chain Completeness and Verdict" | The chain-status SSOT in bc-core | The DevHub `devhub_chain_status` MCP tool and the session-close gate, which both read it from bc-core |
 | Backend Services | bc-core, DevHub, bc-pg-mcp as deployable services | DevHub specifically as the engineering-coordination service |
 
 **Governing source.** DEC-3395bc; The Authority Model.
