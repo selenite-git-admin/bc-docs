@@ -4,7 +4,7 @@ description: "Operator procedures for the runtime spine: services, nightly cycle
 authority: authoritative
 domain: operations
 status: active
-date: 2026-11-15
+date: 2026-12-25
 refs:
   - type: decision
     label: "DEC-9c0da7 (D481) — Runtime Doctrine (authority)"
@@ -22,13 +22,22 @@ Environment names: the list is `dev`, `stg`, `prod`, and `dev` is the only one t
 
 ## 1. Services
 
+Postgres, Redis, bc-core, bc-admin and bc-portal run on the Mac Mini, handled through `~/bc-stack/`. The script `up.sh` starts Postgres and Redis (Docker on Colima). The script `servers.sh up|ps|start X|stop X|restart X` handles the app servers. `process-compose` runs them from `~/bc-stack/process-compose.yaml`. DevHub runs on the AWS box, not under `process-compose` ([Developer Workstation and Mac Mini](../development/dev-workstation-mac-mini.md)).
+
 | Service | Start | Port | Notes |
 |---|---|---|---|
-| DevHub (MCP backbone) | `cd barecount-devhub && npm run dev` | 4000 | start first, keep running |
-| Postgres | `cd bc-core && docker compose up -d` | 5435 | platform + tenant DBs |
-| bc-core | `cd bc-core && npm run start:dev` | 3100 | SWC watch; full restart on module change |
-| bc-admin | `cd bc-admin && npm run dev` | 3010 | Vite HMR |
-| SDG sap-ecc sim | `npx tsx src/simulators/sap-ecc/odata-server.ts --months 12 --seed 42` (in bc-sdg) | 6100 | deterministic; see §8 |
+| DevHub (MCP backbone) | on the AWS box, reached through the launch agent `com.barecount.devhub-box-forward` | 4000 | Needed first. Never start a second DevHub on the Mac. |
+| Postgres | `~/bc-stack/up.sh` | 5435 | Platform and tenant databases. Bound to 127.0.0.1 only. |
+| Redis | `~/bc-stack/up.sh` | 6379 | Bound to 127.0.0.1 only. |
+| bc-core (served) | `~/bc-stack/servers.sh start bc-core` | 3100 | A pinned build of one commit, see below. |
+| bc-admin | `~/bc-stack/servers.sh start bc-admin` | 3010 | Vite dev server |
+| bc-portal | `~/bc-stack/servers.sh start bc-portal` | 3000 | Vite dev server |
+
+The served bc-core is not the main clone. Its block in `~/bc-stack/process-compose.yaml` names a clean detached worktree under `~/MyProjects/_wt/` as `working_dir`. The launcher `~/bc-stack/serve-core-ref-v2.sh` starts it at one pinned commit and dist manifest. Read the yaml for the tree and commit served now. They change at every serve move. A pull in `~/MyProjects/bc-core` does not change them. Moving the serve is a live act. Follow [Serve Moves and Live Windows](serve-moves-and-live-windows.md).
+
+A developer can run a separate bc-core from their own checkout with `npm run start:dev:aws`. It loads the `dev` secrets from AWS Secrets Manager. It needs `BC_DEV_SECRETS_PROFILE` in the shell environment. The fallback is `npm run start:dev` with a plain `.env`. Port 3100 belongs to the served build while it runs.
+
+The former `sap-ecc` simulator row is gone. The bc-sdg repository is archived, and the demo-world Foundry lives in bc-demo.
 
 ## 2. Nightly cycle (scheduler)
 

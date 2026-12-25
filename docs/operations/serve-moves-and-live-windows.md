@@ -31,6 +31,7 @@ How BareCount changes its **live** platform in the `dev` environment: the bc-cor
 **How to read the citations.** Tooling citations name a repository, a ref and a line range:
 - `devhub SM9` is barecount-devhub branch `claude/serve-move-9` at `c4f9be13` (draft PR #151);
 - `devhub SM8` is `claude/serve-move-8` at `3cdf5dc8` (draft PR #142);
+  - The SM9 and SM8 kits are on draft branches, not on barecount-devhub main. PRs #151 and #142 were closed without a merge (read 2026-12-25).
 - `devhub SM7` is `claude/serve-move-7` at `7e924a7e` (draft PR #137);
 - `devhub main` is barecount-devhub `main` at `750b421c`;
 - `audit main` is bc-external-audit `origin/main` at `0412bbfd` (the gen- mailbox);
