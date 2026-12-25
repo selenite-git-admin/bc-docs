@@ -1,7 +1,7 @@
 ---
 uid: pr-g1-5-first-mcf-author-grant-2026-05-31
-title: PR-G1.5 evidence — first local-dev service-driven mcf_author grant for the operator
-description: Post-execution evidence for PR-G1.5. Local bc-core POST /api/admin/mcf/role-grants granted mcf_author to the operator through the PR-G1.1 service surface, under PR-LO-1 local-only operating mode, after PR-BS-X super_admin bootstrap evidence merged. Evidence records local bc-core readiness, AWS caller identity, service response, Cognito after-state, mcf.role_grant_audit row, CloudTrail cross-correlation, and a fresh decoded JWT proving mcf_author appears after token refresh. This evidence does NOT authorize or execute mcf_publisher, M11, M12, M12.5, M13, M14, or metric-contract action.
+title: PR-G1.5 evidence — first local-dev service-driven mcf_author grant for [operator address redacted]
+description: Post-execution evidence for PR-G1.5. Local bc-core POST /api/admin/mcf/role-grants granted mcf_author to [operator address redacted] through the PR-G1.1 service surface, under PR-LO-1 local-only operating mode, after PR-BS-X super_admin bootstrap evidence merged. Evidence records local bc-core readiness, AWS caller identity, service response, Cognito after-state, mcf.role_grant_audit row, CloudTrail cross-correlation, and a fresh decoded JWT proving mcf_author appears after token refresh. This evidence does NOT authorize or execute mcf_publisher, M11, M12, M12.5, M13, M14, or metric-contract action.
 status: committed_post_execution_evidence
 date: 2026-05-31
 project: bc-docs
@@ -14,9 +14,11 @@ superseded_by:
 
 # PR-G1.5 Evidence — First Service-Driven `mcf_author` Grant
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 This file records the first local-dev service-driven MCF role grant through bc-core's live `POST /api/admin/mcf/role-grants` endpoint.
 
-The grant added `mcf_author` to `operator` in Cognito user pool `ap-south-1_bM5xehxIx`. It did not grant `mcf_publisher` and did not invoke M11 / M12 / M12.5 / M13 / M14.
+The grant added `mcf_author` to `[operator address redacted]` in Cognito user pool `ap-south-1_bM5xehxIx`. It did not grant `mcf_publisher` and did not invoke M11 / M12 / M12.5 / M13 / M14.
 
 ---
 
@@ -88,14 +90,14 @@ Request body:
 | `mcf_role_grant_audit_row_uid` | `4ca4767f-0afb-4577-9f49-c8af99d5bf87` |
 | `cognito_request_id` | `85d12606-c0be-41e6-8d3f-eccc2c045f6a` |
 
-Full response body:
+Full response body (address redacted):
 
 ```json
 {
   "data": {
     "role_grant_uid": "4ca4767f-0afb-4577-9f49-c8af99d5bf87",
     "target_user_uid": "actor-sub-removed",
-    "target_email_snapshot": "operator",
+    "target_email_snapshot": "[operator address redacted]",
     "roles_before": [
       "platform_admin",
       "schema_author",
@@ -116,7 +118,7 @@ Full response body:
     ],
     "mcf_roles_removed": [],
     "granted_at": "2026-05-31T13:11:28.505Z",
-    "granted_by_email_snapshot": "operator",
+    "granted_by_email_snapshot": "[operator address redacted]",
     "note": "Re-fetch your Cognito ID token (via devhub_get_cognito_token or by signing out and back in) to obtain a new token carrying the granted role. Cached tokens issued before this grant will continue to lack the role until they expire (Cognito default: 1 hour). The grant has been applied to Cognito and recorded in the audit row above; the only remaining client-side action is the token refresh."
   },
   "timestamp": "2026-05-31T13:11:28.547Z"
@@ -131,7 +133,7 @@ Read after the service response:
 {
   "observed_at": "2026-05-31T13:13:42Z",
   "target_user_uid": "actor-sub-removed",
-  "target_user_email_snapshot": "operator",
+  "target_user_email_snapshot": "[operator address redacted]",
   "roles_after_observed": [
     "analyst",
     "mcf_author",
@@ -165,9 +167,9 @@ Query output for `role_grant_uid = '4ca4767f-0afb-4577-9f49-c8af99d5bf87'`:
 role_grant_uid: 4ca4767f-0afb-4577-9f49-c8af99d5bf87
 granted_at: 2026-05-31 13:11:28.505105+00
 granted_by_user_uid: actor-sub-removed
-granted_by_email_snapshot: operator
+granted_by_email_snapshot: [operator address redacted]
 target_user_uid: actor-sub-removed
-target_email_snapshot: operator
+target_email_snapshot: [operator address redacted]
 roles_before_json: ["platform_admin", "schema_author", "operator", "analyst", "super_admin"]
 roles_after_json: ["analyst", "mcf_author", "operator", "platform_admin", "schema_author", "super_admin"]
 mcf_roles_added_json: ["mcf_author"]
@@ -218,7 +220,7 @@ Decoded payload, sanitized:
 ```json
 {
   "sub": "actor-sub-removed",
-  "email": "operator",
+  "email": "[operator address redacted]",
   "custom:display_name": "<redacted>",
   "custom:tenant_id": "demo-selenite",
   "custom:roles": "[\"analyst\",\"mcf_author\",\"operator\",\"platform_admin\",\"schema_author\",\"super_admin\"]",
@@ -235,9 +237,9 @@ Decoded payload, sanitized:
 
 Operator authorization and execution note:
 
-> I am `operator`, the invoking operator. I authorized Codex/Claude in this local session to execute PR-G1.5 actions on my behalf after upgrading PowerShell, using my local bc-core process and my operator-controlled `barecount` AWS profile. I confirm the local bc-core process at `http://localhost:3100` used those credentials to call Cognito Admin APIs, that before/after roles were empirically verified, that `mcf_author` was added to the target's `custom:roles`, that no other MCF role was added, and that no non-MCF role was modified. I understand future platform role grants must go through the appropriate service surface and not direct AWS-side mutation.
+> I am `[operator address redacted]`, the invoking operator. I authorized Codex/Claude in this local session to execute PR-G1.5 actions on my behalf after upgrading PowerShell, using my local bc-core process and my operator-controlled `barecount` AWS profile. I confirm the local bc-core process at `http://localhost:3100` used those credentials to call Cognito Admin APIs, that before/after roles were empirically verified, that `mcf_author` was added to the target's `custom:roles`, that no other MCF role was added, and that no non-MCF role was modified. I understand future platform role grants must go through the appropriate service surface and not direct AWS-side mutation.
 >
-> Signed: the operator via explicit in-thread authorization at 2026-05-31T13:17:06Z
+> Signed: [operator address redacted] via explicit in-thread authorization at 2026-05-31T13:17:06Z
 
 ## 11. Redaction Sweep
 
@@ -291,7 +293,7 @@ No M12 or metric-contract action is performed by this evidence file.
 ## 14. BCF §13 Trailers
 
 BuildPlan: docs-only § PR-G1.5 post-execution evidence for first local-dev service-driven mcf_author grant through bc-core POST /api/admin/mcf/role-grants; records service response, Cognito after-state, audit row, CloudTrail event, and fresh JWT verification
-Finding: PR-BS-X bootstrap evidence merged and local-only prerequisites were satisfied; bc-core service grant added only mcf_author to the operator, wrote audit row 4ca4767f-0afb-4577-9f49-c8af99d5bf87, and fresh JWT verification confirms mcf_author is present
+Finding: PR-BS-X bootstrap evidence merged and local-only prerequisites were satisfied; bc-core service grant added only mcf_author to [operator address redacted], wrote audit row 4ca4767f-0afb-4577-9f49-c8af99d5bf87, and fresh JWT verification confirms mcf_author is present
 Rollback: revert this docs evidence PR only removes the evidence artifact; it does not undo the Cognito role grant. Functional rollback requires a separately authorized service-mediated role grant setting desired_mcf_roles to [] for the same target, with its own evidence.
 Phase0Impact: none
 

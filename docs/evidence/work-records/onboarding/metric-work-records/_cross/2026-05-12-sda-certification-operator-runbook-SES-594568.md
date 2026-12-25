@@ -14,6 +14,8 @@ related:
 
 # SDA certification — operator runbook
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 Repeatable procedure for certifying one `business_field` at a time
 through SDA-4 endpoints. Derived from the canary + 5-candidate batch
 on 2026-05-12 (6/6 certified, 0 overrides, 0 retries).
@@ -170,7 +172,7 @@ candidate.
 
 All six certified through the flow in §3 with zero overrides, zero
 retries, two ledger rows each. Same certifier identity
-(`operator`, role `platform_admin`).
+(`[operator address redacted]`, role `platform_admin`).
 
 | # | field_id | name | family | data_type |
 |---|---|---|---|---|

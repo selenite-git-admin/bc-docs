@@ -12,6 +12,8 @@ focus: governance
 
 # Platform/tenant authority boundary — distinct classes; narrow platform-inspection carve-out
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 ## Context
 
 The D386 Stage 2 smoke (SES-0c5010, 2026-04-29) attempted to read tenant-scoped Inspector data from a platform-admin user via x-tenant-id header. ScopeGuard correctly rejected the attempt (403 "requires 'tenant' scope (your scope: 'platform')") so no data leaked, but the attempt itself revealed two coupled issues: (1) the Cognito user pool admits identities that simultaneously carry platform_admin in custom:roles AND custom:tenant_id, allowing one JWT to encode both authorities; (2) ADR-952faa D-4's "operator drilldown" wording implied a platform admin could satisfy tenant scope by adding a header — which would have been a bypass on a foundation-level boundary if implemented.
@@ -26,7 +28,7 @@ ADR-952faa D-4 (D386 Stage 2 Metric Inspector) specified an "operator drilldown 
 
 Live JWT inspection during SES-0c5010 (2026-04-29) showed:
 
-1. The Cognito user pool `ap-south-1_bM5xehxIx` admits identities that hold both `platform_admin` (in `custom:roles`) and `custom:tenant_id`. Both `operator` (intended platform admin) and `operator+sandbox1` (intended sandbox1 operator) carried this dual shape.
+1. The Cognito user pool `ap-south-1_bM5xehxIx` admits identities that hold both `platform_admin` (in `custom:roles`) and `custom:tenant_id`. Both `[operator address redacted]` (intended platform admin) and `[operator sandbox1 address redacted]` (intended sandbox1 operator) carried this dual shape.
 2. ScopeGuard correctly rejected platform-scoped users on `/api/t/*` routes with `403 "This endpoint requires 'tenant' scope (your scope: 'platform')"`. So no tenant-private data was leaked. But the spec carried an unsafe assumption that, if pursued, would have introduced a platform-to-tenant bypass on tenant routes.
 
 Founder direction (2026-04-29): reject the shared boundary. Lock authority classes as distinct.
@@ -170,8 +172,8 @@ Per D-1, applied to current Cognito pool `ap-south-1_bM5xehxIx`:
 
 | User | Current claims | Required claims |
 |---|---|---|
-| `operator+sandbox1` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` (both platform-side per D-1). Keep tenant-side roles (e.g. `operator`, `analyst`). Keep `custom:tenant_id=sandbox1`. |
-| `operator` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Keep `platform_admin` and `schema_author` (both platform-side). Strip `operator` and `analyst` (both tenant-side per D-1). Unset `custom:tenant_id` entirely. |
+| `[operator sandbox1 address redacted]` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` (both platform-side per D-1). Keep tenant-side roles (e.g. `operator`, `analyst`). Keep `custom:tenant_id=sandbox1`. |
+| `[operator address redacted]` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Keep `platform_admin` and `schema_author` (both platform-side). Strip `operator` and `analyst` (both tenant-side per D-1). Unset `custom:tenant_id` entirely. |
 
 Dual-authority humans (e.g. founder needing both views): allowed only as **two separate Cognito identities**. Never one JWT carrying both authority classes. Remediation runbook includes a split-account path where needed.
 

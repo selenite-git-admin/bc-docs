@@ -1,6 +1,6 @@
 ---
 uid: super-admin-bootstrap-evidence-2026-05-31
-title: super_admin bootstrap evidence — the operator — operator-executed local-dev bootstrap
+title: super_admin bootstrap evidence — [operator address redacted] — operator-executed local-dev bootstrap
 description: Post-execution evidence for PR-BS-X. The operator executed the one-time `super_admin` bootstrap authorized by PR-BS-1 (bc-docs-v3 `656ac77`) under the local-only operating model clarified by PR-LO-1 (bc-docs-v3 `5acdd73`). Evidence records the operator-controlled local-dev AWS principal, before/after Cognito roles, cleanup of the temporary CLI artifact, CloudTrail lookup fallback, and a fresh decoded Cognito ID token proving `super_admin` appears after sign-in. This evidence does NOT authorize or perform `mcf_author`, PR-G1.5, M12, M12.5, M13, M14, or metric-contract action.
 status: committed_post_execution_evidence
 date: 2026-05-31
@@ -14,7 +14,9 @@ superseded_by:
 
 # super_admin Bootstrap Evidence — PR-BS-X
 
-This file records the one-time operator-executed bootstrap that added `super_admin` to `operator` in Cognito user pool `ap-south-1_bM5xehxIx`.
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
+This file records the one-time operator-executed bootstrap that added `super_admin` to `[operator address redacted]` in Cognito user pool `ap-south-1_bM5xehxIx`.
 
 This evidence is intentionally narrow. It proves only that the bootstrap authorized by PR-BS-1 was executed and that the resulting fresh Cognito token carries `super_admin`. It does NOT grant `mcf_author`, does NOT invoke PR-G1.5, and does NOT execute M11 / M12 / M12.5 / M13 / M14.
 
@@ -41,7 +43,7 @@ These fields are LOCKED by PR-BS-1 §3 and SHOULD NOT be changed:
 
 | Field | Value |
 |---|---|
-| target_user_email | `operator` |
+| target_user_email | `[operator address redacted]` |
 | target_user_sub | `actor-sub-removed` |
 | target_user_display_name | (operator-supplied; not material) |
 
@@ -96,7 +98,7 @@ $ AWS_PROFILE=barecount aws cognito-idp list-users \
 
 ### 3.1 Before-roles via Console OR CLI
 
-**If Console path**: operator navigates to Cognito → User pools → `ap-south-1_bM5xehxIx` → Users → `operator` → "User attributes" tab → copy `custom:roles` JSON string verbatim.
+**If Console path**: operator navigates to Cognito → User pools → `ap-south-1_bM5xehxIx` → Users → `[operator address redacted]` → "User attributes" tab → copy `custom:roles` JSON string verbatim.
 
 **If CLI path**:
 ```
@@ -113,7 +115,7 @@ Operator extracts the `UserAttributes[]` entry where `Name == "custom:roles"` an
 | before_roles_expected | `["platform_admin","schema_author","operator","analyst"]` (per Catalog DBCP `b2d693d` §2.3) |
 | before_observed_matches_expected | `true` |
 
-Additional before-state fields captured by read-only `admin-get-user`: target user email `operator`; display name `<redacted>`; `custom:tenant_id` `demo-selenite`; user enabled `true`; status `CONFIRMED`.
+Additional before-state fields captured by read-only `admin-get-user`: target user email `[operator address redacted]`; display name `<redacted>`; `custom:tenant_id` `demo-selenite`; user enabled `true`; status `CONFIRMED`.
 
 ## 4. Mutation (operator executes ONLY after §2 + §3 confirm)
 
@@ -223,7 +225,7 @@ Decoded ID-token payload, captured locally with the raw token not printed:
   "custom:display_name": "<redacted>",
   "aud": "5sn94c6o5timitiujjalv3uv11",
   "token_use": "id",
-  "email": "operator"
+  "email": "[operator address redacted]"
 }
 ```
 
@@ -242,9 +244,9 @@ Decoded ID-token payload, captured locally with the raw token not printed:
 
 ## 9. Operator attestation (PR-BS-1 §6.2 — MANDATORY, ≥100 chars, 6 confirmations)
 
-I am the operator authorized by Catalog DBCP `b2d693d` §2.3. I executed this bootstrap action under my own operator-controlled local-dev AWS credentials linked to AWS profile `barecount`; that profile resolves on this workstation to IAM principal `arn:aws:iam::546549546538:user/Claude.Assistant`. I personally executed the Cognito mutation command that added `super_admin`. I verified the before-roles empirically before mutating and the after-roles empirically after mutating. I confirm only `super_admin` was added; all 4 pre-existing roles are preserved. I confirm no other identity was modified during this bootstrap. I understand subsequent role grants, including my own future grants, MUST go through `POST /api/admin/mcf/role-grants` or its successor service; this bootstrap exception is one-time only.
+I am [operator address redacted], the operator authorized by Catalog DBCP `b2d693d` §2.3. I executed this bootstrap action under my own operator-controlled local-dev AWS credentials linked to AWS profile `barecount`; that profile resolves on this workstation to IAM principal `arn:aws:iam::546549546538:user/Claude.Assistant`. I personally executed the Cognito mutation command that added `super_admin`. I verified the before-roles empirically before mutating and the after-roles empirically after mutating. I confirm only `super_admin` was added; all 4 pre-existing roles are preserved. I confirm no other identity was modified during this bootstrap. I understand subsequent role grants, including my own future grants, MUST go through `POST /api/admin/mcf/role-grants` or its successor service; this bootstrap exception is one-time only.
 
-Signed: the operator at `2026-05-31T11:33:00Z`
+Signed: [operator address redacted] at `2026-05-31T11:33:00Z`
 
 ## 10. MUST-NOT-CONTAIN reminder (PR-BS-1 §6.3 + §6.4)
 
@@ -270,14 +272,14 @@ Once this file is filled in, attested, and merged as PR-BS-X:
 
 1. **PR-G1.5 local-dev prerequisite satisfied** (bootstrap executed; see PR-BS-1 §8.4 and PR-LO-1 `5acdd73`)
 2. Under PR-LO-1 local-only mode, bc-infra R12 IAM is dormant/future-facing and is NOT a current local-dev PR-G1.5 blocker.
-3. After this evidence file merges, the operator may invoke local bc-core `POST /api/admin/mcf/role-grants` with target `operator`, `desired_mcf_roles: ["mcf_author"]`, ≥20-char rationale, and authorizing-DBCP citation (PR-G1.5). That invocation remains separate and is NOT performed by this evidence file.
+3. After this evidence file merges, the operator may invoke local bc-core `POST /api/admin/mcf/role-grants` with target `[operator address redacted]`, `desired_mcf_roles: ["mcf_author"]`, ≥20-char rationale, and authorizing-DBCP citation (PR-G1.5). That invocation remains separate and is NOT performed by this evidence file.
 
 ## 12. Hard boundaries on this evidence PR
 
 This PR is **docs-only evidence** after operator execution.
 
 - ✓ AWS calls were limited to the one operator-executed Cognito bootstrap mutation plus read-only evidence capture (`sts`, `admin-get-user`, `admin-initiate-auth` token fetch, and CloudTrail lookup)
-- ✓ Cognito modification was limited to adding `super_admin` to the single target identity `operator`
+- ✓ Cognito modification was limited to adding `super_admin` to the single target identity `[operator address redacted]`
 - ✓ No role grants
 - ✓ No DDL applied
 - ✓ No substrate mutation
@@ -290,7 +292,7 @@ This PR is **docs-only evidence** after operator execution.
 This evidence file does not execute PR-G1.5 or any MCF action. The one-time bootstrap has been executed by the operator; no subsequent role grant has been executed.
 
 BuildPlan: docs-only § PR-BS-X post-execution evidence for operator-executed super_admin bootstrap per merged PR-BS-1 (656ac77) §6 and PR-LO-1 (5acdd73) local-only mode
-Finding: operator executed the one-time bootstrap adding only super_admin to the operator; before/after Cognito role state and fresh decoded ID token confirm the role is present; PR-G1.5 remains separate and unexecuted
+Finding: operator executed the one-time bootstrap adding only super_admin to [operator address redacted]; before/after Cognito role state and fresh decoded ID token confirm the role is present; PR-G1.5 remains separate and unexecuted
 Rollback: if this evidence is found invalid before merge, close this PR unmerged; if rollback of Cognito state is required, execute PR-BS-1 §7 and author a separate rollback evidence file
 Phase0Impact: none
 

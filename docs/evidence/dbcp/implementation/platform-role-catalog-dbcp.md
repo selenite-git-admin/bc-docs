@@ -1,7 +1,7 @@
 ---
 uid: platform-role-catalog-dbcp
 title: Platform Role Catalog DBCP — lock the 12-role inventory + allowlist enforcement (JWT + DTO) + super_admin bootstrap path + service-first discipline generalized from MCF to all platform role grants (tenant roles + Cognito groups + unified audit table explicitly out of scope)
-description: Governance DBCP authored after operator surfaced that the platform `UserRole` taxonomy at `bc-core/src/types/enums.ts:5-21` accumulated ad-hoc — 12 role literals exist with DBCP-level governance for only 2 of them (`mcf_author`, `mcf_publisher` added by PR-C4 §4.3 + PR-G1 design DBCP D-3 §I-1; PR #34 merge `d60a742`). The remaining 10 roles (`super_admin`, `admin`, `platform_admin`, `tenant_admin`, `schema_author`, `schema_reviewer`, `schema_approver`, `operator`, `analyst`, `viewer`) were added by individual PRs over time with no documented semantics, no allowlist enforcement at the JWT strategy or DTO layer, no bootstrap path for first instances, no lifecycle governance, and no service-mediated grant path. PR-G1.1 (bc-core main `f8e8042`, PR #174) shipped the role-grant SERVICE for MCF roles only via `POST /api/admin/mcf/role-grants` with allowlist `{mcf_author, mcf_publisher}`; the broader catalog gap remained. This DBCP locks the catalog and generalizes the service-first discipline locked at PR-G1 design DBCP HR1 to all platform role grants going forward. Records 10 locked decisions PR-1..PR-10 covering: (PR-1) authoritative catalog of 12 platform roles with documented semantics; (PR-2) JWT-layer allowlist enforcement at `CognitoJwtStrategy.validate()` — unknown roles dropped with structured warning; (PR-3) DTO-layer allowlist enforcement via `@IsIn(KNOWN_PLATFORM_ROLES)` for any DTO accepting role-typed input; (PR-4) `super_admin` bootstrap path — one-time AWS-side action by a named operator authorized via a SEPARATE bootstrap DBCP with attestation committed to `bc-docs-v3/docs/operations/role-bootstrap-evidence/`; (PR-5) future role additions REQUIRE a per-role-family DBCP authorizing both the type literal addition and the grant-service-allowlist expansion; (PR-6) role deprecation / rename / removal procedure (soft-deprecation; Cognito-side migration; audit historical preservation); (PR-7) service-first discipline generalized — after the implementation PR lands, ALL platform role grants must flow through `POST /api/admin/<family>/role-grants` (today only MCF; new families inherit the pattern); AWS Console / CLI / raw MCP for platform role grants becomes a documented HR1 deviation; (PR-8) `super_admin` / `admin` / `platform_admin` 3-tier disambiguation — `super_admin` is identity-mutating bypass (highest); `admin` is routine-ops bypass excluding identity mutations; `platform_admin` carries NO bypass but holds platform scope as the default for human platform operators; the `RolesGuard:35` admin bypass behavior is preserved; the new `SuperAdminGuard` (PR-G1.1) is the canonical identity-mutation gate; (PR-9) audit table architecture — keep `mcf.role_grant_audit` for v1; defer unified `audit.role_grant_audit` to a separate DBCP that ships with the second role family's grant service (premature unification rejected — first concrete second family proves the shape); (PR-10) the operator's existing role declaration documenting what the canonical operator currently carries per PR-E1 JWT decode evidence (`[platform_admin, schema_author, operator, analyst]`), enabling the catalog to be validated against a real production user. NOT EXECUTED — docs-only catalog lock. No bc-core code change. No DDL applied. No AWS calls. No Cognito modification. No role grants. No M12 / M12.5 / M13 / M14 invocation. No provider calls. No substrate mutation. No tenant DB touch. No metric contract authored. PAUSES PR-G1.5 (operator-attested first MCF role grant) until (a) this DBCP merges, (b) bc-core implementation PR for PR-2 + PR-3 JWT/DTO allowlist enforcement merges, (c) `super_admin` bootstrap DBCP merges + bootstrap executed with attestation. The `mcf_author` grant becomes the FIRST grant under the new governance regime, validating the end-to-end pattern. Explicitly out of scope (deferred to separate DBCPs): tenant-side role taxonomy (bc-portal roles), Cognito group → role projection (`mcf-auth.config.ts` from PR-S1 §4.3.2 TODO), unified `audit.role_grant_audit` substrate change, bc-core implementation PR (separate next session), super_admin bootstrap execution DBCP (separate sibling DBCP), and PR-G1.5 invocation.
+description: Governance DBCP authored after operator surfaced that the platform `UserRole` taxonomy at `bc-core/src/types/enums.ts:5-21` accumulated ad-hoc — 12 role literals exist with DBCP-level governance for only 2 of them (`mcf_author`, `mcf_publisher` added by PR-C4 §4.3 + PR-G1 design DBCP D-3 §I-1; PR #34 merge `d60a742`). The remaining 10 roles (`super_admin`, `admin`, `platform_admin`, `tenant_admin`, `schema_author`, `schema_reviewer`, `schema_approver`, `operator`, `analyst`, `viewer`) were added by individual PRs over time with no documented semantics, no allowlist enforcement at the JWT strategy or DTO layer, no bootstrap path for first instances, no lifecycle governance, and no service-mediated grant path. PR-G1.1 (bc-core main `f8e8042`, PR #174) shipped the role-grant SERVICE for MCF roles only via `POST /api/admin/mcf/role-grants` with allowlist `{mcf_author, mcf_publisher}`; the broader catalog gap remained. This DBCP locks the catalog and generalizes the service-first discipline locked at PR-G1 design DBCP HR1 to all platform role grants going forward. Records 10 locked decisions PR-1..PR-10 covering: (PR-1) authoritative catalog of 12 platform roles with documented semantics; (PR-2) JWT-layer allowlist enforcement at `CognitoJwtStrategy.validate()` — unknown roles dropped with structured warning; (PR-3) DTO-layer allowlist enforcement via `@IsIn(KNOWN_PLATFORM_ROLES)` for any DTO accepting role-typed input; (PR-4) `super_admin` bootstrap path — one-time AWS-side action by a named operator authorized via a SEPARATE bootstrap DBCP with attestation committed to `bc-docs-v3/docs/operations/role-bootstrap-evidence/`; (PR-5) future role additions REQUIRE a per-role-family DBCP authorizing both the type literal addition and the grant-service-allowlist expansion; (PR-6) role deprecation / rename / removal procedure (soft-deprecation; Cognito-side migration; audit historical preservation); (PR-7) service-first discipline generalized — after the implementation PR lands, ALL platform role grants must flow through `POST /api/admin/<family>/role-grants` (today only MCF; new families inherit the pattern); AWS Console / CLI / raw MCP for platform role grants becomes a documented HR1 deviation; (PR-8) `super_admin` / `admin` / `platform_admin` 3-tier disambiguation — `super_admin` is identity-mutating bypass (highest); `admin` is routine-ops bypass excluding identity mutations; `platform_admin` carries NO bypass but holds platform scope as the default for human platform operators; the `RolesGuard:35` admin bypass behavior is preserved; the new `SuperAdminGuard` (PR-G1.1) is the canonical identity-mutation gate; (PR-9) audit table architecture — keep `mcf.role_grant_audit` for v1; defer unified `audit.role_grant_audit` to a separate DBCP that ships with the second role family's grant service (premature unification rejected — first concrete second family proves the shape); (PR-10) [operator address redacted] existing role declaration documenting what the canonical operator currently carries per PR-E1 JWT decode evidence (`[platform_admin, schema_author, operator, analyst]`), enabling the catalog to be validated against a real production user. NOT EXECUTED — docs-only catalog lock. No bc-core code change. No DDL applied. No AWS calls. No Cognito modification. No role grants. No M12 / M12.5 / M13 / M14 invocation. No provider calls. No substrate mutation. No tenant DB touch. No metric contract authored. PAUSES PR-G1.5 (operator-attested first MCF role grant) until (a) this DBCP merges, (b) bc-core implementation PR for PR-2 + PR-3 JWT/DTO allowlist enforcement merges, (c) `super_admin` bootstrap DBCP merges + bootstrap executed with attestation. The `mcf_author` grant becomes the FIRST grant under the new governance regime, validating the end-to-end pattern. Explicitly out of scope (deferred to separate DBCPs): tenant-side role taxonomy (bc-portal roles), Cognito group → role projection (`mcf-auth.config.ts` from PR-S1 §4.3.2 TODO), unified `audit.role_grant_audit` substrate change, bc-core implementation PR (separate next session), super_admin bootstrap execution DBCP (separate sibling DBCP), and PR-G1.5 invocation.
 status: proposed
 date: 2026-05-31
 project: bc-docs
@@ -13,6 +13,8 @@ superseded_by:
 ---
 
 # Platform Role Catalog DBCP
+
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
 
 > Sibling of PR-S1 (`docs/implementation/metric-context-framework-service-ification-dbcp.md`, merged `fa1b719`), PR-G1 design DBCP (`docs/implementation/mcf-role-grant-service-dbcp.md`, merged `d60a742`), and PR-G1.0 implementation DBCP (`docs/implementation/mcf-role-grant-service-implementation-dbcp.md`, merged `ec7053d`). Locks the platform role CATALOG itself, not the MCF role-grant service (which PR-G1.1 already shipped at bc-core `f8e8042`).
 >
@@ -36,7 +38,7 @@ superseded_by:
 - Service-first discipline generalized from MCF (PR-G1) to all platform roles
 - `super_admin` / `admin` / `platform_admin` 3-tier disambiguation
 - Audit table architecture decision (defer unified table; keep MCF-specific table for v1)
-- the operator's existing role declaration (factual baseline)
+- [operator address redacted] existing role declaration (factual baseline)
 
 ### 1.3 Explicitly out of scope
 
@@ -46,7 +48,7 @@ superseded_by:
 - **bc-core implementation PR** for PR-2 + PR-3 JWT/DTO allowlist enforcement — separate next session against this DBCP.
 - **`super_admin` bootstrap execution DBCP** — separate sibling DBCP that authorizes the one-time AWS-side action with attestation; not authored here.
 - **PR-G1.5 invocation** — paused until (a) this DBCP merges, (b) bc-core implementation PR merges, (c) bootstrap DBCP merges + executed.
-- **Modifying the operator's existing roles** — only documenting them factually.
+- **Modifying [operator address redacted]'s existing roles** — only documenting them factually.
 - **AWS calls, Cognito modification, role grants, M12 / M12.5 / M13 / M14, substrate mutation, tenant DB.**
 
 ## 2. Current finding (factual baseline)
@@ -86,13 +88,13 @@ export type UserRole =
 | **No service-first for non-MCF roles** | PR-G1's `POST /api/admin/mcf/role-grants` covers MCF only. All 10 non-MCF roles require AWS Console / CLI for grants today | High — out-of-band grants for 10 role families |
 | **No tenant-side role catalog** | Only `tenant_admin` listed; no enumeration of what tenant roles SHOULD exist | High but out of scope here — separate DBCP |
 
-### 2.3 Canonical operator's current roles
+### 2.3 Canonical operator's current roles ([operator address redacted])
 
 From PR-E1 JWT decode evidence (bc-core PR #173 merged `3adacbd`):
 
 ```
 sub:           actor-sub-removed
-email:         operator
+email:         [operator address redacted]
 custom:roles:  ["platform_admin", "schema_author", "operator", "analyst"]
 custom:tenant_id: demo-selenite
 ```
@@ -205,11 +207,11 @@ The MCF family (`mcf.role_grant_audit` + `POST /api/admin/mcf/role-grants`) is t
 - Rationale: premature unification optimizes against a shape we don't yet know; the second family's concrete needs reveal what fields the unified table actually needs
 - The unification DBCP, when authored, will name the migration from `mcf.role_grant_audit` (and any other family-specific tables) to the unified table; until then, MCF-specific is correct
 
-### PR-10: the operator's existing role declaration
+### PR-10: [operator address redacted] existing role declaration
 
 Factual baseline (from PR-E1 JWT decode):
 - `sub`: `actor-sub-removed`
-- `email`: `operator`
+- `email`: `[operator address redacted]`
 - `custom:roles`: `["platform_admin", "schema_author", "operator", "analyst"]`
 - `custom:tenant_id`: `demo-selenite`
 
@@ -483,7 +485,7 @@ PR-CAT-1 + bootstrap DBCP add 2-3 days of additional work before PR-G1.5 can fir
 - No bc-core implementation PR (separate next session)
 - No super_admin bootstrap execution (separate sibling DBCP)
 - No PR-G1.5 invocation
-- No mutation of the operator's existing roles
+- No mutation of [operator address redacted]'s existing roles
 - No bc-admin UI work
 - No bc-infra IAM change
 - No supersession of PR-S1, PR-G1 design DBCP, PR-G1.0 impl DBCP, PR-C4, MCF-ERR-001, DEC-7f9597/D423, or DEC-ebf0b4/D268

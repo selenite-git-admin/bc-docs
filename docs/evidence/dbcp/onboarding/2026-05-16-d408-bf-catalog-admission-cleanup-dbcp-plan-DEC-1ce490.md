@@ -10,6 +10,8 @@ status: proposed
 
 # D408 BF catalog admission cleanup — DBCP design
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 **This document is the DBCP DESIGN ONLY. It is not a migration. No SQL file is authored, no data is mutated, no service code changes. The DBCP requires explicit operator approval before SQL is written.**
 
 ## 1. Authority and scope
@@ -109,9 +111,9 @@ This shape was authored in the SQL forward migration at `bc-core@513404d` (`dock
 
 | `field_name` | `owner_sub` | `owner_email` |
 |---|---|---|
-| `currency_code` | `actor-sub-removed` | `operator` |
-| `language_code` | `actor-sub-removed` | `operator` |
-| `country_code` | `actor-sub-removed` | `operator` |
+| `currency_code` | `actor-sub-removed` | `[operator address redacted]` |
+| `language_code` | `actor-sub-removed` | `[operator address redacted]` |
+| `country_code` | `actor-sub-removed` | `[operator address redacted]` |
 
 Ownership is transferable later via row update or by superseding the existing row.
 
@@ -301,7 +303,7 @@ Existing hard-pass legacy BFs become `catalog_state_code = 'certified_catalog'` 
 
 For the three seed rows (`currency_code`, `language_code`, `country_code`):
 - `owner_sub = actor-sub-removed`
-- `email = operator` (platform admin / current operator)
+- `email = [operator address redacted]` (platform admin / current operator)
 
 Ownership is transferable later via row update or supersession. Recorded in §3.4.
 

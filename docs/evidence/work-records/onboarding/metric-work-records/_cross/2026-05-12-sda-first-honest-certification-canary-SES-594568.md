@@ -13,6 +13,8 @@ related:
 
 # SDA first honest certification — canary record
 
+> **Redaction, 2026-12-25.** Email addresses of the operator are removed from this public file. Each removal reads `[operator address redacted]` or a similar bracketed label. This includes quoted, captured and signed passages, which are therefore not verbatim. The original record is this file at commit `a7933270768b5c934bd49abf779026074e82db8c`.
+
 **One business_field, end-to-end through SDA-4, every gate verdict computed from real persisted state. No operator-asserted bypass, no DB hand-edits, no overrides.**
 
 ## 1. Primitive
@@ -49,7 +51,7 @@ Exactly **2 rows** for this primitive, ordered by `created_at`:
 | 1 | `submit_for_review` | `proposed → reviewing` | 0 | all 3 override cols NULL | 2026-05-12 15:23:22 |
 | 2 | `certify` | `reviewing → certified` | **9** | all 3 override cols NULL | 2026-05-12 15:40:03 |
 
-Both rows: same certifier identity (`operator`, role `platform_admin`, sub `actor-sub-removed`). No `supersedes_primitive_id`. No `advisory_verdicts`. Atomic dual-write (status flip + ledger insert in one transaction) verified by `business_field.updated_at` matching the certify ledger's `created_at` to the millisecond.
+Both rows: same certifier identity (`[operator address redacted]`, role `platform_admin`, sub `actor-sub-removed`). No `supersedes_primitive_id`. No `advisory_verdicts`. Atomic dual-write (status flip + ledger insert in one transaction) verified by `business_field.updated_at` matching the certify ledger's `created_at` to the millisecond.
 
 ### 2.4 Gate verdicts on the certify row
 
