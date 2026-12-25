@@ -36,6 +36,7 @@ This chapter follows the authoritative Foundation reading in which Evidence and 
 The durability contract now differs by boundary (section Proof durability):
 - **Metric evaluation is atomic** (DEC-48d222, D578). The act's Evidence and Lineage are written in the Metric Snapshot's own tenant transaction. If they cannot be written, the snapshot is not recorded: no proof, no record.
 - **The other boundaries remain best-effort** per DEC-ebb3cd (D387) until their own governed units bring them to the atomic posture.
+- **One admission path is already atomic.** The admission-batch path writes Evidence and Lineage in its own transaction (DEC-48d222).
 - **The `proof_status` marker is retired.** DEC-ebb3cd's durable `proof_status` marker exists in no schema, platform or tenant; the proof is read from the preserved records themselves.
 
 Cryptographic chaining and privacy-erasure mechanisms named in the broader ADR corpus are not operationally expanded here beyond what the Orthogonal proof objects section of The Object Model and the Proof emission at every boundary section of The Evaluation Boundaries authorize. Their full runtime treatment requires corresponding updates to the Foundation spine before they become authoritative here.
@@ -93,9 +94,14 @@ Admission, canonical evaluation and action evaluation still emit proof best-effo
 - a failed proof write does not roll back the act;
 - a missing proof write is **not** inferred or reconstructed: the preserved records are the only proof, and an act without them is not authoritatively proved.
 
+The admission-batch path is the exception (DEC-48d222). It already writes Evidence and Lineage in the transaction of the act. The WORM archive copy stays deferred.
+
 ### The retired `proof_status` marker
 
 DEC-ebb3cd recorded proof durability as a `proof_status` column (`complete` / `partial` / `degraded` / `NULL`) on the progression row. No such column exists in any platform or tenant schema: D578 retired it for metric evaluation, and it was never realized elsewhere. The chain-status integration it anticipated (`proof_degraded`) is therefore moot. Readers do not look for the marker.
+
+DEC-48d222 keeps one later use open. A `proof_status` marker may record whether the WORM archive holds every copy.
+That marker would say nothing about whether the proof exists. It stays deferred to a separate decision, if the platform needs it.
 
 ### Immutability and runtime identity (DEC-09fb2f, D575)
 
