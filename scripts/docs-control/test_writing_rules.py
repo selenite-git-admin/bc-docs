@@ -64,6 +64,19 @@ class WritingRules(unittest.TestCase):
         self.assertEqual(found(f'{words(23)} `a; b` "c; d".'), [])
         self.assertEqual(found(f'| Term | {words(26)} |'), ['RL-114'])
 
+    def test_rl114_a_step_is_judged_whole(self):
+        words = lambda n: ' '.join(['pin'] * n)
+        two = f'1. {words(15)}. Then {words(14)}.'
+        self.assertEqual([r for r, _ in c.sentence_findings_for(two)], [c.STEP_KEY])
+        self.assertEqual(c.sentence_findings_for(f'1. {words(10)}. Then {words(9)}.'), [])
+        # A continuation line belongs to its step; two paragraphs that are not steps are not added up.
+        self.assertEqual([r for r, _ in c.sentence_findings_for(f'1. {words(15)}.\n   Then {words(14)}.')], [c.STEP_KEY])
+        self.assertEqual(c.sentence_findings_for(f'{words(15)}. Then {words(14)}.'), [])
+        base = {c.STEP_KEY: {'docs/a.md': []}}
+        head = {c.STEP_KEY: {'docs/a.md': c.sentence_hit_ids(two)[c.STEP_KEY]}}
+        self.assertEqual(len(c.sentence_raises(head, base)), 1)
+        self.assertEqual(len(c.diff_sentences(head, base)[0]), 1)
+
     def test_rl113_and_rl114_a_new_sentence_that_replaces_a_baselined_one_is_refused(self):
         for rule, old, new in (('RL-113', 'In order to read, a pin is kept.', 'In order to bind, a key is kept.'),
                                ('RL-114', 'The pin is read; it is kept.', 'The key is bound; it is kept.')):
