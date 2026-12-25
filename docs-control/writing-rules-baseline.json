@@ -590,7 +590,6 @@
    "docs/operating-model/tenant-entitlement-enforcement.md": 14,
    "docs/operating-model/tenant-extensions-and-overrides.md": 17,
    "docs/operating-model/the-runtime-ecosystem.md": 10,
-   "docs/operations/demo-operations.md": 17,
    "docs/operations/deployment-topology.md": 7,
    "docs/operations/evaluation-evidence-dbcp-application.md": 3,
    "docs/operations/incident-and-change-management.md": 18,
@@ -645,7 +644,6 @@
    "docs/operating-model/mcf-legacy-bridge.md": 1,
    "docs/operating-model/metric-directory.md": 1,
    "docs/operating-model/metric-management-system-recovery-track.md": 1,
-   "docs/operations/demo-operations.md": 3,
    "docs/operations/mac-auditor-operations.md": 16,
    "docs/operations/odoo-enterprise-subscription.md": 1,
    "docs/operations/serve-moves-and-live-windows.md": 2
@@ -704,7 +702,6 @@
    "docs/operating-model/sources-and-the-catalog.md": 2,
    "docs/operating-model/tenant-entitlement-enforcement.md": 1,
    "docs/operating-model/the-runtime-ecosystem.md": 2,
-   "docs/operations/demo-operations.md": 6,
    "docs/operations/mac-auditor-operations.md": 1,
    "docs/operations/observability-and-telemetry.md": 2,
    "docs/operations/runtime-operations.md": 3,
@@ -749,7 +746,6 @@
    "docs/onboarding/prove-a-metric-version-on-the-demo-world.md": 2,
    "docs/operating-model/finance-core-vocabulary-manifest.md": 2,
    "docs/operating-model/metric-lifecycle.md": 1,
-   "docs/operations/demo-operations.md": 1,
    "docs/operations/serve-moves-and-live-windows.md": 2,
    "docs/overview/structural-differentiators.md": 1
   },
@@ -7587,25 +7583,6 @@
    "upstream|02c559d151|0",
    "upstream|02c559d151|1",
    "upstream|02c559d151|2"
-  ],
-  "docs/operations/demo-operations.md": [
-   "consensus|79cd6a4469|0",
-   "customer tenant|20f17c6451|0",
-   "job|ee1a92dd40|0",
-   "landed|fbf5a0f3e2|0",
-   "process|8e97f536b5|0",
-   "refresh|79cd6a4469|0",
-   "refresh|92c9097dc6|0",
-   "refresh|92c9097dc6|1",
-   "refresh|a6ab51da93|0",
-   "refresh|b5c7dd3b89|0",
-   "refresh|d5756ae06c|0",
-   "tenant db|0492f2e4ce|0",
-   "tenant db|3edbc430fb|0",
-   "tenant db|46ea40a303|0",
-   "tenant db|5823457d8f|0",
-   "tenant db|8731636f19|0",
-   "tenant db|9cd1689d42|0"
   ],
   "docs/operations/deployment-topology.md": [
    "bc-ai|65dfa74638|0",
@@ -26093,37 +26070,6 @@
     "f3c18dac4d|0",
     "f94108cc97|0"
    ],
-   "docs/operations/demo-operations.md": [
-    "04049c162a|0",
-    "07bdc5c25f|0",
-    "1ae85aff8a|0",
-    "2f49d03b66|0",
-    "2fe74376ba|0",
-    "32cce30d7b|0",
-    "38a90ee57b|0",
-    "41d05ba00f|0",
-    "42666326f2|0",
-    "572db0318e|0",
-    "5830289c59|0",
-    "5d2dc80671|0",
-    "6d51f8d8dc|0",
-    "724406d37e|0",
-    "7f0feb0fe1|0",
-    "83e4766e3b|0",
-    "84d2444538|0",
-    "8bc197011d|0",
-    "93df5ed9b8|0",
-    "a55a910caa|0",
-    "a705b9cfad|0",
-    "b2545ced64|0",
-    "bc266748e5|0",
-    "c0ef15c3ee|0",
-    "c2ac603be7|0",
-    "c758ccc874|0",
-    "c9286448e8|0",
-    "d2c29008d7|0",
-    "f740b629dc|0"
-   ],
    "docs/operations/deployment-topology.md": [
     "041bc7f141|0",
     "04d2b510c0|0",
@@ -27425,11 +27371,6 @@
    "docs/operating-model/metric-management-system-recovery-track.md": [
     "e996ab59b7|0"
    ],
-   "docs/operations/demo-operations.md": [
-    "000478e528|0",
-    "2d73186415|0",
-    "eeff0bb666|0"
-   ],
    "docs/operations/mac-auditor-operations.md": [
     "0d282c926d|0",
     "0d92563f8c|0",
@@ -27864,14 +27805,6 @@
     "1f002b5f6f|0",
     "5815cba7be|0"
    ],
-   "docs/operations/demo-operations.md": [
-    "2b699a3ad8|0",
-    "3097c3c9d4|0",
-    "42666326f2|0",
-    "4dcc56fa2b|0",
-    "ee1a92dd40|0",
-    "f899421d31|0"
-   ],
    "docs/operations/mac-auditor-operations.md": [
     "dbd72ad411|0"
    ],
@@ -28144,9 +28077,6 @@
    ],
    "docs/operating-model/metric-lifecycle.md": [
     "63fbe4b5bc|0"
-   ],
-   "docs/operations/demo-operations.md": [
-    "572db0318e|0"
    ],
    "docs/operations/serve-moves-and-live-windows.md": [
     "1940c4e1c5|0",
