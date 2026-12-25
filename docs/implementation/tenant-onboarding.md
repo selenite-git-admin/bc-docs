@@ -1,5 +1,5 @@
 ---
-id: tenant-onboarding
+id: tenant-provisioning
 order: 62
 title: "Tenant Onboarding and Provisioning"
 status: drafting
@@ -26,6 +26,8 @@ diagrams: []
 ---
 
 # Tenant Onboarding and Provisioning
+
+The step-by-step procedure is the chapter [Tenant Onboarding](../onboarding/tenant-onboarding.md).
 
 ## Purpose
 
