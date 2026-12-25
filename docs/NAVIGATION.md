@@ -193,6 +193,7 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 
 ### Technical Notes
 
+- [Handling refusals at the admission boundary (design proposal)](reference/technical-notes/implementation/admission-refusal-handling.md)
 - [BCF — backbone breadth and batch execution doctrine](reference/technical-notes/implementation/bcf-backbone-breadth-and-batch-doctrine.md)
 - [BCF/MCF Evidence Boundary — Operator Decisions D1..D11 (record of authorization for PR #11)](reference/technical-notes/implementation/bcf-mcf-evidence-boundary-operator-decisions-d1-d11.md)
 - [BCF / MCF Panel Workbench Alignment Note](reference/technical-notes/implementation/bcf-mcf-panel-workbench-alignment-note.md)
