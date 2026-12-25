@@ -50,6 +50,8 @@ The service's behaviour:
 | Deploy a desk change | You | Record the exact deploy grant on the desk (§4.2). |
 | Anything live (database apply, serve move, cloud, secrets) | You | Your own recorded grant for that act. |
 
+**Review rounds:** at most two per unit. If blocking findings remain after round two, Codex stops and escalates to the operator. A third round needs an operator grant. One exception: in the Kaveri KPI arc (plan PLN-c96901), one more round may review a narrow fix at a new pinned head. Sources: grants `6d37cbfc` and `d8b54d8c`, restated as desk rule R3 on the Configuration page.
+
 A request on the desk is never authority. Only a grant recorded with your phone code is. You can also answer a request with **Ask for changes** or **Decline** plus a comment; the requesting session reads it at `GET /api/requests/<id>`.
 
 ## 3. Daily check
@@ -115,9 +117,10 @@ Homebrew marks downloaded casks with `com.apple.quarantine`. Your account cleare
 
 **The one line** (runs every step below, stops safely on any failure). It runs the reviewed script `service/shadow/upgrade-codex.zsh` only if the reviewed commit is on bc-external-audit main and the extracted file has exactly the reviewed SHA-256; otherwise it runs nothing:
 ```bash
-R=~/MyProjects/bc-external-audit; C=1d8846edcd90486aee90dc957c0abd281e3c3d77; H=ad3fcd11f7a76ff5e0d8dcf9d76e29f6f97988ba0aeba137b2685bd9aad66d0c; S=$(mktemp); if git -C $R fetch -q origin && git -C $R merge-base --is-ancestor $C origin/main && git -C $R show "${C}:service/shadow/upgrade-codex.zsh" > $S && [[ -s $S && $(shasum -a 256 $S | cut -d' ' -f1) == $H ]]; then zsh $S; else echo "STOP: the reviewed upgrade script is not on main or does not match; nothing was run"; fi; rm -f $S
+R=~/MyProjects/bc-external-audit; C=1d8846edcd90486aee90dc957c0abd281e3c3d77; H=ad3fcd11f7a76ff5e0d8dcf9d76e29f6f97988ba0aeba137b2685bd9aad66d0c; S=$(mktemp); if git -C $R fetch -q origin && git -C $R merge-base --is-ancestor $C origin/main && git -C $R show "${C}:service/shadow/upgrade-codex.zsh" > $S && [[ -s $S && $(shasum -a 256 $S | cut -d' ' -f1) == $H ]]; then zsh $S; rc=$?; else echo "STOP: the reviewed upgrade script is not on main or does not match; nothing was run"; rc=1; fi; rm -f $S; (exit $rc)
 ```
 A new version of the script needs its own review, and this line updated to its commit and hash. Keep `"${C}:…"` in braces: in zsh, `$C:s…` is a substitution modifier and mangles the path.
+The line ends with the exit status of the script, or 1 on STOP. It removes the temporary file first. `(exit $rc)` sets that status without closing the terminal, so automation can read the result.
 It asks once for your Mac login password. If anything fails after the service is stopped, it leaves the service stopped rather than let Gatekeeper kill reviews in a loop, and says so.
 
 **The steps it runs** (do them by hand only if the script is unavailable):
