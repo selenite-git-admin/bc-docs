@@ -8,7 +8,8 @@ column as stored, and the rule_act and term rows their foreign keys need (and no
 so that the rows restore with no dangling reference. term_version is not carried: no
 carried row references it.
 
-Every value is read as stored, except rule_act.actor_sub (ACTOR_SUB_MARKER). Nothing here computes a digest: the restore recomputes
+Every value is read as stored, except rule_act.actor_sub (ACTOR_SUB_MARKER) and every
+created_by_name (CREATOR_MARKER). Nothing here computes a digest: the restore recomputes
 each one with the platform routine (rulebook_round_trip.py).
 """
 from __future__ import annotations
@@ -21,6 +22,9 @@ ROWS_FORMAT = "rulebook-stored-rows-v1"
 # so a from-zero test database holds the marker, and an export carrying anything else is
 # refused. No rule version digest reads the column (bc-db 0102).
 ACTOR_SUB_MARKER = "actor-sub-removed"
+# created_by_name of every carried table holds the writer's account (an email address), so it
+# is masked the same way. No rule version digest reads it (bc-db 0102).
+CREATOR_MARKER = "creator-removed"
 # Load order: a table follows every table it references.
 TABLES: dict[str, dict] = {
     "rule_act": {
@@ -87,6 +91,7 @@ REFERENCED_ONLY = {"rule_act", "term"}
 DIGEST_ROUTINES = ("fn_rule_version_body", "fn_rule_version_digest")
 SHA256_RE = re.compile(r"[0-9a-f]{64}")
 TABLE_NAMES = ", ".join(f"'{name}'" for name in TABLES)
+MASKED = f"to_jsonb(x) || jsonb_build_object('created_by_name', '{CREATOR_MARKER}')"
 
 # Read inside the snapshot's read-only repeatable-read transaction, with TimeZone UTC, so a
 # timestamp is written in one spelling at full precision. jsonb keeps each value as stored
@@ -105,31 +110,31 @@ ROWS_SQL = f"""SELECT jsonb_build_object(
           AND p.proname IN ('fn_rule_version_body', 'fn_rule_version_digest')),
     'tables', jsonb_build_object(
         'rule_act', (SELECT coalesce(jsonb_agg(
-                to_jsonb(x) || jsonb_build_object('actor_sub', '{ACTOR_SUB_MARKER}')
+                to_jsonb(x) || jsonb_build_object('actor_sub', '{ACTOR_SUB_MARKER}', 'created_by_name', '{CREATOR_MARKER}')
                 ORDER BY x.rule_act_id), '[]'::jsonb)
             FROM rulebook.rule_act x WHERE x.rule_act_id IN (
                 SELECT r.rule_act_id FROM rulebook.rule r
                 UNION SELECT v.rule_act_id FROM rulebook.rule_version v
                 UNION SELECT t.rule_act_id FROM rulebook.term t
                     WHERE t.term_id IN (SELECT vt.term_id FROM rulebook.rule_version_term vt))),
-        'rule', (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.rule_id), '[]'::jsonb)
+        'rule', (SELECT coalesce(jsonb_agg({MASKED} ORDER BY x.rule_id), '[]'::jsonb)
             FROM rulebook.rule x),
-        'term', (SELECT coalesce(jsonb_agg(to_jsonb(x) ORDER BY x.term_id), '[]'::jsonb)
+        'term', (SELECT coalesce(jsonb_agg({MASKED} ORDER BY x.term_id), '[]'::jsonb)
             FROM rulebook.term x
             WHERE x.term_id IN (SELECT vt.term_id FROM rulebook.rule_version_term vt)),
-        'rule_version', (SELECT coalesce(jsonb_agg(to_jsonb(x)
+        'rule_version', (SELECT coalesce(jsonb_agg({MASKED}
                 ORDER BY x.rule_id, x.version_number), '[]'::jsonb)
             FROM rulebook.rule_version x),
-        'rule_version_layer', (SELECT coalesce(jsonb_agg(to_jsonb(x)
+        'rule_version_layer', (SELECT coalesce(jsonb_agg({MASKED}
                 ORDER BY x.rule_version_id, x.layer_code), '[]'::jsonb)
             FROM rulebook.rule_version_layer x),
-        'rule_version_decision', (SELECT coalesce(jsonb_agg(to_jsonb(x)
+        'rule_version_decision', (SELECT coalesce(jsonb_agg({MASKED}
                 ORDER BY x.rule_version_id, x.decision_ordinal), '[]'::jsonb)
             FROM rulebook.rule_version_decision x),
-        'rule_enforcement', (SELECT coalesce(jsonb_agg(to_jsonb(x)
+        'rule_enforcement', (SELECT coalesce(jsonb_agg({MASKED}
                 ORDER BY x.rule_version_id, x.enforcement_ordinal), '[]'::jsonb)
             FROM rulebook.rule_enforcement x),
-        'rule_version_term', (SELECT coalesce(jsonb_agg(to_jsonb(x)
+        'rule_version_term', (SELECT coalesce(jsonb_agg({MASKED}
                 ORDER BY x.rule_version_id, x.term_id), '[]'::jsonb)
             FROM rulebook.rule_version_term x)
     )
@@ -232,6 +237,8 @@ def validate_rows(rows: object) -> dict:
     ordered = {name: _check_table(name, tables[name], columns[name]) for name in TABLES}
     if any(row["actor_sub"] != ACTOR_SUB_MARKER for row in ordered["rule_act"]):
         raise RowsError("rule_act.actor_sub is an account identifier: the export carries only its marker")
+    if any(row["created_by_name"] != CREATOR_MARKER for table in ordered.values() for row in table):
+        raise RowsError("created_by_name is an account identifier: the export carries only its marker")
     _check_closure(ordered)
     _check_chains(ordered)
     return {"format": ROWS_FORMAT, "columns": {name: list(columns[name]) for name in TABLES},

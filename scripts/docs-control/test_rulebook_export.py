@@ -59,6 +59,9 @@ def snapshot_rows(*rules):
     } for rule in rules])
 
 
+from rulebook_rows import ROWS_SQL, TABLES
+
+
 class RulebookExportTests(unittest.TestCase):
     def setUp(self):
         directory = tempfile.TemporaryDirectory()
@@ -233,6 +236,22 @@ class RulebookExportTests(unittest.TestCase):
                 self.path.write_text(json.dumps(export), encoding="utf-8")
                 with self.assertRaisesRegex(ExportError, f"rulebook_rows: .*{message}"):
                     load_export(self.path)
+
+    def test_no_table_publishes_who_created_a_row(self):
+        head = {**RULE, "version_number": 2, "rule_version_id": V3, "enforcement": []}
+        rows = snapshot_rows({**RULE, "locked_version": {"version_number": 2, "rule_version_id": V3}})
+        for table, stored in rows["tables"].items():
+            if not stored:
+                continue
+            export = json.loads(json.dumps({"manifest": {"count": 1}, "rules": [head], "rulebook_rows": rows}))
+            export["rulebook_rows"]["tables"][table][0]["created_by_name"] = "person@example.com"
+            with self.subTest(table=table):
+                self.path.write_text(json.dumps(export), encoding="utf-8")
+                with self.assertRaisesRegex(ExportError, "created_by_name is an account identifier"):
+                    load_export(self.path)
+
+    def test_the_reader_masks_the_creator_of_every_table(self):
+        self.assertEqual(ROWS_SQL.count("'created_by_name', 'creator-removed'"), len(TABLES))
 
     def test_fingerprint_copy_matches_one_copy(self):
         rule = "Every platform rule must have one authoritative copy in the rulebook."

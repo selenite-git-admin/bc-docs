@@ -14,8 +14,8 @@ rulebook_rows key carries the stored rows of every rule version (rulebook_rows.p
 authority hashes, digests and predecessor links included, copied as stored and never
 recomputed, so a from-zero build can restore the rulebook and recompute each digest with
 the platform routine (rulebook_round_trip.py).
-The export is published, so it never carries rule_act.actor_sub: a fixed marker stands in
-that column (rulebook_rows.ACTOR_SUB_MARKER).
+The export is published, so it never carries rule_act.actor_sub or any created_by_name: a
+fixed marker stands in each (rulebook_rows.ACTOR_SUB_MARKER, CREATOR_MARKER).
 """
 from __future__ import annotations
 
