@@ -1,0 +1,10 @@
+{
+  "_comment": "Shrink-only register for RL-127 (RUL-68dadb): files that use a rule code as a key, read 2026-12-24 (the writing-rules check keys its findings by rule code). Counts may only fall; never add a path or raise a count.",
+  "rule": "RUL-68dadb",
+  "counts": {
+    "docs-control/writing-rules-baseline.json": 6,
+    "scripts/docs-control/check_writing_rules.py": 14,
+    "scripts/docs-control/test_rl103_prohibited.py": 11,
+    "scripts/docs-control/test_writing_rules.py": 16
+  }
+}

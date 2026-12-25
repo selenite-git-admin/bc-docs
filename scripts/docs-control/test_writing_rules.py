@@ -1,4 +1,4 @@
-"""Writing rules RL-111 to RL-121: each mechanical check refuses its probe, passes the nearest valid case, and the gate is shrink-only."""
+"""Writing rules RL-113, RL-114, RL-116, RL-117 and RL-119: each mechanical check refuses its probe, passes the nearest valid case, and the gate is shrink-only."""
 import contextlib
 import io
 import json
@@ -51,13 +51,51 @@ class WritingRules(unittest.TestCase):
         self.assertEqual({k: v for k, v in counts.items() if v}, {'RL-116/adr': {rel: 1}, 'RL-117/adr': {rel: 1}})
         base = {k: {} for k in c.COUNT_KEYS}
         self.assertEqual(len(c.baseline_raises(counts, base)), 2)
+        new, _ = c.diff(counts, base)
+        self.assertEqual(len(new), 2)
 
-    def test_a_new_finding_in_a_file_fails_and_a_gone_one_is_stale(self):
-        one = {'RL-117': {'docs/a.md': ['aaaaaaaaaa|0']}}
-        self.assertEqual(c.new_findings(one, {}), [('RL-117', 'docs/a.md', 'aaaaaaaaaa|0')])
-        self.assertEqual(c.gone_findings(one, {}), [])
-        self.assertEqual(c.new_findings({}, one), [])
-        self.assertEqual(len(c.gone_findings({}, one)), 1)
+    def test_rl114_step_semicolon_code_as_one_word_and_table_cell_are_refused(self):
+        found = lambda s: [r for r, _ in c.sentence_findings_for(s)]
+        words = lambda n: ' '.join(['pin'] * n)
+        self.assertEqual(found(f'1. {words(21)}.'), ['RL-114'])
+        self.assertEqual(found(f'1. {words(20)}.'), [])
+        self.assertEqual(found('The pin is read; the key is bound.'), ['RL-114'])
+        self.assertEqual(found(f'{words(24)} `a b` "c d".'), ['RL-114'])
+        self.assertEqual(found(f'{words(23)} `a; b` "c; d".'), [])
+        self.assertEqual(found(f'| Term | {words(26)} |'), ['RL-114'])
+
+    def test_rl113_and_rl114_a_new_sentence_that_replaces_a_baselined_one_is_refused(self):
+        for rule, old, new in (('RL-113', 'In order to read, a pin is kept.', 'In order to bind, a key is kept.'),
+                               ('RL-114', 'The pin is read; it is kept.', 'The key is bound; it is kept.')):
+            base = {rule: {'docs/a.md': c.sentence_hit_ids(old)[rule]}}
+            head = {rule: {'docs/a.md': c.sentence_hit_ids(new)[rule]}}
+            self.assertEqual(len(head[rule]['docs/a.md']), len(base[rule]['docs/a.md']))
+            self.assertEqual(len(c.sentence_raises(head, base)), 1, rule)
+            self.assertEqual([len(x) for x in c.diff_sentences(head, base)], [1, 1], rule)
+            self.assertEqual(c.sentence_raises(base, base), [])
+
+    def test_rl113_and_rl114_read_architecture_decision_records(self):
+        rel = 'docs/governance/adrs/ADR-probe.md'
+        old = c.ROOT
+        with tempfile.TemporaryDirectory() as tmp:
+            target = pathlib.Path(tmp) / rel
+            target.parent.mkdir(parents=True)
+            target.write_text('It should be noted that a pin is read; it is kept.\n', encoding='utf-8')
+            c.ROOT = pathlib.Path(tmp)
+            try:
+                hits = c.scan_sentences([rel])
+            finally:
+                c.ROOT = old
+        self.assertEqual({r: len(v[rel]) for r, v in hits.items() if rel in v}, {'RL-113': 1, 'RL-114': 1})
+
+    def test_a_new_finding_in_a_file_fails_and_a_lower_count_is_stale(self):
+        base = {r: {} for r in c.RULES}
+        new, stale = c.diff({'RL-117': {'docs/a.md': 1}}, base)
+        self.assertEqual(len(new), 1)
+        self.assertEqual(stale, [])
+        new, stale = c.diff({}, {**base, 'RL-117': {'docs/a.md': 2}})
+        self.assertEqual(new, [])
+        self.assertEqual(len(stale), 1)
 
     @contextlib.contextmanager
     def _chapter(self, body):
@@ -98,26 +136,25 @@ class WritingRules(unittest.TestCase):
             baseline.unlink()
             self.assertEqual(self._run(['--write-baseline'])[0], 0)
             doc = json.loads(committed)
-            saved = c.base_baseline
-            c.base_baseline = lambda _ref: (doc['counts'], doc['rl103_hits'], doc['finding_ids'])
+            saved = (c.base_baseline, c.base_sentence_hits)
+            c.base_baseline = lambda _ref: (doc['counts'], doc['rl103_hits'])
+            c.base_sentence_hits = lambda _ref: doc['sentence_hits']
             try:
                 rc, out = self._run(['--against-base', 'BASE'])
             finally:
-                c.base_baseline = saved
+                c.base_baseline, c.base_sentence_hits = saved
             self.assertEqual(rc, 1)
             self.assertIn('RAISED RL-117 docs/foundation/a.md: id', out)
 
-    def test_a_baseline_with_missing_or_disagreeing_finding_ids_is_refused(self):
+    def test_a_baseline_without_the_ids_of_a_rule_is_refused(self):
         with self._chapter('The jobs run.\n') as (_, baseline):
             self.assertEqual(self._run(['--write-baseline'])[0], 0)
             doc = json.loads(baseline.read_text(encoding='utf-8'))
-            empty = {**doc, 'finding_ids': {}}
-            legacy = {k: v for k, v in doc.items() if k != 'finding_ids'}
-            for bad in (legacy, empty, {**doc, 'finding_ids': []}):
-                baseline.write_text(json.dumps(bad), encoding='utf-8')
-                rc, out = self._run([])
-                self.assertEqual(rc, 1)
-                self.assertIn('finding_ids', out)
+            del doc['sentence_hits']['RL-117']
+            baseline.write_text(json.dumps(doc), encoding='utf-8')
+            rc, out = self._run([])
+            self.assertEqual(rc, 1)
+            self.assertIn('sentence_hits', out)
 
     def test_a_raised_or_new_baseline_count_is_refused_and_a_lowered_one_passes(self):
         base = {r: {} for r in c.RULES}

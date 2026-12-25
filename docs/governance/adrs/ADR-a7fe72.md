@@ -2,7 +2,7 @@
 uid: DEC-a7fe72
 title: "Finance Package v0 — scope lock, gold-universe planning SSOT, and execution sequence"
 description: "Six operator locks defining Finance Package v0: narrow execution scope (AR invoice/billing + collections-flow + one revenue family), gold 1241-row universe re-homed to bc-docs-v3 as planning SSOT, average_days_to_collect grammar specimen, gold_only_unmatched quarantine, AP BCF-first later, D401 as-of early-design/later-build"
-status: decided
+status: implemented
 date: 2026-06-11T06:16:29.441Z
 project: bc-core
 domain: metrics
@@ -33,3 +33,5 @@ Operator locks the six open decisions from the Finance Package v0 ground survey 
 **Lock 6 — As-of packet timing (survey D6): early design, later build.** The D401/as-of grammar packet (open-item canonical + as_of evaluator semantics + BSID-class source) starts design soon because it unlocks the commercially critical DSO/aging family (~60–90 metrics), but it must NOT block F1. F1 harvests only what current grammar (period_aggregate + sum/count_distinct/divide + filters) can express, plus whatever the Lock-3 specimen proves.
 
 **Execution sequence (operator-ordered):** (1) re-home gold artifact → (2) lock v0 scope from the survey matrix → (3) run average_days_to_collect specimen probe → (4) if pass, invoice-slice widening (OC/CC 3.0.0 successors, ~7 CI threads) → (5) payment slice (new OC + Customer Payment-grain CC) → (6) in parallel, design AP BCF/entity packet and D401 as-of packet.
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The gold universe is in bc-docs docs/reference/technical-notes/implementation/finance-package-v0-gold-universe.md. DEC-bc6be2 advances this record with the date-derivation unlock. TSK-ede92a carries the AP design. The owner dropped the unbuilt part on 2026-12-24. Read at bc-docs 54498b0 on 2026-12-24.*

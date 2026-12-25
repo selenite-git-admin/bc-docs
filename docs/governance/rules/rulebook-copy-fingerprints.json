@@ -1,5 +1,5 @@
 {
-  "export_set_sha256": "afa4285ab9fd838eac866709bb38de9bb0df3e869d5d25008b9196cee690db32",
+  "export_set_sha256": "a54026faecde1dfb661b72cb43483ccd5366d36df7c2ca2836d05a7223a97d41",
   "fingerprint_version": 1,
   "rules": {
     "RUL-018cff": {
@@ -179,8 +179,8 @@
     },
     "RUL-64a403": {
       "head_sha256": "4979b730afbbd8f2fc9bdd4dd538318ccecda4d8b222dce90cc88aa6a70bc92a",
-      "sha256": "99793092910d40b44b0e3c600efdea5fadb450c32bd2f95f008f1829693b541a",
-      "words": 46
+      "sha256": "dc4136d803e9e7a2c4d38802f3dee38bfe63f47a85ee43cb991ba010cca3b9d5",
+      "words": 40
     },
     "RUL-698341": {
       "head_sha256": "e22a677eea4700636b1932e23b7602366f1e652c742b3226867afdc27eac480c",
@@ -269,8 +269,8 @@
     },
     "RUL-a8301e": {
       "head_sha256": "eba1c068290558d862a2b34055ac4c5392c4711609c89c06fa819b9c8b45a854",
-      "sha256": "3165e3293ab07e8534f3d2c96a281cdc424f7dadb3719d9eb0da94b786d7c763",
-      "words": 45
+      "sha256": "0cb5e4678211887fabea07ddbd965286fefccc96664bf1446765cec14a0fd5b3",
+      "words": 33
     },
     "RUL-a89634": {
       "head_sha256": "243168e656fe2c5697eab982d4d65bb56cc40139c90311833be83032da1d6b9b",

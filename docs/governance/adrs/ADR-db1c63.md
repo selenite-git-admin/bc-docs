@@ -2,7 +2,7 @@
 uid: DEC-db1c63
 title: "Metric as Data Product — KPI Output tab with consumable endpoints and AI activation metadata"
 description: "Metrics get an Output tab exposing consumable API endpoints and AI activation metadata, turning KPIs from registry objects into self-documenting data products."
-status: in_progress
+status: reversed
 subdomain: data-product
 focus: metric-output-tab
 date: 2026-03-16
@@ -107,3 +107,5 @@ N/A
 N/A
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-admin src/components/metric/MetricOutputTab.tsx exists. Left: Portal-side Output tab not found in bc-portal.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): reversed. bc-admin 5eff192 (2026-12-11, PRG-63 M2.4 unit 1) deleted MetricOutputTab.tsx with the screens of the removed legacy metric routes. Read at bc-admin ffe3916 on 2026-12-24.*

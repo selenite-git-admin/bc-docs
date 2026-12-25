@@ -17,9 +17,17 @@ from rulebook_rows import RowsError, head_issues, validate_rows
 UID_RE = re.compile(r"RUL-[0-9a-fA-F]{6}")
 RULE_CITATION_RE = re.compile(r"(?<![0-9A-Za-z])RUL-[0-9a-fA-F]{6}(?![0-9A-Za-z])")
 RULE_CODE_RE = re.compile(r"(?<![0-9A-Za-z-])RL-[0-9]+(?![0-9A-Za-z])")
+# "RL-01 to RL-09": every code of the span is named, not only its two ends.
+RULE_SPAN_RE = re.compile(
+    r"(?<![0-9A-Za-z-])RL-([0-9]+)\s*(?:to|through|\.\.|-|–|—)\s*RL-([0-9]+)(?![0-9A-Za-z])")
 SHA256_RE = re.compile(r"[0-9a-fA-F]{64}")
 WITHDRAWAL_RE = re.compile(r"\b(?:withdrawn|superseded|retired|removed)\b", re.IGNORECASE)
 REQUIRED_FIELDS = ("uid", "code", "status", "title", "content_sha256")
+# A working rule (kind "working", the DevHub register) is listed beside the platform rules so that a document can cite
+# its uid. It carries no version, digest or stored row.
+WORKING_KIND = "working"
+WORKING_FIELDS = ("uid", "code", "status", "title")
+KIND_STATUSES = {"platform": ("in_force", "withdrawn"), WORKING_KIND: (WORKING_KIND, "withdrawn")}
 QUOTE_MARK_RE = re.compile(r"^[ \t]*(?:>[ \t]*)+", re.MULTILINE)
 MARKUP = str.maketrans("", "", "*_`'\"‘’“”")
 MIN_FINGERPRINT_CHARS = 60
@@ -68,11 +76,15 @@ def load_export(path: str | Path) -> dict:
     uids: set[str] = set()
     codes: set[str] = set()
     for index, rule in enumerate(rules, start=1):
+        kind = rule.get("kind", "platform") if isinstance(rule, dict) else "platform"
+        if kind not in tuple(KIND_STATUSES):
+            raise invalid(f"rule {index} has an unknown kind {kind!r}")
+        required = WORKING_FIELDS if kind == WORKING_KIND else REQUIRED_FIELDS
         if not isinstance(rule, dict) or any(
             not isinstance(rule.get(field), str) or not rule[field].strip()
-            for field in REQUIRED_FIELDS
+            for field in required
         ):
-            raise invalid(f"rule {index} needs nonempty string fields {', '.join(REQUIRED_FIELDS)}")
+            raise invalid(f"rule {index} needs nonempty string fields {', '.join(required)}")
         uid = rule["uid"]
         code = rule["code"]
         if not UID_RE.fullmatch(uid):
@@ -81,7 +93,7 @@ def load_export(path: str | Path) -> dict:
             raise invalid(f"duplicate rule uid {uid}")
         if code in codes:
             raise invalid(f"duplicate rule code {code}")
-        if rule["status"] not in ("in_force", "withdrawn"):
+        if rule["status"] not in KIND_STATUSES[kind]:
             raise invalid(f"bad status for {uid}: {rule['status']!r}")
         uids.add(uid.lower())
         codes.add(code)
@@ -245,15 +257,25 @@ def fingerprint_copy_issues(documents: dict[str, str], fingerprints: dict) -> li
     return issues
 
 
+def named_rule_codes(text: str, codes: dict[str, str]) -> set[str]:
+    """The rule codes a text names: each one written, and each listed code inside a written span."""
+    plain = text.translate(MARKUP)
+    named = set(RULE_CODE_RE.findall(plain))
+    for low, high in RULE_SPAN_RE.findall(plain):
+        named |= {code for code in codes
+                  if code.startswith("RL-") and code[3:].isdigit() and int(low) <= int(code[3:]) <= int(high)}
+    return named
+
+
 def rule_code_uid_issues(adr_files: dict[str, str], export: dict) -> list[str]:
-    """Find ADRs naming an exported rule code (RL-nn) without citing its UID."""
+    """Find ADRs naming an exported rule code (RL-nn), alone or inside a span, without citing its UID."""
     code_to_uid = {rule["code"]: rule["uid"] for rule in export["rules"]}
     issues: list[str] = []
     for filename in sorted(adr_files):
         text = adr_files[filename]
         adr_stem = Path(filename).stem
         cited_uids = {match.group().lower() for match in RULE_CITATION_RE.finditer(text)}
-        for code in sorted(set(RULE_CODE_RE.findall(text))):
+        for code in sorted(named_rule_codes(text, code_to_uid)):
             uid = code_to_uid.get(code)
             if uid is not None and uid.lower() not in cited_uids:
                 issues.append(f"{adr_stem} names {code} without its uid {uid}")

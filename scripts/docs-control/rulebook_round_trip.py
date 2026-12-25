@@ -35,6 +35,7 @@ import sys
 
 from rulebook_export import ExportError, load_export, reject_json_constant
 from rulebook_rows import ROWS_FORMAT, ROWS_SQL, TABLES, RowsError, validate_rows
+from scratch_guard import guard_sql
 
 ROOT = Path(__file__).resolve().parents[2]
 PIN_PATH = ROOT / "docs-control" / "rulebook-schema-pin.json"
@@ -167,6 +168,7 @@ def _literal(payload: str) -> str:
 
 def round_trip_sql(statements: list[str], rows: dict) -> str:
     lines = [r"\set QUIET 1", r"\encoding UTF8", "BEGIN;", "SET LOCAL TimeZone = 'UTC';",
+             guard_sql(),  # RL-67: refused by the server here, before the first write
              "CREATE SCHEMA rulebook;"]
     lines += [statement + ";" for statement in statements]
     for table in TABLES:
@@ -195,7 +197,8 @@ def run_psql(command: list[str], sql: str) -> bytes:
         raise RoundTripError(f"could not start psql: {exc}") from exc
     if result.returncode != 0:
         detail = result.stderr.decode("utf-8", "replace").strip().splitlines()
-        raise RoundTripError(f"the database refused the round trip: {detail[-1] if detail else result.returncode}")
+        said = next((line for line in detail if "ERROR:" in line), detail[-1]) if detail else result.returncode
+        raise RoundTripError(f"the database refused the round trip: {said}")
     return result.stdout
 
 

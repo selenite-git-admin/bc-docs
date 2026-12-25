@@ -57,11 +57,11 @@ class OneCopyTreeTest(unittest.TestCase):
         path.write_bytes(body if isinstance(body, bytes) else body.encode("utf-8"))
         subprocess.run(["git", "-C", str(self.repo), "add", "-f", name], check=True)
 
-    def run_check(self, export=None):
+    def run_check(self, export=None, extra=()):
         return subprocess.run(
             [sys.executable, str(SCRIPT_DIR / "one_copy_tree.py"), "--root", str(self.repo),
              "--rulebook-export", str(export or self.export),
-             "--rule-fingerprints", str(self.prints)],
+             "--rule-fingerprints", str(self.prints), *extra],
             capture_output=True, text=True, check=False,
         )
 
@@ -95,6 +95,27 @@ class OneCopyTreeTest(unittest.TestCase):
     def test_a_binary_file_is_not_a_text_file(self):
         self.add("blob.bin", b"\0" + TEXT.encode("utf-8"))
         self.assertEqual(self.run_check().returncode, 0)
+
+    def test_a_dated_record_is_left_out_only_where_the_config_names_it(self):
+        record = "docs/MSG-Claude-gen-000000-01-example-2026-01-01.md"
+        self.add(record, TEXT + "\n")
+        named = ("--repo", "bc-external-audit")
+        self.assertEqual(self.run_check().returncode, 1)
+        result = self.run_check(extra=named)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("left out as dated records: docs/MSG-*-????-??-??.md", result.stdout)
+        self.assertIn("1 record files left out", result.stdout)
+        for outside in ("docs/NOTES.md", "docs/MSG-undated.md", "service/MSG-x-2026-01-01.md",
+                        "docs/MSG-x/copy-2026-01-01.md"):
+            with self.subTest(outside=outside):
+                self.add(outside, TEXT + "\n")
+                result = self.run_check(extra=named)
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn(f"{outside} repeats full text of {UID}", result.stdout)
+                subprocess.run(["git", "-C", str(self.repo), "rm", "-qf", outside], check=True)
+
+    def test_a_repository_the_config_does_not_name_is_refused(self):
+        self.assertEqual(self.run_check(extra=("--repo", "bc-unknown")).returncode, 2)
 
     def test_nothing_to_scan_and_a_missing_source_both_fail(self):
         subprocess.run(["git", "-C", str(self.repo), "rm", "-qf", "src/clean.ts"], check=True)

@@ -91,7 +91,7 @@ export type UserRole =
 From PR-E1 JWT decode evidence (bc-core PR #173 merged `3adacbd`):
 
 ```
-sub:           8bdb9bd0-8827-4cc8-b640-2087658f1eb6
+sub:           actor-sub-removed
 email:         anant@selenite.co
 custom:roles:  ["platform_admin", "schema_author", "operator", "analyst"]
 custom:tenant_id: demo-selenite
@@ -208,7 +208,7 @@ The MCF family (`mcf.role_grant_audit` + `POST /api/admin/mcf/role-grants`) is t
 ### PR-10: anant@selenite.co existing role declaration
 
 Factual baseline (from PR-E1 JWT decode):
-- `sub`: `8bdb9bd0-8827-4cc8-b640-2087658f1eb6`
+- `sub`: `actor-sub-removed`
 - `email`: `anant@selenite.co`
 - `custom:roles`: `["platform_admin", "schema_author", "operator", "analyst"]`
 - `custom:tenant_id`: `demo-selenite`

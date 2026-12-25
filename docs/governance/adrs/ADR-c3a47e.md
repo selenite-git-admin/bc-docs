@@ -2,7 +2,7 @@
 uid: DEC-c3a47e
 title: "Governed wholesale fixture re-provision: the Inv-III boundary + the tenant-reset governed act (fixture-only), replacing world-stamp supersession as the Kaveri AP/AR clean-world mechanism"
 description: "Governed wholesale fixture re-provision: the Inv-III boundary + the tenant-reset governed act (fixture-only), replacing world-stamp supersession as the Kaveri AP/AR clean-world mechanism"
-status: in_progress
+status: cancelled
 date: 2026-10-16T04:48:21.023Z
 project: bc-core
 domain: tenants
@@ -33,3 +33,5 @@ Foundation gate (DEC-79b62f) — PASS. (1) Location: the admitted-state lifecycl
 HOLD: proposed. Decided-status + any execution each need a recorded byte-bound operator grant (ONE ask — decided-status; no second DEC-3926bf amendment). Codex design review in round 2 (standing-authorized). No build/migration/DB op from this ADR; nothing destructive or live until the grant.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — DB half applied: bc-db 0040/0041, infrastructure.fixture_reset_event live. Left: bc-core tenant-reset governed act not found; ledger has 0 events.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): cancelled. bc-db 0040 and 0041 hold the fixture classification and the reset event ledger. PRG-70 milestone M1.2 removed the fixture tenant database. DEC-89db41 puts demo-world data on the demo plane. The owner dropped the unbuilt part on 2026-12-24. Read at bc-db 337f5de, bc-docs 54498b0 on 2026-12-24.*

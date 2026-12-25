@@ -1,0 +1,13 @@
+{
+  "name": "@barecount/rule-register",
+  "version": "0.1.0",
+  "description": "BareCount rule register: the rule uids, status and enforcement targets, and the check of a landing's Rules: header (RL-100). Holds no rule text (RL-128).",
+  "main": "index.cjs",
+  "bin": { "bc-rules": "bin/bc-rules.cjs" },
+  "files": ["index.cjs", "bin/", "register.json"],
+  "scripts": { "test": "node --test test/rule-register.test.cjs" },
+  "publishConfig": { "registry": "https://barecount-546549546538.d.codeartifact.ap-south-1.amazonaws.com/npm/npm-mirror/" },
+  "repository": { "type": "git", "url": "https://github.com/selenite-git-admin/bc-docs.git", "directory": "packages/rule-register" },
+  "license": "UNLICENSED",
+  "private": false
+}

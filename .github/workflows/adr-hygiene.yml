@@ -10,6 +10,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # RL-61: a state or transition added in bc-core or bc-db fails here on main the next day, without a bc-docs change.
+  schedule:
+    - cron: '30 1 * * *'
 
 permissions:
   contents: read
@@ -24,27 +27,45 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: No depth-limited fetch into a shared object store (RL-93)
+        run: node --test tools/no-shallow-fetch.check.cjs
       - name: Rulebook export and snapshot tests (RL-128; local fakes only, no database; the database round trip is the rulebook-round-trip job)
         run: python -m unittest discover -s scripts/docs-control -p 'test_rulebook_*.py'
+      - name: RL-67 scratch tools check their target before the first write
+        run: python -m unittest discover -s scripts/docs-control -p 'test_rl67_*.py'
       - name: Zero-scan guards (RL-65; each docs-control check fails when it scans nothing)
         run: python -m unittest discover -s scripts/docs-control -p 'test_zero_scan_*.py'
       - name: Foundation facts tests (RL-61; planted breach per generated section)
         run: python -m unittest discover -s scripts/docs-control -p 'test_foundation_facts.py'
       - name: Foundation facts check (RL-61; refuses a stale or hand-edited generated section)
         run: python scripts/docs-control/foundation_facts.py check
+      - name: Superseded-citation tests (RL-88; planted flagged and accepted sentences)
+        run: python -m unittest discover -s scripts/docs-control -p 'test_superseded_citations.py'
       - name: ADR audit (merge-blocking on supersessionIssues and ruleCitationIssues; RL-128 one-copy scan of every tracked markdown file)
         run: python scripts/docs-control/audit_adrs.py
       - name: One copy over every tracked text file, markdown or not (RL-128; scripts/docs-control/one_copy_tree.py)
         run: python scripts/docs-control/one_copy_tree.py --root .
+      - name: Reader navigation (docs/NAVIGATION.md is what seed_navigation.py writes; every reader document is placed or excluded by name)
+        run: |
+          python -m unittest discover -s scripts/docs-control -p 'test_navigation.py'
+          python scripts/docs-control/seed_navigation.py --check
       - name: Frontmatter vocabulary audit (merge-blocking on offenders outside the shrink-only baseline; DEC-e0a8ca)
         run: python scripts/docs-control/audit_frontmatter.py
-      - name: Control-byte scan (RL-80; strict, no baseline)
-        run: python scripts/docs-control/check_control_bytes.py
+      - name: Control-byte scan (RL-80; strict, no baseline; refuses a binary or -text marking on a text file type)
+        run: |
+          python -m unittest discover -s scripts/docs-control -p 'test_control_bytes.py'
+          python scripts/docs-control/check_control_bytes.py
+      - name: Rule register package (RL-100; register.json matches its sources, planted Rules headers are refused)
+        run: node --test packages/rule-register/test/rule-register.test.cjs
+      - name: Rule codes are never keys (RL-127; shrink-only register tools/rule-code-keys.baseline.json)
+        env:
+          RL127_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: node --test tools/rule-code-keys.check.cjs
       - name: Errata id uniqueness and added-id check (RL-74; merge-blocking)
         env:
           BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
         run: python scripts/docs-control/check_errata_ids.py
-      - name: Writing rules RL-103 and RL-111 to RL-121, mechanical parts (shrink-only baseline; refusing probe per rule)
+      - name: Writing rules RL-103, RL-113, RL-114, RL-116, RL-117 and RL-119, mechanical parts (shrink-only baseline; refusing probe per rule)
         run: |
           python scripts/docs-control/check_writing_rules.py --self-test
           python scripts/docs-control/check_writing_rules.py
@@ -61,9 +82,12 @@ jobs:
           if [ "$HAS_TOKEN" = "true" ]; then
             echo "available=true" >> "$GITHUB_OUTPUT"
             echo "pin=$(python -c "import json;print(json.load(open('docs-control/foundation-facts/pin.json'))['code-facts.json']['source_commit'])")" >> "$GITHUB_OUTPUT"
-          else
+          elif [ "$GITHUB_EVENT_NAME" = "pull_request" ]; then
             echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning title=RL-61 SKIPPED::BCCORE_BCDB_READ_TOKEN is absent (fork PR or secret removed). The Foundation facts source check against bc-core at the pinned commit did NOT run."
+            echo "::warning title=RL-61 SKIPPED::BCCORE_BCDB_READ_TOKEN is absent (fork PR or secret removed). The Foundation facts source checks against bc-core and bc-db did NOT run."
+          else
+            echo "::error title=RL-61::BCCORE_BCDB_READ_TOKEN is absent on ${GITHUB_EVENT_NAME}: the Foundation facts source checks cannot run."
+            exit 1
           fi
       - name: Checkout bc-core at the pinned commit (read-only token; a failure here fails the run)
         if: steps.crossrepo.outputs.available == 'true'
@@ -77,6 +101,31 @@ jobs:
       - name: Foundation facts source check (RL-61; code-facts.json must equal governanceMachine at the pinned bc-core commit)
         if: steps.crossrepo.outputs.available == 'true'
         run: python scripts/docs-control/foundation_facts.py verify-source --bc-core .xrepo/bc-core
+      - name: Checkout bc-core main (read-only token; RL-61 the state machine as it is now)
+        if: steps.crossrepo.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: selenite-git-admin/bc-core
+          ref: main
+          token: ${{ secrets.BCCORE_BCDB_READ_TOKEN }}
+          path: .xrepo/bc-core-main
+          persist-credentials: false
+      - name: Checkout bc-db main (read-only token; RL-61 the schema as it is now)
+        if: steps.crossrepo.outputs.available == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: selenite-git-admin/bc-db
+          ref: main
+          token: ${{ secrets.BCCORE_BCDB_READ_TOKEN }}
+          path: .xrepo/bc-db-main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        if: steps.crossrepo.outputs.available == 'true'
+        with:
+          node-version: '22.18.0'
+      - name: Foundation facts against their sources at head (RL-61; schema built from zero from bc-db main, state machine of bc-core main)
+        if: steps.crossrepo.outputs.available == 'true'
+        run: bash scripts/docs-control/foundation_facts_zero.sh .xrepo/bc-db-main .xrepo/bc-core-main
 
   rulebook-round-trip:
     # The rulebook export round-trips (Chief ruling 2026-12-23, change a): an empty rulebook is built from the bc-db
@@ -131,5 +180,6 @@ jobs:
         if: steps.crossrepo.outputs.available == 'true'
         run: |
           psql -h 127.0.0.1 -p 5432 -U postgres -X -v ON_ERROR_STOP=1 -c 'CREATE DATABASE rb_published'
+          psql -h 127.0.0.1 -p 5432 -U postgres -X -v ON_ERROR_STOP=1 -c "COMMENT ON DATABASE rb_published IS 'bc-scratch-database'"
           python scripts/docs-control/rulebook_round_trip.py --export docs/governance/rules/rulebook-export.json \
             --bc-db "${{ github.workspace }}/.xrepo/bc-db" --psql "psql -h 127.0.0.1 -p 5432 -U postgres -d rb_published"

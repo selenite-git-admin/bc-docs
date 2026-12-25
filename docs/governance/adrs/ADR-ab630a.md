@@ -2,7 +2,7 @@
 uid: DEC-ab630a
 title: "OCT-02 is green-field, mechanical-integrity-first: the Metric Directory is a decoupled intent/spec dictionary (base-registry + composition DAG), and integrity is a three-layer discipline (mechanical to compute to value)"
 description: "Phase A of the OCT-02 drive is re-axed to a green-field, mechanical-integrity-first model; the Metric Directory is a decoupled intent/spec dictionary whose load-bearing role is the base-measure registry + composition DAG; integrity is enforced in three ordered layers."
-status: decided
+status: cancelled
 date: 2026-10-08T09:44:21.134Z
 project: bc-core
 domain: metrics
@@ -42,3 +42,5 @@ In-place cleanup of 434 drifted rows would spend effort making a legacy layer lo
 - References **without superseding**: DEC-92f709 (the integrity bar / residual panel), DEC-fa9424 (directory realization-of-record), DEC-b049f6 (readiness-projection count authority), DEC-0f3e57 and DEC-ada203 (base/composite architecture).
 - **Next:** Layer 2 build converges the deterministic entry-gate checks and runs the 22 base pairs through them.
 - **Open:** the realization column→ledger one-source-of-truth repair (DB-lane, DB rule 4, DEC-1918d0); leg 3 (Odoo ~900) appended later as unvalidated candidates; the member-level directory→seed lineage needs the A5 seed-ledger surface (lower priority, seed secondary).
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): cancelled. DEC-71f15e paused the drive this record served. DEC-ca8943 refactors the metric directory in place. The owner dropped the unbuilt part on 2026-12-24. Read at bc-docs 54498b0 on 2026-12-24.*

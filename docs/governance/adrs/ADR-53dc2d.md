@@ -2,7 +2,7 @@
 uid: DEC-53dc2d
 title: "The rule register: rule sentences in ADR Rules sections, machine fields beside them, one shared package adopted per repository"
 description: "The owner's Q9 ruling of 2026-11-30 (register design unit U0): a rule's sentence lives in its ADR's Rules section, its machine fields in one RULES file beside the ADR; six enforcement locations; state derived from a refusal test, never authored; DevHub displays and never authors; one shared package adopted per repository at its own pace. Amends DEC-5b760c, DEC-f4a6b9 and DEC-623f8f."
-status: in_progress
+status: implemented
 date: 2026-11-30T05:28:00.000Z
 project: bc-docs
 domain: governance
@@ -66,3 +66,5 @@ Governance procedure, not platform semantics: no Foundation statement changes.
 This record authorizes no code, CI change, package publish, cloud change or npm dependency. Its status change needs the owner's recorded grant.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — rule register: bc-db 0102, rulebook export (67 rules); devhub check:rule-block. Left: items 1,2,5,6 replaced by DEC-24e06e; adoption in every repo.*
+
+*Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The rule register is built, and DEC-24e06e replaced items 1, 2, 5 and 6, as the status line of 2026-12-03 records. The owner dropped the unbuilt part on 2026-12-24.*
