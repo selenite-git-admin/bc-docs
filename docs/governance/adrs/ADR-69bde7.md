@@ -84,4 +84,4 @@ The rules this record names by code, with their uids.
 | RL-98 | RUL-9c3716 | listed |
 | RL-99 | RUL-76ac7d | listed |
 | RL-100 | RUL-e8a974 | listed |
-| RL-101 | RUL-78ff6c | listed |
+| RL-101 | RUL-78ff6c | withdrawn |

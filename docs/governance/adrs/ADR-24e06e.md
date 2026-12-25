@@ -109,6 +109,6 @@ The rules this record names by code, with their uids.
 | RL-64 | RUL-43b1ee | listed |
 | RL-103 | RUL-824c8b | listed |
 | RL-118 | RUL-650b74 | withdrawn |
-| RL-119 | RUL-570652 | listed |
+| RL-119 | RUL-570652 | withdrawn |
 | RL-120 | RUL-3d0d67 | withdrawn |
 | RL-121 | RUL-27abe7 | withdrawn |
