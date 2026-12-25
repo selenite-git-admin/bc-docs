@@ -23,11 +23,11 @@ diagrams: []
 
 # Demo Operations
 
-The demo is BareCount's permanent sales surface. It is a demo tenant on the same rails as a paying customer. Its source is an Odoo Enterprise world that posts through Odoo's own application layer. BareCount is the product being shown; the Odoo world is only the evidence that BareCount's numbers come from a real operational system.
+The demo is BareCount's permanent sales surface. It is a demo tenant on the same rails as a paying customer. Its source is an Odoo Enterprise world that posts through Odoo's own application layer. BareCount is the product being shown. The Odoo world is only the evidence that BareCount's numbers come from a real operational system.
 
-This chapter holds the rules that bind the platform and the operator whatever demo estate exists. It does not describe the estate. Under the placement rule of [DEC-ec1991](../governance/adrs/ADR-ec1991.md), a fact that changes when the estate changes lives in bc-demo, and this chapter names the bc-demo file that holds it.
+This chapter holds the rules that bind the platform and the operator whatever demo estate exists. It does not describe the estate. Under the placement rule of [DEC-ec1991](../governance/adrs/ADR-ec1991.md), a fact that changes when the estate changes lives in bc-demo. This chapter names the bc-demo file that holds it.
 
-The earlier version of this chapter described the `apex` tenant on a SAP S/4HANA reader chain ([DEC-076521](../governance/adrs/ADR-076521.md), superseded through the legacy-doctrine register [DEC-b390ef](../governance/adrs/ADR-b390ef.md)). That premise is retired; the chapter is kept, unchanged, as [Demo Operations (apex / SAP premise, archived)](../archive/operations/demo-operations-apex-sap.md).
+The earlier version of this chapter described the `apex` tenant on a SAP S/4HANA reader chain ([DEC-076521](../governance/adrs/ADR-076521.md), superseded through the legacy-doctrine register [DEC-b390ef](../governance/adrs/ADR-b390ef.md)). That premise is retired. The chapter is kept, unchanged, as [Demo Operations (apex / SAP premise, archived)](../archive/operations/demo-operations-apex-sap.md).
 
 ## Where the demo's facts live
 
@@ -35,9 +35,9 @@ The earlier version of this chapter described the `apex` tenant on a SAP S/4HANA
 |---|---|
 | The estate: worlds, hosts, containers, ports, build steps, gates | bc-demo `README.md` and `ops/RUNBOOK.md` |
 | How a world is built: the Foundry model, the authority over every generated file ([DEC-39514f](../governance/adrs/ADR-39514f.md)) | bc-demo `sources/odoo19ee/foundry/worlds.py` and each world's package under `sources/odoo19ee/demos/` |
-| Starting and stopping the demo box on AWS | bc-demo `ops/aws/U4-AWS-RUNBOOK.md`; on the Mac, `~/bc-stack/odoo.sh up`, `down` and `status` |
+| Starting and stopping the demo box on AWS | bc-demo `ops/aws/U4-AWS-RUNBOOK.md`. On the Mac: `~/bc-stack/odoo.sh up`, `down` and `status` |
 | The pinned Odoo image | bc-demo `ops/mac/source-image.lock.json` (see "One Odoo version across the estates" below) |
-| The next world's design | Its folder under bc-demo `sources/odoo19ee/demos/`; bc-docs records only what the platform observes of it once it serves (DEC-ec1991, placement rule 4) |
+| The next world's design | Its folder under bc-demo `sources/odoo19ee/demos/`. bc-docs records only what the platform observes of it once it serves (DEC-ec1991, placement rule 4) |
 | The one Enterprise licence and the database it is bound to | [Odoo Enterprise Subscription](odoo-enterprise-subscription.md) |
 | What the simulator must do, and the disposition of each requirement | [Demo-Estate Simulator Requirements](../implementation/demo-estate-simulator-requirements.md) |
 | The Demo controller's charter | [The Controller Operating Model](../development/the-controller-operating-model.md), Demo section |
@@ -58,12 +58,12 @@ These hold for every estate. A breach is a defect of the highest severity.
 
 ## One Odoo version across the estates
 
-Every demo estate runs the same pinned Odoo version. Today that is Odoo 19 Enterprise. The fleet doctrine ([DEC-8b17b1](../governance/adrs/ADR-8b17b1.md)) expects more than one flagship estate over time, one per domain and geography. If each estate drifted to its own Odoo build, every Odoo behaviour the Foundry and the readers account for would have to be tracked once per estate.
+Every demo estate runs the same pinned Odoo version. Today that is Odoo 19 Enterprise. The fleet doctrine ([DEC-8b17b1](../governance/adrs/ADR-8b17b1.md)) expects more than one flagship estate over time, one per domain and geography. If each estate drifted to its own Odoo build, every Odoo behaviour that the Foundry and the readers handle would be tracked once per estate.
 
-- **The pin.** The image identity (tag, config digest, ordered layer digests, architecture) is pinned once, in bc-demo `ops/mac/source-image.lock.json`. Every estate and every host runs that identity. The move tooling refuses an image whose identity does not match the lock. This chapter does not copy the values; the lock file is the authority.
+- **The pin.** The image identity (tag, config digest, ordered layer digests, architecture) is pinned once, in bc-demo `ops/mac/source-image.lock.json`. Every estate and every host runs that identity. The move tooling refuses an image whose identity does not match the lock. This chapter does not copy the values. The lock file is the authority.
 - **An upgrade is a fleet act, never a per-estate act.** It covers Odoo's own version changes and its security advisories. It is one change in bc-demo that moves the pin. Every estate is then brought to the new image before any of them serves again.
 - **What an upgrade keeps.** The licensed database keeps its `database.uuid` and its subscription through the upgrade. It is never dropped and recreated to get onto the new image (Odoo Enterprise Subscription, rule 1). The one-user rule and the on-demand rule hold through the upgrade.
-- **What an upgrade proves.** Each estate's build gates run again on the new image before it serves. If a gate fails, the estate stays held on the old image, and no estate serves the new version until all of them have passed. bc-demo has no written upgrade procedure yet. Until it has one, an upgrade is prepared as a reviewed design in bc-demo before any step runs.
+- **What an upgrade proves.** Each estate's build gates run again on the new image before it serves. If a gate fails, the estate stays on the old image. No estate serves the new version until all of them have passed. bc-demo has no written upgrade procedure yet. Until it has one, an upgrade is prepared as a reviewed design in bc-demo before any step runs.
 - **Who acts.** The Demo controller prepares the change. Starting the AWS box, any cloud change and the merge each need the operator's recorded go, as for any other demo act.
 
 ## Cross-references
