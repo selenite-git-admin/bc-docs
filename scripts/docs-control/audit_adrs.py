@@ -34,6 +34,7 @@ import re
 import subprocess
 import sys
 from collections import Counter
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -179,76 +180,73 @@ def find_stuck_proposed(adrs: list[dict], now: datetime) -> list[str]:
     return stuck
 
 
-def build_report_lines(
-    now: datetime,
-    adrs: list[dict],
-    status_counts: Counter,
-    supersession_issues: list[str],
-    citation_issues: list[str],
-    stuck_proposed: list[str],
-    missing_classification: list[str],
-    dup_uids: list[str],
-    quarantined: int,
-    superseded_citations: list[str],
-) -> list[str]:
+@dataclass(frozen=True)
+class AuditSummary:
+    adrs: list[dict]
+    status_counts: Counter
+    supersession_issues: list[str]
+    citation_issues: list[str]
+    stuck_proposed: list[str]
+    missing_classification: list[str]
+    dup_uids: list[str]
+    quarantined: int
+    superseded_citations: list[str]
+
+
+def build_report_lines(now: datetime, summary: AuditSummary) -> list[str]:
     """Build the Markdown lines of the hygiene report."""
     lines: list[str] = []
     lines.append("# ADR hygiene audit (D370 / DEC-623f8f)")
     lines.append("")
     lines.append(f"Generated: {now.isoformat()}")
-    lines.append(f"ADRs scanned: {len(adrs)}")
-    lines.append(f"Status distribution: {dict(sorted(status_counts.items()))}")
+    lines.append(f"ADRs scanned: {len(summary.adrs)}")
+    lines.append(f"Status distribution: {dict(sorted(summary.status_counts.items()))}")
     lines.append("")
-    lines.append(f"## supersessionIssues ({len(supersession_issues)}) — MUST be 0")
-    lines.extend(f"- {s}" for s in supersession_issues) or lines.append("- (none)")
+    lines.append(f"## supersessionIssues ({len(summary.supersession_issues)}) — MUST be 0")
+    lines.extend(f"- {s}" for s in summary.supersession_issues) or lines.append("- (none)")
     lines.append("")
-    lines.append(f"## ruleCitationIssues ({len(citation_issues)}) — MUST be 0")
-    lines.extend(f"- {issue}" for issue in citation_issues)
-    if not citation_issues:
+    lines.append(f"## ruleCitationIssues ({len(summary.citation_issues)}) — MUST be 0")
+    lines.extend(f"- {issue}" for issue in summary.citation_issues)
+    if not summary.citation_issues:
         lines.append("- (none)")
     lines.append("")
-    lines.append(f"## flagged - superseded ADR cited without its successor, RL-88 ({len(superseded_citations)})")
-    lines.extend(f"- {s}" for s in superseded_citations)
-    if not superseded_citations:
+    lines.append(
+        f"## flagged - superseded ADR cited without its successor, RL-88 ({len(summary.superseded_citations)})"
+    )
+    lines.extend(f"- {s}" for s in summary.superseded_citations)
+    if not summary.superseded_citations:
         lines.append("- (none)")
     lines.append("")
-    lines.append(f"## stuck 'proposed' (> {STALE_PROPOSED_DAYS}d) ({len(stuck_proposed)})")
-    lines.extend(f"- {s}" for s in stuck_proposed) or lines.append("- (none)")
+    lines.append(f"## stuck 'proposed' (> {STALE_PROPOSED_DAYS}d) ({len(summary.stuck_proposed)})")
+    lines.extend(f"- {s}" for s in summary.stuck_proposed) or lines.append("- (none)")
     lines.append("")
-    lines.append(f"## advisory — missing subdomain/focus ({len(missing_classification)})")
-    lines.append(f"## quarantined duplicates skipped: {quarantined}")
-    if dup_uids:
-        lines.append(f"## WARNING — duplicate uids: {sorted(set(dup_uids))}")
+    lines.append(f"## advisory — missing subdomain/focus ({len(summary.missing_classification)})")
+    lines.append(f"## quarantined duplicates skipped: {summary.quarantined}")
+    if summary.dup_uids:
+        lines.append(f"## WARNING — duplicate uids: {sorted(set(summary.dup_uids))}")
     return lines
 
 
-def print_summary(
-    adrs: list[dict],
-    status_counts: Counter,
-    supersession_issues: list[str],
-    citation_issues: list[str],
-    stuck_proposed: list[str],
-    missing_classification: list[str],
-    dup_uids: list[str],
-    quarantined: int,
-) -> None:
+def print_summary(summary: AuditSummary) -> None:
     """Print the console summary of the audit."""
-    print(f"ADR hygiene audit - {len(adrs)} ADRs scanned")
-    print(f"  status: {dict(sorted(status_counts.items()))}")
-    print(f"  supersessionIssues: {len(supersession_issues)}"
-          + ("" if not supersession_issues else ""))
-    for s in supersession_issues:
+    print(f"ADR hygiene audit - {len(summary.adrs)} ADRs scanned")
+    print(f"  status: {dict(sorted(summary.status_counts.items()))}")
+    print(
+        f"  supersessionIssues: {len(summary.supersession_issues)}"
+        + ("" if not summary.supersession_issues else "")
+    )
+    for s in summary.supersession_issues:
         print(f"    x {s}")
-    print(f"  ruleCitationIssues: {len(citation_issues)}")
-    for issue in citation_issues:
+    print(f"  ruleCitationIssues: {len(summary.citation_issues)}")
+    for issue in summary.citation_issues:
         print(f"    x {issue}")
-    print(f"  stuck-proposed (>{STALE_PROPOSED_DAYS}d): {len(stuck_proposed)}")
-    for s in stuck_proposed:
+    print(f"  stuck-proposed (>{STALE_PROPOSED_DAYS}d): {len(summary.stuck_proposed)}")
+    for s in summary.stuck_proposed:
         print(f"    ! {s}")
-    print(f"  advisory missing subdomain/focus: {len(missing_classification)}")
-    print(f"  quarantined duplicates skipped: {quarantined}")
-    if dup_uids:
-        print(f"  WARNING duplicate uids: {sorted(set(dup_uids))}")
+    print(f"  advisory missing subdomain/focus: {len(summary.missing_classification)}")
+    print(f"  quarantined duplicates skipped: {summary.quarantined}")
+    if summary.dup_uids:
+        print(f"  WARNING duplicate uids: {sorted(set(summary.dup_uids))}")
     print(f"  report: {REPORT_PATH.relative_to(ROOT)}")
 
 
@@ -285,7 +283,7 @@ def check_rule_issues(
     return adr_rule_issues(adr_files, export) + fingerprint_copy_issues(documents, fingerprints)
 
 
-def main() -> int:
+def _parse_args() -> argparse.Namespace:
     ap = argparse.ArgumentParser(description="ADR hygiene audit (D370).")
     ap.add_argument("--strict", action="store_true",
                     help="also fail (exit 1) on stuck-proposed ADRs")
@@ -293,27 +291,34 @@ def main() -> int:
                     help="path to the published rulebook export")
     ap.add_argument("--rule-fingerprints", type=Path, default=RULEBOOK_FINGERPRINTS_PATH,
                     help="path to the rulebook copy fingerprints")
-    args = ap.parse_args()
+    return ap.parse_args()
 
+
+def _load_validated_documents() -> dict[str, str] | None:
     if not ADR_DIR.is_dir():
         print(f"ADR dir not found: {ADR_DIR}", file=sys.stderr)
-        return 2
-
+        return None
     if not any(ADR_DIR.glob("ADR-*.md")):
         print(f"no ADR-*.md under {ADR_DIR}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
-        return 2
-
+        return None
     try:
         documents = load_markdown_documents()
     except ExportError as exc:
         print(exc, file=sys.stderr)
-        return 2
+        return None
     if not documents:
         print(f"no tracked *.md under {ROOT}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
-        return 2
-
+        return None
     if not any(map(is_chapter, documents)):
         print(f"no chapter under {ROOT / 'docs'}; an audit that scans nothing fails (RL-65)", file=sys.stderr)
+        return None
+    return documents
+
+
+def main() -> int:
+    args = _parse_args()
+    documents = _load_validated_documents()
+    if documents is None:
         return 2
 
     now = datetime.now(timezone.utc)
@@ -331,19 +336,24 @@ def main() -> int:
         if not rec.get("subdomain") or not rec.get("focus")
     ]
     status_counts = Counter(str(r.get("status", "MISSING")) for r in adrs)
-
     flagged = [describe(f) for f in stale_citations(documents, adrs)]
-    lines = build_report_lines(
-        now, adrs, status_counts, supersession_issues, citation_issues,
-        stuck_proposed, missing_classification, dup_uids, quarantined, flagged,
+    summary = AuditSummary(
+        adrs=adrs,
+        status_counts=status_counts,
+        supersession_issues=supersession_issues,
+        citation_issues=citation_issues,
+        stuck_proposed=stuck_proposed,
+        missing_classification=missing_classification,
+        dup_uids=dup_uids,
+        quarantined=quarantined,
+        superseded_citations=flagged,
     )
+
+    lines = build_report_lines(now, summary)
     REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
     REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    print_summary(
-        adrs, status_counts, supersession_issues, citation_issues,
-        stuck_proposed, missing_classification, dup_uids, quarantined,
-    )
+    print_summary(summary)
     print(f"  flagged, superseded ADR cited without its successor (RL-88, not failing): {len(flagged)}")
     for s in flagged:
         print(f"    ! {s}")

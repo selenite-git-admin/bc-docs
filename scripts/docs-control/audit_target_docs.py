@@ -8,7 +8,15 @@ import sqlite3
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import unquote
+
+from docs_control_common import (
+    clean_link,
+    finish_inventory_run,
+    is_external_or_special,
+    within,
+    write_markdown_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
@@ -58,14 +66,6 @@ def claim_scan_text(text: str) -> str:
     return text
 
 
-def within(child: Path, parent: Path) -> bool:
-    try:
-        child.relative_to(parent)
-        return True
-    except ValueError:
-        return False
-
-
 def start_audit_run(conn: sqlite3.Connection) -> int:
     cursor = conn.execute(
         """
@@ -74,20 +74,6 @@ def start_audit_run(conn: sqlite3.Connection) -> int:
         """
     )
     return int(cursor.lastrowid)
-
-
-def finish_audit_run(conn: sqlite3.Connection, run_id: int, status: str, summary: str, error: str | None = None) -> None:
-    conn.execute(
-        """
-        UPDATE inventory_runs
-        SET completed_at = CURRENT_TIMESTAMP,
-            status = ?,
-            summary_json = ?,
-            error_text = ?
-        WHERE run_id = ?
-        """,
-        (status, summary, error, run_id),
-    )
 
 
 def add_finding(
@@ -130,18 +116,6 @@ def stale_patterns(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     ).fetchall()
 
 
-def clean_link(raw: str) -> str:
-    raw = raw.strip()
-    if raw.startswith("<") and raw.endswith(">"):
-        raw = raw[1:-1].strip()
-    return raw
-
-
-def is_external_or_special(target: str) -> bool:
-    parsed = urlparse(target)
-    return parsed.scheme in {"http", "https", "mailto", "tel", "mcp", "app"}
-
-
 def audit_links(conn: sqlite3.Connection, run_id: int, canonical_path: str, text: str) -> Counter[str]:
     counts: Counter[str] = Counter()
     source_path = (ROOT / canonical_path).resolve()
@@ -149,7 +123,7 @@ def audit_links(conn: sqlite3.Connection, run_id: int, canonical_path: str, text
     for match in LINK_RE.finditer(text):
         label, raw_target = match.groups()
         target = clean_link(raw_target)
-        if not target or target.startswith("#") or is_external_or_special(target):
+        if not target or target.startswith("#") or is_external_or_special(target, include_data=False):
             continue
         if ABS_LOCAL_RE.search(target) or re.match(r"^[A-Z]:\\", target, flags=re.IGNORECASE):
             add_finding(
@@ -325,14 +299,61 @@ def write_report(conn: sqlite3.Connection, run_id: int, counts: Counter[str]) ->
     ):
         message = str(row[3]).replace("|", "\\|")
         lines.append(f"| {row[0]} | {row[1]} | {row[2]} | {message} |")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--limit", type=int, help="limit audited target documents")
     return parser.parse_args()
+
+
+def _audit_target_row(
+    conn: sqlite3.Connection,
+    run_id: int,
+    row: sqlite3.Row,
+    patterns: list[sqlite3.Row],
+) -> Counter[str]:
+    counts: Counter[str] = Counter()
+    canonical_path = row["canonical_path"]
+    path = (ROOT / canonical_path).resolve()
+    if not path.exists():
+        add_finding(
+            conn,
+            run_id,
+            "error",
+            "target-file-missing",
+            canonical_path,
+            "Registered target document file does not exist.",
+            "Restore the file or remove the target document row.",
+        )
+        counts["target-file-missing"] += 1
+        return counts
+    text = path.read_text(encoding="utf-8", errors="replace")
+    counts.update(audit_links(conn, run_id, canonical_path, text))
+    counts.update(
+        audit_stale_patterns(
+            conn,
+            run_id,
+            canonical_path,
+            text,
+            patterns,
+            row["document_kind"],
+            row["reader_visibility"],
+            int(row["current_truth"]),
+        )
+    )
+    counts.update(
+        audit_mutable_claims(
+            conn,
+            run_id,
+            canonical_path,
+            text,
+            row["document_kind"],
+            int(row["current_truth"]),
+        )
+    )
+    return counts
 
 
 def main() -> None:
@@ -349,49 +370,12 @@ def main() -> None:
             if args.limit:
                 rows = rows[: args.limit]
             for row in rows:
-                canonical_path = row["canonical_path"]
-                path = (ROOT / canonical_path).resolve()
-                if not path.exists():
-                    add_finding(
-                        conn,
-                        run_id,
-                        "error",
-                        "target-file-missing",
-                        canonical_path,
-                        "Registered target document file does not exist.",
-                        "Restore the file or remove the target document row.",
-                    )
-                    counts["target-file-missing"] += 1
-                    continue
-                text = path.read_text(encoding="utf-8", errors="replace")
-                counts.update(audit_links(conn, run_id, canonical_path, text))
-                counts.update(
-                    audit_stale_patterns(
-                        conn,
-                        run_id,
-                        canonical_path,
-                        text,
-                        patterns,
-                        row["document_kind"],
-                        row["reader_visibility"],
-                        int(row["current_truth"]),
-                    )
-                )
-                counts.update(
-                    audit_mutable_claims(
-                        conn,
-                        run_id,
-                        canonical_path,
-                        text,
-                        row["document_kind"],
-                        int(row["current_truth"]),
-                    )
-                )
-            finish_audit_run(conn, run_id, "completed", str(dict(counts)))
+                counts.update(_audit_target_row(conn, run_id, row, patterns))
+            finish_inventory_run(conn, run_id, "completed", str(dict(counts)))
             write_report(conn, run_id, counts)
             conn.commit()
         except Exception as exc:
-            finish_audit_run(conn, run_id, "failed", "{}", str(exc))
+            finish_inventory_run(conn, run_id, "failed", "{}", str(exc))
             conn.commit()
             raise
     print(f"audited run={run_id} findings={sum(counts.values())} categories={dict(counts)}")

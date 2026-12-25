@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import shutil
 import sqlite3
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+
+from docs_control_common import (
+    latest_run_id,
+    markdown_escape_pipes as markdown_escape,
+    sha256,
+    upsert_target_document_row,
+    within,
+    write_markdown_report,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
@@ -20,31 +28,6 @@ DEFAULT_DECISIONS = (
     "migrate_governance",
     "migrate_evidence",
 )
-
-
-def within(child: Path, parent: Path) -> bool:
-    try:
-        child.relative_to(parent)
-        return True
-    except ValueError:
-        return False
-
-
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def latest_run_id(conn: sqlite3.Connection) -> int:
-    row = conn.execute(
-        "SELECT run_id FROM inventory_runs WHERE run_kind='source_inventory' AND status='completed' ORDER BY run_id DESC LIMIT 1"
-    ).fetchone()
-    if not row:
-        raise SystemExit("no completed source inventory run found")
-    return int(row[0])
 
 
 def humanize_title(path: str, existing_title: str | None) -> str:
@@ -146,46 +129,20 @@ def rows_for_import(
 def upsert_target_document(conn: sqlite3.Connection, row: sqlite3.Row) -> None:
     target_kind = row["target_kind"]
     current_truth = int(row["current_truth"])
-    conn.execute(
-        """
-        INSERT INTO target_documents(
-          canonical_path,
-          title,
-          document_kind,
-          authority,
-          lifecycle_status,
-          reader_visibility,
-          current_truth,
-          source_doc_id,
-          source_sha256
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ON CONFLICT(canonical_path) DO UPDATE SET
-          title = excluded.title,
-          document_kind = excluded.document_kind,
-          authority = excluded.authority,
-          lifecycle_status = excluded.lifecycle_status,
-          reader_visibility = excluded.reader_visibility,
-          current_truth = excluded.current_truth,
-          source_doc_id = excluded.source_doc_id,
-          source_sha256 = excluded.source_sha256,
-          updated_at = CURRENT_TIMESTAMP
-        """,
-        (
-            row["target_path"],
-            humanize_title(row["target_path"], row["title"]),
-            target_kind,
-            authority_for(target_kind, current_truth),
-            lifecycle_for(target_kind, current_truth),
-            row["reader_visibility"],
-            current_truth,
-            row["source_doc_id"],
-            row["sha256"],
-        ),
+    upsert_target_document_row(
+        conn,
+        row["target_path"],
+        humanize_title(row["target_path"], row["title"]),
+        target_kind,
+        authority_for(target_kind, current_truth),
+        lifecycle_for(target_kind, current_truth),
+        row["reader_visibility"],
+        current_truth,
+        row["source_doc_id"],
+        source_sha256=row["sha256"],
+        include_source_sha256=True,
+        update_source_fields=True,
     )
-
-
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|")
 
 
 def write_report(
@@ -219,8 +176,7 @@ def write_report(
         lines.append(
             f"| {markdown_escape(status)} | {markdown_escape(source)} | {markdown_escape(target)} | {markdown_escape(decision)} |"
         )
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:

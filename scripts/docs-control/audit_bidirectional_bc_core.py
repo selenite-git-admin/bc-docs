@@ -2,16 +2,24 @@
 """Bidirectional bc-core documentation relevance and grounding audit."""
 from __future__ import annotations
 
-import argparse
-import hashlib
 import json
 import re
 import sqlite3
-import subprocess
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
+
+from audit_bidirectional_report import write_audit_report, write_relevance_report
+from docs_control_common import (
+    EXCLUDED_DIRS,
+    HTTP_DECORATORS,
+    class_identifier_from_text,
+    clip,
+    finish_inventory_run,
+    parse_core_root_args,
+    resolve_core_root,
+    sha256,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
@@ -22,32 +30,8 @@ TOOL_NAME = "audit_bidirectional_bc_core.py"
 TOOL_VERSION = "0.2.0"
 MAX_DEEP_PARSE_BYTES = 2_000_000
 
-HTTP_DECORATORS = {
-    "Get": "GET",
-    "Post": "POST",
-    "Put": "PUT",
-    "Patch": "PATCH",
-    "Delete": "DELETE",
-    "Options": "OPTIONS",
-    "Head": "HEAD",
-}
-
-EXCLUDED_DIRS = {
-    ".git",
-    ".github",
-    ".claude",
-    ".idea",
-    "node_modules",
-    "dist",
-    "tmp",
-    "var",
-    "_archives",
-    "private-docs",
-}
-
 CURRENT_DOC_KINDS = {"current_chapter", "curated_reference", "source_system_reference"}
 
-CLASS_RE = re.compile(r"\bexport\s+class\s+([A-Za-z0-9_]+)")
 ANY_CLASS_RE = re.compile(r"\b(?:export\s+)?class\s+([A-Za-z0-9_]+)")
 CLASS_SYMBOL_RE = re.compile(
     r"\b[A-Z][A-Za-z0-9_]*(?:Controller|Service|Module|Guard|Interceptor|Middleware|Repository|Evaluator|Reader|Writer)\b"
@@ -99,24 +83,6 @@ class Assessment:
     rationale: str
 
 
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|").replace("\n", " ")
-
-
-def write_table(lines: list[str], headers: list[str], rows: list[tuple[object, ...]]) -> None:
-    lines.append("| " + " | ".join(headers) + " |")
-    lines.append("|" + "|".join("---" for _ in headers) + "|")
-    for row in rows:
-        lines.append("| " + " | ".join(markdown_escape(value) for value in row) + " |")
-
-
-def clip(value: str, limit: int = 220) -> str:
-    value = " ".join(value.strip().split())
-    if len(value) <= limit:
-        return value
-    return value[: limit - 3].rstrip() + "..."
-
-
 def normalize_path(value: str) -> str:
     value = value.strip().strip("`'\".,);:]")
     value = value.replace("\\", "/")
@@ -162,25 +128,6 @@ def normalize_table(value: str) -> str:
     return value.strip().strip("`'\".,);:]").lower()
 
 
-def sha256(path: Path) -> str:
-    digest = hashlib.sha256()
-    with path.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
-
-
-def source_commit(core_root: Path) -> str:
-    try:
-        return subprocess.check_output(
-            ["git", "-C", str(core_root), "rev-parse", "--short", "HEAD"],
-            text=True,
-            stderr=subprocess.DEVNULL,
-        ).strip()
-    except Exception:
-        return "unknown"
-
-
 def global_api_prefix(core_root: Path) -> str:
     main_path = core_root / "src" / "main.ts"
     if not main_path.exists():
@@ -202,80 +149,81 @@ def should_skip(path: Path, root: Path) -> bool:
     return any(part in EXCLUDED_DIRS for part in rel_parts)
 
 
+SCHEMA_DDL = """
+CREATE TABLE IF NOT EXISTS code_facts (
+  code_fact_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
+  repo_key TEXT NOT NULL,
+  fact_type TEXT NOT NULL CHECK(fact_type IN (
+    'code_path','controller','endpoint','service','module','guard','interceptor','middleware',
+    'schema_table','script_command','env_var'
+  )),
+  source_path TEXT NOT NULL,
+  line_number INTEGER,
+  symbol TEXT,
+  normalized_key TEXT NOT NULL,
+  fact_value TEXT,
+  evidence TEXT,
+  fingerprint TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_code_facts_run_type ON code_facts(run_id, fact_type);
+CREATE INDEX IF NOT EXISTS idx_code_facts_repo_key ON code_facts(repo_key, normalized_key);
+CREATE INDEX IF NOT EXISTS idx_code_facts_source ON code_facts(source_path);
+
+CREATE TABLE IF NOT EXISTS doc_claims (
+  doc_claim_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
+  target_doc_id INTEGER REFERENCES target_documents(target_doc_id),
+  canonical_path TEXT NOT NULL,
+  line_number INTEGER NOT NULL,
+  claim_type TEXT NOT NULL CHECK(claim_type IN (
+    'code_path','class_symbol','endpoint','endpoint_path','schema_table','env_var'
+  )),
+  claim_text TEXT NOT NULL,
+  normalized_key TEXT NOT NULL,
+  context TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_doc_claims_run_type ON doc_claims(run_id, claim_type);
+CREATE INDEX IF NOT EXISTS idx_doc_claims_path ON doc_claims(canonical_path);
+CREATE INDEX IF NOT EXISTS idx_doc_claims_key ON doc_claims(normalized_key);
+
+CREATE TABLE IF NOT EXISTS doc_code_assessments (
+  assessment_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
+  doc_claim_id INTEGER NOT NULL REFERENCES doc_claims(doc_claim_id) ON DELETE CASCADE,
+  status TEXT NOT NULL CHECK(status IN ('grounded','ungrounded','ambiguous','out_of_scope')),
+  matched_code_fact_id INTEGER REFERENCES code_facts(code_fact_id),
+  confidence TEXT NOT NULL CHECK(confidence IN ('high','medium','low')),
+  rationale TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_doc_code_assessments_run_status ON doc_code_assessments(run_id, status);
+CREATE INDEX IF NOT EXISTS idx_doc_code_assessments_claim ON doc_code_assessments(doc_claim_id);
+
+CREATE TABLE IF NOT EXISTS code_doc_assessments (
+  code_doc_assessment_id INTEGER PRIMARY KEY AUTOINCREMENT,
+  run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
+  code_fact_id INTEGER NOT NULL REFERENCES code_facts(code_fact_id) ON DELETE CASCADE,
+  generated_claims INTEGER NOT NULL DEFAULT 0,
+  current_claims INTEGER NOT NULL DEFAULT 0,
+  current_grounded_claims INTEGER NOT NULL DEFAULT 0,
+  coverage_depth TEXT NOT NULL CHECK(coverage_depth IN (
+    'current_grounded','current_claim_unverified','generated_only','uncovered','not_required'
+  )),
+  relevance_priority TEXT NOT NULL CHECK(relevance_priority IN ('critical','high','medium','low','none')),
+  best_doc_path TEXT,
+  rationale TEXT,
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_code_doc_assessments_run_depth ON code_doc_assessments(run_id, coverage_depth);
+CREATE INDEX IF NOT EXISTS idx_code_doc_assessments_fact ON code_doc_assessments(code_fact_id);
+"""
+
+
 def schema_sql(conn: sqlite3.Connection) -> None:
-    conn.executescript(
-        """
-        CREATE TABLE IF NOT EXISTS code_facts (
-          code_fact_id INTEGER PRIMARY KEY AUTOINCREMENT,
-          run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
-          repo_key TEXT NOT NULL,
-          fact_type TEXT NOT NULL CHECK(fact_type IN (
-            'code_path','controller','endpoint','service','module','guard','interceptor','middleware',
-            'schema_table','script_command','env_var'
-          )),
-          source_path TEXT NOT NULL,
-          line_number INTEGER,
-          symbol TEXT,
-          normalized_key TEXT NOT NULL,
-          fact_value TEXT,
-          evidence TEXT,
-          fingerprint TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        );
-        CREATE INDEX IF NOT EXISTS idx_code_facts_run_type ON code_facts(run_id, fact_type);
-        CREATE INDEX IF NOT EXISTS idx_code_facts_repo_key ON code_facts(repo_key, normalized_key);
-        CREATE INDEX IF NOT EXISTS idx_code_facts_source ON code_facts(source_path);
-
-        CREATE TABLE IF NOT EXISTS doc_claims (
-          doc_claim_id INTEGER PRIMARY KEY AUTOINCREMENT,
-          run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
-          target_doc_id INTEGER REFERENCES target_documents(target_doc_id),
-          canonical_path TEXT NOT NULL,
-          line_number INTEGER NOT NULL,
-          claim_type TEXT NOT NULL CHECK(claim_type IN (
-            'code_path','class_symbol','endpoint','endpoint_path','schema_table','env_var'
-          )),
-          claim_text TEXT NOT NULL,
-          normalized_key TEXT NOT NULL,
-          context TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        );
-        CREATE INDEX IF NOT EXISTS idx_doc_claims_run_type ON doc_claims(run_id, claim_type);
-        CREATE INDEX IF NOT EXISTS idx_doc_claims_path ON doc_claims(canonical_path);
-        CREATE INDEX IF NOT EXISTS idx_doc_claims_key ON doc_claims(normalized_key);
-
-        CREATE TABLE IF NOT EXISTS doc_code_assessments (
-          assessment_id INTEGER PRIMARY KEY AUTOINCREMENT,
-          run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
-          doc_claim_id INTEGER NOT NULL REFERENCES doc_claims(doc_claim_id) ON DELETE CASCADE,
-          status TEXT NOT NULL CHECK(status IN ('grounded','ungrounded','ambiguous','out_of_scope')),
-          matched_code_fact_id INTEGER REFERENCES code_facts(code_fact_id),
-          confidence TEXT NOT NULL CHECK(confidence IN ('high','medium','low')),
-          rationale TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        );
-        CREATE INDEX IF NOT EXISTS idx_doc_code_assessments_run_status ON doc_code_assessments(run_id, status);
-        CREATE INDEX IF NOT EXISTS idx_doc_code_assessments_claim ON doc_code_assessments(doc_claim_id);
-
-        CREATE TABLE IF NOT EXISTS code_doc_assessments (
-          code_doc_assessment_id INTEGER PRIMARY KEY AUTOINCREMENT,
-          run_id INTEGER NOT NULL REFERENCES inventory_runs(run_id) ON DELETE CASCADE,
-          code_fact_id INTEGER NOT NULL REFERENCES code_facts(code_fact_id) ON DELETE CASCADE,
-          generated_claims INTEGER NOT NULL DEFAULT 0,
-          current_claims INTEGER NOT NULL DEFAULT 0,
-          current_grounded_claims INTEGER NOT NULL DEFAULT 0,
-          coverage_depth TEXT NOT NULL CHECK(coverage_depth IN (
-            'current_grounded','current_claim_unverified','generated_only','uncovered','not_required'
-          )),
-          relevance_priority TEXT NOT NULL CHECK(relevance_priority IN ('critical','high','medium','low','none')),
-          best_doc_path TEXT,
-          rationale TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        );
-        CREATE INDEX IF NOT EXISTS idx_code_doc_assessments_run_depth ON code_doc_assessments(run_id, coverage_depth);
-        CREATE INDEX IF NOT EXISTS idx_code_doc_assessments_fact ON code_doc_assessments(code_fact_id);
-        """
-    )
+    conn.executescript(SCHEMA_DDL)
     conn.execute("INSERT OR REPLACE INTO schema_meta(key, value) VALUES ('schema_version', '0.2.0')")
 
 
@@ -303,20 +251,6 @@ def start_run(conn: sqlite3.Connection, core_root: Path) -> int:
     return int(cursor.lastrowid)
 
 
-def finish_run(conn: sqlite3.Connection, run_id: int, status: str, summary: dict[str, object], error: str | None = None) -> None:
-    conn.execute(
-        """
-        UPDATE inventory_runs
-        SET completed_at = CURRENT_TIMESTAMP,
-            status = ?,
-            summary_json = ?,
-            error_text = ?
-        WHERE run_id = ?
-        """,
-        (status, json.dumps(summary, sort_keys=True), error, run_id),
-    )
-
-
 def coverage_targets(conn: sqlite3.Connection) -> list[sqlite3.Row]:
     return conn.execute(
         """
@@ -334,17 +268,7 @@ def first_string_arg(value: str) -> str:
 
 
 def class_identifier(text: str, target_type: str) -> str:
-    matches = CLASS_RE.findall(text)
-    preferred_suffix = {
-        "controller": "Controller",
-        "service": "Service",
-        "module": "Module",
-    }.get(target_type)
-    if preferred_suffix:
-        for name in matches:
-            if name.endswith(preferred_suffix):
-                return name
-    return matches[-1] if matches else ""
+    return class_identifier_from_text(text, target_type) or ""
 
 
 def parse_controller_facts(row: sqlite3.Row, text: str, fingerprint: str, global_prefix: str) -> list[CodeFact]:
@@ -392,42 +316,30 @@ def parse_controller_facts(row: sqlite3.Row, text: str, fingerprint: str, global
 def schema_facts_for_text(source_path: str, text: str, fingerprint: str) -> list[CodeFact]:
     facts: list[CodeFact] = []
     seen: set[str] = set()
-    for regex in [PG_TABLE_RE, SQL_CREATE_TABLE_RE]:
-        for match in regex.finditer(text):
-            table = normalize_table(match.group(1).replace('"', ""))
-            if not table or table in seen:
-                continue
-            seen.add(table)
-            facts.append(
-                CodeFact(
-                    "schema_table",
-                    source_path,
-                    line_number_for(text, match.start()),
-                    table,
-                    table,
-                    table,
-                    "table declaration",
-                    fingerprint,
-                )
-            )
-    for match in SCHEMA_TABLE_RE.finditer(text):
-        schema_name, table_name = match.groups()
-        table = normalize_table(f"{schema_name}.{table_name}")
-        if table in seen:
-            continue
+
+    def add_table(table: str, offset: int, evidence: str) -> None:
+        if not table or table in seen:
+            return
         seen.add(table)
         facts.append(
             CodeFact(
                 "schema_table",
                 source_path,
-                line_number_for(text, match.start()),
+                line_number_for(text, offset),
                 table,
                 table,
                 table,
-                "schema table declaration",
+                evidence,
                 fingerprint,
             )
         )
+
+    for regex in [PG_TABLE_RE, SQL_CREATE_TABLE_RE]:
+        for match in regex.finditer(text):
+            add_table(normalize_table(match.group(1).replace('"', "")), match.start(), "table declaration")
+    for match in SCHEMA_TABLE_RE.finditer(text):
+        schema_name, table_name = match.groups()
+        add_table(normalize_table(f"{schema_name}.{table_name}"), match.start(), "schema table declaration")
     return facts
 
 
@@ -851,26 +763,6 @@ def priority_for_fact(fact_type: str, coverage_depth: str, source_path: str) -> 
     return "low"
 
 
-def code_area(source_path: str) -> str:
-    parts = source_path.replace("\\", "/").split("/")
-    if not parts:
-        return "(unknown)"
-    if parts[0] == "src":
-        if len(parts) >= 3 and "." in parts[2]:
-            return "/".join(parts[:2])
-        if len(parts) >= 3 and parts[1] in {"registry", "boundary", "platform"}:
-            return "/".join(parts[:3])
-        if len(parts) >= 2:
-            return "/".join(parts[:2])
-    if parts[0] == "docker" and len(parts) >= 2:
-        return "/".join(parts[:2])
-    return parts[0]
-
-
-def priority_rank(priority: str) -> int:
-    return {"critical": 1, "high": 2, "medium": 3, "low": 4, "none": 5}.get(priority, 9)
-
-
 def insert_code_doc_assessments(conn: sqlite3.Connection, run_id: int) -> None:
     counts = code_fact_claim_counts(conn, run_id)
     generated_by_path = generated_coverage_by_source_path(conn)
@@ -919,242 +811,9 @@ def insert_code_doc_assessments(conn: sqlite3.Connection, run_id: int) -> None:
         )
 
 
-def write_audit_report(conn: sqlite3.Connection, run_id: int, core_root: Path) -> None:
-    lines = [
-        "# Bidirectional bc-core Documentation Audit",
-        "",
-        f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Audit run: `{run_id}`",
-        f"bc-core commit: `{source_commit(core_root)}`",
-        "",
-        "## Code Fact Inventory",
-        "",
-    ]
-    write_table(
-        lines,
-        ["Fact Type", "Facts"],
-        [
-            (row[0], row[1])
-            for row in conn.execute(
-                """
-                SELECT fact_type, COUNT(*)
-                FROM code_facts
-                WHERE run_id = ?
-                GROUP BY fact_type
-                ORDER BY fact_type
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    lines.extend(["", "## Doc Claim Grounding", ""])
-    write_table(
-        lines,
-        ["Claim Type", "Status", "Claims"],
-        [
-            (row[0], row[1], row[2])
-            for row in conn.execute(
-                """
-                SELECT dc.claim_type, dca.status, COUNT(*)
-                FROM doc_claims dc
-                JOIN doc_code_assessments dca ON dca.doc_claim_id = dc.doc_claim_id
-                WHERE dc.run_id = ?
-                GROUP BY dc.claim_type, dca.status
-                ORDER BY dc.claim_type, dca.status
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    lines.extend(["", "## Ungrounded Claim Hotspots", ""])
-    write_table(
-        lines,
-        ["Document", "Claim Type", "Ungrounded Claims"],
-        [
-            (row[0], row[1], row[2])
-            for row in conn.execute(
-                """
-                SELECT dc.canonical_path, dc.claim_type, COUNT(*)
-                FROM doc_claims dc
-                JOIN doc_code_assessments dca ON dca.doc_claim_id = dc.doc_claim_id
-                JOIN target_documents td ON td.target_doc_id = dc.target_doc_id
-                WHERE dc.run_id = ?
-                  AND td.document_kind IN ('current_chapter', 'curated_reference', 'source_system_reference')
-                  AND dca.status = 'ungrounded'
-                GROUP BY dc.canonical_path, dc.claim_type
-                ORDER BY COUNT(*) DESC, dc.canonical_path, dc.claim_type
-                LIMIT 30
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    lines.extend(["", "## Code-To-Doc Coverage Depth", ""])
-    write_table(
-        lines,
-        ["Fact Type", "Coverage Depth", "Facts"],
-        [
-            (row[0], row[1], row[2])
-            for row in conn.execute(
-                """
-                SELECT cf.fact_type, cda.coverage_depth, COUNT(*)
-                FROM code_doc_assessments cda
-                JOIN code_facts cf ON cf.code_fact_id = cda.code_fact_id
-                WHERE cda.run_id = ?
-                GROUP BY cf.fact_type, cda.coverage_depth
-                ORDER BY cf.fact_type, cda.coverage_depth
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    lines.extend(["", "## Ungrounded Current Claims", ""])
-    write_table(
-        lines,
-        ["Document", "Line", "Claim Type", "Claim", "Rationale"],
-        [
-            (row[0], row[1], row[2], row[3], row[4])
-            for row in conn.execute(
-                """
-                SELECT dc.canonical_path, dc.line_number, dc.claim_type, dc.claim_text, dca.rationale
-                FROM doc_claims dc
-                JOIN doc_code_assessments dca ON dca.doc_claim_id = dc.doc_claim_id
-                JOIN target_documents td ON td.target_doc_id = dc.target_doc_id
-                WHERE dc.run_id = ?
-                  AND td.document_kind IN ('current_chapter', 'curated_reference', 'source_system_reference')
-                  AND dca.status = 'ungrounded'
-                ORDER BY dc.canonical_path, dc.line_number
-                LIMIT 80
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def write_relevance_report(conn: sqlite3.Connection, run_id: int) -> None:
-    lines = [
-        "# bc-core Relevance And Coverage Queue",
-        "",
-        f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Audit run: `{run_id}`",
-        "",
-        "This queue is a prioritization aid. `generated_only` means the control plane has generated inventory coverage, not necessarily human explanatory coverage.",
-        "",
-        "## Priority Summary",
-        "",
-    ]
-    write_table(
-        lines,
-        ["Priority", "Coverage Depth", "Fact Type", "Facts"],
-        [
-            (row[0], row[1], row[2], row[3])
-            for row in conn.execute(
-                """
-                SELECT cda.relevance_priority, cda.coverage_depth, cf.fact_type, COUNT(*)
-                FROM code_doc_assessments cda
-                JOIN code_facts cf ON cf.code_fact_id = cda.code_fact_id
-                WHERE cda.run_id = ?
-                  AND cda.relevance_priority != 'none'
-                GROUP BY cda.relevance_priority, cda.coverage_depth, cf.fact_type
-                ORDER BY CASE cda.relevance_priority WHEN 'critical' THEN 1 WHEN 'high' THEN 2 WHEN 'medium' THEN 3 ELSE 4 END,
-                         cda.coverage_depth,
-                         cf.fact_type
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    area_counts: Counter[tuple[str, str, str]] = Counter()
-    for row in conn.execute(
-        """
-        SELECT cda.relevance_priority, cda.coverage_depth, cf.source_path
-        FROM code_doc_assessments cda
-        JOIN code_facts cf ON cf.code_fact_id = cda.code_fact_id
-        WHERE cda.run_id = ?
-          AND cda.relevance_priority != 'none'
-          AND cda.current_grounded_claims = 0
-          AND cf.fact_type != 'code_path'
-        """,
-        (run_id,),
-    ):
-        area_counts[(code_area(row[2]), row[0], row[1])] += 1
-    lines.extend(["", "## Top Code Areas Without Current Grounding", ""])
-    write_table(
-        lines,
-        ["Code Area", "Priority", "Coverage Depth", "Facts"],
-        [
-            (area, priority, depth, count)
-            for (area, priority, depth), count in sorted(
-                area_counts.items(),
-                key=lambda item: (priority_rank(item[0][1]), -item[1], item[0][0], item[0][2]),
-            )[:40]
-        ],
-    )
-    lines.extend(["", "## Critical And High Priority Code Fact Samples", ""])
-    write_table(
-        lines,
-        ["Priority", "Fact Type", "Symbol", "Source Path", "Evidence", "Generated Claims", "Current Claims"],
-        [
-            (row[0], row[1], row[2], row[3], row[4], row[5], row[6])
-            for row in conn.execute(
-                """
-                SELECT cda.relevance_priority, cf.fact_type, COALESCE(cf.symbol, ''), cf.source_path,
-                       COALESCE(cf.evidence, ''), cda.generated_claims, cda.current_claims
-                FROM code_doc_assessments cda
-                JOIN code_facts cf ON cf.code_fact_id = cda.code_fact_id
-                WHERE cda.run_id = ?
-                  AND cda.relevance_priority IN ('critical', 'high')
-                  AND cf.fact_type != 'code_path'
-                ORDER BY CASE cda.relevance_priority WHEN 'critical' THEN 1 WHEN 'high' THEN 2 ELSE 3 END,
-                         cf.fact_type,
-                         cf.source_path
-                LIMIT 120
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    lines.extend(["", "## Current Documents With Ungrounded Claims", ""])
-    write_table(
-        lines,
-        ["Document", "Ungrounded Claims"],
-        [
-            (row[0], row[1])
-            for row in conn.execute(
-                """
-                SELECT dc.canonical_path, COUNT(*)
-                FROM doc_claims dc
-                JOIN doc_code_assessments dca ON dca.doc_claim_id = dc.doc_claim_id
-                JOIN target_documents td ON td.target_doc_id = dc.target_doc_id
-                WHERE dc.run_id = ?
-                  AND td.document_kind IN ('current_chapter', 'curated_reference', 'source_system_reference')
-                  AND dca.status = 'ungrounded'
-                GROUP BY dc.canonical_path
-                ORDER BY COUNT(*) DESC, dc.canonical_path
-                LIMIT 80
-                """,
-                (run_id,),
-            )
-        ],
-    )
-    RELEVANCE_REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    RELEVANCE_REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--core-root", type=Path, default=DEFAULT_CORE_ROOT)
-    return parser.parse_args()
-
-
 def main() -> None:
-    args = parse_args()
-    core_root = args.core_root.resolve()
-    if not core_root.exists():
-        raise SystemExit(f"bc-core root not found: {core_root}")
+    args = parse_core_root_args(__doc__, DEFAULT_CORE_ROOT)
+    core_root = resolve_core_root(args.core_root)
     if not DB_PATH.exists():
         raise SystemExit(f"database not found: {DB_PATH}")
 
@@ -1176,12 +835,12 @@ def main() -> None:
                 "doc_claims": len(doc_claims),
                 "claim_status": dict(Counter(assessment.status for _, assessment in assessments)),
             }
-            finish_run(conn, run_id, "completed", summary)
-            write_audit_report(conn, run_id, core_root)
-            write_relevance_report(conn, run_id)
+            finish_inventory_run(conn, run_id, "completed", summary)
+            write_audit_report(conn, run_id, core_root, REPORT_PATH)
+            write_relevance_report(conn, run_id, RELEVANCE_REPORT_PATH)
             conn.commit()
         except Exception as exc:
-            finish_run(conn, run_id, "failed", {}, str(exc))
+            finish_inventory_run(conn, run_id, "failed", {}, str(exc))
             conn.commit()
             raise
     print(f"bidirectional audit run={run_id} code_facts={len(code_facts)} doc_claims={len(doc_claims)}")

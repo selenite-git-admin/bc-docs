@@ -9,6 +9,13 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from docs_control_common import (
+    append_missing_files_section,
+    latest_audit_run,
+    markdown_escape_pipes as markdown_escape,
+    write_markdown_report,
+)
+
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "legacy-root-normalization-report.md"
@@ -34,15 +41,6 @@ class ReplacementCount:
     old_text: str
     new_text: str
     count: int
-
-
-def latest_audit_run(conn: sqlite3.Connection) -> int:
-    row = conn.execute(
-        "SELECT MAX(run_id) FROM inventory_runs WHERE tool_name = 'audit_target_docs.py'"
-    ).fetchone()
-    if row is None or row[0] is None:
-        raise SystemExit("no audit_target_docs.py run found; run docs:audit first")
-    return int(row[0])
 
 
 def candidate_paths(conn: sqlite3.Connection, run_id: int, scope: str) -> list[str]:
@@ -71,10 +69,6 @@ def normalize_text(canonical_path: str, text: str) -> tuple[str, list[Replacemen
         next_text = next_text.replace(old_text, new_text)
         changes.append(ReplacementCount(canonical_path, old_text, new_text, count))
     return next_text, changes
-
-
-def markdown_escape(value: object) -> str:
-    return str(value).replace("|", "\\|")
 
 
 def write_report(
@@ -124,12 +118,8 @@ def write_report(
             )
             + " |"
         )
-    if missing_files:
-        lines.extend(["", "## Missing Candidate Files", ""])
-        for path in missing_files[:80]:
-            lines.append(f"- `{path}`")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    append_missing_files_section(lines, "Missing Candidate Files", missing_files)
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:
