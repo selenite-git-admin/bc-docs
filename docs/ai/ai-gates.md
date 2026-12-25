@@ -18,12 +18,31 @@ governing_adrs:
   - DEC-c06f41 (Spine expansion to eight sections plus home; this chapter exists in the AI section)
   - DEC-804874 (D366 L-node semantic gate at session close; consumes the cc-field-audit triplet's verdict; the one hard close-blocker that depends on AI)
   - DEC-bebaec (Chain Status SSOT; the chain-completeness gate substrate that runs alongside the AI gate but does not consume AI verdicts)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
+  - DEC-b390ef (supersedes DEC-804874; the L-node tables were dropped)
+  - DEC-346ae7 (the AI panel is a flagger, not the correctness gate)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # AI Gates
+
+## Current State: No AI Gate Blocks a Session Close
+
+Read 2026-12-25 against bc-core `origin/main` and the decision records.
+
+The routing in green, amber and red came from the retired `bc-ai` service. DEC-ffee4e retired that service.
+
+The L-node semantic gate of DEC-804874 no longer exists. DEC-b390ef superseded DEC-804874, and the tables it read were dropped.
+
+For metrics, DEC-346ae7 makes every AI panel a flagger. A panel flag sends a question to a person and never rejects a metric.
+
+The Registry Authoring Panel still decides whether a registry draft is written. It returns `APPROVE_FOR_DRAFT`, `OPERATOR_REVIEW` or `REJECT`, as AI Architecture records.
+
+## Historical Record: The Retired Service
+
+The sections after this one describe the retired `bc-ai` service and the L-node gate as they stood before their retirement. They are a historical record, and none of it runs today.
 
 ## Scope
 

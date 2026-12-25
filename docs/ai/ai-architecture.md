@@ -19,12 +19,71 @@ governing_adrs:
   - DEC-c06f41 (Spine expansion to eight sections plus home; the AI section exists as a first-class peer to Implementation)
   - DEC-804874 (D366 L-node semantic gate; consumes AI verdicts at session close)
   - DEC-ebf0b4 (D268 Session Discipline and Data Integrity; the session-governance auditor reports against this discipline)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
+  - DEC-53629b (registry panel roster amendment: GLM-5 moderator)
+  - DEC-09f86b (metric authoring panel roles: maker, checker, judge)
+  - DEC-e87701 (metric authoring panel roster)
+  - DEC-05815d (certification panel inside bc-core)
+  - DEC-d3b916 (certification roster registrations)
+  - DEC-fb0b12 (characteristic editorial check)
+  - DEC-346ae7 (the AI panel is a flagger, not the correctness gate)
+  - DEC-b390ef (supersession register; cites DEC-ffee4e as D483)
+  - DEC-793e13 (cites DEC-ffee4e as D483)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # AI Architecture
+
+## Current State: The Panels Inside bc-core
+
+Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
+
+The AI panels run inside bc-core. No separate AI service exists. DEC-ffee4e retired the earlier Python service, `bc-ai`, and moved its one used panel into bc-core.
+
+The project instructions call that retirement D483. DEC-b390ef and DEC-793e13 cite DEC-ffee4e as D483, so the decision record for D483 is DEC-ffee4e.
+
+The registry panel is wired in `src/registry/bcf/panel/registry-authoring-panel.module.ts`. The `REGISTRY_AUTHORING_PANEL_CLIENT` token resolves to `InProcessRegistryAuthoringPanelClient` with no other choice. The `BCF_PANEL_MODE` switch named in DEC-ffee4e no longer appears in `src/`.
+
+Every panel has three seats. The seat names and duties differ per panel.
+
+| Panel | Code home | Seats and models | Authority |
+|---|---|---|---|
+| Registry Authoring Panel | `src/registry/bcf/panel/` | maker `claude-opus-4-7`, checker `deepseek.v3.2`, moderator `zai.glm-5` | DEC-ffee4e, amended by DEC-53629b |
+| Metric authoring panel | `src/registry/mcf/metric-authoring-panel.service.ts`, `src/registry/mcf/panel-agents/` | maker `claude-sonnet-4-6`, checker `gpt-5.4-mini-2026-03-17`, judge `deepseek-v4-pro` | DEC-09f86b (roles), DEC-e87701 (models) |
+| Certification panel | `src/registry/mcf/audit-panel/`, `src/registry/mcf/certification-panel-decision.service.ts` | assessor `qwen.qwen3-235b-a22b-2507-v1:0`, adversary `deepseek.v3.2`, moderator `moonshotai.kimi-k2.5` | DEC-05815d, DEC-d3b916 |
+| Characteristic editorial check | `src/registry/bcf/recommendations/characteristic-definition-amendment/editorial-check/` | the same three models as the Registry Authoring Panel, each judging alone | DEC-fb0b12 |
+
+The seats are declared once, in `src/registry/ai-panel-roster/panel-rosters.json`. The models above are read from that file.
+
+`PanelRosterCheckService` reads the declaration at start. It answers, per panel, whether the seats the code would run equal the declared seats. A command's `check` step calls it for its panel.
+
+The roster is calibration-locked. A roster change needs the operator's recorded sign-off, as DEC-53629b records for the registry moderator seat.
+
+bc-core calls each vendor directly. Anthropic and OpenAI models are called over their own APIs. `deepseek-v4-pro` is called over the DeepSeek API, which speaks the OpenAI wire protocol. The `deepseek.`, `zai.`, `qwen.` and `moonshotai.` models are served by AWS Bedrock.
+
+For metrics, a panel flags and never decides correctness. DEC-346ae7 makes the panel a flagger, and the deterministic checks carry the calculation claim.
+
+The certification panel shows the rule in code. `certification-panel-flag.ts` flags a passing decision whose panel ruling is not `PANEL_VERIFIED`, and the flag changes nothing in the decision.
+
+The Registry Authoring Panel returns `APPROVE_FOR_DRAFT`, `OPERATOR_REVIEW` or `REJECT`. Its orchestrator writes a registry draft only on `APPROVE_FOR_DRAFT`.
+
+| Record | Where it lives in the Platform Database |
+|---|---|
+| Registry panel run outputs | `bcf.panel_output_record` |
+| Metric authoring panel runs | `mcf.metric_authoring_panel_run`, a one-to-one extension of `contract.panel_output_record` |
+| Metric authoring panel transcripts | `mcf.metric_authoring_panel_transcript` |
+| One row per logical AI run | `ai_telemetry.ai_run_ledger`, append-only by trigger |
+| One row per model call | `ai_telemetry.ai_call_ledger`, immutable by trigger, prompts kept only as sha256 hashes |
+
+AI Usage Visibility records who writes the two ledger tables.
+
+DEC-ffee4e deferred a hard daily spend cap. It records that spend is watched in the vendor consoles and that cost is kept as advisory telemetry.
+
+## Historical Record: The Retired Service
+
+The sections after this one describe the retired `bc-ai` service as it stood before 2026-07-03. They are a historical record, and none of it runs today.
 
 ## Scope
 

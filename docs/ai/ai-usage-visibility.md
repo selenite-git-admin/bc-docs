@@ -19,12 +19,40 @@ governing_sources:
 governing_adrs:
   - DEC-3395bc (bc-docs SSOT cutover: the documentation layout, chapter list, voice discipline and editorial gates)
   - DEC-c06f41 (Spine expansion to eight sections plus home; this chapter exists in the AI section)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # AI Usage Visibility
+
+## Current State: The AI Ledger in bc-core
+
+Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
+
+The AI panels run inside bc-core, as AI Architecture records. DEC-ffee4e retired the `bc-ai` service, its local store and its KPI assistant.
+
+AI usage is recorded in two Platform Database tables of the `ai_telemetry` schema.
+
+| Table | What one row records |
+|---|---|
+| `ai_telemetry.ai_run_ledger` | One logical AI run, with its kind, objective, initiator, optional tenant, status and cost totals |
+| `ai_telemetry.ai_call_ledger` | One model call of a run, with provider, model, tokens, estimated cost and sha256 hashes of the prompts |
+
+Raw prompts and responses are never stored in these tables. A trigger keeps each run row append-only and each call row immutable.
+
+The writer in bc-core today is the registry panel's telemetry emitter, in `src/registry/bcf/telemetry/`. It writes runs of kind `bcf_authoring_panel`.
+
+It writes only when `BCCORE_AI_LEDGER_WRITE` equals `ENABLE` exactly. Any other value leaves the ledger unwritten.
+
+The run kind list allows `mcf_m12_panel`, but no writer for that kind appears in `src/`. The metric panels keep their runs in their own `mcf` tables.
+
+The tenant column, `tenant_id`, is optional. Outside the writer, no bc-core source file reads either ledger table today.
+
+## Historical Record: The Retired Service
+
+The sections after this one describe the visibility surface of the retired `bc-ai` service as it stood before 2026-07-03. They are a historical record, and none of it runs today.
 
 ## Scope
 

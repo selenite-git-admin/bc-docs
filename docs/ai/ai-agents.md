@@ -17,12 +17,30 @@ governing_adrs:
   - DEC-c06f41 (Spine expansion to eight sections plus home; this chapter exists in the AI section)
   - DEC-ebf0b4 (D268 Session Discipline and Data Integrity; the auditor agent reports against this discipline)
   - DEC-804874 (D366 L-node semantic gate; consumes the cc-field-audit triplet's verdict)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
+  - DEC-3078ce (records the source-verify route gone with bc-ai)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # AI Agents
+
+## Current State: The Panel Inventory
+
+Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
+
+The AI agents today are the seats of the four AI panels inside bc-core. AI Architecture lists each panel with its seats, models, code home and authority.
+
+The seats are declared in `src/registry/ai-panel-roster/panel-rosters.json`. That file, not this chapter, is the inventory of record.
+
+The retired service's twelve acts, eight housekeeping agents, session auditor and KPI acts no longer run. DEC-ffee4e retired them with the service.
+
+DEC-3078ce records one such loss. Its route `POST /api/ai/suggest/source-verify` does not exist in bc-core.
+
+## Historical Record: The Retired Service
+
+The sections after this one describe the retired `bc-ai` service as it stood before 2026-07-03. They are a historical record, and none of it runs today.
 
 ## Scope
 

@@ -16,12 +16,29 @@ governing_adrs:
   - DEC-c06f41 (Spine expansion to eight sections plus home; the AI section exists as a first-class peer)
   - DEC-804874 (D366 L-node semantic gate at session close; the one hard close-blocker depending on AI verdicts)
   - DEC-ebf0b4 (D268 Session Discipline and Data Integrity; the auditor agent reports against this discipline)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
+  - DEC-346ae7 (the AI panel is a flagger, not the correctness gate)
+  - DEC-b390ef (supersedes DEC-804874; the L-node tables were dropped)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # AI: Overview
+
+## Current State
+
+Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
+
+The AI panels run inside bc-core. DEC-ffee4e retired the separate `bc-ai` service, so no AI service of its own exists.
+
+AI Architecture records the four panels, their seats and their records. For metrics, DEC-346ae7 makes each panel a flagger, never the correctness gate.
+
+The L-node semantic gate named below no longer exists. DEC-b390ef superseded DEC-804874.
+
+## Historical Record: The Retired Service
+
+The sections after this one were written while the `bc-ai` service ran. Where they describe that service, they are a historical record.
 
 ## Scope
 
