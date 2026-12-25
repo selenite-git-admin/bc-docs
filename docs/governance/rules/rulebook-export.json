@@ -1,7 +1,7 @@
 {
   "export_version": 1,
   "manifest": {
-    "count": 77,
+    "count": 140,
     "set_sha256": "a54026faecde1dfb661b72cb43483ccd5366d36df7c2ca2836d05a7223a97d41"
   },
   "rulebook_rows": {
@@ -26326,6 +26326,20 @@
       "version_number": 7
     },
     {
+      "code": "RL-100",
+      "kind": "working",
+      "status": "working",
+      "title": "Plans and landings name the rules they touch",
+      "uid": "RUL-e8a974"
+    },
+    {
+      "code": "RL-101",
+      "kind": "working",
+      "status": "working",
+      "title": "Metric onboarding acts never go to the auditor",
+      "uid": "RUL-78ff6c"
+    },
+    {
       "code": "RL-102",
       "content_sha256": "e6f6c949528a0bfe5d6c47959b98b565de3ee72a8feb1b87e5dcd6641fff4c14",
       "enforcement": [
@@ -26340,6 +26354,13 @@
       "title": "The Metric Directory is reference only",
       "uid": "RUL-961a00",
       "version_number": 3
+    },
+    {
+      "code": "RL-103",
+      "kind": "working",
+      "status": "working",
+      "title": "Prohibited terms are refused",
+      "uid": "RUL-824c8b"
     },
     {
       "code": "RL-104",
@@ -26529,6 +26550,69 @@
       "version_number": 9
     },
     {
+      "code": "RL-111",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "Write contract, not contract version, unless the sentence is about one version",
+      "uid": "RUL-8732c2"
+    },
+    {
+      "code": "RL-112",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "Name the contract kind",
+      "uid": "RUL-aef96e"
+    },
+    {
+      "code": "RL-113",
+      "kind": "working",
+      "status": "working",
+      "title": "An opener such as \"In order to\" is removed",
+      "uid": "RUL-3be17f"
+    },
+    {
+      "code": "RL-114",
+      "kind": "working",
+      "status": "working",
+      "title": "Length limits for a sentence and a procedure step, and no semicolon chain",
+      "uid": "RUL-4f482f"
+    },
+    {
+      "code": "RL-115",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "Use the active voice and name the actor",
+      "uid": "RUL-9b06ca"
+    },
+    {
+      "code": "RL-116",
+      "kind": "working",
+      "status": "working",
+      "title": "No contractions and no personal pronouns in reference text",
+      "uid": "RUL-f77784"
+    },
+    {
+      "code": "RL-117",
+      "kind": "working",
+      "status": "working",
+      "title": "Use the platform vocabulary, never the forbidden words",
+      "uid": "RUL-2060cc"
+    },
+    {
+      "code": "RL-118",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A status word needs a record that makes it true",
+      "uid": "RUL-650b74"
+    },
+    {
+      "code": "RL-119",
+      "kind": "working",
+      "status": "working",
+      "title": "A count is read at the moment, never remembered",
+      "uid": "RUL-570652"
+    },
+    {
       "code": "RL-12",
       "content_sha256": "986987bda10b4e35e4409dd5b637a7a22b6a12dc054116eef5aee9536c07f65a",
       "enforcement": [
@@ -26548,6 +26632,27 @@
       "title": "Source values enter only through a translation to canonical values",
       "uid": "RUL-a89634",
       "version_number": 6
+    },
+    {
+      "code": "RL-120",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A state word is said with its subject",
+      "uid": "RUL-3d0d67"
+    },
+    {
+      "code": "RL-121",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A new status word enters the Glossary first",
+      "uid": "RUL-27abe7"
+    },
+    {
+      "code": "RL-122",
+      "kind": "working",
+      "status": "working",
+      "title": "Every platform rule states what happens when it is breached",
+      "uid": "RUL-c15b89"
     },
     {
       "code": "RL-123",
@@ -26606,6 +26711,20 @@
       "title": "A change that alters a metric value is announced to the tenant",
       "uid": "RUL-018cff",
       "version_number": 3
+    },
+    {
+      "code": "RL-126",
+      "kind": "working",
+      "status": "working",
+      "title": "No blanket git add",
+      "uid": "RUL-a30144"
+    },
+    {
+      "code": "RL-127",
+      "kind": "working",
+      "status": "working",
+      "title": "Code and data cite rules by uid, never by code",
+      "uid": "RUL-68dadb"
     },
     {
       "code": "RL-128",
@@ -26741,6 +26860,13 @@
       "title": "Chain status is a word, never a colour",
       "uid": "RUL-3123e8",
       "version_number": 3
+    },
+    {
+      "code": "RL-132",
+      "kind": "working",
+      "status": "working",
+      "title": "Work runs only on a task of an active program or with a category",
+      "uid": "RUL-34d999"
     },
     {
       "code": "RL-133",
@@ -26971,6 +27097,69 @@
       "title": "Each legal entity has a dated time zone before its records are read",
       "uid": "RUL-88dc41",
       "version_number": 4
+    },
+    {
+      "code": "RL-143",
+      "kind": "working",
+      "status": "working",
+      "title": "A rule and a Glossary term that disagree go to the owner",
+      "uid": "RUL-b3c4fa"
+    },
+    {
+      "code": "RL-145",
+      "kind": "working",
+      "status": "working",
+      "title": "A rule declares the Glossary terms and plain words it uses",
+      "uid": "RUL-3e0408"
+    },
+    {
+      "code": "RL-148",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A lesson that becomes a register rule leaves the memory files",
+      "uid": "RUL-886b4c"
+    },
+    {
+      "code": "RL-149",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A behaviour-changing repair stops and presents any Foundation violation",
+      "uid": "RUL-7a6249"
+    },
+    {
+      "code": "RL-150",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "Start a sentence with its subject",
+      "uid": "RUL-5dd2ec"
+    },
+    {
+      "code": "RL-151",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "One idea per sentence and one instruction per step",
+      "uid": "RUL-aeae68"
+    },
+    {
+      "code": "RL-152",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A reviewer refuses a read path that starts an evaluation",
+      "uid": "RUL-b5c9b4"
+    },
+    {
+      "code": "RL-153",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A reviewer refuses any other bc-demo evidence runner that starts on a dirty tree",
+      "uid": "RUL-173d54"
+    },
+    {
+      "code": "RL-154",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A reviewer refuses a hand-run ALTER",
+      "uid": "RUL-5933c0"
     },
     {
       "code": "RL-16",
@@ -28046,6 +28235,258 @@
       "title": "A metric withholds a total until the total is complete",
       "uid": "RUL-c5de37",
       "version_number": 6
+    },
+    {
+      "code": "RL-64",
+      "kind": "working",
+      "status": "working",
+      "title": "Every rule names an enforcer that exists",
+      "uid": "RUL-43b1ee"
+    },
+    {
+      "code": "RL-65",
+      "kind": "working",
+      "status": "working",
+      "title": "Every enforcer proves that it can fail",
+      "uid": "RUL-24a898"
+    },
+    {
+      "code": "RL-66",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A counted or completeness claim carries its command and where it ran",
+      "uid": "RUL-d37fff"
+    },
+    {
+      "code": "RL-67",
+      "kind": "working",
+      "status": "working",
+      "title": "A database test verifies its scratch target before its first write",
+      "uid": "RUL-b0f1e1"
+    },
+    {
+      "code": "RL-68",
+      "kind": "working",
+      "status": "working",
+      "title": "A grant request for a migration lists every object the migration creates",
+      "uid": "RUL-3fc408"
+    },
+    {
+      "code": "RL-69",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "An owner ruling binds builders once the rulebook states it",
+      "uid": "RUL-566a0b"
+    },
+    {
+      "code": "RL-70",
+      "kind": "working",
+      "status": "working",
+      "title": "No branch switching in a shared checkout",
+      "uid": "RUL-1526a8"
+    },
+    {
+      "code": "RL-71",
+      "kind": "working",
+      "status": "working",
+      "title": "A governed live act runs only against the commit its grant names",
+      "uid": "RUL-3d2bd5"
+    },
+    {
+      "code": "RL-72",
+      "kind": "working",
+      "status": "working",
+      "title": "The Bash hook refuses stack-wide stops",
+      "uid": "RUL-e4d37c"
+    },
+    {
+      "code": "RL-73",
+      "kind": "working",
+      "status": "working",
+      "title": "A grant request does not start in the future",
+      "uid": "RUL-71cc95"
+    },
+    {
+      "code": "RL-74",
+      "kind": "working",
+      "status": "working",
+      "title": "An erratum id is used once",
+      "uid": "RUL-f6bae9"
+    },
+    {
+      "code": "RL-75",
+      "kind": "working",
+      "status": "working",
+      "title": "A DevHub write refuses an unknown field",
+      "uid": "RUL-85295a"
+    },
+    {
+      "code": "RL-76",
+      "kind": "working",
+      "status": "working",
+      "title": "A session closes only over passing required checks, or names them",
+      "uid": "RUL-a75fde"
+    },
+    {
+      "code": "RL-77",
+      "kind": "working",
+      "status": "working",
+      "title": "A landing states its changed-file set from merge base to head",
+      "uid": "RUL-4e75c9"
+    },
+    {
+      "code": "RL-78",
+      "kind": "working",
+      "status": "working",
+      "title": "Secrets are read only through allowlisted loaders",
+      "uid": "RUL-b5b012"
+    },
+    {
+      "code": "RL-79",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A change of premise goes to the owner as its own question",
+      "uid": "RUL-181afe"
+    },
+    {
+      "code": "RL-80",
+      "kind": "working",
+      "status": "working",
+      "title": "Tracked text holds no control bytes",
+      "uid": "RUL-f78dc9"
+    },
+    {
+      "code": "RL-81",
+      "kind": "working",
+      "status": "working",
+      "title": "A commit names a session that has a saved plan",
+      "uid": "RUL-2ad76f"
+    },
+    {
+      "code": "RL-82",
+      "kind": "working",
+      "status": "working",
+      "title": "A controller context past the limit is warned and recorded",
+      "uid": "RUL-c7fdbe"
+    },
+    {
+      "code": "RL-83",
+      "kind": "working",
+      "status": "working",
+      "title": "A flipped ruling goes out as one state-of-record message",
+      "uid": "RUL-04b91b"
+    },
+    {
+      "code": "RL-84",
+      "kind": "working",
+      "status": "working",
+      "title": "A demo evidence runner refuses a dirty tree and records its commit",
+      "uid": "RUL-710998"
+    },
+    {
+      "code": "RL-85",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A demo world has at most one active internal Odoo user",
+      "uid": "RUL-8c845a"
+    },
+    {
+      "code": "RL-86",
+      "kind": "working",
+      "status": "working",
+      "title": "An approved list is never folded, merged or renumbered without a ruling",
+      "uid": "RUL-4d355b"
+    },
+    {
+      "code": "RL-87",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "A script that runs many acts checks token expiry before each act",
+      "uid": "RUL-19ea30"
+    },
+    {
+      "code": "RL-88",
+      "kind": "working",
+      "status": "working",
+      "title": "A chapter does not cite a superseded Architecture Decision Record as current",
+      "uid": "RUL-a75f17"
+    },
+    {
+      "code": "RL-89",
+      "kind": "working",
+      "status": "withdrawn",
+      "title": "Each count appears in one place",
+      "uid": "RUL-5502d9"
+    },
+    {
+      "code": "RL-90",
+      "kind": "working",
+      "status": "working",
+      "title": "The publisher refuses a doubled docs prefix",
+      "uid": "RUL-ed9b69"
+    },
+    {
+      "code": "RL-91",
+      "kind": "working",
+      "status": "working",
+      "title": "The DevHub Rules page lists the memory files that cite an enforced rule",
+      "uid": "RUL-ad0640"
+    },
+    {
+      "code": "RL-92",
+      "kind": "working",
+      "status": "working",
+      "title": "Every commit names an open session",
+      "uid": "RUL-414788"
+    },
+    {
+      "code": "RL-93",
+      "kind": "working",
+      "status": "working",
+      "title": "No checked-in depth-limited fetch into a shared object store",
+      "uid": "RUL-b51e3d"
+    },
+    {
+      "code": "RL-94",
+      "kind": "working",
+      "status": "working",
+      "title": "Platform schema changes are made only as bc-db migrations",
+      "uid": "RUL-d07892"
+    },
+    {
+      "code": "RL-95",
+      "kind": "working",
+      "status": "working",
+      "title": "The code standards hold in every covered TypeScript and JavaScript repository",
+      "uid": "RUL-8b5e29"
+    },
+    {
+      "code": "RL-96",
+      "kind": "working",
+      "status": "working",
+      "title": "Every memory change is attributed to a DevHub session",
+      "uid": "RUL-ab8110"
+    },
+    {
+      "code": "RL-97",
+      "kind": "working",
+      "status": "working",
+      "title": "A behaviour-changing repair answers the Foundation-gate questions",
+      "uid": "RUL-93d941"
+    },
+    {
+      "code": "RL-98",
+      "kind": "working",
+      "status": "working",
+      "title": "The chain-status close gate blocks only on blocks the session caused",
+      "uid": "RUL-9c3716"
+    },
+    {
+      "code": "RL-99",
+      "kind": "working",
+      "status": "working",
+      "title": "The vocabulary check lists the mechanism names it cannot rename",
+      "uid": "RUL-76ac7d"
     }
   ]
 }
