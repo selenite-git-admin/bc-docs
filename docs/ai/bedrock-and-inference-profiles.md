@@ -15,12 +15,31 @@ governing_sources:
 governing_adrs:
   - DEC-3395bc (bc-docs SSOT cutover: the documentation layout, chapter list, voice discipline and editorial gates)
   - DEC-c06f41 (Spine expansion to eight sections plus home; this chapter exists in the AI section)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # Bedrock and Inference Profiles
+
+## Current State: Model Vendors Called From bc-core
+
+Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
+
+DEC-ffee4e retired the `bc-ai` service, its model registry and its Bedrock client. bc-core now calls each vendor itself.
+
+`src/registry/ai-panel-roster/panel-rosters.json` declares the seats and models. AI Architecture lists them per panel.
+
+`vendorForModelId` in `src/registry/mcf/panel-agents/model-defaults.ts` maps a model id to a vendor. A provider prefix such as `deepseek.`, `zai.`, `qwen.` or `moonshotai.` routes the call to AWS Bedrock.
+
+The registry panel's Bedrock moderator runs in `us-east-1` unless `BCF_PANEL_MODERATOR_BEDROCK_REGION` names another region.
+
+DEC-ffee4e deferred a hard daily spend cap. The budget controls named below went with the retired service.
+
+## Historical Record: The Retired Service
+
+The sections after this one describe the model substrate of the retired `bc-ai` service as it stood before 2026-07-03. They are a historical record, and none of it runs today.
 
 ## Scope
 

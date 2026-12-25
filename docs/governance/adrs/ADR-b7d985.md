@@ -44,3 +44,11 @@ The rules files are not written by this landing (register unit U1, DEC-53dc2d).
 This record changes no other record's status. Its own status change needs the owner's recorded grant.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — precedence row in bc-docs foundation/the-authority-model.md line 194.*
+
+## Rule uids
+
+The rules this record names by code, with their uids.
+
+| Code | Uid | State |
+|---|---|---|
+| RL-69 | RUL-566a0b | withdrawn |
