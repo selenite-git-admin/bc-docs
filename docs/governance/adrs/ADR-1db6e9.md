@@ -2,7 +2,7 @@
 uid: DEC-1db6e9
 title: "Rooth: backend homed in bc-core as a config-gated module; UI stays in bc-portal"
 description: "Rooth (role-pivoting AI conversation) backend lives in bc-core as a self-contained module, not its own repo; UI in bc-portal."
-status: proposed
+status: cancelled
 date: 2026-09-19T03:44:44.952Z
 project: platform
 domain: platform
@@ -37,3 +37,5 @@ Rooth is an AI conversation feature that tailors framing to the VIEWER'S ROLE (e
 5. Re-evaluate the home if Rooth later gains a second real consumer beyond bc-portal, needs a different runtime/deploy target, or acquires an independent release lifecycle whose value outweighs a separate deploy boundary — at which point a carve-out (bc-db / DevHub shape) earns its keep.
 
 Status: proposed direction. Rooth still needs its own design pass (conversation contract, role-vocabulary source, read API) before any code; nothing is built.
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): cancelled. Owner decision 63 of 2026-12-25. The topology was never ratified and no `src/rooth/` exists in bc-core. No decision replaces this one. The note of 2026-09-24 above records the state before this line.*

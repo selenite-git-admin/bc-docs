@@ -2,7 +2,7 @@
 uid: DEC-482fa1
 title: "BYO-DB portability boundary — defer the flow, hold the engine-portability invariant"
 description: "The detailed BYO-DB onboarding flow is deferred until a concrete customer drives its specifics; the current AWS-Shared provisioning stays as v1. In the meantime a load-bearing invariant is enforced: no spine or provisioning unit may bake in a BareCount-hosting assumption, so BYO-DB remains an additive later unit and not a rework."
-status: proposed
+status: decided
 subdomain: tenant-topology
 focus: byo-db-portability
 date: 2026-09-16
@@ -62,3 +62,5 @@ Future tenant-DB spine and provisioning units are reviewed against this invarian
 1. BYO-DB stays an **additive later unit**, entered when a real requirement exists — not a speculative design now and not a rework later.
 2. Deferral cannot silently erode BYO-DB-readiness: the invariant is enforceable at review, so a hosting assumption cannot slip in undecided.
 3. The AWS-Shared tier remains the working v1; no current provisioning changes.
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): decided. Owner decision 63 of 2026-12-25. The portability invariant is a guardrail held at review. BYO-DB onboarding stays deferred.*

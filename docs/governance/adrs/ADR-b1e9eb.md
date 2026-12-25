@@ -113,3 +113,5 @@ Proposed. The design review ran three rounds on gen-fe8f9d:
 - **Round 3** (operator grant 2026-09-30T04-25-18-494Z-b5099184) accepted the membership-at-creation rule, reply ACCEPTED WITH BOUNDARY, and this ADR landed in bc-docs PR #107 (merge 758e5787).
 
 The committed DBCP for `mcf.metric_output_declaration`, with its clone proof, goes to the operator for the DB yes. Implementation follows in separately reviewed slices: the DBCP apply, the authoring and PE-MC check, the evaluator's DECLARED_DECIMAL path with its evidence, and the package-format step (v4 agreement with the independent auditor validator). The ADR moves to decided or implemented only after the DB yes and the build.
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): proposed. Owner decision 63 of 2026-12-25. The decision stays proposed. Ruling G12 withdrew bc-db migration 0032, which returns with its engine code when the function that owns it reaches its Modify step.*

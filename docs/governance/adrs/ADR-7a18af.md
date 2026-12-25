@@ -2,7 +2,7 @@
 uid: DEC-7a18af
 title: "Source field capability is empirically probed and stored in a source_field_capability satellite — never derived from type"
 description: "Field access capability (searchable/aggregatable/stored/etc.) is an empirical, probe-sourced observation stored in a new 1:1 source.source_field_capability satellite with provenance — not inferred from data type."
-status: proposed
+status: cancelled
 date: 2026-08-10T12:14:06.310Z
 project: bc-core
 domain: sources
@@ -31,3 +31,5 @@ Columns (proposed): `field_id` uuid PK/FK; `is_readable` boolean; `is_searchable
 WHY A SATELLITE, NOT COLUMNS ON source_field: source_field is already at the D162 20-column cap; capability is a distinct concern from structural typing (behavioral access vs shape), so it earns its own satellite rather than bloating source_field_typing (whose coherence CHECK + trigger stay clean). WHY REAL COLUMNS, NOT JSONB: is_searchable/is_aggregatable are queried directly by the Scanner and by reader-authoring ('give me the searchable fields') ⇒ D162 Rule 1 forbids JSONB for queryable data.
 
 The Scanner populates this satellite by probing the live system (attempt a bounded search domain and a read_group per candidate field); it never derives capability from the ORM ttype or the stored/computed flag alone.
+
+*Status reconciled 2026-12-25 (DEC-623f8f Amendment 1): cancelled. Owner decision 63 of 2026-12-25. The `source_field_capability` table was not built in bc-db. DEC-12558e names this decision as the parked Scanner part. No decision replaces this one.*
