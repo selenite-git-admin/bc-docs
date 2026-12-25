@@ -8,6 +8,7 @@ depends_on: [the-contract-grammar, business-vocabulary, sources-and-the-catalog]
 governing_sources:
   - Foundation (scope and non-negotiability)
 governing_adrs:
+  - DEC-02f5a9 (Business Concept Registry; the vocabulary identity model)
   - DEC-0e3c64 (Observation Contract is canonical-chain mapping-binding)
   - DEC-97bb94 (N:1 SO to CO multi-source canonical evaluation)
   - DEC-29c324 (N:1 MC to CC metric contracts reference N canonical objects)
@@ -33,6 +34,12 @@ word_target: 4000
 # Contract Chain Assembly
 
 > **Bridging note (BCF).** Where this chapter uses *Business Field*, *Business Object*, or *Canonical Field*, the semantic-identity role those primitives served is superseded by the **Business Concept Framework (BCF)** — the `concept_registry` schema (Entity / Characteristic / Business Concept), authored through governed ceremonies (AI panel + operator-confirm certification + single-writer). The legacy `contract.business_field` / `contract.business_object` / canonical-field tables remain in use for OC/CC `field_selection` binding, so the mechanics described here stay valid for that purpose; for semantic identity — "what does this field mean?" — consult the BCF registry. Governing ADRs: DEC-02f5a9 (greenfield), DEC-61850f (adoption). See Business Concept Registry.
+
+> **Where the older sections differ (DEC-02f5a9).** The note above is too wide for this chapter. Rows 1 and 2 of the Assembly Summary still use the old primitive names. So do the Source, Admission, Observation and Metric Contract sections and the diagram. Those parts have not been rewritten. Where they differ from The Contract Grammar or from Vocabulary Transition below, those two govern:
+>
+> - A Source Contract declares the source fields of one table or endpoint.
+> - An Admission Contract declares the rules for admitting those source fields.
+> - An Observation Contract binds each source field to a Business Concept.
 
 ## Scope
 

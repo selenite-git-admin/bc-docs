@@ -13,6 +13,7 @@ governing_adrs:
   - DEC-3395bc (bc-docs SSOT cutover: the documentation layout, chapter list, voice discipline and editorial gates)
   - DEC-1918d0 (D162 database rules)
   - DEC-69f09e (D148 ISO 11179 naming)
+  - DEC-c46354 (D515 tenant GL account classification binding; the review step at source onboarding)
 governing_sops:
   - legacy-v2/docs/sops/source-registration-sop.md
 errata_referenced: []
@@ -102,6 +103,26 @@ For each selected field, `POST /api/source-catalog/fields` creates one catalog f
 A field that the Seed Catalog does not declare is not admitted. The Seed Catalog is the only entry path (D269 in the v2 SOP shorthand). A Z-field (an extension field a tenant uses but the Seed Catalog does not declare) is not admitted at registration; the Z-field is admitted at runtime by the Reader and routed through the tenant Z-field admission path defined by Tenancy and Binding. Z-field admission is not a catalog operation.
 
 **Governing source.** Sources and the Catalog; Tenancy and Binding.
+
+## Step 4: Review the GL account classification (GL-bearing sources)
+
+This step is mandatory when a source that carries general ledger accounts is connected for a tenant (DEC-c46354 D4c, as amended 2026-07-11). It belongs to source onboarding, not to tenant onboarding. It is a tenant step: it does not change the Source Catalog.
+
+The binding gives each range of GL accounts an account class. The classes are asset, liability, equity, revenue and expense. Where known, it also gives the account type and cash flow category. These are platform API calls. Seeding and overriding need the platform admin role. The reviewer does this:
+
+1. **Seed.** Seed the tenant's binding from the platform defaults for its chart template: `POST /api/tenant-classification/gl-accounts/seed-from-defaults`. Seed first: once the tenant has any row for the chart, seeding adds nothing.
+2. **Read.** Read the rows and where each came from: `GET /api/tenant-classification/gl-accounts/{tenantId}?chart={chart}`.
+3. **Decide.** Compare them with the tenant's own chart of accounts, such as its Financial Statement Version. Confirm each default, or record an override with a reason of at least 40 characters: `POST /api/tenant-classification/gl-accounts/overrides`.
+
+The platform defaults are defaults. They are not the tenant's own statement of its accounts.
+
+What is enforced and what is not (bc-core `src/registry/gl-classification/`, read at `160bed87`):
+
+- Resolving an account for a tenant with no binding rows is refused. There is no silent use of the platform defaults.
+- `GET /api/tenant-classification/gl-accounts/readiness/{tenantId}?chart={chart}` answers only whether rows exist. It does not show that a person reviewed them.
+- Loading the tenant's Financial Statement Version into the binding (DEC-c46354 D5) has no endpoint yet. A difference found there is recorded as an override.
+
+**Governing source.** DEC-c46354.
 
 ## Quality Gates
 
