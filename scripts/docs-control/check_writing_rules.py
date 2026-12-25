@@ -23,7 +23,7 @@ Shrink-only baseline: docs-control/writing-rules-baseline.json holds counts per 
 under "rl103_hits" (<form>|<sha1(source-line)[:10]>|<occurrence>, stable across unrelated line shifts).
 For RL-103, any live id absent from the baseline is NEW and fails, and any baseline id no longer live is STALE and
 fails until lowered with --write-baseline; swapping one hit for another in the same file yields both NEW and STALE.
-RL-113 to RL-119 track each finding by identity ("sentence_hits": rule, file, sha1 of the sentence, occurrence), so a new
+RL-113 to RL-119 track each finding by identity (rule, file, sha1 of the sentence, occurrence), so a new
 breach is refused even when an old one leaves the same file; editing a sentence that holds a baselined finding makes it new.
 RL-113 and RL-114 read chapters and Architecture Decision Records.
 For RL-116 to RL-119 a count is kept too: above its baseline is NEW and fails; below is STALE and fails until lowered.
@@ -57,8 +57,11 @@ RL103_EXTRA_PROBES = 5
 ADR_KEYS = {'RL-116': 'RL-116/adr', 'RL-117': 'RL-117/adr'}
 SENTENCE_RULES = ['RL-113', 'RL-114']
 COUNT_KEYS = [r for r in RULES if r not in SENTENCE_RULES] + list(ADR_KEYS.values())
-# Keys of "sentence_hits": every rule but RL-103, which has its own ids.
-ID_KEYS = SENTENCE_RULES + [k for k in COUNT_KEYS if k != 'RL-103']
+# The ids of the counted rules are stored under "finding_ids" by rule uid, never by rule code (RL-127).
+UID_KEYS = dict(zip([k for k in COUNT_KEYS if k != RULES[0]],
+                    ['RUL-f77784', 'RUL-2060cc', 'RUL-570652', 'RUL-f77784/adr', 'RUL-2060cc/adr']))
+# Rules tracked by finding identity: every rule but RL-103, which has its own ids.
+ID_KEYS = SENTENCE_RULES + list(UID_KEYS)
 TRAILING_PAREN = re.compile(r'\s*\([^)]*\)\s*$')
 _RL103_CACHE = {}
 
@@ -511,12 +514,21 @@ def diff_sentences(live, base, texts=None):
     return new, stale
 
 
+def _stored_hits(doc):
+    """{rule: {path: [hit id]}} of one baseline document, or None when it holds no "sentence_hits"."""
+    hits = doc.get('sentence_hits')
+    if not isinstance(hits, dict):
+        return None
+    by_uid = doc.get('finding_ids', {})
+    return {**hits, **{k: by_uid[uid] for k, uid in UID_KEYS.items() if uid in by_uid}}
+
+
 def load_sentence_hits():
     if not BASELINE.exists():
         return {}
-    hits = _read_baseline_doc(BASELINE).get('sentence_hits')
-    if not isinstance(hits, dict) or any(not isinstance(hits.get(k), dict) for k in ID_KEYS):
-        raise ProhibitedExportError(f'check_writing_rules: baseline is missing "sentence_hits"; run --write-baseline: {BASELINE}')
+    hits = _stored_hits(_read_baseline_doc(BASELINE))
+    if hits is None or any(not isinstance(hits.get(k), dict) for k in ID_KEYS):
+        raise ProhibitedExportError(f'check_writing_rules: baseline is missing "sentence_hits" or "finding_ids"; run --write-baseline: {BASELINE}')
     return hits
 
 
@@ -526,7 +538,7 @@ def base_sentence_hits(ref):
         raw = subprocess.check_output(['git', 'show', f'{ref}:docs-control/writing-rules-baseline.json'], cwd=ROOT, stderr=subprocess.DEVNULL)
     except subprocess.CalledProcessError:
         return None
-    return json.loads(raw).get('sentence_hits')
+    return _stored_hits(json.loads(raw))
 
 
 def _prose_findings_for(source):
@@ -861,7 +873,7 @@ def _write_raises(counts, live_rl103_ids):
 def _write_baseline(counts, rl103_hits, sentence_hits):
     live_rl103_ids = rl103_hit_ids_by_file(rl103_hits)
     raises = _write_raises(counts, live_rl103_ids)
-    old = _read_baseline_doc(BASELINE).get('sentence_hits') if BASELINE.exists() else None
+    old = _stored_hits(_read_baseline_doc(BASELINE)) if BASELINE.exists() else None
     if old is not None:
         raises.extend(sentence_raises(sentence_hits, old))
     if raises:
@@ -871,7 +883,8 @@ def _write_baseline(counts, rl103_hits, sentence_hits):
         '_comment': 'Shrink-only baseline of writing-rule findings per rule and file (check_writing_rules.py). Every finding is tracked by identity; RL-103 and RL-116 to RL-119 also keep counts. Findings may only shrink.',
         'counts': {r: dict(sorted(counts[r].items())) for r in COUNT_KEYS},
         'rl103_hits': {path: list(ids) for path, ids in sorted(live_rl103_ids.items())},
-        'sentence_hits': {k: dict(sorted(sentence_hits[k].items())) for k in ID_KEYS},
+        'sentence_hits': {r: dict(sorted(sentence_hits[r].items())) for r in SENTENCE_RULES},
+        'finding_ids': {uid: dict(sorted(sentence_hits[k].items())) for k, uid in UID_KEYS.items()},
     }
     BASELINE.parent.mkdir(parents=True, exist_ok=True)
     BASELINE.write_text(json.dumps(payload, indent=1) + '\n', encoding='utf-8')

@@ -138,7 +138,7 @@ class WritingRules(unittest.TestCase):
             doc = json.loads(committed)
             saved = (c.base_baseline, c.base_sentence_hits)
             c.base_baseline = lambda _ref: (doc['counts'], doc['rl103_hits'])
-            c.base_sentence_hits = lambda _ref: doc['sentence_hits']
+            c.base_sentence_hits = lambda _ref: c._stored_hits(doc)
             try:
                 rc, out = self._run(['--against-base', 'BASE'])
             finally:
@@ -150,11 +150,11 @@ class WritingRules(unittest.TestCase):
         with self._chapter('The jobs run.\n') as (_, baseline):
             self.assertEqual(self._run(['--write-baseline'])[0], 0)
             doc = json.loads(baseline.read_text(encoding='utf-8'))
-            del doc['sentence_hits']['RL-117']
+            del doc['finding_ids'][c.UID_KEYS[c.RULES[4]]]
             baseline.write_text(json.dumps(doc), encoding='utf-8')
             rc, out = self._run([])
             self.assertEqual(rc, 1)
-            self.assertIn('sentence_hits', out)
+            self.assertIn('finding_ids', out)
 
     def test_a_raised_or_new_baseline_count_is_refused_and_a_lowered_one_passes(self):
         base = {r: {} for r in c.RULES}

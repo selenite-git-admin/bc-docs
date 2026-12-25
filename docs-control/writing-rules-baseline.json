@@ -27261,8 +27261,10 @@
     "eeed1f7530|0",
     "f296c1d7d0|0"
    ]
-  },
-  "RL-116": {
+  }
+ },
+ "finding_ids": {
+  "RUL-f77784": {
    "docs/compliance/infosec-and-access-control.md": [
     "dc91aaa150|0"
    ],
@@ -27454,7 +27456,7 @@
     "9a20071be7|0"
    ]
   },
-  "RL-117": {
+  "RUL-2060cc": {
    "docs/ai/ai-agents.md": [
     "f2b2835cd4|0"
    ],
@@ -27922,7 +27924,7 @@
     "492220297e|0"
    ]
   },
-  "RL-119": {
+  "RUL-570652": {
    "docs/development/dev-workstation-mac-mini.md": [
     "228abee081|0",
     "29d0b2a5eb|0",
@@ -28154,7 +28156,7 @@
     "87c9bf86f7|0"
    ]
   },
-  "RL-116/adr": {
+  "RUL-f77784/adr": {
    "docs/governance/adrs/ADR-000001.md": [
     "726c6b2282|0"
    ],
@@ -28935,7 +28937,7 @@
     "caddd6e6b9|0"
    ]
   },
-  "RL-117/adr": {
+  "RUL-2060cc/adr": {
    "docs/governance/adrs/ADR-000001.md": [
     "992181588a|0",
     "b9218d625b|0"
