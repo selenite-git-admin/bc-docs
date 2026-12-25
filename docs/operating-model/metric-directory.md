@@ -14,13 +14,14 @@ governing_adrs:
   - DEC-c3e57f (D422 — MCF foundational; the Metric Contract is the realized authority)
   - DEC-6187a8 (concept grounding of metric groups; corrects §6 item 2)
   - DEC-c7762c (the grounding additions; amends §6 item 3, the total member)
+  - DEC-b5c7ff (D506 — the Metric Directory realized in bc-core)
+  - DEC-5842d4 (D507 — the directory knowledge and governance layer; extends D506)
 errata_referenced:
   - FND-ERR-010
   - FND-ERR-011
 v2_sources: []
 diagrams: []
-ratification: operator-aligned in design session 2026-07-08; no ADR filed yet
-scope_locks: documentation-only; no substrate mutation; no runtime change; no code patch; no DB write; no PR
+ratification: operator-aligned in design session 2026-07-08; realized under DEC-b5c7ff (D506)
 related:
   - metric-catalog.md (the realized metrics — what exists)
   - metric-management-system.md (the metric lifecycle / flow)
@@ -39,7 +40,9 @@ It is deliberately three things it could be confused with, and is **none** of th
 - It is **not the Metric Contract.** The Metric Contract is the *realized, evaluated declaration*. The directory holds *intent/spec* — the input from which a contract is authored.
 - It is **not a store.** This chapter defines a vocabulary and a structure. Where it is persisted, how it reconciles with existing substrate, and how it links to realized contracts are **implementation questions, deliberately out of scope here** (see §11).
 
-This chapter is **structure first**. Naming is the language layer over the structure; it is not the structure itself. The doctrine is operator-aligned as **draft-authoritative** — binding on subsequent design work, not yet ADR-filed and not yet reflected in any substrate.
+**As built.** The list above is as drafted. The store now exists: the `metric_directory` schema in bc-core (DEC-b5c7ff). Section 11 says what has been answered since.
+
+This chapter is **structure first**. Naming is the language layer over the structure; it is not the structure itself. The doctrine is operator-aligned as **draft-authoritative** — binding on subsequent design work. DEC-b5c7ff records its realization in bc-core.
 
 ## 2. The boundary rule (governs everything below)
 
@@ -147,6 +150,14 @@ This shows the model working at once: a theme-scoped Family; a base group where 
 ## 11. Parked — the implementation conversation (explicitly out of scope here)
 
 Deliberately deferred until the conceptual model is ratified: where the directory is persisted (bc-core vs devhub); reconciling or retiring the existing `onboarding_candidate` store; the Member→Metric-Contract realization link; lifecycle-state ownership (own-intent / derive-realization); naming collisions with the generator's existing "family", `domain-taxonomy.ts`, and `master.semantic_family`; and any schema or service. None of these change the dictionary; they realize it.
+
+**As built.** The paragraph above is as drafted. DEC-b5c7ff (D506) has since answered these questions:
+
+- **Home.** The `metric_directory` schema in the bc-core platform database, written through services only. The schema types are in bc-core `src/database/schema/metric-directory/`.
+- **State.** A Member owns its intent state. Realized state and coverage are read from the metric contracts and are not stored on the Member.
+- **Member to Metric Contract link.** An explicit reference is stamped on the metric contract when it is made.
+
+DEC-5842d4 (D507) adds the knowledge and governance layer. DEC-85fd8d adds the rejection of an entry. Those records govern what is built. This chapter governs the vocabulary and the structure.
 
 ## 12. Naming note
 

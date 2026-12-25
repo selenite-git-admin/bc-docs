@@ -16,6 +16,7 @@ governing_adrs:
   - DEC-e8a4d2 (D344 Definition is canonical parent of Metric Contract)
   - DEC-37967b (Function and Subfunction Taxonomy APQC PCF)
   - DEC-da4c51 (Contract Trust Chain Lifecycle)
+  - DEC-c48b0f (D541 metric certification is an MCF lifecycle act; the C8 gate)
 errata_referenced: []
 v2_sources: []
 word_target: 4000
@@ -42,7 +43,7 @@ The catalog records two related artifacts. Metric Definition is the canonical pa
 
 Per DEC-e8a4d2, the Metric Definition is the canonical parent. A Metric Contract version exists only as a child of one Definition. The Definition's classification, function, discipline, and formula are the source of truth that the Contract inherits. Per DEC-ecec75, one Metric Contract exists per KPI metric, not per module. A metric defined once in the catalog produces one Contract that activates wherever the metric is needed.
 
-The two-artifact split keeps the inventory and classification surface governed and browsable independently of the runtime contract. The runtime contract carries grain, temporal-gate, and threshold attributes specific to evaluation. A Definition can be classified, reviewed, and approved without yet having a runtime Contract. Activation is a separate authoring act that registers the Contract.
+The two-artifact split keeps the inventory and classification surface governed and browsable independently of the runtime contract. The runtime contract carries grain, temporal-gate, and threshold attributes specific to evaluation. A Definition can be classified, reviewed, and approved without yet having a runtime Contract. Activation is a separate act on the Contract version. A metric contract version becomes active only through certification (DEC-c48b0f). The C8 gate closes the direct step from approved to active (Metric Lifecycle, section 3). The steps are in the guide Certify and activate a metric version.
 
 **Governing source.** DEC-e8a4d2; DEC-ecec75; The Contract Grammar; Business Vocabulary.
 

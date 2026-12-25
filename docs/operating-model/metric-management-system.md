@@ -415,6 +415,27 @@ needs_intent_clarification    — Metric Intent has unresolved ambiguity blockin
 
 Publication Eligibility Evaluation (Stage 6) runs **nine semantic gates** (G1–G9 per the §8.1 PE-MC-1 → G9 ratification). The doctrine names eight of them in the table below; the ninth — G9 Provenance Grounding Gate — is defined in §4.2 because it answers an authority question distinct from the other eight. The per-legacy-gate mapping is in §4.3. Each gate has a fixed predicate, a fixed input set, and a fixed PASS / REJECT / OPERATOR_REVIEW grammar.
 
+**As built (read at bc-core `160bed87`).** The names G1–G9 in this section are design names. They are not the stored codes. The evaluator is `src/registry/mcf/metric-publication-eligibility-evaluator.service.ts`. It runs sixteen checks, `PE-MC-1` to `PE-MC-16` (`PE_MC_CODES`). It stores them in `mcf.metric_publication_eligibility_result.pe_check_code`. Its version there is `mcf-m13-v12`. Every check must be `PASS`, except `PE-MC-8`, which also passes on `OPERATOR_REVIEW` (`publicationEligibilityNotPassed`). `PE-MC-8` still runs, although §4.4 records the decision to retire it.
+
+| Stored code | What the check reads (method name in the evaluator) | Design name in §4.3 |
+|---|---|---|
+| `PE-MC-1` | Provenance | G9 |
+| `PE-MC-2` | Grain coherence | G2 |
+| `PE-MC-3` | Binding completeness | G2 |
+| `PE-MC-4` | Type and unit coherence | G2 |
+| `PE-MC-5` | Formula tree validity (needs a test fixture) | G5 |
+| `PE-MC-6` | Time gate well-formed | G2 |
+| `PE-MC-7` | Computed dimension coherence | G2 |
+| `PE-MC-8` | Runtime readiness intent | retired in design (§4.4) |
+| `PE-MC-9` | Definition discipline and duplicate intent | G8 |
+| `PE-MC-10` | Self-verification fixture pass | G5 |
+| `PE-MC-11` | Chain resolvability | G3 |
+| `PE-MC-12` | Source vocabulary | G4 |
+| `PE-MC-13` | The metric it reads is active | none |
+| `PE-MC-14` | Selection rule alignment | none |
+| `PE-MC-15` | No cycle between metrics | none |
+| `PE-MC-16` | Aggregation currency declaration | none |
+
 | # | Semantic gate | What it tests |
 |---|---|---|
 | G1 | Identity Uniqueness Gate | The candidate's `mc_name` is unique within the active (non-archived) Metric Contract set; the partial unique index `idx_mcf_mc_mc_name_active` is the substrate-side enforcement, and the gate surfaces violations into the verdict ledger. |
@@ -430,7 +451,7 @@ Publication Eligibility Evaluation (Stage 6) runs **nine semantic gates** (G1–
 
 **Operator decision (ratified).** Legacy PE-MC-1 (Provenance Grounding Gate — checks the panel's BCF citation chain is grounded against the active concept registry) is **promoted to G9 — Provenance Grounding Gate** as its own ninth gate. Grounding is its own authority question; it does not merge into Source-Chain Resolvability or any other gate.
 
-The doctrine's full semantic gate set is **G1–G9 (nine gates)**. Predicate is preserved from PE-MC-1; the writer side emits `pe_check_code = 'G9'` (or the doctrine's eventual database-enum value) going forward; the reader side accepts both `G9` and legacy `PE-MC-1` per Invariant III.
+The doctrine's full semantic gate set is **G1–G9 (nine gates)**. Predicate is preserved from PE-MC-1; the writer side emits `pe_check_code = 'G9'` (or the doctrine's eventual database-enum value) going forward; the reader side accepts both `G9` and legacy `PE-MC-1` per Invariant III. That sentence is the design and is not built: the writer emits `PE-MC-1` (see §4.1, As built).
 
 The two predicates that this ratification keeps separate:
 
