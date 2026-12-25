@@ -301,10 +301,10 @@ The mechanism, in one pass:
    validation — every process observes an applied change on its next
    validation; no invalidation broadcast exists or is needed.
 
-**Author/reviewer separation in practice:** the agent-author identity
-`bc-ai-service@selenite.co` authors requests (DevHub token tool
-`user: 'service'`; credentials operator-provisioned in bc-core `.env`, never
-assistant-held); the operator approves under their own principal. With a single
+**Author/reviewer separation in practice.** The agent-author identity is the
+DevHub service account. It authors requests (DevHub token tool
+`user: 'service'`). Its credentials are operator-provisioned in bc-core `.env`
+and never assistant-held. The operator approves under their own principal. With a single
 identity on both sides, the guard refuses the approval — by design.
 
 First governed use: the 2026-08-15 OC/AC grammar sync (observation/v2

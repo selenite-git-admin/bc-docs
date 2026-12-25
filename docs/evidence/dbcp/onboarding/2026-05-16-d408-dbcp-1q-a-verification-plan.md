@@ -131,7 +131,7 @@ SELECT conname, pg_get_constraintdef(oid)
 SELECT field_name, owner_email, char_length(rationale_text) AS rationale_len
   FROM contract.business_field_foundational_whitelist
  ORDER BY field_name;
--- Expected: 3 rows: country_code / currency_code / language_code, owner_email='anant@selenite.co', rationale_len >= 40.
+-- Expected: 3 rows: country_code / currency_code / language_code, owner_email='operator', rationale_len >= 40.
 ```
 
 ```sql

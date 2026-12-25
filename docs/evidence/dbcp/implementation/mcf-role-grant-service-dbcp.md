@@ -1,7 +1,7 @@
 ---
 uid: mcf-role-grant-service-dbcp
 title: MCF — Role-Grant Service DBCP (PR-G1 design lock; resolves PR-G2 precondition; "service-first" for Cognito custom:roles updates)
-description: Governance DBCP authored after PR-E1 (bc-core readiness evidence pack ahead of PR-G2 first calibrated service-surface M12 run) surfaced a hard precondition gap — bc-core has no service/API for granting the `mcf_author` role introduced by PR-S1 / PR-C4. The auth pipeline (`CognitoJwtStrategy` + `RolesGuard` + `ScopeGuard`) is consume-only; it validates inbound Cognito JWTs but does NOT manage Cognito users. No `@aws-sdk/client-cognito-identity-provider` usage exists in bc-core. The only available paths to grant `mcf_author` today are AWS Cognito Console UI, `aws cognito-idp admin-update-user-attributes` (CLI), or `mcp__AWS_API_MCP_Server__call_aws` (MCP-mediated raw AWS) — all operational shortcuts that re-create the "cliff-crossing event has no BareCount-side service surface" anti-pattern that PR-C4 retired for M12 invocation. Locks the architectural decision to build a BareCount platform-admin endpoint `POST /api/admin/mcf/role-grants` (PR-G1) ahead of PR-G2, with `@PlatformOnly()` + a new `@RequireSuperAdmin()` decorator (no admin-bypass for this sensitive endpoint), a tight `mcf_author` + `mcf_publisher` role allowlist, preservation of non-MCF roles, mandatory immutable audit emission (operator id + target id + before/after roles + reason text ≥20 chars + source PR/DBCP reference + cognito request id), and explicit rejection of the AWS-CLI / Console / raw-MCP paths as HR1 deviations after PR-G1 merges. Names the bootstrap path for the first `super_admin` as a SEPARATE DBCP (not authorized here). Defers Cognito Groups → MCF role projection (the `mcf-auth.config.ts` from PR-S1 §4.3.2 TODO) as a separate follow-up. Updates the sequencing: PR-E1 → THIS → PR-G1 (bc-core implementation) → PR-G1.5 (operator-attested first invocation granting `mcf_author` to anant@selenite.co) → PR-G2 (first-real service-surface M12 authorization DBCP) → PR-E2 → PR-A0/PR-A1 (bc-admin UI). **NOT EXECUTED** — docs-only design lock. No bc-core code change, no AWS calls, no Cognito modification, no role grants, no M12 / M12.5 / M13 / M14 invocation, no provider calls, no substrate mutation, no tenant DB touch, no metric contract authored.
+description: Governance DBCP authored after PR-E1 (bc-core readiness evidence pack ahead of PR-G2 first calibrated service-surface M12 run) surfaced a hard precondition gap — bc-core has no service/API for granting the `mcf_author` role introduced by PR-S1 / PR-C4. The auth pipeline (`CognitoJwtStrategy` + `RolesGuard` + `ScopeGuard`) is consume-only; it validates inbound Cognito JWTs but does NOT manage Cognito users. No `@aws-sdk/client-cognito-identity-provider` usage exists in bc-core. The only available paths to grant `mcf_author` today are AWS Cognito Console UI, `aws cognito-idp admin-update-user-attributes` (CLI), or `mcp__AWS_API_MCP_Server__call_aws` (MCP-mediated raw AWS) — all operational shortcuts that re-create the "cliff-crossing event has no BareCount-side service surface" anti-pattern that PR-C4 retired for M12 invocation. Locks the architectural decision to build a BareCount platform-admin endpoint `POST /api/admin/mcf/role-grants` (PR-G1) ahead of PR-G2, with `@PlatformOnly()` + a new `@RequireSuperAdmin()` decorator (no admin-bypass for this sensitive endpoint), a tight `mcf_author` + `mcf_publisher` role allowlist, preservation of non-MCF roles, mandatory immutable audit emission (operator id + target id + before/after roles + reason text ≥20 chars + source PR/DBCP reference + cognito request id), and explicit rejection of the AWS-CLI / Console / raw-MCP paths as HR1 deviations after PR-G1 merges. Names the bootstrap path for the first `super_admin` as a SEPARATE DBCP (not authorized here). Defers Cognito Groups → MCF role projection (the `mcf-auth.config.ts` from PR-S1 §4.3.2 TODO) as a separate follow-up. Updates the sequencing: PR-E1 → THIS → PR-G1 (bc-core implementation) → PR-G1.5 (operator-attested first invocation granting `mcf_author` to the operator) → PR-G2 (first-real service-surface M12 authorization DBCP) → PR-E2 → PR-A0/PR-A1 (bc-admin UI). **NOT EXECUTED** — docs-only design lock. No bc-core code change, no AWS calls, no Cognito modification, no role grants, no M12 / M12.5 / M13 / M14 invocation, no provider calls, no substrate mutation, no tenant DB touch, no metric contract authored.
 status: proposed
 date: 2026-05-31
 project: bc-docs
@@ -22,7 +22,7 @@ superseded_by:
 
 ### 1.1 Question this DBCP answers
 
-> PR-C4 introduced two new MCF roles (`mcf_author`, `mcf_publisher`) on `@Roles()` guards across the four `/api/mcf/*` controllers, but bc-core has no service or API to GRANT these roles to a Cognito user. PR-E1 readiness verification surfaced that the canonical operator user (`anant@selenite.co`) carries `custom:roles = ["platform_admin", "schema_author", "operator", "analyst"]` — no `mcf_author`, no `admin`/`super_admin` bypass. `POST /api/mcf/panel-runs` returns HTTP 403 today regardless of substrate readiness. The only paths to fix this are AWS Cognito Console UI, AWS CLI, or raw AWS MCP — all of which violate the service-first discipline PR-C4 established. **What is the BareCount service path to grant MCF roles, and how does it integrate with the PR-G2 service-surface-M12 sequence?**
+> PR-C4 introduced two new MCF roles (`mcf_author`, `mcf_publisher`) on `@Roles()` guards across the four `/api/mcf/*` controllers, but bc-core has no service or API to GRANT these roles to a Cognito user. PR-E1 readiness verification surfaced that the canonical operator user (`operator`) carries `custom:roles = ["platform_admin", "schema_author", "operator", "analyst"]` — no `mcf_author`, no `admin`/`super_admin` bypass. `POST /api/mcf/panel-runs` returns HTTP 403 today regardless of substrate readiness. The only paths to fix this are AWS Cognito Console UI, AWS CLI, or raw AWS MCP — all of which violate the service-first discipline PR-C4 established. **What is the BareCount service path to grant MCF roles, and how does it integrate with the PR-G2 service-surface-M12 sequence?**
 
 ### 1.2 In scope
 
@@ -75,7 +75,7 @@ PR-C4 added the role literals at `bc-core/src/types/enums.ts:20-21`:
 | 'mcf_publisher'   // POST /api/mcf/materialize, /evaluate-pe-mc
 ```
 
-Live JWT decoded from `devhub_get_cognito_token` for `anant@selenite.co`:
+Live JWT decoded from `devhub_get_cognito_token` for `operator`:
 ```
 custom:roles = ["platform_admin", "schema_author", "operator", "analyst"]
 aud           = "5sn94c6o5timitiujjalv3uv11" (bc-admin client → scope=platform ✓)
@@ -161,7 +161,7 @@ Content-Type: application/json
 {
   "target_user_uid": "actor-sub-removed",
   "desired_mcf_roles": ["mcf_author"],
-  "reason_text": "PR-G2 prerequisite — grant mcf_author to operator anant@selenite.co per PR-G2 authorization DBCP.",
+  "reason_text": "PR-G2 prerequisite — grant mcf_author to the operator per PR-G2 authorization DBCP.",
   "source_pr_or_dbcp_text": "PR-G2 (bc-docs-v3 main <merge-sha-when-PR-G2-DBCP-lands>)"
 }
 ```
@@ -181,7 +181,7 @@ DTO field semantics:
 {
   "grant_uid": "<uuid>",
   "target_user_uid": "actor-sub-removed",
-  "target_email_snapshot": "anant@selenite.co",
+  "target_email_snapshot": "operator",
   "roles_before": ["platform_admin", "schema_author", "operator", "analyst"],
   "roles_after": ["platform_admin", "schema_author", "operator", "analyst", "mcf_author"],
   "mcf_roles_added": ["mcf_author"],

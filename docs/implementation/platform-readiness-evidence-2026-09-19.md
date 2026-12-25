@@ -176,7 +176,7 @@ through the current metric-pulled UI is NOT established by this evidence and is 
 ### L8 — Metric Directory create doors (rows created 2026-09-19, SES-b20b26; rows verified to EXIST this pass)
 
 Read-only substrate confirms these governed rows **exist** (persistence), all `created_by_name`
-`anant@selenite.co`. Read-only rows establish persistence, **not the client path that wrote them** — so
+`operator`. Read-only rows establish persistence, **not the client path that wrote them** — so
 provenance is attributed **per action** (auditor docs#43 P2). The bc-admin PR #45 acceptance/merge
 (`800cdca`) did **not** certify live UI execution or live counts.
 

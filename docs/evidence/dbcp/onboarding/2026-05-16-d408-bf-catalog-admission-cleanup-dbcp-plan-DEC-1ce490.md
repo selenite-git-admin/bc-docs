@@ -109,9 +109,9 @@ This shape was authored in the SQL forward migration at `bc-core@513404d` (`dock
 
 | `field_name` | `owner_sub` | `owner_email` |
 |---|---|---|
-| `currency_code` | `actor-sub-removed` | `anant@selenite.co` |
-| `language_code` | `actor-sub-removed` | `anant@selenite.co` |
-| `country_code` | `actor-sub-removed` | `anant@selenite.co` |
+| `currency_code` | `actor-sub-removed` | `operator` |
+| `language_code` | `actor-sub-removed` | `operator` |
+| `country_code` | `actor-sub-removed` | `operator` |
 
 Ownership is transferable later via row update or by superseding the existing row.
 
@@ -301,7 +301,7 @@ Existing hard-pass legacy BFs become `catalog_state_code = 'certified_catalog'` 
 
 For the three seed rows (`currency_code`, `language_code`, `country_code`):
 - `owner_sub = actor-sub-removed`
-- `email = anant@selenite.co` (platform admin / current operator)
+- `email = operator` (platform admin / current operator)
 
 Ownership is transferable later via row update or supersession. Recorded in §3.4.
 

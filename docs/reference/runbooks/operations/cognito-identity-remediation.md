@@ -131,8 +131,8 @@ jq -c 'select(
 
 Every line printed here is a user who must be remediated. The named remediation candidates for this runbook instance include:
 
-- `anant@selenite.co` (intended platform admin, stale `custom:tenant_id=demo-selenite`)
-- `anant+sandbox1@selenite.co` (intended sandbox1 operator, holds `platform_admin`)
+- `operator` (intended platform admin, stale `custom:tenant_id=demo-selenite`)
+- `operator+sandbox1` (intended sandbox1 operator, holds `platform_admin`)
 
 ### 2c — flag orphan-shape violators
 
@@ -154,7 +154,7 @@ psql "$DATABASE_URL" -t -c "SELECT slug FROM tenant.tenants WHERE status_code = 
   > active-tenant-slugs.txt
 ```
 
-Compare each non-null `tenant_id` from `2a` against the active tenant list. Any non-match is a violator; the named stale-tenant example in this runbook instance is `anant@selenite.co` with stale `demo-selenite`.
+Compare each non-null `tenant_id` from `2a` against the active tenant list. Any non-match is a violator; the named stale-tenant example in this runbook instance is `operator` with stale `demo-selenite`.
 
 ## Step 3 — per-user remediation table
 
@@ -162,8 +162,8 @@ Three named cases plus a generic recipe. Two are dual-shape violators. The runbo
 
 | User | Current shape | Action | Result |
 |------|---------------|--------|--------|
-| `anant+sandbox1@selenite.co` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` from `custom:roles`. Keep `custom:tenant_id=sandbox1`. Keep tenant-side roles (`operator`, `analyst`). | Tenant identity for sandbox1. |
-| `anant@selenite.co` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Strip `operator` and `analyst` from `custom:roles`. Unset `custom:tenant_id` entirely. Keep `platform_admin` and `schema_author`. | Platform identity. |
+| `operator+sandbox1` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` from `custom:roles`. Keep `custom:tenant_id=sandbox1`. Keep tenant-side roles (`operator`, `analyst`). | Tenant identity for sandbox1. |
+| `operator` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Strip `operator` and `analyst` from `custom:roles`. Unset `custom:tenant_id` entirely. Keep `platform_admin` and `schema_author`. | Platform identity. |
 | Any other dual-shape violator | `(platform_admin in roles) AND (tenant_id set)` | Decide the **intended** authority class for the human. If tenant: strip platform-side roles, keep `tenant_id`. If platform: strip tenant-side roles, unset `tenant_id`. If both are required: open a split-account ticket per Step 4. | Single-shape identity matching intent. |
 | Any orphan-shape violator | `NOT platform_admin AND NOT tenant_id` | Decide intent. Either assign roles (and `tenant_id` if tenant) or disable the user. | Single-shape identity or disabled. |
 
@@ -174,7 +174,7 @@ For a user being moved to **tenant identity**:
 ```bash
 AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
   --user-pool-id ap-south-1_bM5xehxIx \
-  --username "anant+sandbox1@selenite.co" \
+  --username "operator+sandbox1" \
   --user-attributes Name=custom:roles,Value='["operator","analyst"]'
 ```
 
@@ -183,7 +183,7 @@ For a user being moved to **platform identity** (note `custom:tenant_id` is set 
 ```bash
 AWS_PROFILE=barecount aws cognito-idp admin-update-user-attributes \
   --user-pool-id ap-south-1_bM5xehxIx \
-  --username "anant@selenite.co" \
+  --username "operator" \
   --user-attributes \
       Name=custom:roles,Value='["platform_admin","schema_author"]' \
       Name=custom:tenant_id,Value=''
@@ -196,7 +196,7 @@ A JWT issued before the attribute update does not reflect the new attributes. Th
 ```bash
 AWS_PROFILE=barecount aws cognito-idp admin-user-global-sign-out \
   --user-pool-id ap-south-1_bM5xehxIx \
-  --username "anant+sandbox1@selenite.co"
+  --username "operator+sandbox1"
 ```
 
 Repeat for each remediated user. Not optional. Skipping this leaves a window in which a JWT and the user's true authority class disagree.
@@ -211,10 +211,10 @@ A human who legitimately needs both views (e.g. founder reviewing tenant data wh
 
 ### 4a — naming convention
 
-The existing alias-plus-tenant pattern (`anant+sandbox1@selenite.co`) is the model. For a person `<base>@<domain>` who needs platform admin + sandbox1 tenant:
+The existing alias-plus-tenant pattern (`operator+sandbox1`) is the model. For a person `<base>@<domain>` who needs platform admin + sandbox1 tenant:
 
-- Platform identity: `<base>@<domain>` (e.g. `anant@selenite.co`)
-- Tenant identity: `<base>+<tenant-slug>@<domain>` (e.g. `anant+sandbox1@selenite.co`)
+- Platform identity: `<base>@<domain>` (e.g. `operator`)
+- Tenant identity: `<base>+<tenant-slug>@<domain>` (e.g. `operator+sandbox1`)
 
 For multiple tenant identities (one human, multiple tenants): one alias per tenant.
 

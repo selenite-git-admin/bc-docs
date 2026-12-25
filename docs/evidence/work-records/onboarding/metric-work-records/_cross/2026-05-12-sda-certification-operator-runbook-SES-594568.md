@@ -170,7 +170,7 @@ candidate.
 
 All six certified through the flow in §3 with zero overrides, zero
 retries, two ledger rows each. Same certifier identity
-(`anant@selenite.co`, role `platform_admin`).
+(`operator`, role `platform_admin`).
 
 | # | field_id | name | family | data_type |
 |---|---|---|---|---|

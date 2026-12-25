@@ -26,7 +26,7 @@ ADR-952faa D-4 (D386 Stage 2 Metric Inspector) specified an "operator drilldown 
 
 Live JWT inspection during SES-0c5010 (2026-04-29) showed:
 
-1. The Cognito user pool `ap-south-1_bM5xehxIx` admits identities that hold both `platform_admin` (in `custom:roles`) and `custom:tenant_id`. Both `anant@selenite.co` (intended platform admin) and `anant+sandbox1@selenite.co` (intended sandbox1 operator) carried this dual shape.
+1. The Cognito user pool `ap-south-1_bM5xehxIx` admits identities that hold both `platform_admin` (in `custom:roles`) and `custom:tenant_id`. Both `operator` (intended platform admin) and `operator+sandbox1` (intended sandbox1 operator) carried this dual shape.
 2. ScopeGuard correctly rejected platform-scoped users on `/api/t/*` routes with `403 "This endpoint requires 'tenant' scope (your scope: 'platform')"`. So no tenant-private data was leaked. But the spec carried an unsafe assumption that, if pursued, would have introduced a platform-to-tenant bypass on tenant routes.
 
 Founder direction (2026-04-29): reject the shared boundary. Lock authority classes as distinct.
@@ -170,8 +170,8 @@ Per D-1, applied to current Cognito pool `ap-south-1_bM5xehxIx`:
 
 | User | Current claims | Required claims |
 |---|---|---|
-| `anant+sandbox1@selenite.co` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` (both platform-side per D-1). Keep tenant-side roles (e.g. `operator`, `analyst`). Keep `custom:tenant_id=sandbox1`. |
-| `anant@selenite.co` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Keep `platform_admin` and `schema_author` (both platform-side). Strip `operator` and `analyst` (both tenant-side per D-1). Unset `custom:tenant_id` entirely. |
+| `operator+sandbox1` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=sandbox1` | Strip `platform_admin` and `schema_author` (both platform-side per D-1). Keep tenant-side roles (e.g. `operator`, `analyst`). Keep `custom:tenant_id=sandbox1`. |
+| `operator` | `custom:roles=["platform_admin","schema_author","operator","analyst"]`, `custom:tenant_id=demo-selenite` (stale) | Keep `platform_admin` and `schema_author` (both platform-side). Strip `operator` and `analyst` (both tenant-side per D-1). Unset `custom:tenant_id` entirely. |
 
 Dual-authority humans (e.g. founder needing both views): allowed only as **two separate Cognito identities**. Never one JWT carrying both authority classes. Remediation runbook includes a split-account path where needed.
 

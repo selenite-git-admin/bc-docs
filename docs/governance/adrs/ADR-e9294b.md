@@ -181,7 +181,7 @@ Every AI interaction produces an immutable evidence record:
   routing: 'amber',
 
   human_decision: {
-    decided_by: 'anant@selenite.co',
+    decided_by: 'operator',
     decided_at: '2026-03-27T12:00:00Z',
     action: 'approved_with_changes',
     changes_json: { ... },

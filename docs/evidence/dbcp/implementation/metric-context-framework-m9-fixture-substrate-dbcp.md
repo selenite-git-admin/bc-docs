@@ -201,7 +201,7 @@ Per D-M9-5, fixtures are per `metric_contract_version` (not per `metric_contract
 | `bound_package_signature_hash` | `text` | NOT NULL | — | Snapshot of `mcf.metric_contract.package_signature_hash` at fixture-bind time per §12.7 — substrate stores it; M10 verifier compares against current `package_signature_hash` for stale-fixture detection |
 | `hash_algorithm_version` | `text` | NOT NULL | — | `mcf-hash-v1` per D-M9-A1 (reuses M7/M8 forever-lock bundle); CHECK enforces format `^mcf-[a-z-]+-v[0-9]+$` matching `mc_hash_algorithm_version_chk` precedent on `mcf.metric_contract` |
 | `rationale_text` | `text` | NOT NULL | — | Why this fixture exists / what it exercises (boundary / null / resolver-sensitivity / etc.); ≥40 chars per D-M9-6 |
-| `authored_by_name` | `text` | NOT NULL | — | Operator or panel identity (e.g. `anant@selenite.co` or `mcf_authoring_panel_v1`); free-form text |
+| `authored_by_name` | `text` | NOT NULL | — | Operator or panel identity (e.g. `operator` or `mcf_authoring_panel_v1`); free-form text |
 | `panel_run_uid` | `uuid` | NOT NULL | — | FK to `mcf.metric_authoring_panel_run(panel_run_uid)` per D-M9-4 — panel-only authoring boundary; substrate-enforces no orphan / no operator-direct authoring |
 | `created_at` | `timestamptz` | NOT NULL | `now()` | Insert timestamp; immutable via trigger |
 
