@@ -44,7 +44,7 @@ The AI panels run inside bc-core. No separate AI service exists. DEC-ffee4e reti
 
 The project instructions call that retirement D483. DEC-b390ef and DEC-793e13 cite DEC-ffee4e as D483, so the decision record for D483 is DEC-ffee4e.
 
-`src/registry/bcf/panel/registry-authoring-panel.module.ts` wires the registry panel. The `REGISTRY_AUTHORING_PANEL_CLIENT` token resolves to `InProcessRegistryAuthoringPanelClient` with no other choice. The `BCF_PANEL_MODE` switch named in DEC-ffee4e no longer appears in `src/`.
+`src/registry/bcf/panel/registry-authoring-panel.module.ts` wires the registry panel. The `REGISTRY_AUTHORING_PANEL_CLIENT` token resolves to `InProcessRegistryAuthoringPanelClient` with no other choice. The `BCF_PANEL_MODE` switch named in DEC-ffee4e is now read by no source file. One spec checks that setting it changes nothing ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)).
 
 Every panel has three seats. The seat names and duties differ per panel.
 

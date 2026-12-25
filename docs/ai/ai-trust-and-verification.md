@@ -46,7 +46,7 @@ Each panel seats models from more than one family. The registry panel seats Clau
 
 The roster is calibration-locked. A change needs the operator's recorded sign-off.
 
-The L-node trace and its override, named below, no longer exist. DEC-b390ef superseded DEC-804874, and its tables were dropped.
+The L-node trace and its override, named below, no longer exist. DEC-b390ef superseded DEC-804874, and its tables were dropped ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)).
 
 ## Historical Record: The Retired Service
 

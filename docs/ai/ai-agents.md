@@ -36,7 +36,7 @@ The AI agents today are the seats of the four AI panels inside bc-core. AI Archi
 
 The retired service's twelve acts, eight housekeeping agents, session auditor and KPI acts no longer run. DEC-ffee4e retired them with the service.
 
-DEC-3078ce records one such loss. Its route `POST /api/ai/suggest/source-verify` does not exist in bc-core.
+DEC-3078ce records one such loss. Its route `POST /api/ai/suggest/source-verify` does not exist in bc-core, and no bc-core controller serves an `ai` route ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)).
 
 ## Historical Record: The Retired Service
 

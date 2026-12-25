@@ -34,7 +34,7 @@ Read 2026-12-25 against bc-core `origin/main` and the decision records.
 
 The routing in green, amber and red came from the retired `bc-ai` service. DEC-ffee4e retired that service.
 
-The L-node semantic gate of DEC-804874 no longer exists. DEC-b390ef superseded DEC-804874, and the tables it read were dropped.
+The L-node semantic gate of DEC-804874 no longer exists. DEC-b390ef superseded DEC-804874, and the tables it read were dropped ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)).
 
 For metrics, DEC-346ae7 makes every AI panel a flagger. A panel flag sends a question to a person and never rejects a metric.
 

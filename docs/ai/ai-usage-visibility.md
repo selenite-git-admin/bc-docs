@@ -46,9 +46,9 @@ The writer in bc-core today is the registry panel's telemetry emitter, in `src/r
 
 It writes only when `BCCORE_AI_LEDGER_WRITE` equals `ENABLE` exactly. Any other value leaves the ledger unwritten.
 
-The run kind list allows `mcf_m12_panel`, but no writer for that kind appears in `src/`. The metric panels keep their runs in their own `mcf` tables.
+The run kind list allows `mcf_m12_panel`, but no bc-core source names that kind ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)). The metric panels keep their runs in their own `mcf` tables.
 
-The tenant column, `tenant_id`, is optional. Outside the writer, no bc-core source file reads either ledger table today.
+The tenant column, `tenant_id`, is optional. Outside the writer, no bc-core source file reads either ledger table today ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)).
 
 ## Historical Record: The Retired Service
 
