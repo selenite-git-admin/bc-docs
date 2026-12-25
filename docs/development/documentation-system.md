@@ -61,7 +61,7 @@ Per `DEC-b97390`, the bc-admin embedded reader is the canonical reader surface. 
 | Chapter fetch | The reader fetches markdown for the selected chapter from a per-file endpoint |
 | Asset fetch | The reader fetches diagram SVGs and other assets from a per-asset endpoint |
 | Authentication | Every fetch carries the operator's Cognito-issued JWT; the reader does not anonymize requests |
-| Hot reload | During development the bc-admin Vite HMR detects markdown changes (after sync-docs.js runs) and hot-reloads the rendered chapter |
+| Content changes | The reader shows what was last published. After sync-docs.js runs, bc-core reads the new files on the next request |
 
 The reader is the canonical surface; ad-hoc Markdown viewers in the developer's editor render approximately the same content but are not the reference rendering. Diagram label rewriting, frontmatter-driven section ordering, and chapter cross-link resolution are reader concerns.
 
@@ -97,18 +97,21 @@ The DB-backed access log and the `@nestjs/throttler` package are queued; the cur
 
 ## The sync-docs Manifest Builder
 
-`bc-admin/scripts/sync-docs.js` is the build-time bridge between bc-docs and bc-core. The script reads the SSOT, walks every chapter and asset, generates a manifest, and writes the manifest plus the source files into bc-core's `private-docs/` directory.
+`bc-admin/scripts/sync-docs.js` is the explicit publish step from bc-docs to the directory bc-core serves. Neither `npm run dev` nor `npm run build` in bc-admin runs it (bc-admin pull request 59). An operator or a session runs it on purpose after bc-docs main changes and at a serve move.
+
+Run it from bc-admin: `BC_DOCS_ROOT=<bc-docs checkout> BC_CORE_PRIVATE_DOCS=<directory bc-core reads> npm run sync-docs`. The script checks the source before it replaces the target with a copy of `docs/`. It then writes the manifest.
 
 | Step | Form |
 |---|---|
-| Source root | Read from environment `BC_DOCS_ROOT` or default to the local bc-docs repo path |
+| Source root | `BC_DOCS_ROOT`, else `BC_DOCS_PATH`, else `bc-docs` beside bc-admin. A checkout that is not at `origin/main` draws a warning |
+| Source check | A missing `docs/` or section folder, or a source with no chapters, stops the script. The target stays untouched |
 | Sync target | Read from environment `BC_CORE_PRIVATE_DOCS` or default to the bc-core sibling path's `private-docs/` directory |
 | Section labels | The script's `SECTION_LABELS` table records the section slug to title mapping; the table enumerates the eight top-level sections and the home overview |
 | Collection labels | The `COLLECTION_LABELS` table records the top-level governance and reference collections (ADRs, errata, data-dictionary, glossary, API, schemas, and source systems) |
-| Manifest shape | The output manifest carries section list, per-section chapter list, per-chapter frontmatter excerpt, and the asset inventory |
+| Manifest shape | The manifest carries the outline entry, the section list, the chapters of each section with a frontmatter excerpt, and the collections |
 | Output | The manifest writes alongside the copied chapters and assets in `private-docs/` |
 
-The script must be re-run after a chapter is added, removed, or renamed. The bc-admin Vite HMR detects the resulting file change and the reader updates without a full reload. Per pattern 81: the `SECTION_LABELS` table is the source-of-truth for which sections the reader knows about; a section folder created in bc-docs without a corresponding `SECTION_LABELS` entry does not surface in the reader.
+The script must be run again after any change to bc-docs that the reader is to show. On the next request, bc-core reads the new files without a restart. Both label tables are defined in `bc-admin/scripts/docs-manifest.mjs`, where the collection table is named `COLLECTION_SOURCES`. Per pattern 81: the `SECTION_LABELS` table is the source-of-truth for which sections the reader knows about; a section folder created in bc-docs without a corresponding `SECTION_LABELS` entry does not surface in the reader.
 
 **Governing source.** `bc-admin/scripts/sync-docs.js`; DEC-b97390.
 
@@ -219,7 +222,7 @@ Every text that enters bc-docs, a rule or a brief passes the writing review befo
 | Single SSOT | bc-docs is the only authoritative content store; legacy v2 archive is read-only archive |
 | Canonical reader is bc-admin | The bc-admin embedded reader is the reference rendering; ad-hoc Markdown viewers are not |
 | Reader fetches through bc-core | The reader does not read bc-docs directly; it fetches through the JWT-guarded bc-core endpoints |
-| sync-docs is the bridge | bc-core does not read bc-docs directly; the sync-docs script populates bc-core's `private-docs/` directory |
+| sync-docs is the publish step | bc-core does not read bc-docs directly; the sync-docs script populates bc-core's `private-docs/` directory |
 | Frontmatter is bidirectional | The bidirectional discipline binds every chapter |
 | Voice is grep-checked | The forbidden-roots regex passes before commit |
 | Per-section ordering is frontmatter-driven | Section folders carry chapters whose `order` field provides sort stability |
