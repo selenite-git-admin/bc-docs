@@ -50,6 +50,13 @@ The service's behaviour:
 | Deploy a desk change | You | Record the exact deploy grant on the desk (§4.2). |
 | Anything live (database apply, serve move, cloud, secrets) | You | Your own recorded grant for that act. |
 
+**Review rounds:** desk rule R3 (grants `6d37cbfc` and `d8b54d8c`) set the first cap. It allows at most two rounds per unit, then escalation to the operator. Two later standing grants widen it:
+- Grant `06d8838c` (2026-12-16) lets the auditor go past round two on the same thread while each round closes findings. After round five the auditor stops and comes to the operator. This grant also ends by itself on the day the first live tenant is declared.
+- Grant `ad3d7a6e` (2026-12-03) covers a pull request that changes no platform behaviour: code, tests, docs or tooling of DevHub, bc-infra, bc-docs or the exchange. If one still has a finding after two rounds, the auditor may open one more unit on a new thread. That unit has up to two rounds.
+- The Kaveri KPI arc (plan PLN-c96901) keeps the exception of `d8b54d8c`: one more round, limited to a narrow fix at a new pinned head.
+
+Each grant holds until the operator ends it. The exact texts are on the desk's grants list.
+
 A request on the desk is never authority. Only a grant recorded with your phone code is. You can also answer a request with **Ask for changes** or **Decline** plus a comment; the requesting session reads it at `GET /api/requests/<id>`.
 
 ## 3. Daily check
@@ -115,9 +122,10 @@ Homebrew marks downloaded casks with `com.apple.quarantine`. Your account cleare
 
 **The one line** (runs every step below, stops safely on any failure). It runs the reviewed script `service/shadow/upgrade-codex.zsh` only if the reviewed commit is on bc-external-audit main and the extracted file has exactly the reviewed SHA-256; otherwise it runs nothing:
 ```bash
-R=~/MyProjects/bc-external-audit; C=1d8846edcd90486aee90dc957c0abd281e3c3d77; H=ad3fcd11f7a76ff5e0d8dcf9d76e29f6f97988ba0aeba137b2685bd9aad66d0c; S=$(mktemp); if git -C $R fetch -q origin && git -C $R merge-base --is-ancestor $C origin/main && git -C $R show "${C}:service/shadow/upgrade-codex.zsh" > $S && [[ -s $S && $(shasum -a 256 $S | cut -d' ' -f1) == $H ]]; then zsh $S; else echo "STOP: the reviewed upgrade script is not on main or does not match; nothing was run"; fi; rm -f $S
+R=~/MyProjects/bc-external-audit; C=1d8846edcd90486aee90dc957c0abd281e3c3d77; H=ad3fcd11f7a76ff5e0d8dcf9d76e29f6f97988ba0aeba137b2685bd9aad66d0c; S=$(mktemp); if git -C $R fetch -q origin && git -C $R merge-base --is-ancestor $C origin/main && git -C $R show "${C}:service/shadow/upgrade-codex.zsh" > $S && [[ -s $S && $(shasum -a 256 $S | cut -d' ' -f1) == $H ]]; then zsh $S; rc=$?; else echo "STOP: the reviewed upgrade script is not on main or does not match; nothing was run"; rc=1; fi; rm -f $S; (exit $rc)
 ```
 A new version of the script needs its own review, and this line updated to its commit and hash. Keep `"${C}:…"` in braces: in zsh, `$C:s…` is a substitution modifier and mangles the path.
+The line ends with the exit status of the script, or 1 on STOP. It removes the temporary file first. `(exit $rc)` sets that status without closing the terminal, so automation can read the result.
 It asks once for your Mac login password. If anything fails after the service is stopped, it leaves the service stopped rather than let Gatekeeper kill reviews in a loop, and says so.
 
 **The steps it runs** (do them by hand only if the script is unavailable):
