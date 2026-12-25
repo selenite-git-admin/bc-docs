@@ -1,5 +1,5 @@
 ---
-id: tenant-onboarding
+id: tenant-provisioning
 order: 62
 title: "Tenant Onboarding and Provisioning"
 status: drafting
@@ -26,6 +26,8 @@ diagrams: []
 ---
 
 # Tenant Onboarding and Provisioning
+
+The step-by-step procedure is the chapter [Tenant Onboarding](../onboarding/tenant-onboarding.md).
 
 ## Purpose
 
@@ -100,3 +102,5 @@ A concrete end-to-end example: an operator creates a container for a customer wh
 ## Deferred
 
 The bring-your-own-database, dedicated and separate-hosting tiers, the appliance tier (DEC-66d3ca), and every tenant-preference surface the foundation cannot yet honor are held. Preference screens are shown only for what the foundation can honor; the rest wait for their governing decision and their reviewed unit.
+
+bc-portal routes three governance pages that look like preference screens: Data Residency, Backup & Disaster Recovery, and Privacy & Compliance, under `/workspace/governance/`. Each renders only a not-connected notice and accepts no preference. Read 2026-12-25 against bc-portal `origin/main` at `d449782`, `apps/web/src/components/AppRouter.tsx` lines 111 to 113.

@@ -19,12 +19,38 @@ governing_adrs:
   - DEC-c06f41 (Spine expansion to eight sections plus home; this chapter exists in the AI section)
   - DEC-804874 (D366 L-node semantic gate; the trust ladder anchors at this gate's behavior)
   - DEC-ebf0b4 (D268 Session Discipline and Data Integrity; the auditor is one node on the trust ladder)
+  - DEC-ffee4e (retire bc-ai; the AI panels run inside bc-core)
+  - DEC-346ae7 (the AI panel is a flagger, not the correctness gate)
+  - DEC-53629b (registry panel roster amendment: GLM-5 moderator)
+  - DEC-b390ef (supersedes DEC-804874; the L-node tables were dropped)
 errata_referenced: []
 v2_sources: []
 diagrams: []
 ---
 
 # AI Trust and Verification
+
+## Current State: Trust in the Panels Inside bc-core
+
+Read 2026-12-25 against bc-core `origin/main` at `160bed87`.
+
+The AI panels run inside bc-core, as AI Architecture records. DEC-ffee4e retired the `bc-ai` service that this chapter once described.
+
+For metrics, the panel is a flagger, not the correctness gate. DEC-346ae7 places the proof of a calculation in the deterministic checks.
+
+A panel flag sends a meaning or formula question to a person. It never rejects a metric.
+
+Each panel seats models from more than one family. The registry panel seats Claude Opus, DeepSeek and GLM, per DEC-53629b.
+
+`src/registry/ai-panel-roster/panel-rosters.json` declares the seats. `PanelRosterCheckService` compares the running seats with that declaration when a command's `check` step asks.
+
+The roster is calibration-locked. A change needs the operator's recorded sign-off.
+
+The L-node trace and its override, named below, no longer exist. DEC-b390ef superseded DEC-804874, and its tables were dropped ([Docs scan evidence, 2026-12-25](../evidence/work-records/governance/docs-scan-evidence-2026-12-25.md)).
+
+## Historical Record: The Retired Service
+
+The sections after this one describe the trust posture of the retired `bc-ai` service as it stood before 2026-07-03. They are a historical record, and none of it runs today.
 
 ## Scope
 

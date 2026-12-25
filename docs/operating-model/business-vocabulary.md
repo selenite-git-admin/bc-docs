@@ -140,16 +140,20 @@ in-process in bc-core; see AI Gates.)
 
 ## Certification Lifecycle
 
-A concept passes the Foundation five-state lifecycle before it is admissible to contract authoring, and
-`active` concepts are immutable (Invariant III):
+A concept is admissible to observation contract and canonical contract authoring when it is `active`, and `active` concepts are immutable
+(Invariant III). The states below are the registry's, as the generated section `concept_registry.states` in
+`reference/foundation-facts.md` states them. Say a state with its subject, for example "concept active".
 
-| State | Meaning | Next |
-|---|---|---|
-| `proposed` | Registered with provenance, not yet reviewed | `reviewing`, `withdrawn` |
-| `reviewing` | Under review against the certification gate set | `certified`, `proposed`, `withdrawn` |
-| `certified` | Admissible to contract authoring | `superseded` |
-| `superseded` | A newer concept replaces it for new authoring; historical references stay addressable | terminal |
-| `withdrawn` | Rejected before certification | terminal |
+| State | Meaning |
+|---|---|
+| `draft` | Being written |
+| `review` | Under review |
+| `approved` | Reviewed, not yet in force |
+| `active` | In force: contracts may refer to it |
+| `superseded` | A newer concept replaces it for new authoring; historical references stay addressable |
+| `archived` | Withdrawn because it was admitted in error (DEC-1fbaf1). Concepts and characteristics have it, entities do not |
+
+The substrate holds no transition guard for this family.
 
 **Supersession rule.** Changing an entity's **identity-bearing** property set is supersession — a new
 entity. Adding a **descriptive** property is additive — non-superseding. Supersession never retroactively
