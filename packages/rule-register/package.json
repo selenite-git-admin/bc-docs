@@ -1,6 +1,6 @@
 {
   "name": "@barecount/rule-register",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "BareCount rule register: the rule uids, status and enforcement targets, and the check of a landing's Rules: header (RL-100). Holds no rule text (RL-128).",
   "main": "index.cjs",
   "bin": { "bc-rules": "bin/bc-rules.cjs" },
