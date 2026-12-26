@@ -111,6 +111,16 @@ sudo rm -f /Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/{writer-attempts,a
 
 `<NN>` is the message number. The service picks the message up again within a minute.
 
+**A broken resumed session.** If two resumed runs of a message fail at once with no tokens, the service sets the thread's session aside (`runs/<gen-id>/session-id.broken`) and the next run starts a fresh one. You do nothing for this.
+
+**Withdraw an abandoned message.** When a held message is not going to be reviewed (its work moved to another thread), withdraw it. The service stops dispatching it and the desk stops alerting; nothing is deleted or published. A reason is required:
+
+```bash
+sudo -u bcauditor zsh /Users/bcauditor/auditor-service/shadow/withdraw.zsh <gen-id> <NN> "<reason>"
+```
+
+To undo it, delete the `withdrawn` file in that message's run folder. Both behaviours need the service installed from a bc-external-audit commit that carries them, and the desk deployed from a matching bc-exchange commit.
+
 ### 4.4 Upgrade Codex (clear the quarantine flag on the two binaries)
 
 Homebrew marks downloaded casks with `com.apple.quarantine`. Your account cleared it the first time you ran Codex. The headless `bcauditor` daemon cannot, so macOS Gatekeeper kills every review run within a second of starting.
@@ -281,7 +291,7 @@ Later versions arrive through the gated updater (§4.2). A first install of a sp
 | Thing | Path |
 |---|---|
 | Service files | `/Users/bcauditor/auditor-service/shadow/` |
-| Run records per message | `/Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/` (`reply.md`, `publish.json`, `writer-attempts`, `auto-retried`, `early-kills`, `early-next`, `stalled.txt`) |
+| Run records per message | `/Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/` (`reply.md`, `publish.json`, `writer-attempts`, `auto-retried`, `early-kills`, `early-next`, `stalled.txt`, `dead-resumes`, `withdrawn`) |
 | Logs | `/Users/bcauditor/auditor-shadow/logs/` (`watch.log`, `kills.log`, `exchange-update.log`); readable on the desk |
 | Recorded grants | `/Users/bcauditor/grants/` |
 | Service source | `bc-external-audit` `service/shadow/` (README there) |
