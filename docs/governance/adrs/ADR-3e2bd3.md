@@ -123,19 +123,20 @@ An override fills a declared parameter. It never adds a formula, rule type, band
 
 ### D8. Who may write, and what is refused
 
-There are two write paths, and the database accepts no other.
+There are three write paths, and the database accepts no other.
 
 - **The tenant write.** The tenant's administrator writes a new version or an end [D053:47].
-- **The carry act.** Only the recorded act that moves a tenant to a new contract version may call it. It accepts no value. It copies the values of the previous head unchanged into the new contract version. It records the platform actor, the move and the version it copied.
+- **The carry act.** Only the recorded act that moves a tenant to a new contract version may call it. It accepts no value. It copies the values of the previous head unchanged into the new contract version. It records the platform actor, the move and the version it copied. It writes nothing when that head is an end.
+- **The platform end.** A named platform authority may end an override as its own recorded act (Q6). It accepts a reason and no value. It writes only an end version on the current head, with no value rows. It records the platform actor, the reason and the time. The database refuses any value row under it.
 
-The platform may also end an override, as a recorded act with a reason. The platform never writes a value of its own in the tenant's name (Q6).
+The platform never writes a value of its own in the tenant's name.
 
 The write is refused, and nothing is stored, in each of these cases:
 
 - The claim is not on the closed list, or the value is out of its declared bounds.
 - The contract version does not exist or is superseded.
 - The override would relax, remove or replace platform content.
-- The writer is neither the tenant's administrator nor the carry act of a recorded move.
+- The writer is none of the three write paths, or a path does more than it is allowed above.
 
 The refusal names the claim, the value, the bound and what to do. The database refuses as well as the service, so no writer can go around it.
 
@@ -211,7 +212,7 @@ One later bc-db change does it, under the owner's own database yes. It adds the 
 
 **Q6. Does an override need platform approval?**
 
-- A. No. The tenant's administrator writes within bounds, and the platform may end it with a reason.
+- A. No. The tenant's administrator writes within bounds. The platform may only end it, through the platform end act of D8.
 - B. The platform approves each one.
 - C. The platform may also write values for a tenant.
 - **Recommendation: A.** The bounds do the approving. C would blur who decided. [D053:47] lets the platform "override tenant overrides" and does not say how.
