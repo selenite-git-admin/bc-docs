@@ -243,6 +243,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
             "operations/performance-and-scale.md",
             "operations/incident-and-change-management.md",
             "operations/support-and-escalation.md",
+            "operations/devhub-disaster-recovery.md",
             "operations/runtime-runbook.md",
             "operations/runtime-operations.md",
             "operations/mac-auditor-operations.md",
