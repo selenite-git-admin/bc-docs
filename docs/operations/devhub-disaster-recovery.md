@@ -110,13 +110,13 @@ The owner ruled on 2026-12-26 what may replace the machine.
 |---|---|
 | Machine | Mac Mini, Apple M2 Pro or newer |
 | Memory | 16 GB at least |
-| Disk | 512 GB at least; 1 TB recommended |
+| Disk | 512 GB at least, with 1 TB recommended |
 
 Do not use the MacBook as the replacement host.
 
 The current host is an Apple M2 Pro with 16 GB of memory and a 460 GB disk.
 
-**Governing source.** Owner ruling of 2026-12-26; Development Workstation: Mac Mini and Laptop.
+**Governing source.** Owner ruling of 2026-12-26 and Development Workstation: Mac Mini and Laptop.
 
 ## Recovery Steps in Order
 
