@@ -59,7 +59,7 @@ BareCount work runs as a fleet of controller sessions with short-lived workers. 
 
 ## Amendment 1 (proposed 2026-12-26): no Slack channel or alert
 
-This amendment is proposed. It takes effect only on the operator's recorded grant, with Amendment 1 to DEC-6f7615.
+This amendment is proposed. It takes effect with Amendment 1 to DEC-6f7615, only when the grant is recorded and the controller chapter change has merged. Until then, points 9 and 10 stand as written.
 
 The operator dropped Slack on 2026-12-26 (`TSK-66e703`).
 
