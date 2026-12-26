@@ -74,12 +74,9 @@ Codex has no role in metric onboarding acts (grant `ead781aa`). It still reviews
 
 Grant `06d8838c` ends by itself on the day the first live tenant is declared. The other grants hold until the operator ends them.
 
-The Chief reads these grants together as follows:
+While the product is in development, `06d8838c` covers every repository for rounds three to five, while each round closes findings. After round five the auditor stops and goes to the operator. `afa1bbc3` remains the fast track for round three, when the change is limited to the previous findings.
 
-- For `bc-core` and `bc-db` during development, `06d8838c` is the recorded grant for rounds three to five. After round five the auditor stops and goes to the operator.
-- Other repositories get two rounds and the round-three fast track of `afa1bbc3`. A fourth round needs a grant.
-
-The rounds line of `06d8838c` itself names no repository. The names `bc-core` and `bc-db` stand on its engine-file line.
+The names `bc-core` and `bc-db` in `06d8838c` belong only to its engine-file line.
 
 **Governing source.** DEC-44456d, DEC-081931, bc-external-audit `service/shadow/standing-grants.json`, `service/shadow/standing.mjs`.
 
