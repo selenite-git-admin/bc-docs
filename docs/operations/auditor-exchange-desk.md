@@ -191,6 +191,10 @@ The callers enforce part of this:
 - `ops/serve-move` in `bc-infra` refuses a grant that any earlier move under its evidence folder used, even a move that was returned.
 - The desk refuses to approve a request that is no longer pending.
 
+Point Three of grant `ad3d7a6e` allows one retry of a failed act under the original grant. The fix must be a merged, code-only change that keeps the scope of the act exactly. The act's own grant must hold no stop words, such as "send once" or "any refusal stops". The grant does not cover database applies, serve moves or credentials.
+
+Current practice is stricter. After any refusal, the Chief posts a new request that names the cause, the fix and the one resend. The sender waits for the auditor before sending.
+
 **Limitation.** The desk does not refuse a duplicate request. Two posts of one text create two requests.
 
 **Governing source.** DEC-44456d, bc-exchange `public/index.html`, `src/grants.mjs`, barecount-devhub `scripts/rules/rulebook-act-send.mjs`, `scripts/ops/dev-release/README.md`, bc-infra `ops/README.md`.
@@ -257,7 +261,7 @@ Every answer except the page and its scripts is JSON. A `POST` body holds at mos
 
 ## Notices
 
-Every 2 minutes the desk checks what needs the operator and posts it to Slack. It reports red alerts, waiting requests, board items marked `needs_you`, usage limits, reset credits and Codex updates. A repeating notice is sent at most once an hour.
+Every 2 minutes the desk checks what needs the operator and posts it to Slack. It reports red alerts, waiting requests, board items marked `needs_you`, usage limits, reset credits and Codex updates. A repeating notice is sent at most once an hour. The owner dropped Slack on 2026-12-26. `TSK-66e703` removes its senders.
 
 The desk sends notices only when `~bcauditor/.config/bc-audit/slack-webhook` holds a Slack webhook address.
 
