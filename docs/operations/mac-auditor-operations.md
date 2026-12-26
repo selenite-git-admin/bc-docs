@@ -67,12 +67,19 @@ Codex has no role in metric onboarding acts (grant `ead781aa`). It still reviews
 | Grant | What it allows |
 |---|---|
 | `6d37cbfc` | At most two rounds per unit, then escalation to the operator |
-| `afa1bbc3` | A third round without a new grant, limited to the listed fixes |
-| `06d8838c` | More rounds on the same thread while each closes findings |
+| `afa1bbc3` | A third round without a new grant, limited to the listed fixes. A fourth round still needs a recorded grant |
+| `06d8838c` | More rounds on the same thread while each closes findings, up to the fifth |
 | `ad3d7a6e` | One more unit of up to two rounds, for a pull request that changes no platform behaviour |
 | `d8b54d8c` | One more narrow round in the Kaveri KPI arc |
 
 Grant `06d8838c` ends by itself on the day the first live tenant is declared. The other grants hold until the operator ends them.
+
+The Chief reads these grants together as follows:
+
+- For `bc-core` and `bc-db` during development, `06d8838c` is the recorded grant for rounds three to five. After round five the auditor stops and goes to the operator.
+- Other repositories get two rounds and the round-three fast track of `afa1bbc3`. A fourth round needs a grant.
+
+The rounds line of `06d8838c` itself names no repository. The names `bc-core` and `bc-db` stand on its engine-file line.
 
 **Governing source.** DEC-44456d, DEC-081931, bc-external-audit `service/shadow/standing-grants.json`, `service/shadow/standing.mjs`.
 
