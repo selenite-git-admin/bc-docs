@@ -171,6 +171,7 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [Performance and Scale](operations/performance-and-scale.md)
 - [Incident and Change Management](operations/incident-and-change-management.md)
 - [Support and Escalation](operations/support-and-escalation.md)
+- [DevHub Disaster Recovery](operations/devhub-disaster-recovery.md)
 - [Runtime Runbook](operations/runtime-runbook.md)
 - [Runtime Operations — engines, triggers, runs, campaigns, retirement](operations/runtime-operations.md)
 - [Cognito Identity Remediation (Runbook)](reference/runbooks/operations/cognito-identity-remediation.md)
