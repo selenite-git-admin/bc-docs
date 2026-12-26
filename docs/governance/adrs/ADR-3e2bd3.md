@@ -16,6 +16,8 @@ focus: allowed tenant override shape
 
 ## Context
 
+Rules named here: RL-03 (RUL-133ad6), RL-09 (RUL-5158b7), RL-110 (RUL-b88e53), RL-123 (RUL-25d33f), RL-38 (RUL-baf887), RL-48 (RUL-2742d4).
+
 **The pause.** This record answers DEC-3d5070 Decision 10, first bullet. The request named it "item 4"; that is the owner's auditor-round item, which the bullet quotes [RUN:59].
 
 **What was decided first.** The platform defines and the tenant tunes [D053:24-28]. Every field of a master schema is `fixed`, `overridable` or `extensible` [GOV:51-59]. The platform holds the contract of every kind, and the tenant holds only the difference [PLAT:20-24]. The operating model chapter bounds this: a closed set of claims, platform content preserved, no new logic, each extension recorded against one contract version [EXT:42-45].
