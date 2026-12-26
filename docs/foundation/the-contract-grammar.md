@@ -414,7 +414,7 @@ This three-level model is recorded in DEC-ec9e89. Its tenant override is not in 
 
 ## Lifecycle and deprecation policy
 
-The generated sections of `docs/reference/foundation-facts.md` state the states and edges of every contract family.
+The generated sections of `docs/foundation/foundation-facts.md` state the states and edges of every contract family.
 Their section ids are `<family>.states` and `<family>.transitions`.
 `scripts/docs-control/foundation_facts.py` produces them from the substrate and code snapshots in `docs-control/foundation-facts/`.
 The bc-docs CI refuses a section that differs from its source (RL-61).

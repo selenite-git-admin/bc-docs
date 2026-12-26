@@ -5,14 +5,14 @@ status: generated
 generator: scripts/docs-control/foundation_facts.py
 source_repo: bc-db, bc-core, bc-docs
 source_commit: 92d4ac70e90c5b14715aaf1d3682ca3087b9459d
-generated_at: 2026-12-15
+generated_at: 2026-12-26
 ---
 
 # Foundation facts (generated)
 
 GENERATED. Do not edit. Regenerate with `python scripts/docs-control/foundation_facts.py write`; CI runs `python scripts/docs-control/foundation_facts.py check`, which refuses a section that differs from its source (RL-61).
 
-Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-15 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
+Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-26 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
 
 <!-- BEGIN GENERATED foundation-facts id=adr.status-set -->
 *The allowed status set of a decision record (held row F-011).*
@@ -47,6 +47,23 @@ Statuses: 7.
 
 Each count is the number of rows or headings of the enumeration it names, so it cannot differ from its list.
 <!-- END GENERATED foundation-facts id=foundation.counts -->
+
+<!-- BEGIN GENERATED foundation-facts id=contract.kinds -->
+*The contract kinds (RL-61; DEC-cb9d4f).*
+
+| Kind | Foundation name | Version table | States |
+|---|---|---|---|
+| `source` | Source Contract | `contract.source_contract_version` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
+| `admission` | Admission Contract | `contract.admission_contract_version` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
+| `observation` | Observation Contract | `contract.observation_contract_version` | no state CHECK in the substrate |
+| `canonical` | Canonical Contract | `contract.canonical_contract_version` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
+| `metric` | MCF Metric Contract | `mcf.metric_contract_version` | `draft`, `review`, `approved`, `active`, `superseded`, `audit_pending`, `audit_blocked` |
+| `intervention` | Intervention Contract | `contract.intervention_contract_version` | no state CHECK in the substrate |
+
+Source: the contract family CHECK `schema_provisioner.provisioning_command.ck_provisioning_command_family` allows `source`, `admission`, `observation`, `canonical`, `metric`, `intervention`, `ai`. Not a contract kind: `ai`: The AI Contract is a provisional family outside the six contract kinds (owner, 2026-12-15, Q1).
+
+Contract kinds: 6.
+<!-- END GENERATED foundation-facts id=contract.kinds -->
 
 ## Contract version families (source, admission, observation, canonical, AI)
 
