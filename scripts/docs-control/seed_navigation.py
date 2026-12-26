@@ -61,6 +61,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
             "foundation/the-authority-model.md",
             "foundation/the-dual-layer-interaction-model.md",
             "foundation/the-governed-selection.md",
+            "foundation/foundation-facts.md",
         ],
     ),
     (
@@ -265,7 +266,6 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
 REFERENCE_GENERATED = [
     "reference/api/README.md",
     "reference/schemas/README.md",
-    "reference/foundation-facts.md",
     "reference/lifecycle-map.md",
     "reference/enforcement-surface-map.md",
 ]

@@ -1,10 +1,16 @@
 #!/usr/bin/env python3
 """Foundation facts (RL-61): states, kinds and counts generated from their sources, never typed.
 
-Rule RL-61 and the M7.1 rulings A2 and B2: the lifecycle states, the contract families' edges and
-the Foundation counts are stated in generated sections, and bc-docs CI refuses a section that
-differs from its source. The Foundation chapters are locked, so the sections live outside them,
-in docs/reference/foundation-facts.md (marked blocks) and docs/reference/lifecycle-map.md.
+Rule RL-61 and the M7.1 rulings A2 and B2: the lifecycle states, the six contract kinds, the contract
+families' edges and the Foundation counts are stated in generated sections, and bc-docs CI refuses a
+section that differs from its source. The sections are in Foundation, in the generated chapter
+docs/foundation/foundation-facts.md (marked blocks); the locked chapters point to it (owner, 2026-12-26,
+Q2). docs/reference/lifecycle-map.md is a level-3 rendering of the same sources.
+
+"Live" (RL-61) is read as: the generated sections are rendered from a read-only catalog snapshot of the
+live platform database (schema-facts.json) and from bc-core's state machine; CI cannot reach the live
+database, so verify-heads also compares them with bc-core main and with the schema built from zero
+from bc-db main, less the migrations the live ledger records as not applied (config not_applied_live).
 
 Sources (all read here; none is a live database):
   docs-control/foundation-facts/schema-facts.json  rows of the catalog-only SELECTs in schema-facts.sql,
@@ -46,7 +52,7 @@ from pathlib import Path
 DEFAULT_ROOT = Path(__file__).resolve().parents[2]
 FACTS_DIR = Path("docs-control/foundation-facts")
 PINNED = ("schema-facts.json", "schema-facts.sql", "code-facts.json")
-FACTS_DOC = Path("docs/reference/foundation-facts.md")
+FACTS_DOC = Path("docs/foundation/foundation-facts.md")
 MAP_DOC = Path("docs/reference/lifecycle-map.md")
 GENERATOR = "scripts/docs-control/foundation_facts.py"
 BEGIN_RE = re.compile(r"^<!-- BEGIN GENERATED foundation-facts id=([a-z0-9_.-]+) -->$")
@@ -178,6 +184,18 @@ def guarded_tables(schema_facts: dict, function: str) -> list[str]:
             for r in schema_facts["transition_triggers"] if r["function_name"] == function]
 
 
+def kind_codes(schema_facts: dict, config: dict) -> list[str]:
+    """The contract family codes the schema's family CHECK allows, in CHECK order."""
+    wanted = config["contract_kinds"]["check_constraint"]
+    for row in schema_facts.get("contract_kind_checks", []):
+        if f"{row['schema_name']}.{row['table_name']}.{row['constraint_name']}" == wanted:
+            codes_found = STATES_RE.findall(row["kind_check_def"])
+            if codes_found:
+                return codes_found
+            raise SourceError(f"{wanted} enumerates no contract family code")
+    raise SourceError(f"contract family CHECK {wanted} not found in the catalog rows")
+
+
 def load_facts(root: Path) -> dict:
     schema = load_json(root, "schema-facts.json")
     return {
@@ -187,6 +205,8 @@ def load_facts(root: Path) -> dict:
         "checks": table_checks(schema),
         "adr": adr_statuses(root),
         "counts": doctrinal_counts(root),
+        "runtime_families": [r[0] for r in table_rows(root, "docs/foundation/the-contract-grammar.md",
+                                                        "## Artifact classification") if r[-1].startswith("Yes")],
     }
 
 
@@ -215,6 +235,20 @@ def render_counts(facts: dict) -> list[str]:
     rows += ["", "Each count is the number of rows or headings of the enumeration it names, so it cannot "
              "differ from its list."]
     return block("foundation.counts", "The Foundation counts (held row F-015).", rows)
+
+
+def render_kinds(facts: dict) -> list[str]:
+    spec = facts["config"]["contract_kinds"]
+    rows = ["| Kind | Foundation name | Version table | States |", "|---|---|---|---|"]
+    for kind in spec["kinds"]:
+        check = facts["checks"].get(kind["table"])
+        states = codes(check[1]) if check else "no state CHECK in the substrate"
+        rows.append(f"| `{kind['code']}` | {kind['grammar_name']} | `{kind['table']}` | {states} |")
+    rows += ["", f"Source: the contract family CHECK `{spec['check_constraint']}` allows "
+             f"{codes(kind_codes(facts['schema'], facts['config']))}. Not a contract kind: "
+             + "; ".join(f"`{n['code']}`: {n['reason']}" for n in spec["not_kinds"]), "",
+             f"Contract kinds: {len(spec['kinds'])}."]
+    return block("contract.kinds", "The contract kinds (RL-61; DEC-cb9d4f).", rows)
 
 
 def state_rows(facts: dict, tables: list[str]) -> list[str]:
@@ -307,7 +341,7 @@ def render_facts_doc(facts: dict) -> str:
             f"GENERATED. Do not edit. Regenerate with `python {GENERATOR} write`; CI runs "
             f"`python {GENERATOR} check`, which refuses a section that differs from its source (RL-61).", ""]
     out += sources_paragraph(facts)
-    out += render_adr(facts) + render_counts(facts)
+    out += render_adr(facts) + render_counts(facts) + render_kinds(facts)
     for family in facts["config"]["families"]:
         out += [f"## {family['title']}", ""] + render_states(facts, family)
         out += render_transitions(facts, family) or [family["transitions"]["gap_text"], ""]
@@ -398,6 +432,27 @@ def unlisted_findings(facts: dict) -> list[str]:
     return found
 
 
+def kind_findings(facts: dict) -> list[str]:
+    """The six contract kinds agree with the schema's family CHECK, its tables, and Foundation's grammar."""
+    spec = facts["config"]["contract_kinds"]
+    declared = {k["code"] for k in spec["kinds"]} | {n["code"] for n in spec["not_kinds"]}
+    schema_codes = kind_codes(facts["schema"], facts["config"])
+    found = [f"kind-schema-disagree: family code '{c}' is in the schema and is neither a kind nor a declared non-kind"
+             for c in schema_codes if c not in declared]
+    found += [f"kind-schema-disagree: '{c}' is declared and the schema's family CHECK does not allow it"
+              for c in sorted(declared - set(schema_codes))]
+    tables = {f"{r['schema_name']}.{r['table_name']}" for r in facts["schema"].get("contract_version_tables", [])}
+    found += [f"kind-table-missing: {k['table']} ({k['code']}) is no table of the schema"
+              for k in spec["kinds"] if k["table"] not in tables]
+    names = {k["grammar_name"] for k in spec["kinds"]}
+    foundation = set(facts["runtime_families"])
+    found += [f"kind-foundation-disagree: '{n}' is a kind and not a runtime family of the-contract-grammar.md"
+              for n in sorted(names - foundation)]
+    found += [f"kind-foundation-disagree: the-contract-grammar.md runtime family '{n}' is not a kind"
+              for n in sorted(foundation - names)]
+    return found
+
+
 def blocks_of(text: str) -> tuple[dict[str, list[str]], list[str]]:
     """Generated blocks by id, and marker findings."""
     blocks: dict[str, list[str]] = {}
@@ -451,7 +506,7 @@ def drift_findings(root: Path, rendered: dict[Path, str]) -> list[str]:
 
 def run_check(root: Path) -> int:
     facts = load_facts(root)
-    found = pin_findings(root) + agreement_findings(facts) + unlisted_findings(facts)
+    found = pin_findings(root) + agreement_findings(facts) + unlisted_findings(facts) + kind_findings(facts)
     rendered = render_all(root)
     if rendered != render_all(root):
         found.append("nondeterministic: two renders differ")
@@ -593,7 +648,7 @@ def head_facts(root: Path, bc_core: Path, psql: list[str]) -> dict:
 def run_verify_heads(root: Path, bc_core: Path, psql: list[str]) -> int:
     facts = head_facts(root, bc_core, psql)
     rendered = {FACTS_DOC: render_facts_doc(facts), MAP_DOC: render_map(facts)}
-    found = agreement_findings(facts) + unlisted_findings(facts) + drift_findings(root, rendered)
+    found = agreement_findings(facts) + unlisted_findings(facts) + kind_findings(facts) + drift_findings(root, rendered)
     for line in found:
         print(line)
     if found:

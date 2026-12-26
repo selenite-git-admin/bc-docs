@@ -20,6 +20,7 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [The Authority Model](foundation/the-authority-model.md)
 - [The Dual-Layer Interaction Model](foundation/the-dual-layer-interaction-model.md)
 - [The Governed Selection](foundation/the-governed-selection.md)
+- [Foundation facts (generated)](foundation/foundation-facts.md)
 
 ### Operating Model
 
@@ -187,7 +188,6 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 
 - [API Reference](reference/api/README.md)
 - [Schema Reference](reference/schemas/README.md)
-- [Foundation facts (generated)](reference/foundation-facts.md)
 - [Lifecycle map (generated)](reference/lifecycle-map.md)
 - [Enforcement Surface Map](reference/enforcement-surface-map.md)
 

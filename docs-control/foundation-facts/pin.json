@@ -6,10 +6,10 @@
   },
   "schema-facts.json": {
     "path": "docs-control/foundation-facts/schema-facts.json",
-    "sha256": "b52973ff6231555bb7a570a8dd91ebd8918036609e6642ec2c947fd71ed31be5"
+    "sha256": "ca0bb2902ba85b3a6b5a3558f8d5a10e2b2e1241f969e78b79f54df1fc2bec72"
   },
   "schema-facts.sql": {
     "path": "docs-control/foundation-facts/schema-facts.sql",
-    "sha256": "80ad1cae9ccda2c68920266b74e2d88d63e2a295ab6ab3c8080b5bbbb98b6ed0"
+    "sha256": "ef802e2eec59e047d193b8c3974b642fa014b20aebdfeb22d92de8c04cb80aad"
   }
 }

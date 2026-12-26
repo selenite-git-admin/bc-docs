@@ -22,7 +22,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 COPIED_FILES = (
     "scripts/docs-control/audit_frontmatter.py",
     "scripts/docs-control/foundation_facts.py",
-    "docs/reference/foundation-facts.md",
+    "docs/foundation/foundation-facts.md",
     "docs/reference/lifecycle-map.md",
     "docs/foundation/the-invariants.md",
     "docs/foundation/the-object-model.md",
@@ -100,7 +100,7 @@ class FoundationFactsTests(unittest.TestCase):
         self.assertIn("foundation-facts: OK", res.stdout)
 
     def test_02_planted_breach_in_every_section_id(self) -> None:
-        ff_path = self.root / "docs" / "reference" / "foundation-facts.md"
+        ff_path = self.root / "docs" / "foundation" / "foundation-facts.md"
         original_bytes = ff_path.read_bytes()
         lines = original_bytes.decode("utf-8").splitlines()
         spans = find_block_spans(lines)
@@ -119,7 +119,7 @@ class FoundationFactsTests(unittest.TestCase):
                 self.assertEqual(restored.returncode, 0, msg=restored.stdout + restored.stderr)
 
     def test_03_edit_outside_blocks_fails_with_file_drift(self) -> None:
-        ff_path = self.root / "docs" / "reference" / "foundation-facts.md"
+        ff_path = self.root / "docs" / "foundation" / "foundation-facts.md"
         text = ff_path.read_text(encoding="utf-8")
         self.assertIn("# Foundation facts (generated)\n", text)
         ff_path.write_text(
@@ -129,7 +129,7 @@ class FoundationFactsTests(unittest.TestCase):
         )
         res = run_facts_cli(self.root, "check")
         self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
-        self.assertIn("drift file=docs/reference/foundation-facts.md", res.stdout)
+        self.assertIn("drift file=docs/foundation/foundation-facts.md", res.stdout)
         self.assertNotIn("drift id=", res.stdout)
 
     def test_04_edit_lifecycle_map_fails_with_file_drift(self) -> None:
@@ -267,7 +267,7 @@ class FoundationFactsTests(unittest.TestCase):
         self.assertIn("drift id=foundation.counts", res.stdout)
 
     def test_12_removed_end_marker_fails_marker(self) -> None:
-        ff_path = self.root / "docs" / "reference" / "foundation-facts.md"
+        ff_path = self.root / "docs" / "foundation" / "foundation-facts.md"
         text = ff_path.read_text(encoding="utf-8")
         marker = "<!-- END GENERATED foundation-facts id=adr.status-set -->\n"
         self.assertIn(marker, text)
@@ -275,6 +275,18 @@ class FoundationFactsTests(unittest.TestCase):
         res = run_facts_cli(self.root, "check")
         self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
         self.assertIn("marker:", res.stdout)
+
+    def test_14_contract_kind_added_in_the_schema_is_refused(self) -> None:
+        schema_path = self.root / "docs-control" / "foundation-facts" / "schema-facts.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        row = schema["contract_kind_checks"][0]
+        row["kind_check_def"] = row["kind_check_def"].replace("'ai'::text", "'ai'::text, 'forecast'::text")
+        schema_path.write_text(json.dumps(schema, indent=2) + "\n", encoding="utf-8", newline="\n")
+        self.assertEqual(run_facts_cli(self.root, "pin").returncode, 0)
+        res = run_facts_cli(self.root, "check")
+        self.assertEqual(res.returncode, 1, msg=res.stdout + res.stderr)
+        self.assertIn("kind-schema-disagree: family code 'forecast'", res.stdout)
+        self.assertIn("drift id=contract.kinds", res.stdout)
 
     def test_13_removed_invariants_heading_exits_2(self) -> None:
         inv_path = self.root / "docs" / "foundation" / "the-invariants.md"
@@ -290,7 +302,8 @@ class FoundationFactsTests(unittest.TestCase):
 FAKE_PSQL = """import json, sys
 rows = json.load(open(sys.argv[1], encoding="utf-8"))
 sql = sys.stdin.read()
-marks = {"state_checks": "AS constraint_def", "transition_edges": "edge_ordinal",
+marks = {"contract_kind_checks": "AS kind_check_def", "contract_version_tables": "LIKE '%contract_version'",
+         "state_checks": "AS constraint_def", "transition_edges": "edge_ordinal",
          "transition_triggers": "t.tgname", "state_columns": "pg_attribute"}
 name = next(n for n, mark in marks.items() if mark in sql)
 print(json.dumps(rows[name]))
