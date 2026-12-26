@@ -267,7 +267,7 @@ One command is run at a time. Its result is compared with its section before the
 
 | Act | What the Prove worker does |
 |---|---|
-| Start, stop or restart a service | Reads state only. `~/bc-stack/servers.sh ps`, once; then `~/bc-stack/servers.sh info <name>` once for each of the five names, in this order: `docker-stack`, `devhub`, `bc-core`, `bc-admin`, `bc-portal`. Six commands. It starts, stops and restarts nothing; see "Whose grant", "A clean result today" and "On a failure" in that act's section. |
+| Start, stop or restart a service | Reads state only. `~/bc-stack/servers.sh ps`, once; then `~/bc-stack/servers.sh info <name>` once for each of the four names, in this order: `docker-stack`, `bc-core`, `bc-admin`, `bc-portal`. Six commands. It starts, stops and restarts nothing; see "Whose grant", "A clean result today" and "On a failure" in that act's section. |
 | Serve a build; return to the previous build | `ops/serve-move status`, then `verify` with the commit and the hash that `status` printed. The two exact lines are in that act's section, under "The lines a session without a grant runs". |
 | Show what a service was given | `ops/secrets-route status` and `check`; `ops/secrets-identity status`, `check` and `verify`. This act needs no grant and both of its verbs are performed. |
 | Prove a migration on a restored copy | The act has no instance today, because no migration awaits apply. The worker performs what exists of it: it reads the register and reports that it holds no line, and then it runs `ops/schema-compare status`, `check` and `do`, in that order, each with `--bc-db /Users/anant/MyProjects/bc-db` and `do` without `--record` and without `--out`; that `do` is read-only. If the register holds a line, the worker stops and tells the Chief. See the Chief's statement below, and "The verdict of `do`" in the section on the schema comparison. |
@@ -299,6 +299,8 @@ Both points are put to the operator when his approval of this chapter is asked, 
 
 **What it is.** Starting, stopping or restarting one of the services the supervisor runs: the database containers, DevHub, the engine, the operator console and the customer portal (Definition, section 2). Their ports are those of DEC-e50b83.
 
+**Since 2026-12-03.** DevHub runs on the AWS box, not under this supervisor ([Live Operations](../operations/serve-moves-and-live-windows.md)). The supervisor file declares four names: `docker-stack`, `bc-core`, `bc-admin` and `bc-portal`. The readings of 2026-11-19 below still show five names, with `devhub`.
+
 **The command.** There is no command of Operations with the four verbs for this act. The act is performed with the host script `~/bc-stack/servers.sh`, which is one of the twenty host files in the custody of `ops/host-files`. Its committed bytes are bc-infra `ops/host-files/files/servers.sh`, and `ops/host-files check` today reads the host copy as equal to them. From any folder, in a login shell: `zsh -l -c '~/bc-stack/servers.sh ps; echo "exit $?"'`. bc-infra `ops/README.md` says of the custody command: "no act of section 10 is a four-verb command because of them".
 
 The script speaks to the supervisor through the socket `~/bc-stack/pc.sock`. Its verbs, from its own text:
@@ -315,7 +317,7 @@ The script speaks to the supervisor through the socket `~/bc-stack/pc.sock`. Its
 | `servers.sh up` | starts the supervisor with every service of `~/bc-stack/process-compose.yaml` | every service |
 | `servers.sh down` | stops every service the supervisor runs; the database containers keep running | every service |
 
-The names are those of `~/bc-stack/process-compose.yaml`: `docker-stack`, `devhub`, `bc-core`, `bc-admin` and `bc-portal`. Always give a verb: with none, the script opens the supervisor's screen, as `ui` does.
+The names are those of `~/bc-stack/process-compose.yaml`: `docker-stack`, `bc-core`, `bc-admin` and `bc-portal`. Always give a verb: with none, the script opens the supervisor's screen, as `ui` does.
 
 **Exit codes.** The script documents two of its own. An unknown verb prints the usage lines and exits 2. `down` refuses with exit 3 while the launch agent `com.barecount.process-compose` keeps the supervisor running, and prints what the operator must run first. For every other verb the exit code is the supervisor program's own, and the script states no meaning for it.
 
@@ -335,12 +337,12 @@ So the act is the Chief's, for those three services, and the Chief tells the ope
 
 **The record.** The script writes none. What can be read afterwards is the start time and restart count that `servers.sh info <name>` prints. No text in bc-docs or bc-infra names a record of this act.
 
-**Five names, of two kinds.** The supervisor's file declares five names. Four are services that keep running: `devhub`, `bc-core`, `bc-admin` and `bc-portal`. The fifth, `docker-stack`, is not one. It is a one-shot: it runs the host script `~/bc-stack/up.sh` once, which starts the two database containers, and then it ends. The containers are not among the five names, and by the script's own comment they keep running when the supervisor's services are stopped. So when all is well `docker-stack` has ended with exit code 0, and the supervisor shows it as `Completed`. **For `docker-stack`, `Completed` with exit code 0 is the expected state. It is not "a service that is not running".** The grounds:
+**Four names, of two kinds.** The supervisor's file declares four names. Three are services that keep running: `bc-core`, `bc-admin` and `bc-portal`. The fourth, `docker-stack`, is not one. It is a one-shot: it runs the host script `~/bc-stack/up.sh` once, which starts the two database containers, and then it ends. The containers are not among the four names, and by the script's own comment they keep running when the supervisor's services are stopped. So when all is well `docker-stack` has ended with exit code 0, and the supervisor shows it as `Completed`. **For `docker-stack`, `Completed` with exit code 0 is the expected state. It is not "a service that is not running".** The grounds:
 
 - bc-infra `ops/README.md`, "The last resort: restart the supervisor", calls it "the one-shot `docker-stack`" and gives as the good result of `servers.sh ps` that the list "shows `devhub`, `bc-core`, `bc-admin` and `bc-portal` as `Running` and `Ready` and `docker-stack` as `Completed`" (read at bc-infra `7e16520d`).
 - `~/bc-stack/process-compose.yaml`, read for its structure on 2026-11-19 at 02:44 UTC: the entry `docker-stack` has a command, which is that script, and no readiness check; its restart rule is `on_failure`, so the supervisor starts it again only if it ends with a code other than 0; and the entry `bc-core` waits for it with the condition `process_completed_successfully`. The four services each have a readiness check.
 
-**A clean result today.** For the engine the reading of record of what serves is `ops/serve-move status`; see "Serve a build; return to the previous build". For the five names, `servers.sh ps` exits 0 and prints one heading line and five lines, in the order of the names' spelling. Read on 2026-11-19 at 02:44 UTC, and the same in every compared column as the Prove worker read it between 02:41 and 02:42 UTC:
+**A clean result today.** For the engine the reading of record of what serves is `ops/serve-move status`; see "Serve a build; return to the previous build". For the four names, `servers.sh ps` exits 0 and prints one heading line and four lines, in the order of the names' spelling. Read on 2026-11-19 at 02:44 UTC, and the same in every compared column as the Prove worker read it between 02:41 and 02:42 UTC:
 
     PID     NAME           NAMESPACE   STATUS      AGE    HEALTH   RESTARTS   EXITCODE
     1264    bc-admin       default     Running     3d2h   Ready    0          0
@@ -353,14 +355,14 @@ How each column is read:
 
 | Column | Clean result | Compared or reported |
 |---|---|---|
-| `NAME` | exactly the five names, each once | compared |
+| `NAME` | exactly the four names, each once | compared |
 | `NAMESPACE` | `default` | compared |
-| `STATUS` | `Running` for `devhub`, `bc-core`, `bc-admin` and `bc-portal`; `Completed` for `docker-stack` | compared |
-| `HEALTH` | `Ready` for the four services; `-` for `docker-stack`, which has no readiness check | compared |
-| `EXITCODE` | 0 for `docker-stack` | compared for `docker-stack`; reported for the four services |
+| `STATUS` | `Running` for `bc-core`, `bc-admin` and `bc-portal`; `Completed` for `docker-stack` | compared |
+| `HEALTH` | `Ready` for the three services; `-` for `docker-stack`, which has no readiness check | compared |
+| `EXITCODE` | 0 for `docker-stack` | compared for `docker-stack`; reported for the three services |
 | `RESTARTS` | 0 for all five at that reading | reported, not compared: the supervisor restarts a service that ends, by its restart rule, and counts it here |
 | `PID` | a number | reported, not compared: it changes whenever a service is started |
-| `AGE` | a length of time for the four services; `-` for `docker-stack` | reported, not compared: it grows with the clock |
+| `AGE` | a length of time for the three services; `-` for `docker-stack` | reported, not compared: it grows with the clock |
 
 The `PID` of `docker-stack` is the number its run had; that run has ended.
 
@@ -368,7 +370,7 @@ The `PID` of `docker-stack` is the number its run had; that run has ended.
 
 **What `servers.sh info <name>` prints.** One JSON object for the name, on the standard output, and exit 0. Read on 2026-11-19 at 02:44 UTC for each of the five names, the object has these keys and no other: `name`, `namespace`, `status`, `system_time`, `age`, `is_ready`, `has_ready_probe`, `restarts`, `exit_code`, `pid`, `is_elevated`, `password_provided`, `mem`, `cpu`, `is_running`, `last_activity_time`, `process_start_time`, `process_ready_time`, and, for `docker-stack` only, `process_end_time`. It holds no setting, no environment and no value given to the service, so it prints no secret. The clean result:
 
-| Key | The four services | `docker-stack` |
+| Key | The three services | `docker-stack` |
 |---|---|---|
 | `name` | the name asked for | `docker-stack` |
 | `status` | `Running` | `Completed` |
@@ -384,8 +386,8 @@ The `PID` of `docker-stack` is the number its run had; that run has ended.
 **On a failure.** No non-clean result of `servers.sh` is listed, so each of these halts the sequence:
 
 - `servers.sh ps` or `servers.sh info <name>` exits with a code other than 0;
-- the list of `ps` does not hold exactly the five names, each once;
-- one of `devhub`, `bc-core`, `bc-admin` or `bc-portal` has a `STATUS` other than `Running`, or a `HEALTH` other than `Ready`;
+- the list of `ps` does not hold exactly the four names, each once;
+- one of `bc-core`, `bc-admin` or `bc-portal` has a `STATUS` other than `Running`, or a `HEALTH` other than `Ready`;
 - `docker-stack` has a `STATUS` other than `Completed`, or an `EXITCODE` other than 0;
 - `info <name>` prints nothing, or prints an object whose `name`, `status`, `is_ready`, `has_ready_probe` or `is_running` is not as the table above gives it, or, for `docker-stack`, whose `exit_code` is not 0;
 - `info <name>` prints a key that the list above does not name. The worker then stops and names the key, without repeating its value.
@@ -410,12 +412,7 @@ Report the output and the exit code to the Chief. Do not start or restart anythi
 
 `status`, `check` and `verify` only read. Only `do` changes anything. There is no `return` verb: a return to the previous build on demand is a second `do`, with its own grant.
 
-**The lines a session without a grant runs.** Two, in this order, from the root of bc-infra:
-
-    node ops/serve-move/cli.mjs status --service bc-core --port 3100 --socket /Users/anant/bc-stack/pc.sock
-    node ops/serve-move/cli.mjs verify --service bc-core --port 3100 --socket /Users/anant/bc-stack/pc.sock --commit ec72438baa2e84a9814f4e39f3f79324e5edf96a --manifest 0d1e794db835d2d39b4212f6e83e763daca932fc967ff7ad5217dfd59d62d46b --expected-role bc_platform_runtime
-
-The second line is written with today's values. `--commit` is the commit and `--manifest` is the built-files hash that the line `running build` of `status` prints; `--expected-role` is the database login that the same line ends with. Run `status` first and read its `running build` line. If it names the commit and the hash written here, run the second line as it stands. If it names another commit or another hash, the served build has changed since this text: report the old and the new values to the Chief as a difference, and, provided `status` exited 0 with `supervisor file: AGREES` and its three lines name one tree, one commit and one hash, run `verify` with the values `status` printed. That difference alone does not halt the sequence. If the database login that the line ends with is not `bc_platform_runtime`, the sequence halts.
+**The lines a session without a grant runs.** `status`, then `verify`, with the commit and hash that `status` prints as `running build`. If the database login on that line is not `bc_platform_runtime`, the sequence halts.
 
 **A session without a grant runs `status` and `verify` only.** The full procedure for a real move, with every option, is the runbook in bc-infra `ops/README.md`, "Runbook: one real move of the engine, and the return", parts A to G. It is not repeated here.
 
@@ -436,13 +433,11 @@ The second line is written with today's values. `--commit` is the commit and `--
 | 42 | moved and verified, but the after-record could not be written |
 | 43 | moved and verified, but the supervisor's file could not be brought into line with the new build |
 
-**Whose grant.** The operator's, each time, for the engine, until ruling G1 is made (ruling G14). Each `do` needs: a recorded, unused desk grant whose first non-empty line is the authorise line the command builds for that exact move (`AUTHORIZE serve move | service=... | commit=... | manifest=... | from=...`); the auditor's clearance file for that commit and hash; every line of `check`; and the real supervisor's socket. A return needs a second grant and a second clearance.
-
-**The auditor's clearance stays required.** Ruling G14 retires the separate clearance only if a grant says so in express words. bc-infra `ops/README.md` states that no recorded desk grant holds the line that retires it (the desk grant list, read 2026-11-18).
+**Whose grant.** [Live Operations](../operations/serve-moves-and-live-windows.md) records the authority for a serve move, including the standing dev-release grant and the auditor clearance.
 
 **The two checks of the build.** The Definition (section 3, step 1) has two sentences about the build, and the command computes one check for each. The caller states neither. Both are as built at bc-infra `5122f40c` (`ops/README.md`, "The two checks of the build are computed, not asserted").
 
-- **A build that changes a file under the hold on the engine cannot be moved by this command today.** The command asks git for the paths that differ between the commit the supervisor pins now and the new commit, in either direction, and works out the files under the hold at both commits by the engine repository's own rule (the surface file `governance/engine-value-surface.json` and the guard's code, read from git objects). A path held at either commit counts. If one differs, the move is refused by name: the command has no reader of a reference-run record, so it cannot see a passed run on the exact commit, and a reader is added only by a reviewed change. No reference run that would lift the refusal exists (see "The reference run" below). A read of the surface file that fails refuses; a file absent at both commits refuses; a file absent at one commit is given the definition of the other.
+- **A build that changes a held engine file is refused unless the authority names the exact files.** [Live Operations](../operations/serve-moves-and-live-windows.md) records the rule under "Pre-Move Checks".
 - **A build that changes a file the hold does not name is not refused for that reason.** A change to `src/` files outside the hold, to `scripts/`, to `package.json` or to `package-lock.json` passes this check. Those changes are listed for the auditor, who judges them; the loader among them is proven by the served-secret line of `check`.
 - **Every platform migration merged in bc-db must be applied.** With `--schema-repo` the command reads the platform migration files at the commit of the local `origin/main` of the bc-db checkout, and the live ledger. Each migration must be applied, adopted or excepted on the ledger with the hash of its file. A migration that is merged and not applied, rolled back, not understood or applied from other bytes refuses the move by name, even one the build does not need. A migration is applied by the governed runner, in the window before the move. The register `docs/migrations-awaiting-apply.md` in bc-db is not read. The check cannot see a schema change that nobody wrote as a merged migration; the review of the engine change and the auditor's clearance cover that.
 
@@ -458,12 +453,7 @@ The second line is written with today's values. `--commit` is the commit and `--
 
 **What has been done.** On 2026-11-18 the command moved `bc-core` from commit `ec72438baa2e84a9814f4e39f3f79324e5edf96a` to `fd4b55ca8090b6ba7b4fb9d992f83fe46fb78bbc` and returned it, each act under its own recorded grant (`2026-11-18T00-46-40-794Z-a974ceb4` and `2026-11-18T00-47-37-010Z-8c59b8e3`) and with the auditor's clearance. The evidence, and its boundary: the move and its return are shown by the two act records made at the time and by the operator's own read-only transcript of 13:21 UTC that day. The fixed read was not repeated after the return. No independent party observed the host afterwards; the operator accepted closure on that basis (grant `2026-11-18T13-30-43-000Z-618a0405`). A failed live move, and a live return after a failure, have not happened (Definition, section 3).
 
-**A clean result today.**
-
-- `status` exits 0. It prints `outcome: status`, then `supervisor file: AGREES with what the supervisor holds`, then three lines: the running build, the supervisor's memory, and the supervisor's file. After them it prints one JSON object with the same facts in detail (the listener, the tree, the readiness answer, the supervisor's state, the pins and the supervisor's file); it holds names, paths, commits and hashes, and no setting's value. All three name the tree `/Users/anant/MyProjects/_wt/freeze-1055`, the commit `ec72438baa2e84a9814f4e39f3f79324e5edf96a` and the built-files hash `0d1e794db835d2d39b4212f6e83e763daca932fc967ff7ad5217dfd59d62d46b`. The running build line ends `ready true, database login bc_platform_runtime`.
-- `verify`, given that commit, that hash and `--expected-role bc_platform_runtime`, exits 0, prints `outcome: verified` and eleven lines that start `pass`. The line on the fixed read says that no read was made before to compare with. That is the expected wording for `verify`; a move always makes the read.
-
-Both were read again on 2026-11-19 at 02:45 and 02:47 UTC from bc-infra `7e16520d`, with these results. No line of `status` or `verify` is known to be non-clean today.
+**A clean result.** `status` exits 0 and reports that the supervisor file agrees. `verify`, given the commit and hash of the running build, exits 0. [Live Operations](../operations/serve-moves-and-live-windows.md) records the commands.
 
 **What to trust.** The line `running build` is the only truth about what serves: it is read from the running server. The supervisor's memory is what a restart of the service alone would serve. The supervisor's file is what a restart of the supervisor would serve (bc-infra `ops/README.md`, runbook, part F).
 
@@ -1162,6 +1152,8 @@ These three results were read on 2026-11-19 at 02:18 UTC from bc-infra `7e16520d
 
 ### The launch agents check
 
+**Since 2026-11-19.** `agents.json` now pins five agents ([Live Operations](../operations/serve-moves-and-live-windows.md), "Launch Agents and Supervisor Custody"). The text below was written for the first three.
+
 **What it is.** Three launch agents of the operator's account keep parts of the development machine running: `com.barecount.process-compose` keeps the supervisor, `com.barecount.devhub-watchdog` runs the outage watchdog, and `com.barecount.backup-watch` calls the backup's age check on a schedule. Their three files were placed by the host installer that barecount-devhub held until pull request 400. bc-infra now holds the three files as data, with a command that only looks at them (bc-infra pull request 89; bc-infra `ops/launch-agents/README.md`). It is not a row of the table of acts.
 
     node ops/launch-agents/cli.mjs status
@@ -1186,13 +1178,7 @@ These three results were read on 2026-11-19 at 02:18 UTC from bc-infra `7e16520d
 
 **The record.** None is written. The README records each past act of the installer on this host, each marked as recorded (a record of the act is named) or derived (inferred from what the host and the repositories hold).
 
-**A clean result today.** `status` exits 0 and names the three agents. `check` exits 0. It prints twelve `OK` lines, four for each agent, and three `NOTE` lines, and ends `result: 12 ok, 3 note, 0 wrong, 0 could not look`. The Chief read the same closing line from the same commit at 02:16 to 02:17 UTC that day. The three `NOTE` lines are known and do not change the exit code:
-
-| Line today | Reason |
-|---|---|
-| `NOTE  ~/Library/LaunchAgents: 9 other com.barecount.* plist(s) are there, not held by this command and NOT judged: ...` | Nine further agents' files are in the folder: `pg-backup`, `pg-backup-catchup`, six named `relay-...` and `shallow-watchdog`. The command names and counts them and judges none. The agent that runs the nightly backup, `com.barecount.pg-backup`, is one of the nine. |
-| `NOTE  the results (a) committed, (b) host and (c) loaded are three separate looks: ...` | The fixed statement that none proves another. |
-| `NOTE  this command has no do: ...` | The fixed statement that a change of an agent is the operator's act. |
+**A clean result.** `status` and `check` exit 0, with no `WRONG` and no `COULDNOT` line. A `NOTE` line does not change the exit code.
 
 **On WRONG or COULDNOT.** No such line of this command is listed today, so one halts the sequence. Report the line as printed. Do not write, load, unload or restart an agent. A change of the path of Node, or of the home folder, makes look (b) or (c) read `WRONG` until the data in bc-infra is changed by review: the README calls that the intended signal.
 
@@ -1274,7 +1260,7 @@ It is a list of known places, not a search of every text. A new place that decla
 **Section 3, builds.**
 
 - Item 2 is done: one real move and one return, 2026-11-18. A failed live move, and a live return after a failure, have not happened.
-- Item 3, the chapter rewritten: not done. `docs/operations/serve-moves-and-live-windows.md` still describes the twin trees and the rehearsal with a forced failure, which ruling G14 retired. The committed tools for the older procedure removed: not done. They are still on barecount-devhub's main branch at `5614f134`, in `artifacts/serve-move/toolkit/` and `artifacts/w9-serve-move-4/tools/`. Pull request 400 did not remove them: it removed the host installer and the host sources, which are another thing.
+- Item 3, the chapter rewritten: done, as [Live Operations](../operations/serve-moves-and-live-windows.md). The committed tools for the older procedure removed: not done at `5614f134`, in `artifacts/serve-move/toolkit/` and `artifacts/w9-serve-move-4/tools/`. Pull request 400 did not remove them: it removed the host installer and the host sources.
 - The auditor's separate clearance of each serve move is still required.
 - A move that changes a file under the hold on the engine cannot be made by the command unless the move's grant carries the owner's exception line for that commit and those files. (Until 2026-12-14 this also allowed a passed reference run, which the command could never read; the reference run is retired, ruling G59.) A move that changes no file under the hold is not refused for source changes; it is refused while any merged platform migration of bc-db is not applied.
 - The Definition gives one procedure for every service. Only a move of `bc-core` has been made.
@@ -1322,35 +1308,7 @@ By the program's rule, a chapter is merged together with the list of texts it re
 
 | File | Part | Proposed | Why |
 |---|---|---|---|
-| `docs/operations/serve-moves-and-live-windows.md` | "Terms": the rows Freeze tree / twin trees, The kit, kit.owner claim, Verified rollback | mark as history | Ruling G14 retired the twin trees and the rehearsal with a forced failure. The exits 12 and 40 are now those of `ops/serve-move`. |
-| same | "The procedure, step by step", every subsection from "Build the twin trees from one pinned commit" to "Independent read-only verification" | mark as history, as the dated record of serve moves 7, 8 and 9 | Replaced by "Serve a build; return to the previous build" here and by the runbook in bc-infra `ops/README.md`. |
-| same | "DB migration applies in this frame" | mark as history | Replaced in part by "The schema comparison" and "Apply a migration" here. Its ledger reading is of 2026-09-30. |
-| same | "Rules that must never be broken" | not replaced by this chapter; stays until the chapter of the function that owns it | The chapters annex gives this file to OP and says the rules table should carry forward. This chapter states the rules that a command of Operations now enforces, each in its act's section: a return is reported only when observed; only a recorded grant is authority and its hash is worked out again; a stop stands. The other rows name retired tools, or concern authoring gates, DevHub merges and pull requests. No text assigns those rows to a function. |
-| same | "Open points", items 1, 3, 6, 8 and 9 | mark as history | Each concerns the retired procedure or its tooling. |
-| same | "Metric go-live windows" | not replaced by this chapter; stays until the chapter of the function that owns it | Not an act of Operations. The functional map gives making a metric active to L6, Metric Contracts and certification, and enabling a metric for a tenant to L10, Tenant onboarding. No text assigns this section to either. |
-| same | "Purpose and scope", the paragraph "Words used here" and the definitions of live act and live window | replaced by "Words" here | One place for the words. |
-| `docs/development/dev-workstation-mac-mini.md` | Section 3, "Start / stop BareCount on the Mac" | replaced | The act "Start, stop or restart a service" is here, with the script's verbs read from its committed bytes. The section's statement that the two front ends start switched off is no longer true. |
-| same | Section 4, "Files on the Mac" and "Settings files" | mark as history | The custody manifest of `ops/host-files` is the list of host files. The statement that the login profile file sets the identity is no longer true: the profile holds the hook block (`ops/secrets-identity check`, today). |
-| same | Section 5, "Secrets and AWS access", the items on app secrets and on AWS access | replaced in part | The one route and the identity are "The secrets route check" here. The package registry item is not replaced. |
-| same | Section 7, "The database", the item "Taking a copy" | delete | A second way to take a dump beside `ops/backup do take`. |
-| same | Section 11, "Open items", item 3 | replaced | Stated under "What is not yet true", section 4. |
-| same | Sections 1, 2, 6, 8, 9, 10 and 12, the rest of section 7, and the package registry item of section 5 | not replaced by this chapter; stays until the chapter of the function that owns it | Machines, network, security, the laptop, maintenance, the auditor and records are not acts of the table. The chapters annex gives this file to DV, Development, also OP. The functional map gives DV "DevHub, bc-docs, review, and the rules for working"; it names no function for machines, the network or the laptop. |
-| `docs/development/platform-refactor-program/functions-shared-services-operations-development.md` | The dossier of OP | mark as history when Operations is locked | The program says a function's chapter in the guide replaces its dossier when the function is locked. |
-| `docs/operations/upgrade-and-migration.md` | whole | already carries a dated banner as history | Named here so that the Lock change confirms it. The chapters annex gives it the verdict "history" and says its clean-slate section needs an explicit ruling; that ruling is not this chapter's. |
-| `docs/implementation/data-model-and-schema.md` | "Schema Authority and the Frozen DDL" and "Schema Evolution and Migrations": the seven steps of the path and the states of a migration | replaced in part, by pointing here | The path is stated once, in "The schema comparison, and proving a migration on a restored copy" and "Apply a migration" here. The sections were rewritten to the practice on 2026-11-15 and agree with this chapter. |
-| same | Every other section: the two-database model, the ten rules, the naming, the schema groupings, the fact tables, indexes, the type surface | not replaced by this chapter; stays until the chapter of the function that owns it | The chapters annex gives this file to OP, also MD, with the verdict "rewrite". Rules for designing a table are not acts of Operations. No text says which function's chapter takes them. |
-| `docs/implementation/infrastructure.md` | "Local Development Infrastructure", with the literal password at line 115 | mark as history; the password is removed whatever else is decided | It gives the frozen folder as the schema-change path and an older container image. The services are "Start, stop or restart a service" here. |
-| same | "Defined But Not Deployed", "The `stg` and `prod` Environments", "Deployment Workflow" | replaced in part | "Deploy a cloud unit" here states what is deployed and what is designed and not built. The section on the workflow names a file, `cd-deploy.yml`, that is not in bc-infra today. |
-| same | "AWS Account, Region, Profile", "Deployed Baseline", "Not In Infrastructure-As-Code", "bc-ai Local Runtime", "Tenant Database Provisioning", "Hosting Variants" | not replaced by this chapter | The chapters annex gives this file to OP with the verdict "rewrite". The Definition, section 8, asks for a rewrite unit by unit, which is not done and is not this chapter. The sections on a retired service become history in that rewrite. |
-| `docs/operations/runtime-runbook.md` | Section 1, "Services" | mark as history | It starts each service by hand from its repository. The supervisor runs them; see "Start, stop or restart a service" here. |
-| same | Section 9, "Backup and recovery (`dev`)" | delete | A second way to take a backup, one database at a time. It names a tenant database that the workstation runbook says exists on neither machine. Replaced by "Take a backup" and "Restore a backup to a disposable copy" here. |
-| same | Sections 2 to 8, 9b and 10: the nightly cycle, admission, evaluation campaigns, chain status, value audit, tickets, the evidence archive, datasets, the load test, limitations | not replaced by this chapter; stays until the chapter of the function that owns it | The chapters annex gives this file to OP, also RT. These sections are acts of Runtime (RT), Chain integrity (L9), Evidence and lineage (EV) and Notifications (NT) by the functional map's descriptions. No text assigns each section. |
-| `docs/operations/operations-overview.md` | "What Operations Means" and "The Eight Chapters That Follow" | replaced | "What Operations is" here, by the Definition. The older text describes Operations as a section of chapters, not as a function, and maps chapters of other functions. |
-| same | "Reading Sequence", "Boundaries with Other Sections", "Cross-Cutting Concerns", "Constraints" | not replaced by this chapter | They are rules for writing chapters of the older section. The functional map gives bc-docs to DV. |
-| `docs/operations/deployment-topology.md` | "Development Machine Topology" | mark as history | It starts each service by hand and lists two services that `~/bc-stack/process-compose.yaml` does not hold. Replaced by "Start, stop or restart a service" here. |
-| same | "Environment Names" | kept | It already states the one list of ruling G13 and is one of the 25 places the environment names check reads. "Words" here agrees with it. |
-| same | "The GitHub Actions Surface", "Readiness-Baseline Deployment", "Defined But Not Deployed" | not replaced by this chapter | They are the only description of a deployment. The one written procedure the Definition asks for is not written; see "Deploy a cloud unit". |
-| same | "Tenant Database Provisioning", "Per-Hosting-Variant Realization Status" | not replaced by this chapter; stays until the chapter of the function that owns it | By the functional map, provisioning a tenant's database is S3, Tenant lifecycle and management. No text assigns the hosting variants. |
+| `docs/operations/serve-moves-and-live-windows.md` | The whole earlier text | replaced | Rewritten as [Live Operations](../operations/serve-moves-and-live-windows.md). |
 
 Outside bc-docs, and so outside this list's reach: the local runbook `~/bc-stack/README.md`, which the Definition says is to be produced from the supervisor's file; bc-infra `ops/README.md`, which stays as the commands' own page and loses its opening word "DRAFT" when the design is approved; barecount-devhub `scripts/reference-run/README.md`, whose title and take-copy section are older than the first run and the kept copy; and the project instruction file of the DevHub repository, which ruling G30 makes a pointer to a chapter.
 

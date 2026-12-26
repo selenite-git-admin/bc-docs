@@ -33,7 +33,7 @@ Postgres, Redis, bc-core, bc-admin and bc-portal run on the Mac Mini, handled th
 | bc-admin | `~/bc-stack/servers.sh start bc-admin` | 3010 | Vite dev server |
 | bc-portal | `~/bc-stack/servers.sh start bc-portal` | 3000 | Vite dev server |
 
-The served bc-core is not the main clone. Its block in `~/bc-stack/process-compose.yaml` names a clean detached worktree under `~/MyProjects/_wt/` as `working_dir`. The launcher `~/bc-stack/serve-core-ref-v2.sh` starts it at one pinned commit and dist manifest. Read the yaml for the tree and commit served now. They change at every serve move. A pull in `~/MyProjects/bc-core` does not change them. Moving the serve is a live act. Follow [Serve Moves and Live Windows](serve-moves-and-live-windows.md).
+The served bc-core is not the main clone. Its block in `~/bc-stack/process-compose.yaml` names a clean detached worktree under `~/MyProjects/_wt/` as `working_dir`. The launcher `~/bc-stack/serve-core-ref-v2.sh` starts it at one pinned commit and dist manifest. Read the yaml for the tree and commit served now. They change at every serve move. A pull in `~/MyProjects/bc-core` does not change them. Moving the serve is a live act. Follow [Live Operations](serve-moves-and-live-windows.md).
 
 A developer can run a separate bc-core from their own checkout with `npm run start:dev:aws`. It loads the `dev` secrets from AWS Secrets Manager. It needs `BC_DEV_SECRETS_PROFILE` in the shell environment. The fallback is `npm run start:dev` with a plain `.env`. Port 3100 belongs to the served build while it runs.
 

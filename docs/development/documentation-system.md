@@ -180,7 +180,7 @@ Diagrams live at `bc-docs/docs/assets/diagrams/`. Source format is SVG; filename
 
 ## Voice and Editorial Discipline
 
-The documentation's voice is governed by `bc-docs/scripts/reference/aws-rewrite-checklist.md`. The checklist records the AWS-style register, the forbidden vocabulary, the section pattern (six elements for behavior, seven for components), the bidirectional frontmatter discipline, and the per-chapter pattern set that has accumulated through founder cold-reads.
+The documentation's voice is governed by the table below and by the writing rules that `bc-docs/scripts/docs-control/check_writing_rules.py` checks.
 
 | Discipline | Form |
 |---|---|
@@ -191,9 +191,8 @@ The documentation's voice is governed by `bc-docs/scripts/reference/aws-rewrite-
 | Citation discipline | Each substantive section ends with a `Governing source.` footer; queued chapters are not cited as governing source |
 | Pre-commit grep | Operator runs the lint regex before committing a chapter |
 
-The pattern set evolves with each founder cold-read. New patterns are extracted into the checklist; the running count is the live count. The discipline is "patterns are earned, not invented"; a pattern is added when a real cold-read surfaces a real drift that the checklist does not yet catch.
 
-**Governing source.** `bc-docs/scripts/reference/aws-rewrite-checklist.md`; DEC-3395bc.
+**Governing source.** `bc-docs/scripts/docs-control/check_writing_rules.py`; DEC-3395bc.
 
 ## Writing Review
 
@@ -287,5 +286,5 @@ Every text that enters bc-docs, a rule or a brief passes the writing review befo
 - DEC-c06f41 (Spine expansion to eight sections plus a home)
 - DEC-a4e550 (ADR-First Decision Workflow)
 - DEC-3395bc (bc-docs SSOT cutover: the layout, chapter list, voice discipline and editorial gates)
-- `bc-docs/scripts/reference/aws-rewrite-checklist.md` (the voice patterns)
+- `bc-docs/scripts/docs-control/check_writing_rules.py` (the machine-checked writing rules)
 

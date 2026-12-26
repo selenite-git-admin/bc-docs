@@ -112,7 +112,7 @@ Three standing operator decisions bound the control. They are stated here once, 
 |---|---|---|
 | The two-round cap | At most two review rounds per unit. If blocking findings remain after round two, the auditor stops and escalates to the operator instead of opening a third round. A finding blocks only if it can cause wrong or corrupted data, irreversible loss, or a security exposure beyond the accepted development residuals; everything else is a non-blocking follow-up, and a review never widens beyond the act under review | Grant `2026-09-28T15-48-14-601Z-6d37cbfc`, text SHA-256 `6d37cbfc59496f07112d01e026c90e65ce7fd8a359d1999b8b08aabd6bd1b9c1` (the operator's standing instruction of 2026-09-27, re-issued on the Mac). Desk rule R3 restates it |
 | The narrow-fix exception | In the Kaveri KPI arc (plan PLN-c96901) only, when the final round finds a narrow issue and the builder fixes it at a new pinned commit, the auditor may do one more review limited to that fix and land it if accepted; anything wider goes to the operator | Grant `2026-09-28T14-37-08-243Z-d8b54d8c`, text SHA-256 `d8b54d8c2e3a842aae38d878040f0894089dfcdd5252dc77130b09e7b41514a5`. Desk rule R3 restates it |
-| The metric-onboarding exclusion | The auditor has no role in metric onboarding. Authoring, certifying, admitting, binding and evaluating metric contracts, and the source reads they need, run under the operator's grants and the platform's own gates, including the independent source-value check before a batch goes live. The auditor does not review, clear or audit those acts. It keeps reviewing engine changes: code, schema, database grants, auth, cloud and serve moves | Grant `2026-09-29T08-34-38-377Z-ead781aa`, text SHA-256 `ead781aa17fb97e64ec6d856cf59e87943af1cfbdda7f5a1fd5d96b9bbc32a53`. Recorded in `DEC-fa7c63` (authority line) and in Operations: Serve Moves and Live Windows; desk rule R15 restates it |
+| The metric-onboarding exclusion | The auditor has no role in metric onboarding. Authoring, certifying, admitting, binding and evaluating metric contracts, and the source reads they need, run under the operator's grants and the platform's own gates, including the independent source-value check before a batch goes live. The auditor does not review, clear or audit those acts. It keeps reviewing engine changes: code, schema, database grants, auth, cloud and serve moves | Grant `2026-09-29T08-34-38-377Z-ead781aa`, text SHA-256 `ead781aa17fb97e64ec6d856cf59e87943af1cfbdda7f5a1fd5d96b9bbc32a53`. The authority line of `DEC-fa7c63` records it. So does Operations: Live Operations. Desk rule R15 restates it |
 
 What this control is not. It is not an ISO 27001 internal audit and not a certification body: the auditor reviews changes, it does not audit the management system. Its dispositions grant no authority (`DEC-081931`, point 5); acceptance of a change and permission to merge are separate acts, and the second comes only from the operator's grant. The desk's rules page is a restatement for operators and is never the source; the grants are.
 
@@ -295,7 +295,7 @@ ISO 27001 expects a documented management-review cadence. The platform's readine
 - Operations: Upgrade and Migration
 - Operations: Incident and Change Management
 - Operations: Mac Auditor Operations
-- Operations: Serve Moves and Live Windows
+- Operations: Live Operations
 - DEC-ae331f (Staged pursuit of ISO 27001 readiness and SOC 2 Type I on reduced criteria)
 - DEC-ebf0b4 (Session Discipline and Data Integrity Rules)
 - DEC-a4e550 (ADR-First Decision Workflow)

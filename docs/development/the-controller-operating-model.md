@@ -18,43 +18,23 @@ governing_adrs:
   - DEC-a4e550 (ADR-First Decision Workflow; the ADR file is the source of truth, DevHub holds metadata)
   - DEC-623f8f (ADR Hygiene Policy; the supersession pair and the other seven rules the Architect enforces)
   - DEC-6f7615 (The Chief's deputy; the Architect stands in on operator-facing duties when the Chief is silent, and the Chief for the Architect)
-  - DEC-027ef6 (cited by a controller charter in this chapter)
-  - DEC-076521 (cited by a controller charter in this chapter)
-  - DEC-116641 (cited by a controller charter in this chapter)
   - DEC-1918d0 (cited by a controller charter in this chapter)
-  - DEC-2cf250 (cited by a controller charter in this chapter)
   - DEC-3395bc (cited by a controller charter in this chapter)
-  - DEC-33d436 (cited by a controller charter in this chapter)
   - DEC-40b510 (cited by a controller charter in this chapter)
-  - DEC-490520 (cited by a controller charter in this chapter)
   - DEC-4c1396 (cited by a controller charter in this chapter)
   - DEC-5a9dee (cited by a controller charter in this chapter)
   - DEC-5b760c (cited by a controller charter in this chapter)
+  - DEC-69bde7 (Working rules in the rule register; rule R2, a memory lesson enforced by a rule is archived)
   - DEC-69f09e (cited by a controller charter in this chapter)
-  - DEC-6cdceb (cited by a controller charter in this chapter)
-  - DEC-771baf (cited by a controller charter in this chapter)
-  - DEC-793e13 (cited by a controller charter in this chapter)
-  - DEC-7a18af (cited by a controller charter in this chapter)
-  - DEC-7e76b9 (cited by a controller charter in this chapter)
-  - DEC-804874 (cited by a controller charter in this chapter)
-  - DEC-80eade (cited by a controller charter in this chapter)
-  - DEC-83fda0 (cited by a controller charter in this chapter)
   - DEC-8dc51d (cited by a controller charter in this chapter)
   - DEC-96cc78 (cited by a controller charter in this chapter)
   - DEC-9c0da7 (cited by a controller charter in this chapter)
-  - DEC-9e68e0 (cited by a controller charter in this chapter)
-  - DEC-a1290e (cited by a controller charter in this chapter)
   - DEC-a6cdae (cited by a controller charter in this chapter)
   - DEC-ae331f (cited by a controller charter in this chapter)
   - DEC-b049f6 (cited by a controller charter in this chapter)
-  - DEC-b1a286 (cited by a controller charter in this chapter)
-  - DEC-b390ef (cited by a controller charter in this chapter)
   - DEC-b97390 (cited by a controller charter in this chapter)
-  - DEC-c3e57f (cited by a controller charter in this chapter)
   - DEC-c40e7a (cited by a controller charter in this chapter)
   - DEC-c48b0f (cited by a controller charter in this chapter)
-  - DEC-c4c742 (cited by a controller charter in this chapter)
-  - DEC-da4c51 (cited by a controller charter in this chapter)
   - DEC-e39ed3 (cited by a controller charter in this chapter)
   - DEC-e50b83 (cited by a controller charter in this chapter)
   - DEC-ecd55c (cited by a controller charter in this chapter)
@@ -70,11 +50,11 @@ diagrams: []
 
 # The Controller Operating Model
 
-**Status of this chapter.** The fleet described here is decided (ADR DEC-41e4bc, `decided`, 2026-09-30) and is rolling out by phase; only the phase-0 availability scripts have merged, and phases 1 to 4 are not built. The roster of thirteen controllers is the operator's amendment of the ADR's twelve, recorded as erratum ADR-ERR-004. On 2026-09-30 the operator approved the nine recommendations of the research report "Controller charters from documentation" (where this chapter lives, how the roster is recorded, one authority vocabulary, the dead citations, the auditor as a Compliance control, the canonical portal design, DEC-96cc78, the documentation reader, and the provisional human role map); this chapter records them as decided, and the human role map remains provisional until people are named.
+**Status of this chapter.** The fleet (DEC-41e4bc) and the deputy pair (DEC-6f7615) have status `implemented`. This revision reads barecount-devhub `07cd0743b`, bc-docs `08ad618` and bc-infra `dff04fc`, with live reads dated 2026-12-26. Phases 0, 1 and 2 are built. No source read here records phase 3 as finished. Phase 4 is not built. The charters keep their verification of 2026-09-30, except where a line gives a later date. The roster of thirteen controllers is the operator's amendment of the ADR's twelve, recorded as erratum ADR-ERR-004. On 2026-09-30 the operator approved the nine recommendations of the research report "Controller charters from documentation" (where this chapter lives, how the roster is recorded, one authority vocabulary, the dead citations, the auditor as a Compliance control, the canonical portal design, DEC-96cc78, the documentation reader, and the provisional human role map); this chapter records them as decided, and the human role map remains provisional until people are named.
 
 ## Scope
 
-This chapter defines the controller operating model: the fleet of controller sessions that owns BareCount's engineering work, the collective rules the fleet runs under and how far each rule has rolled out, the escalation ladder, the roster of thirteen controllers with one charter each, and the way a controller's working brief derives from its charter. It is written for a person taking a role in the fleet with no prior context, and it presents the fleet as a rollout in progress, not as an as-built system, because the Development section does not present an aspirational engineering posture as if it were the as-built.
+This chapter defines the controller operating model: the fleet of controller sessions that owns the engineering work of BareCount. It gives the collective rules the fleet runs under and how far each rule has rolled out. It gives the escalation ladder and the roster of thirteen controllers with one charter each. It also states how a controller's brief derives from its charter. It covers messages between controllers, workers and model choice, the external builder lanes, and the Chief's reset and watch. It is written for a person taking a role in the fleet with no prior context. It states which parts are built and which are not.
 
 This chapter leaves three things to other chapters. The registry substrate that records sessions, tasks, plans, decisions, change records and review verdicts is the DevHub chapter. The procedure for recording an architecture decision record and the plan-and-report change-record pair is the Decision and Change Procedure chapter. The operation of the independent auditor (what runs on the Mac Mini, who authorises what, how to re-arm, upgrade or roll back the service) is the Mac auditor runbook, `operations/mac-auditor-operations.md`. The documentation integrity register (the punch-list of stale documents with an owning controller per row) and the operator's nine open decisions live in the research report named above; this chapter references them and does not reproduce them.
 
@@ -90,7 +70,7 @@ The fleet is a set of long-lived Claude sessions, each answering for one area of
 | Worker | A short-lived session that a controller spawns for one bounded task. A worker names its controller when it opens |
 | Chief | The controller of controllers. It runs the daily rhythm with the operator, routes work that no controller maps to, and holds the escalation ladder |
 | Operator | The founder, today the only human in the loop. The operator talks to the Chief and the controllers, never to workers, and is the only source of authority for live acts |
-| DevHub | The coordination registry: a Node and SQLite server on port 4000 (repository `barecount-devhub`) that records sessions, tasks, plans, decisions, change records and review verdicts and enforces the session-close gates. The DevHub chapter describes it |
+| DevHub | The coordination registry (repository `barecount-devhub`), a Node and SQLite service on the AWS box. The Mac reaches it on `127.0.0.1:4000`. It records sessions, tasks, plans, decisions, change records and review verdicts, and it enforces the session-close gates. The DevHub chapter describes it |
 | Session | The unit of governed engineering work in DevHub. A session is opened, carries a saved plan, records checkpoints, and closes with a report and a self-audit |
 | Task | A unit of work recorded in DevHub (`TSK-xxxxxx`), with a lifecycle of parked, planned, in progress, and completed, aborted or failed |
 | ADR | An architecture decision record, a file under `docs/governance/adrs/ADR-{uid}.md` in bc-docs, identified by a `DEC-xxxxxx` UID. ADR files are the source of truth for decisions; DevHub holds metadata (DEC-a4e550) |
@@ -114,11 +94,11 @@ The operator has exactly three kinds of act, all verified against the live desk 
 
 ### The roster
 
-The fleet is thirteen controllers: Chief, Architect, Platform, Metric, DB, DevHub, Customer Portal, Admin Portal, Infra & CI, Audit, Docs, Demo, and Compliance & Quality. ADR DEC-41e4bc's text names twelve (with one "UI" controller and "Metrics & Onboarding"); the operator split UI into Customer Portal and Admin Portal and renamed Metrics & Onboarding to Metric on 2026-09-30. That amendment exists only in the design document carried by barecount-devhub pull request 148 (a draft, at head `d4a93683`), whose own bullet list still reads twelve names; the ADR is therefore stale on the roster until it is amended or superseded. This chapter follows the operator's confirmed thirteen.
+The fleet is thirteen controllers: Chief, Architect, Platform, Metric, DB, DevHub, Customer Portal, Admin Portal, Infra & CI, Audit, Docs, Demo, and Compliance & Quality. ADR DEC-41e4bc's text names twelve (with one "UI" controller and "Metrics & Onboarding"); the operator split UI into Customer Portal and Admin Portal and renamed Metrics & Onboarding to Metric on 2026-09-30. Erratum ADR-ERR-004 (`adopted`) records that amendment. DevHub seeds the same thirteen in its `controller` table (`src/lib/controllers.js`).
 
 ### The human roles
 
-Each controller will later report to a human role. No document names those roles; the nearest statement is DEC-623f8f's quarterly sweep, owned by a "platform lead". The provisional map below is the working default. Several roles may be held by one person until people are hired; the map is to be recorded as DevHub data when phase 1 of DEC-41e4bc builds ownership.
+Each controller will later report to a human role. No document names those roles; the nearest statement is DEC-623f8f's quarterly sweep, owned by a "platform lead". The provisional map below is the default. Several roles may be held by one person until people are hired. The DevHub `controller` table has no column for a human role, so DevHub does not hold this map.
 
 | Human role | Controllers |
 |---|---|
@@ -128,23 +108,23 @@ Each controller will later report to a human role. No document names those roles
 | Metric lead | Metric |
 | Documentation and compliance lead | Docs, Compliance & Quality |
 
-**Governing source.** DEC-41e4bc; `operations/mac-auditor-operations.md` section 2; DEC-4c1396; DEC-fa7c63; DEC-623f8f rule 8.
+**Governing source.** DEC-41e4bc, ADR-ERR-004, `operations/mac-auditor-operations.md` section 2, DEC-4c1396, DEC-fa7c63, DEC-623f8f rule 8.
 
 ## The Collective Rules
 
-The rules below restate ADR DEC-41e4bc's ten decision points and its stated principles (guard the class, not the instance; detect, don't trust self-report; visible overrides; one source of truth; agents lift and controllers verify) in plain words. Each rule carries its rollout status: decided (in the ADR), built (merged code exists), or live (verified running on the host). Verification is as of 2026-09-30 against barecount-devhub main `750b421c` and the live Mac Mini.
+The rules below restate ADR DEC-41e4bc's ten decision points and its stated principles (guard the class, not the instance; detect, don't trust self-report; visible overrides; one source of truth; agents lift and controllers verify) in plain words. Each rule carries its rollout status: decided (in the ADR), built (merged code exists), or live (verified running on the host). Verification is as of 2026-12-26, against the commits named at the top of this chapter and read-only checks on the Mac.
 
 | Rule | In plain words | Status |
 |---|---|---|
-| Session roles | Every session declares controller or worker; a worker names its controller; every session binds to exactly one task before it changes anything (point 3) | Decided. Not built: the DevHub session substrate records sessions and tasks but has no role field (phase 1) |
-| Ownership and task binding | Every task and plan has an owning controller. The column is added as nullable and backfilled with an `owner_basis_code` that says how the owner was derived (point 4) | Decided. Not built; a 625-task owner proposal exists only in pull request 148 |
+| Session roles | Every session declares controller or worker; a worker names its controller; every session binds to exactly one task before it changes anything (point 3) | Built. `src/lib/controllers.js` requires a role and a controller at open, and a bound task before a plan is saved. It refuses a second open controller session for the same controller |
+| Ownership and task binding | Every task and plan has an owning controller. The column is added as nullable and backfilled with an `owner_basis_code` that says how the owner was derived (point 4) | Built. Every new task and plan needs an owner. An owner changes only through an accepted transfer, or by the Chief with a reason of at least 40 characters |
 | Operator entry points | The operator talks to the Chief and the controllers, never to workers (point 5) | Decided. A rule of conduct; nothing enforces it and nothing needs to |
-| Review ledger | Deliverables carry immutable required-reviewer snapshots bound to the content's SHA-256. What a session changed comes from an independent inventory, never from the session's own report. Codex and operator verdicts are derived by DevHub from committed replies and exact-template grants; controller verdicts are labelled "attested". Governing kinds (ADR, design, skill text, SOP) need an authenticated verdict from Codex or the operator; attested-only acceptances of other kinds are sealed daily by one operator grant (point 6) | Decided, phase 2. Not built in DevHub. The grant-side half is live: every desk grant carries `text_sha256` and a hash-derived `grant_id` |
-| Close gates | Close is one server-side route that gates on the report, the deliverables, open gen- threads, the controller self-audit, worker handoff and chain status; "unverified" never passes; the direct REST PATCH close path is removed (point 7) | Decided, phase 2. Live today: the MCP tool `devhub_session_close` blocks when any MCF chain-status item with `verdict=red` was computed after the session started, unless `self_audit_json.l_node_override` carries at least 40 characters (which spawns an `l-node-regression` task), and fails open on a bc-core, Cognito or endpoint outage. Also live today: a direct REST `PATCH /api/projects/:slug/sessions/:idOrUid` closes with no gate. The DevHub chapter's description of the gate uses the retired `overall_verdict` vocabulary and is stale |
-| Hooks | Layered Claude Code hooks: layer 1 blocks the first prompt of a session that starts outside barecount-devhub; layer 2 is the phase-4 work gate; a memory-write hook ships in phase 2 (point 8) | Decided. Layer 1 corresponds to the standing rule that every BareCount session starts in barecount-devhub; not verified as a built hook |
-| Availability (phase 0) | No `--watch`; a liveness restart; launchd for process-compose; an outage watchdog with a Slack alert after 2 minutes and a stop flag after 10; incidents reconciled after recovery (point 9) | Built: scripts merged as barecount-devhub pull requests 149 and 150. Not live at verification: the DevHub server ran as `node --watch src/index.js` under a process-compose entry that runs `npm run dev`. The project instructions' sentence that DevHub runs `npm start` under process-compose is ahead of the live host |
-| Daily seal and rhythm | The Chief runs a start-of-day and a wind-down with the operator; the Slack channel `#chief-daily` is one-way and the operator answers in the Claude app (point 10); attested-only acceptances are sealed daily by one operator grant (point 6) | Decided, phase 3. The nearest existing thing is three daily digest tasks in DevHub (session hygiene TSK-87a578, non-conformance aging TSK-b0685b, risk review TSK-a8ba06), each carrying a `DIGEST 2026-09-30` entry |
-| Phasing | 0 availability; 1 roster, map, roles, ownership, binding, transfers; 2 ledger, inventory, close, memory hook; 3 briefs and full sweep; 4 work gate. Each phase needs the operator's separate database approval | Phase 0 built, live switch unconfirmed; phases 1 to 4 unmerged |
+| Review ledger | Deliverables carry immutable required-reviewer snapshots bound to the content's SHA-256. What a session changed comes from an independent inventory, never from the session's own report. Codex and operator verdicts are derived by DevHub from committed replies and exact-template grants; controller verdicts are labelled "attested". Governing kinds (ADR, design, skill text, SOP) need an authenticated verdict from Codex or the operator; attested-only acceptances of other kinds are sealed daily by one operator grant (point 6) | Built, phase 2 (`src/lib/phase2-schema.js`, `src/lib/review-ledger.js`). DevHub records operator verdicts from desk grants. The reader of Codex item verdicts is inactive (`src/lib/review-evidence.js`) |
+| Close gates | Close is one server-side route that gates on the report, the deliverables, open gen- threads, the controller self-audit, worker handoff and chain status; "unverified" never passes; the direct REST PATCH close path is removed (point 7) | Built, phase 2. The close route runs the gates in `src/lib/close-gates.js`. A `PATCH` with close fields returns HTTP 410. A blocked chain-status verdict refuses the close, unless `self_audit_json.chain_status_override` carries at least 40 characters. The override spawns one `chain-status-regression` task. An unreachable bc-core gives a warning, unless the DevHub host is set to refuse |
+| Hooks | Layered Claude Code hooks: layer 1 blocks the first prompt of a session that starts outside barecount-devhub; layer 2 is the phase-4 work gate; a memory-write hook ships in phase 2 (point 8) | Partly built. `scripts/host/install-user-hooks.sh` installs the commit hook and seven Claude Code hooks, the memory-write hook among them. All were installed on the Mac on 2026-12-26. None of them is layer 1. Layer 2 is not built, and nothing reads the stop flag |
+| Availability (phase 0) | No `--watch`. A liveness restart. launchd for `process-compose`. An outage watchdog, with a Slack alert after 2 minutes and a stop flag after 10. Incidents reconciled after recovery (point 9) | Built. The launch agents `com.barecount.process-compose` and `com.barecount.devhub-watchdog` were loaded on the Mac on 2026-12-26. DevHub itself runs on the AWS box as `devhub.service` |
+| Daily seal and rhythm | The Chief runs a start-of-day and a wind-down with the operator; the Slack channel `#chief-daily` is one-way and the operator answers in the Claude app (point 10); attested-only acceptances are sealed daily by one operator grant (point 6) | The seal tables and the seal reader are built (`src/lib/phase2-schema.js`, `src/lib/review-evidence.js`). No source read here records the daily rhythm as built |
+| Phasing | 0 availability; 1 roster, map, roles, ownership, binding, transfers; 2 ledger, inventory, close, memory hook; 3 briefs and full sweep; 4 work gate. Each phase needs the operator's separate database approval | Phases 0, 1 and 2 are built. Phase 3 is not recorded as finished. Phase 4 is not built |
 
 Two existing rule sets carry the same philosophy and bind every controller.
 
@@ -152,7 +132,7 @@ The ten D268 session-discipline rules (ADR DEC-ebf0b4, `implemented`) forbid bul
 
 The eight ADR hygiene rules (ADR DEC-623f8f, `decided`) require the supersession pair (when a new ADR supersedes another, the target is flipped to `superseded` in the same commit), flag records stuck in `proposed` after 30 days, tie implementation to `closes: DEC-xxxxxx` commit tokens, and set a monthly audit and a quarterly sweep. Verified enforcement: rule 1 runs on every push and pull request through `.github/workflows/adr-hygiene.yml` running `scripts/docs-control/audit_adrs.py`, and reports zero supersession issues; rule 2 is checked on every run but is advisory only (no `adr-stuck-proposed` task has ever been spawned); rule 4's monthly schedule and `docs/governance/adr-audit-history.md` do not exist. The ADR names a script, `scripts/adr-audit.js`, that does not exist; the live enforcer is the Python auditor named above.
 
-**Governing source.** DEC-41e4bc (decision points 3 to 10 and Phases); DEC-ebf0b4; DEC-623f8f; `barecount-devhub/src/mcp-server.js` (the MCP close gate) and `src/routes/projects.js` (the REST close path); `.github/workflows/adr-hygiene.yml` in bc-docs.
+**Governing source.** DEC-41e4bc (decision points 3 to 10 and Phases), DEC-ebf0b4, DEC-623f8f, `barecount-devhub/src/lib/close-gates.js`, `src/lib/controllers.js` and `src/routes/projects.js`, and `.github/workflows/adr-hygiene.yml` in bc-docs.
 
 ## Controller Review Steps
 
@@ -170,24 +150,154 @@ A change of premise goes to the owner as its own question.
 
 The owner sets the method of measuring when the question arises.
 
-**Governing source.** RUL-181afe (a change of premise goes to the owner).
+**Governing source.** RUL-181afe (a change of premise goes to the owner), which the rulebook export lists as withdrawn.
 
 ### Memory: a lesson that becomes a rule
 
 1. Archive the memory file of a lesson that becomes a register rule.
 2. Name the rule id in the archive note.
 
-The Rules page in DevHub does not yet list the memory files that cite an enforced rule. That listing is pending.
+The Rules page in DevHub lists the memory files that cite an enforced rule (`src/lib/rule-memory-citations.js`). When the DevHub copy of the memory files is incomplete or unreadable, DevHub gives the cause and no list.
 
-**Governing source.** RUL-ad0640 (a lesson that becomes a register rule leaves memory).
+**Governing source.** DEC-69bde7 rule R2 (archive of a memory lesson that a rule enforces). RUL-ad0640 (the Rules page list of memory files).
 
 ## The Escalation Ladder
 
 ADR DEC-41e4bc, decision point 2: escalation runs worker, then its controller, then the area's owner, then the Chief, then the operator (authority only); an unmapped area goes to the Chief. In plain words: a worker that cannot proceed raises to the controller that spawned it. That controller raises to the controller that owns the area if the blocker is in another area. That owner raises to the Chief if two controllers disagree or the blocker is cross-cutting. The Chief raises to the operator only when authority is needed: a grant, a database approval, a merge, a live act, or a decision no document settles. The operator is not an escalation for work; the operator is the source of authority. Every escalation that reaches the operator arrives as a plain decision with a recommendation. When the Chief's session is silent, the Architect stands in on the Chief's operator-facing duties under DEC-6f7615. The ladder itself does not change, and nothing the Chief decides is decided by the deputy.
 
-Review escalation has one more rule, from the Audit area: at most two review rounds per unit, then escalate rather than open a third. The rule is installed as desk rule R3 (grants `6d37cbfc` of 2026-09-28 and `d8b54d8c`) and in the auditor's `barecount-auditor-session` skill; a third round opens only on an explicit grant (`cc4978fb` and `39c87136`, both 2026-09-30). Two bc-docs sentences restate the cap (`development/lessons-platform-readiness-umbrella.md` and `implementation/platform-db-foundation-requirements.md`); neither the Mac auditor runbook nor ADRs DEC-081931 and DEC-44456d state the number.
+Review escalation has one more rule, from the Audit area. Desk rule R3 allows at most two review rounds per unit, then the auditor escalates to the operator. Round three needs no new grant when it meets desk rule R21. That rule limits the round to fixes, each named with its finding and commit. Desk rule R25 lists the work that never takes this fast track. The Mac auditor runbook lists the grants behind the cap and the later grants that widen it.
 
-**Governing source.** DEC-41e4bc point 2; bc-exchange `src/rules.json` rule R3 and the grants it cites.
+**Governing source.** DEC-41e4bc point 2, DEC-6f7615, bc-exchange `src/rules.json` rules R3, R21 and R25 and the grants they cite, and `operations/mac-auditor-operations.md`.
+
+## Messages Between Controllers
+
+DevHub carries messages between controllers. A sender records a message, a driver outside every session releases it, and the recipient acknowledges it in its own session.
+
+### How a message moves
+
+A message is one row in `controller_message`. Every later step is an added row in `controller_message_event`, and `src/lib/exchange.js` derives the state from those rows.
+
+1. The sender's open controller session records the message with `devhub_message_send`.
+2. The driver marks the message `delivered`, which releases it.
+3. The recipient's own session accepts, declines or redirects it with `devhub_message_ack`.
+4. The recipient closes an accepted message that needs an answer or work.
+
+The sender states what the message needs: `ack`, `answer` or `done`. Accepting a `done` message requires an owed task and a due time. It closes only when that task is `completed`. An `answer` message closes only after a reply that names it. A declined or redirected message closes at once, as does an accepted `ack` message.
+
+A message that replaces an earlier one names it in `supersedes_uid` (RUL-04b91b). DevHub refuses a typed "Supersedes:" opening line.
+
+### What the driver does
+
+The driver is `scripts/host/bc-driver.js`. It never resumes a Claude session. In each cycle it checks the health of DevHub and bc-core, reads the DevHub worklist, and releases messages that wait in `sent`. It alerts the operator on Slack in three cases:
+
+- a released message stays unacknowledged for 20 minutes
+- two deliveries fail
+- an accepted message passes its due time without an answer
+
+**Not running at this revision.** On 2026-12-26 the Mac had no loaded launch agent for the driver. The DevHub worklist held only messages in the `sent` state. The hooks and the close gate below act only on `delivered` messages, so they do not see an unreleased message.
+
+### What the hooks and the close gate do
+
+| Point | Behaviour |
+|---|---|
+| Session start | `session-start-reminder.js` lists the messages that are delivered and not acknowledged |
+| End of a turn | `devhub-stop-hook.js` blocks the stop while the controller has an unacknowledged message, overdue owed work, or a `wip` task without a checkpoint in 25 minutes |
+| Session close | The message gate refuses a controller's close while a delivered message is unacknowledged |
+
+A recorded wait lifts the stop block. A wait is an owed task or an open outgoing message with a future due time. Both hooks let the session continue when DevHub is unreachable.
+
+**Governing source.** DEC-41e4bc, RUL-04b91b, `barecount-devhub/src/lib/exchange.js`, `scripts/host/bc-driver.js` and `scripts/host/devhub-stop-hook.js`.
+
+## Workers and Model Choice
+
+A controller gives bounded work to a worker. This section records what DevHub enforces on a worker, the packet a worker receives, and the current practice for models and context.
+
+### What DevHub enforces
+
+A worker names its controller when it opens. DevHub refuses the open when that controller has no open controller session, unless the controller is marked dormant. A worker binds only to an open task that its controller owns. A worker cannot transfer a task. It closes with a summary, a state and next steps, which become its handoff.
+
+### The worker packet
+
+The Chief's packet template of 2026-10-19 holds a fixed protocol block and a task block. The protocol block tells the worker to do the following:
+
+1. Open its own DevHub unit and put that unit's Session line on every commit.
+2. Save a plan before any work.
+3. Work only in its own worktree and add exact paths to a commit.
+4. Verify with tests, the application or real API calls.
+5. Open a draft pull request and leave the merge to the Chief.
+6. Close through the gated close.
+7. Report once to the Chief, then stop.
+
+### Standing controllers and workers
+
+A Chief proposal of the same date sorts the thirteen controllers by how much standing context each needs. The proposal is written for the operator to decide, and no source read for this chapter records its adoption. It changes no charter.
+
+| Proposed posture | Controllers |
+|---|---|
+| Standing | Chief, Architect, Platform, Metric |
+| Standing, with bounded work given to workers | DB, Docs, Infra & CI, Audit |
+| Opened for a task | DevHub, Customer Portal, Admin Portal, Demo, Compliance & Quality |
+
+### Models and context
+
+The project instructions record this practice, dated 2026-11-19:
+
+- The controller names the model for every worker, because a worker otherwise inherits the controller's model.
+- The default model is `sonnet`. The choice is `opus` where the task is judgement. No worker runs on the controller's own top model.
+- A controller gives a worker any task of more than a few reads. It resets at a step's exit, and before its context passes about 300,000 tokens.
+
+DevHub does not measure context size. It counts a unit's checkpoints as a proxy (RUL-c7fdbe).
+
+**Governing source.** DEC-41e4bc, RUL-c7fdbe, `barecount-devhub/CLAUDE.md` (Workers, models and context), `artifacts/chief/WORKER-PACKET-template-2026-10-19.md` and `artifacts/chief/OPERATING-MODEL-thin-standing-plus-workers-2026-10-19.md`.
+
+## External Builder Lanes
+
+Sessions also use three AI tools outside Claude. No decision record governs these lanes. This section describes current practice and adds no rule.
+
+- **AGY.** The Antigravity CLI runs headless in a sandbox, for reading and drafting inside one worktree. A settings file lists what it may do, and the recorded file denies git write commands and network commands. A Claude session reads every diff and runs every check again.
+- **Gemini.** Gemini models serve design drafts and independent reviews. The recorded runs reach them through AGY. A recorded review marks its figures as claims to derive again before use.
+- **Aider.** Aider runs on the Mac outside any repository, from the Python environment `~/bc-stack/tools/aider-venv`, with Bedrock Qwen3-coder.
+
+**Governing source.** None. The practice is recorded in `barecount-devhub/artifacts/chief/program-tracker-2026-12-07/AGY-RUNS.md` and `artifacts/chief/demo-world-review-2026-12-04/AGY-GEMINI-REVIEW.md`.
+
+## Chief Reset, Unit Re-Binding and the Chief Watch
+
+A reset clears a session's context while its DevHub unit stays open. This section covers the check around a Chief reset, the re-binding of the unit, and the two watches on a silent Chief.
+
+### The Chief reset
+
+The recorded check of 2026-10-14 has two parts, run by a fresh steward. The steward is neither the Chief nor a controller with a stake.
+
+1. Ask the steward the cold-read questions, using only the written sources.
+2. Correct the brief and repeat the questions after a wrong answer.
+3. Clear the session only after the first part passes.
+4. Boot DevHub and re-bind the open unit.
+5. Ask the resumed Chief the second set, with live facts read again from source.
+
+A wrong answer after the reset is corrected in place, without a second clear.
+
+### Unit re-binding
+
+A clear, an application restart or a reopened session gives the Claude session a new id. The unit takes the new id through `devhub_session_rebind`, which adds a row to `session_rebind`. DevHub refuses a closed unit, an id the unit held before, and an id bound to another open unit. The session-start hook prints the re-bind call when the id is bound to no unit. Until the re-bind, memory writes and acknowledgements from that session attach to no unit.
+
+### The Chief watch
+
+DEC-6f7615 sets two paths for a silent Chief. The primary path is an alert to the operator from outside every session. The secondary path is the deputy.
+
+**Primary path.** The launch agent `com.barecount.devhub-watchdog` runs on the Mac every 30 seconds. It alerts Slack when DevHub or bc-core has not answered for 2 minutes. While DevHub answers, it also relays the alerts of `GET /api/liveness`. That read reports the Chief or the Architect after 20 minutes without progress.
+
+**Secondary path.** The Architect names one watcher session, which records ticks and sends wakes. DevHub derives the state of a wake from its records in `src/lib/watcher.js`. The deputy opens a stand-in through a gate that requires all four conditions:
+
+- The wake is unanswered: the Chief made no progress, and a watcher tick came at least 25 minutes after delivery.
+- The deputy's last call was delivered at least five minutes earlier and is not acknowledged.
+- No other stand-in is open for the Chief.
+- The caller is the deputy's open controller session.
+
+The same gate serves the Architect, with the Chief as deputy.
+
+**Not running at this revision.** On 2026-12-26 `GET /api/liveness` gave the watcher's last tick as 2026-10-02. The secondary path is therefore built and idle. DEC-6f7615, item 9, sets the conditions before a stand-in counts as coverage.
+
+**Governing source.** DEC-6f7615, DEC-41e4bc point 9, `barecount-devhub/src/lib/watcher.js` and `src/lib/session-rebind.js`, `bc-infra/ops/host-files/files/devhub-watchdog.js`, and `barecount-devhub/artifacts/chief/CHIEF-RESET-2026-10-14.md`.
 
 ## The Roster of Thirteen
 
@@ -201,14 +311,14 @@ Each charter below has the same shape: Purpose; Documents it answers for (path, 
 
 | Path | Authority / status | What it governs | Verification remark |
 |---|---|---|---|
-| `docs/governance/adrs/ADR-41e4bc.md` | ADR, `decided`, 2026-09-30 | Roster, responsibility map, roles, ownership, review ledger, close gates, hooks, availability, daily rhythm, phasing | Confirmed as text; **stale on the roster** (twelve; the amendment to thirteen lives only in pull request 148); **stale on the design pointer** (pins head `70f5cf35`, which is not an ancestor of main and is four commits behind the branch) |
-| `barecount-devhub/artifacts/controllers/DESIGN-session-protocol-controllers-2026-09-30.md` | Design document, unmerged (pull request 148, draft, head `d4a93683`) | The full design: exact responsibilities, escalation logic, ledger schema, the 625-task owner proposal, Cost Watch | **Partly**: not on main; its bullet list shows twelve names while its amendment paragraph says thirteen |
+| `docs/governance/adrs/ADR-41e4bc.md` | ADR, `implemented` (read 2026-12-26) | Roster, responsibility map, roles, ownership, review ledger, close gates, hooks, availability, daily rhythm, phasing | Confirmed as text. Erratum ADR-ERR-004 amends the roster to thirteen. **Stale on the design pointer**: it names head `70f5cf35` of pull request 148, which closed without a merge |
+| `barecount-devhub/artifacts/controllers/DESIGN-session-protocol-controllers-2026-09-30.md` | Design document, not on main (pull request 148, closed without a merge, read 2026-12-26) | The full design: exact responsibilities, escalation logic, ledger schema, the 625-task owner proposal, Cost Watch | **Partly**: not on main; its bullet list shows twelve names while its amendment paragraph says thirteen |
 | `barecount-devhub/CLAUDE.md` (project instructions) | Repo-local, not bc-docs | Session protocol, Foundation gate, ports, Codex exchange, permissions | **Partly**: agrees with bc-docs on the derived index, the ADR file as truth and DevHub as metadata; contradicted on DevHub `npm start` (live is `--watch`), on `devhub_task_update` fields (it also accepts `title_text`, `clear_fields`, `move_to_project_slug`), on the `Sunset` header (removed), on the MCF re-entry index path, on "lands with bc-docs#62" (merged 2026-09-25), on coding rule 14 "enforced in CI" (no enforcer exists), on port 8600 running (nothing listens), and it cites DEC-804874, which is superseded by DEC-b390ef |
 | `docs/development/development-overview.md` | `authoritative`, `drafting`, order 37.9 | The Development chapter map this chapter joins | **Stale** before this chapter's commit: "seven chapters" against eleven files in the tree; corrected in the same commit as this chapter |
 
-**Repositories and systems.** barecount-devhub (the coordination registry, port 4000, bound to 127.0.0.1, with two `socat` relays re-exposing it on the direct-cable and Tailscale addresses); the Slack channel `#chief-daily` as named by the ADR; the Claude app as the operator's answer channel. The Chief has no repository of its own beyond the DevHub artifacts directory.
+**Repositories and systems.** The Chief uses barecount-devhub, the coordination registry. It has run on the AWS box since 2026-12-03, and the Mac reaches it on `127.0.0.1:4000` through `com.barecount.devhub-box-forward`. The Chief also uses the Slack channel `#chief-daily`, as named by the ADR, and the Claude app as the operator's answer channel. The Chief has no repository of its own beyond the DevHub artifacts directory.
 
-**Boundaries.** The Chief never does a controller's work in its place; it routes. It never talks to workers on the operator's behalf. It never records a grant, approves a merge, applies a migration or moves a serve; those are operator acts, and the Chief prepares them as plain decisions with recommendations. It never fakes an override (`l_node_override`, `foundation_gate_override`) and never lets a close pass on "unverified". It never quotes DevHub counts as truth for anything whose truth is a file or a database (decisions, documents, contracts).
+**Boundaries.** The Chief never does a controller's work in its place; it routes. It never talks to workers on the operator's behalf. It never records a grant, approves a merge, applies a migration or moves a serve; those are operator acts, and the Chief prepares them as plain decisions with recommendations. It never fakes an override (`chain_status_override`, `foundation_gate_override`) and never lets a close pass on "unverified". It never quotes DevHub counts as truth for anything whose truth is a file or a database (decisions, documents, contracts).
 
 **Relationships.** Depends on DevHub (the substrate that will enforce roles, ownership, ledger and close), Audit (the desk where the daily seal grant is recorded), and every controller (their attested verdicts and their closes). Depended on by every controller (routing of unmapped work, escalation above the area owner), the operator (the daily rhythm), and Infra & CI (Cost Watch consumes its AWS cost readings).
 
@@ -218,9 +328,11 @@ Each charter below has the same shape: Purpose; Documents it answers for (path, 
 
 **First units of work.** (1) Settle the record: amend ADR DEC-41e4bc, or record a successor that supersedes it in the same commit, so the roster reads thirteen and the design pointer names the merged design head; make the design document's bullet list match its amendment paragraph; land pull request 148. (2) Prove phase 0 live: confirm whether the process-compose DevHub entry has been switched to the no-watch launcher and the watchdog is armed; if not, prepare the install as an operator act with a rollback; then correct the project instructions' `npm start` sentence to match the live host. (3) Phase 1, with the operator's database approval: roster, responsibility map, roles, ownership with `owner_basis_code`, task binding, transfers; backfill the 625-task owner proposal; then start the daily brief from DevHub data, with the three digests as the seed.
 
+These units date from 2026-09-30. The roster erratum is adopted, and phases 0 and 1 are built.
+
 **Reading list.** `docs/governance/adrs/ADR-41e4bc.md` (the ten points and the phases); barecount-devhub pull request 148 at its current head (the design and the roster amendment); the research report's Part A and Part D; `barecount-devhub/CLAUDE.md` with the corrections in the table above in hand; `docs/development/devhub.md` and `decision-and-change-procedure.md` (the substrate and procedure the fleet's rules attach to, with the DevHub charter's corrections); ADRs DEC-ebf0b4 and DEC-623f8f.
 
-**Governing source.** DEC-41e4bc; pull request 148 design document (unmerged); `barecount-devhub/CLAUDE.md`.
+**Governing source.** DEC-41e4bc, DEC-6f7615, the pull request 148 design document (closed without a merge), `barecount-devhub/CLAUDE.md`.
 
 ### Architect
 
@@ -256,7 +368,7 @@ Each charter below has the same shape: Purpose; Documents it answers for (path, 
 
 **Reading list.** `docs/foundation/foundation-overview.md`, then `the-invariants.md` and `the-authority-model.md`; ADR DEC-c48b0f item 5 and ADR DEC-ebf0b4; `docs/implementation/structural-integrity-program.md`; ADR DEC-623f8f with this charter's corrections; `bc-core/src/__architecture__/frozen-registry.json` and ADR DEC-5b760c; `docs/governance/errata/README.md`.
 
-**Governing source.** `docs/foundation/foundation-overview.md`; `the-authority-model.md`; DEC-5a9dee; DEC-c48b0f; DEC-623f8f; DEC-a4e550; `docs/implementation/structural-integrity-program.md`.
+**Governing source.** `docs/foundation/foundation-overview.md`, `the-authority-model.md`, DEC-5a9dee, DEC-c48b0f, DEC-623f8f, DEC-a4e550, DEC-6f7615, `docs/implementation/structural-integrity-program.md`.
 
 ### Platform
 
@@ -319,7 +431,7 @@ The global guard chain in bc-core is four guards: `JwtAuthGuard`, `ScopeGuard`, 
 | `docs/onboarding/metric-workstream.md` | `reference` | "The live metric procedure" | **Stale frontmatter**: `governing_sops` cite three archived SOPs; DevHub TSK-d4042a records that no current chapter teaches the MCF metric onboarding procedure |
 | `docs/ai/*` (seven chapters) | `authoritative`, `drafting` | Panel and gate machinery, verdict routing | **Stale**: `ai-agents.md` and `ai-architecture.md` describe bc-ai as live; that repository is archived on GitHub (last push 2026-07-04) and the BCF panel runs inside bc-core (`src/registry/bcf/panel/registry-authoring-run.controller.ts`) |
 | `docs/governance/errata/MCF-ERR-001.md` | Erratum | Corrects an intake-status mapping | Confirmed |
-| `docs/governance/adrs/ADR-fa7c63.md` | `decided`, 2026-09-28 | DSO semantics; records that Codex has no role in metric onboarding (grant `ead781aa`) | Confirmed; the grant text on the desk agrees; desk rule R15 restates it |
+| `docs/governance/adrs/ADR-fa7c63.md` | `in_progress` (read 2026-12-26) | DSO semantics; records that Codex has no role in metric onboarding (grant `ead781aa`) | Confirmed; the grant text on the desk agrees; desk rule R15 restates it |
 | `docs/implementation/demo-estate-metric-coverage.md` | `derived`, `approved` | Coverage of the demo estate by metric | Confirmed present |
 | `bc-core/docs/design/adr-fa9424-directory-primary-metric-authoring.md`, `legacy-contract-metric-table-retirement-program.md`, `metric-world-grounded-study-2026-09-19.md`, `tsk-296271-contract-binding-mcf-substrate-migration.md` | Repo-local design, not promoted to bc-docs | Recent authoring, retirement and binding designs | Present on bc-core main; content not verified |
 
@@ -378,23 +490,37 @@ The global guard chain in bc-core is four guards: `JwtAuthGuard`, `ScopeGuard`, 
 
 | Path | Authority / status | What it governs | Verification remark |
 |---|---|---|---|
-| `docs/development/devhub.md` | `authoritative`, `drafting`, order 38 | The substrate: sessions, tasks, plans, decisions, change records, registries, tool surface, close gate, drift inventory | **Stale in five places**: (a) the close gate is described with the retired `overall_verdict` vocabulary, while the code blocks on MCF chain-status items with `verdict=red` computed after the session started; (b) it names `devhub_l_node_verify`, `devhub_l_node_audit` and `devhub_l_node_refresh`, which never existed, and omits 24 real tools; (c) it names `api_registry`, `api_consumer` and `src/lib/api-scanner.js`, which were dropped; (d) it cites DEC-804874, superseded by DEC-b390ef; (e) its session table lists the REST PATCH as part of the lifecycle, true as built and due to change under DEC-41e4bc phase 2 |
+| `docs/development/devhub.md` | `authoritative`, `drafting`, order 38 | The substrate: sessions, tasks, plans, decisions, change records, registries, tool surface, close gate, drift inventory | Read again on 2026-12-26: the chapter describes the current close gate and `chain_status_override`. The 2026-09-30 pass found this. **Stale in five places**: (a) the close gate is described with the retired `overall_verdict` vocabulary, while the code blocks on MCF chain-status items with `verdict=red` computed after the session started; (b) it names `devhub_l_node_verify`, `devhub_l_node_audit` and `devhub_l_node_refresh`, which never existed, and omits 24 real tools; (c) it names `api_registry`, `api_consumer` and `src/lib/api-scanner.js`, which were dropped; (d) it cites DEC-804874, superseded by DEC-b390ef; (e) its session table lists the REST PATCH as part of the lifecycle, true as built and due to change under DEC-41e4bc phase 2 |
 | `docs/development/decision-and-change-procedure.md` | `authoritative`, `drafting`, order 39 | ADR-first procedure, change-record pair, D268, the semantic gate | **Stale**: ADR path `docs/adrs/`; `scripts/adr-audit.js`; DEC-804874; names `devhub_process_audit_run` and `devhub_qa_audit`, which do not exist |
 | `docs/development/documentation-system.md`, the DevHub Document Scanner section | `authoritative`, `drafting` | Scanner cadence | **Stale**: says the scanner is operator-run and the boot output's "AUTO-SCAN" line is informational; the scan runs unconditionally at server start (`src/index.js`) and on `devhub_doc_scan`; the AUTO-SCAN line was removed on 2026-09-27 (`1ade8c7b`) |
-| `docs/governance/adrs/ADR-41e4bc.md` | `decided` | The fleet substrate DevHub must build (phases 0 to 4) | Confirmed |
+| `docs/governance/adrs/ADR-41e4bc.md` | `implemented` (read 2026-12-26) | The fleet substrate DevHub must build (phases 0 to 4) | Confirmed |
 | `docs/governance/adrs/ADR-a4e550.md` | `implemented` | DevHub as metadata registry; ADR files are truth | Confirmed; **partly**: the `decisions` row also stores the full `decision_text`, and DevHub writes the ADR file into bc-docs, so "metadata only" is loose wording |
-| `barecount-devhub/.claude/api-reference.md` | Repo-local | The raw REST surface, subordinate to the MCP tools | Confirmed; documents `PATCH …/sessions/:idOrUid` as close, consistent with the ungated REST path |
+| `barecount-devhub/.claude/api-reference.md` | Repo-local | The raw REST surface, subordinate to the MCP tools | **Stale** (read 2026-12-26): documents `PATCH …/sessions/:idOrUid` as close, which the route now refuses with HTTP 410 |
 | `barecount-devhub/CLAUDE.md` | Repo-local | The session protocol | See the Chief's table; DevHub-specific corrections: `devhub_task_update` also accepts `title_text`, `clear_fields` and `move_to_project_slug`; health is `/health`, not `/api/health`; DevHub runs `npm run dev` (`--watch`) live, not `npm start` |
 
-**Repositories and systems.** barecount-devhub (main `750b421c`; no README on main; `data/devhub.db`; 79 MCP tools in `src/mcp-server.js`; `scripts/exchange/` including `gen-publish.sh` with `gen-publish.test.sh` in CI; the codex-exchange skill source `scripts/exchange/codex-exchange-skill/`, installed by `install-codex-exchange-skill.sh`); port 4000 bound to 127.0.0.1 (`PORT=4000`, `HOST=127.0.0.1` in `process-compose.yaml`) with two `socat` relays; `/health` (liveness) and `/` (readiness); live tables including `activity`, `change_records` (2,063 rows), `decisions` (610 rows), `decision_supersedes`, `documents` (4,848 rows, 3,659 retired), `mcp_tool_registry`, `process_audit`, six `screen_*` tables (83 rows, all bc-admin, hand-seeded; no generator exists), `session_checkpoints`, `sessions`, `tasks`, `risks` (15 rows), `qa_nc_records` (1,581 rows, frozen since 2026-08-24), `qa_audit_runs`; the phase-0 host scripts (pull requests 149 and 150); the pinned DevHub continuous-improvement thread (one session per unit; never archived). The live SQLite has no `api_registry`, `api_consumer` or `l_node` tables.
+**Repositories and systems.** The repository is barecount-devhub, with its database `data/devhub.db`. DevHub has run on the AWS box as `devhub.service` since 2026-12-03, bound to `127.0.0.1`. The Mac reaches it on port 4000 through `com.barecount.devhub-box-forward`, with no relay on the Mac. `/health` gives liveness and `/` gives readiness.
+
+The 2026-09-30 pass, at main `750b421c`, found the following:
+
+- The repository had no README on main. `src/mcp-server.js` held 79 MCP tools.
+- `scripts/exchange/` includes `gen-publish.sh`, with `gen-publish.test.sh` in CI. The codex-exchange skill source is `scripts/exchange/codex-exchange-skill/`, installed by `install-codex-exchange-skill.sh`.
+- Live tables included `activity`, `decision_supersedes`, `mcp_tool_registry`, `process_audit`, `session_checkpoints`, `sessions`, `tasks` and `qa_audit_runs`.
+- Row counts read on 2026-09-30 were `change_records` 2,063, `decisions` 610, `documents` 4,848 (3,659 retired) and `risks` 15.
+- `qa_nc_records` held 1,581 records, frozen since 2026-08-24.
+- Six `screen_*` tables, read on 2026-09-30, held 83 records, all for bc-admin and entered by hand. No generator exists.
+- The live SQLite had no `api_registry`, `api_consumer` or `l_node` tables.
+- The phase-0 host scripts came from pull requests 149 and 150.
+- The pinned DevHub continuous-improvement thread has one session per unit and is never archived.
 
 **Boundaries.** DevHub never treats a registry row as authority over a file (documents, decisions, screens, tools). It never bypasses the session-close gate for itself and never fakes an override. It never lets a scanner classification silently become a chapter's status (the scanner's vocabulary is `locked|authoritative|evolving|reference|retired`; it ignores the `status` axis, and `evidentiary` falls to `evolving`). It never adds npm dependencies without asking. It never edits the installed codex-exchange skill copy (install from committed `origin/main` bytes). It never hardcodes ports. It never shows non-BareCount products. It never ships a change to its own SQLite schema without the operator's approval; each DEC-41e4bc phase needs a separate approval.
 
 **Relationships.** Depends on Platform (the close gate calls bc-core's chain-status route with a Cognito token and fails open when bc-core, Cognito or the endpoint is unreachable), Docs (the scanner reads `BC_DOCS_PATH`; ADR files are written into bc-docs), Audit (the publisher gate refuses a gen- message without an open DevHub session), and Infra & CI (the Mac host and process-compose). Depended on by every controller and every session (boot, open, plan, checkpoint, close, tasks), Chief (roles, ownership, ledger, digests, briefs), Compliance & Quality (change records, risks, the non-conformance register), Metric (the metric drive tools), and Admin Portal (the screen registry).
 
-**Judgement rules.** Boot every session; research first; open; save the plan before work; checkpoint; close with a report and a self-audit (the session protocol). The chain-status gate as built: any MCF chain-status item with `verdict=red` computed after the session started blocks the MCP close unless `self_audit_json.l_node_override` carries at least 40 characters, which spawns an `l-node-regression` task; the gate fails open on bc-core unreachable, Cognito failure, a non-2xx response or any error, with a non-blocking warning. Omission of `self_audit_json` is honest absence; fabrication of a clean report is the discipline violation (`decision-and-change-procedure.md`). Task updates: prepend the reason to `details_text` above `--- original details ---`; `tags_json` replaces the whole list; verify the first write of a batch. Auto-scanners run at server start, not at session boot. Registries are derived; the file wins; rescan. The builder-side publisher `gen-publish.sh` enforces the session gate, one open message per thread, and the reply protocol (a `NEXT:` line and `**Answers:**` with the reply name and raw SHA-256).
+**Judgement rules.** Boot every session; research first; open; save the plan before work; checkpoint; close with a report and a self-audit (the session protocol). The chain-status gate refuses a close on a blocked MCF verdict that the session caused, or that no record ties to a session. An override in `self_audit_json.chain_status_override` needs at least 40 characters and spawns one `chain-status-regression` task. An unreachable bc-core gives a warning, unless the DevHub host is set to refuse. Omission of `self_audit_json` is honest absence; fabrication of a clean report is the discipline violation (`decision-and-change-procedure.md`). Task updates: prepend the reason to `details_text` above `--- original details ---`; `tags_json` replaces the whole list; verify the first write of a batch. Auto-scanners run at server start, not at session boot. Registries are derived; the file wins; rescan. The builder-side publisher `gen-publish.sh` enforces the session gate, one open message per thread, and the reply protocol (a `NEXT:` line and `**Answers:**` with the reply name and raw SHA-256).
 
 **First units of work.** (1) Prove phase 0 and fix the chapter: confirm or perform the switch of the served DevHub entry to the no-watch launcher with the watchdog armed (an operator install act), then rewrite `devhub.md`'s close-gate, tool-surface and registry sections to what is built, in one unit. (2) Phase 1 substrate, under a separate operator database approval: roles on `sessions`, an owning controller on `tasks` and `plans` with `owner_basis_code`, the responsibility map and the escalation lookup tool, the 625-task backfill; prove each gate can go red once. (3) Phase 2: the review ledger with SHA-256-bound reviewer snapshots, the independent change inventory, the single gated close route (remove the PATCH close path and update `api-reference.md` and `devhub.md` in the same commit), and the memory-write hook.
+
+These units date from 2026-09-30. Phases 0, 1 and 2 are now built.
 
 **Reading list.** `barecount-devhub/CLAUDE.md` with the Chief's correction table; `src/mcp-server.js` on main (the 79 tools as built; cite it, not the chapter, for any "DevHub can do X" claim); `docs/development/devhub.md` with this charter's five corrections; ADR DEC-41e4bc and the pull request 148 design; `src/routes/projects.js` and `src/mcp-server.js` (the two close paths); `src/lib/doc-scanner.js` and `src/index.js` (the scanner's truth); `~/bc-stack/process-compose.yaml` (how DevHub runs).
 
@@ -470,7 +596,7 @@ The global guard chain in bc-core is four guards: `JwtAuthGuard`, `ScopeGuard`, 
 
 ### Infra & CI
 
-**Purpose.** The Infra & CI controller keeps the platform's cloud, identity, secrets, package supply chain, CI runners and the Mac Mini host correct, cheap and provable: everything deployed is infrastructure as code with a stated cost ceiling and a teardown plan, every CI run lands on a runner by a documented rule, no secret lives in a repository, and production remains an operator-only gate. Good looks like this: the account holds only the stacks the documents say it holds; the runner tiers behave as the CI chapter says; the AWS spend is watched; and the deploy definition named in the documents is the one that exists. The platform runs in AWS account `546549546538`, region `ap-south-1` (confirmed by `aws sts get-caller-identity`). Stacks follow `{scope}-{stage}-{region}-{dom}` naming (ADR DEC-e39ed3), with guardrails in bc-infra that fail the build on any naming or tag violation; non-production provisioning proceeds under the DEC-c40e7a standing conditions (a reviewed unit, a stated cost ceiling, a teardown plan), and production is Gate ④, operator-only. CI runs on three tiers in priority order: EC2 spot machines (the default since 2026-09-30; each run gets fresh machines, one per heavy CI task, self-terminating); the self-hosted MacBook (a fallback); GitHub-hosted `ubuntu-latest` otherwise, gated by a queue-depth check (`docs/development/continuous-integration.md`; confirmed in both `ci.yml` files with `MAX_QUEUED: 4`, `MAX_WAIT: 600` and `CI_RUNNER_MODE = ec2` on bc-core and bc-db). Cancelling any run needs its own recorded operator grant naming that run.
+**Purpose.** The Infra & CI controller keeps the platform's cloud, identity, secrets, package supply chain, CI runners and the Mac Mini host correct, cheap and provable: everything deployed is infrastructure as code with a stated cost ceiling and a teardown plan, every CI run lands on a runner by a documented rule, no secret lives in a repository, and production remains an operator-only gate. Good looks like this: the account holds only the stacks the documents say it holds; the runner tiers behave as the CI chapter says; the AWS spend is watched; and the deploy definition named in the documents is the one that exists. The platform runs in AWS account `546549546538`, region `ap-south-1` (confirmed by `aws sts get-caller-identity`). Stacks follow `{scope}-{stage}-{region}-{dom}` naming (ADR DEC-e39ed3), with guardrails in bc-infra that fail the build on any naming or tag violation; non-production provisioning proceeds under the DEC-c40e7a standing conditions (a reviewed unit, a stated cost ceiling, a teardown plan), and production is Gate ④, operator-only. CI runs on three tiers in priority order. The first is EC2 machines, the default on bc-core and bc-db since 2026-09-30. Each run gets fresh machines, one per heavy CI task, which terminate themselves. The launcher asks for on-demand capacity first, and for spot on a capacity error (`ci-runner-stack.ts`, read 2026-12-26). The stack is configured for bc-core, bc-db, barecount-devhub and bc-demo (`cdk/cdk.json`). The second tier is the self-hosted MacBook, a fallback. The third is GitHub-hosted `ubuntu-latest`, gated by a queue-depth check (`docs/development/continuous-integration.md`). The 2026-09-30 pass confirmed this in both `ci.yml` files, with `MAX_QUEUED: 4`, `MAX_WAIT: 600` and `CI_RUNNER_MODE = ec2`. Cancelling any run needs its own recorded operator grant naming that run.
 
 **Documents it answers for.**
 
@@ -503,7 +629,7 @@ The global guard chain in bc-core is four guards: `JwtAuthGuard`, `ScopeGuard`, 
 
 ### Audit
 
-**Purpose.** The Audit controller keeps the independent auditor independent, available and bound to the protocol: Codex reviews engine changes it did not author, replies through a validated exchange, merges only through the auditor GitHub App under recorded grants, and never treats a message as authority. Good looks like this: every review reaches a protocol-valid reply within the cadence; no third round opens without a grant; the desk records every grant with a phone code and every grant is citable by hash; the auditor's own repository describes what is live; and the operator can re-arm, upgrade, roll back and rebuild the auditor from the runbook alone. Why an independent auditor exists: putting the auditor's machinery or the protocol validator solely in barecount-devhub would place the auditor's rules under the builder's control (ADR DEC-44456d). Authority never travels in a message: a gen- message never carries authorisation, and merge authority, live database applies, cloud changes and other operator-only gates are granted by the operator to Codex directly (ADR DEC-081931, point 8). Depth follows consequence: `light` for documents, records, runbooks, notes and small tooling; `full` for database applies, schema, security, auth, cloud, secrets and anything that changes platform behaviour or evidence; Codex may raise depth, never lower it (DEC-081931, point 6). The auditor runs on the Mac under `bcauditor` since 2026-09-28, one Codex session per thread, with writer mode decided in code from the newest ON or OFF switch grant, a publisher check on every reply, and an installer that refuses any checkout other than the pinned SHA; three parallel review slots, one kept for the `Lane: platform` header, which is ordered first.
+**Purpose.** The Audit controller keeps the independent auditor independent, available and bound to the protocol: Codex reviews engine changes it did not author, replies through a validated exchange, merges only through the auditor GitHub App under recorded grants, and never treats a message as authority. Good looks like this. Every review reaches a protocol-valid reply within the cadence. No third round opens without a grant, unless desk rule R21 allows it. The desk records every grant with a phone code, and every grant is citable by hash. The auditor's own repository describes what is live. The operator can re-arm, upgrade, roll back and rebuild the auditor from the runbook alone. Why an independent auditor exists: putting the auditor's machinery or the protocol validator solely in barecount-devhub would place the auditor's rules under the builder's control (ADR DEC-44456d). Authority never travels in a message: a gen- message never carries authorisation, and merge authority, live database applies, cloud changes and other operator-only gates are granted by the operator to Codex directly (ADR DEC-081931, point 8). Depth follows consequence: `light` for documents, records, runbooks, notes and small tooling; `full` for database applies, schema, security, auth, cloud, secrets and anything that changes platform behaviour or evidence; Codex may raise depth, never lower it (DEC-081931, point 6). The auditor runs on the Mac under `bcauditor` since 2026-09-28, with one Codex session per thread. Code decides writer mode from the newest ON or OFF switch grant. A publisher checks every reply, and the installer refuses any checkout other than the pinned SHA. The default is five parallel review slots, with one kept for the `Lane: platform` header, which goes first (`watch.zsh`, read 2026-12-26).
 
 **Documents it answers for.**
 
@@ -513,20 +639,30 @@ The global guard chain in bc-core is four guards: `JwtAuthGuard`, `ScopeGuard`, 
 | `docs/governance/adrs/ADR-081931.md` | `implemented` | The permanent gen- exchange: thread addressing, depth, authority never in a message | Confirmed |
 | `docs/governance/adrs/ADR-44456d.md` | `decided` | bc-external-audit as the auditor's home; the "As built (2026-09-28)" and "Not built yet" sections | Confirmed as built for points 1 to 5; **stale in one item**: "Still open: branch protection on bc-exchange `main`" is live (required check `test`, one approval) |
 | `docs/development/dev-workstation-mac-mini.md` section 10 | `authoritative` | Working with Codex from a session | Cross-referenced by the runbook; not verified in full |
-| `docs/governance/adrs/ADR-fa7c63.md` | `decided`, 2026-09-28 | Metric onboarding acts have no Codex role (grant `ead781aa`) | Confirmed; desk rule R15 restates the grant generally |
+| `docs/governance/adrs/ADR-fa7c63.md` | `in_progress` (read 2026-12-26) | Metric onboarding acts have no Codex role (grant `ead781aa`) | Confirmed; desk rule R15 restates the grant generally |
 | `docs/development/lessons-platform-readiness-umbrella.md`; `docs/implementation/platform-db-foundation-requirements.md` | `informative`; `implemented` | "Stop after two review rounds, then escalate" | Confirmed as restatements; the source is desk rule R3 (grants `6d37cbfc`, `d8b54d8c`) |
 | `bc-external-audit/README.md` | Repo-local | Opens with the metric-audit engine ("Status 0.4.0") | **Stale**: unchanged since 2026-07-12; DEC-793e13 retired the external metric-audit exchange; DEC-44456d says the response lane stays retired; the README does not say the live scope is the protocol, mailbox, standing instructions and Mac service |
 | `bc-external-audit/service/shadow/README.md`, `service/codex/AGENTS.md`, `service/codex/skills/barecount-auditor-session/SKILL.md` | Repo-local (the live service) | Writer mode, the operator runbook pointer, the default GitHub role (`bc-auditor-app`), the stop conditions, the two-round cap | Confirmed; they name the bc-docs runbook by path |
 | `bc-exchange/README.md`, `src/rules.json` | Repo-local | Grant trust design; the desk rules (R3, R13, R15 and others) sourced to grants | Confirmed |
 | `bc-audit-app/README.md` | Repo-local | A static UI mock: no backend, no API calls, no auth, no persistence; not a certification | Confirmed; not a live surface |
 
-**Repositories and systems.** bc-external-audit (main `0412bbfd`; `service/shadow/` with `watch.zsh`, `mode.mjs`, `publish.mjs`, `protocol.mjs`, `install-writer.zsh`; `service/codex/`; `src/mcp/github-auditor-server.js`, the live `bc_audit_app` MCP tool server; the rest of `src/` is the retired engine; zero git tags); bc-exchange (port 3040, 127.0.0.1, running as `bcauditor`; `src/grants.mjs`; `deploygate.mjs`, which accepts only the whole normalised text `deploy bc-exchange commit <40-hex>` or `do not deploy …`; `/api/status`, `/api/board`, `/api/grants-list` with 103 grants, `/api/requests`, `/api/comments`); the auditor GitHub App `bc-auditor-app`, allowlisted on nine repositories, merging under grants; the codex-exchange skill on the builder side (`~/.claude/skills/codex-exchange/bin/`: `gen-new-thread`, `gen-send`, `gen-wait`, `gen-open-threads`, `gen-close`); the `~/ISO-Records/exchange-2026-09-21/` directory (the closed D597 exchange archive with a SHA-256 manifest and 1,196 formal records); the program families d597, d617, d619, dbr and rte with their own rules. The exchange orchestrator installed by bc-external-audit pull request 84 (merged 2026-09-30) produces only `board.json` and can grant nothing; it has no GitHub token. Verified: the desk has no validator for underscores, and 7 of 103 grants contain them, so "grant text has no underscores" is an operator convention for chat-relayed wording, not a desk rule.
+**Repositories and systems.** The systems are listed below. Counts come from the 2026-09-30 pass unless a line gives a later date.
 
-**Boundaries.** Audit never lets a message, a request, a board or an operator note act as authority. It never opens a third review round without an explicit grant. It never lets Codex approve or merge a pull request it authored, or act through a developer identity (`AGENTS.md`: stop before approval or merge if the available GitHub actor is the author, if the App capability attestation fails, or if CI or review evidence is unknown). It never gives the auditor database writes, AWS changes or access to the builder's working folders (ADR DEC-44456d, point 5). It never reviews a metric onboarding act (grant `ead781aa`). It never installs the service from a non-pinned checkout, never deploys the desk without an exact-SHA grant, and never merges bc-external-audit through the App (that merge is the operator's, deliberately). It never edits the installed codex-exchange skill. It never lets a program family's message go out without its prefix.
+- **bc-external-audit** (main `0412bbfd`). `service/shadow/` holds `watch.zsh`, `mode.mjs`, `publish.mjs`, `protocol.mjs` and `install-writer.zsh`. `service/codex/` sits beside it. `src/mcp/github-auditor-server.js` is the live `bc_audit_app` MCP tool server. The rest of `src/` is the retired engine. The repository had no git tags.
+- **bc-exchange** (port 3040, 127.0.0.1, running as `bcauditor`). Grants are in `src/grants.mjs`. The routes are `/api/status`, `/api/board`, `/api/grants-list` (103 grants), `/api/requests` and `/api/comments`.
+- **The deploy gate.** `deploygate.mjs` accepts only the whole normalised text `deploy bc-exchange commit <40-hex>` or `do not deploy …`.
+- **The auditor GitHub App** `bc-auditor-app`. It merges under grants. `watch.zsh` allowlists eleven repositories (read 2026-12-26).
+- **The codex-exchange skill** on the builder side (`~/.claude/skills/codex-exchange/bin/`). Its commands are `gen-new-thread`, `gen-send`, `gen-wait`, `gen-open-threads` and `gen-close`.
+- **The closed D597 archive** at `~/ISO-Records/exchange-2026-09-21/`, with a SHA-256 manifest and 1,196 formal records.
+- **The program families** d597, d617, d619, dbr and rte, with their own rules.
+
+The exchange orchestrator installed by bc-external-audit pull request 84 (merged 2026-09-30) produces only `board.json` and can grant nothing; it has no GitHub token. Verified: the desk has no validator for underscores, and 7 of 103 grants contain them, so "grant text has no underscores" is an operator convention for chat-relayed wording, not a desk rule.
+
+**Boundaries.** Audit never lets a message, a request, a board or an operator note act as authority. It never opens a third review round without an explicit grant, unless desk rule R21 allows it. It never lets Codex approve or merge a pull request it authored, or act through a developer identity (`AGENTS.md`: stop before approval or merge if the available GitHub actor is the author, if the App capability attestation fails, or if CI or review evidence is unknown). It never gives the auditor database writes, AWS changes or access to the builder's own folders (ADR DEC-44456d, point 5). It never reviews a metric onboarding act (grant `ead781aa`). It never installs the service from a non-pinned checkout, never deploys the desk without an exact-SHA grant, and never merges bc-external-audit through the App (that merge is the operator's, deliberately). It never edits the installed codex-exchange skill. It never lets a program family's message go out without its prefix.
 
 **Relationships.** Depends on the operator (every grant), DevHub (the publisher gate needs an open session; verdicts will be derived by DevHub from committed replies in phase 2), Infra & CI (the Mac account, the App's key custody), and Docs (the runbook is the operator's authority for the service). Depended on by every controller that lands code, by Docs for ADRs and chapters, by Architect for structural-integrity packages, by Chief (the daily seal grant and the review ledger), and by Compliance & Quality (independent review is the nearest thing to an ISO control the platform practises today; no Compliance chapter names the auditor).
 
-**Judgement rules.** Two rounds, then escalate; a third round only on a grant (desk rule R3). Depth follows consequence and only rises (DEC-081931, point 6). One open message per thread; a protocol-valid, hash-bound reply before the next number (`gen-publish.sh`; DEC-081931). Landings name the exact head; approvals are byte-bound (grant `text_sha256`). A held reply: after two unpublished runs the message is held; one automatic retry after 30 minutes; after three it stays held for the operator (the runbook, section 1). The platform lane changes order only (desk rule R13). Metric onboarding acts are not Codex's (desk rule R15). In bc-external-audit, a technical gate (a separate auditor reviewer) and a terms gate (the operator, for the protocol spec, validator, standing instructions and custody pre-checks) both precede an App merge (DEC-44456d, point 4).
+**Judgement rules.** Two rounds, then escalate (desk rule R3). A third round needs a grant, unless desk rule R21 allows it. Depth follows consequence and only rises (DEC-081931, point 6). One open message per thread; a protocol-valid, hash-bound reply before the next number (`gen-publish.sh`; DEC-081931). Landings name the exact head; approvals are byte-bound (grant `text_sha256`). A held reply: after two unpublished runs the message is held; one automatic retry after 30 minutes; after three it stays held for the operator (the runbook, section 1). The platform lane changes order only (desk rule R13). Metric onboarding acts are not Codex's (desk rule R15). In bc-external-audit, a technical gate (a separate auditor reviewer) and a terms gate (the operator, for the protocol spec, validator, standing instructions and custody pre-checks) both precede an App merge (DEC-44456d, point 4).
 
 **First units of work.** (1) Point 6 preparation as one reviewed unit: the archive tag, the README rewrite, and removal of the retired engine code with `src/mcp/` retained, reviewed by a separate Codex run (the technical gate) and approved by the operator (the terms gate), merged by the operator. (2) Move the validator out of the builder's control: ship the shared protocol validator in bc-external-audit and have `gen-publish.sh` call it, so the same bytes judge both sides; prove it rejects a malformed reply once. (3) Record the rules where they belong: amend the runbook (or ADR DEC-081931 by successor) with the two-round cap, the platform lane, the metric-onboarding exclusion and their grant sources, and drop the stale "still open" item; then hand the review-ledger derivation to DevHub phase 2.
 
@@ -653,7 +789,7 @@ Before any reset of a controller session, its brief passes a cold-read test: a r
 
 | Chapter | What it owns | What this chapter records |
 |---|---|---|
-| DevHub | The registry substrate: sessions, tasks, plans, decision metadata, change records, the tool surface, the close gate as built | The fleet rules the substrate will enforce phase by phase, and the DevHub controller's charter |
+| DevHub | The registry substrate: sessions, tasks, plans, decision metadata, change records, the tool surface, the close gate as built | The fleet rules the substrate enforces, and the DevHub controller's charter |
 | Decision and Change Procedure | The ADR-first procedure, the change-record pair, the D268 self-audit | The collective rules restated in plain words, and the escalation ladder that decides when a question becomes an ADR or an operator decision |
 | Developer Experience | The agent-side discipline and the per-repository instruction surface | The controller and worker roles that the discipline is practised under |
 | Mac auditor runbook (Operations) | What runs on the Mac Mini, who authorises what, the service procedures | The Audit controller's charter and the two review rules (two rounds; platform lane) with their grant sources |
@@ -666,13 +802,13 @@ Before any reset of a controller session, its brief passes a cold-read test: a r
 
 | Constraint | Form |
 |---|---|
-| Rollout, not as-built | The fleet is `decided`; phases 1 to 4 are not built. Every rule in this chapter carries its rollout status, and no capability is claimed beyond what was verified on 2026-09-30 |
-| Roster source | Thirteen controllers per the operator's confirmed amendment; ADR DEC-41e4bc's text (twelve) is stale until amended or superseded |
+| Built state | Phases 0, 1 and 2 are built, phase 3 is not recorded as finished, and phase 4 is not built. Every collective rule carries its status |
+| Roster source | Thirteen controllers, per erratum ADR-ERR-004 to DEC-41e4bc |
 | Working defaults | Where the operator has not decided, the research report's recommendation is the working default and is labelled as such in the status paragraph |
-| Facts from verification only | Every fact in the roster comes from the 2026-09-30 verification pass; a document marked stale is cited as stale with the verified fact beside it; documents not verified in that pass are marked so |
+| Facts from verification only | Every fact in the roster comes from the 2026-09-30 verification pass, except where a line gives a later date. A document marked stale is cited as stale with the verified fact beside it. Documents not verified in that pass are marked so |
 | Authority never in a message | A gen- message, a desk request, a board or an operator note is never authority; only a recorded grant is (DEC-081931; DEC-44456d) |
 | Operator acts | Grants, merges, database applies, cloud changes and serve moves are operator acts prepared by controllers as plain decisions with recommendations |
-| Governing ADRs | The frontmatter lists the six ADRs that govern the fleet itself. The roster cites each area's own ADRs as that controller's authorities without claiming them as governing this chapter |
+| Governing ADRs | The frontmatter lists every ADR that a "Governing source." footer names. A charter may cite other ADRs in its text without claiming them as governing |
 | Voice | AWS documentation style; every term defined on first use; no session shorthand |
 
 **Governing source.** Development: Overview ("What Development Means"); DEC-41e4bc; DEC-081931.
@@ -686,7 +822,8 @@ Before any reset of a controller session, its brief passes a cold-read test: a r
 | DEC-081931 | The permanent gen- exchange | Governs the Audit charter and the rule that authority never travels in a message |
 | DEC-44456d | bc-external-audit as the auditor's home | Governs the Audit charter: Codex on the Mac under `bcauditor`, the App, the gates before an App merge |
 | DEC-a4e550 | ADR-First Decision Workflow | Governs the rule that ADR files are truth and DevHub holds metadata, which every charter's document table relies on |
-| DEC-623f8f | ADR Hygiene Policy | Governs the Architect charter's hygiene rules and the supersession pair this chapter's roster amendment must follow |
+| DEC-623f8f | ADR Hygiene Policy | Governs the Architect charter's hygiene rules and the supersession pair |
+| DEC-6f7615 | The Chief's deputy | Governs the deputy pair, the watcher and the stand-in |
 
 **Governing source.** Per-chapter `governing_adrs` frontmatter.
 
@@ -707,6 +844,8 @@ Before any reset of a controller session, its brief passes a cold-read test: a r
 - DEC-44456d (bc-external-audit as the auditor's home)
 - DEC-a4e550 (ADR-First Decision Workflow)
 - DEC-623f8f (ADR Hygiene Policy)
+- DEC-6f7615 (The Chief's deputy)
+- ADR-ERR-004 (the roster of thirteen)
 - The research report "Controller charters from documentation" (2026-09-30): Part C, the documentation integrity register (75 rows with an owning controller each); Part D, the nine open decisions for the operator
-- barecount-devhub pull request 148 (the fleet design document, unmerged)
+- barecount-devhub pull request 148 (the fleet design document, closed without a merge)
 - bc-docs pull request 115 (the serve-moves chapter, merged 2026-09-30 as 847d4467)
