@@ -111,9 +111,9 @@ sudo rm -f /Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/{writer-attempts,a
 
 `<NN>` is the message number. The service picks the message up again within a minute.
 
-**A broken resumed session.** If two resumed runs of a message fail at once with no tokens, the service sets the thread's session aside (`runs/<gen-id>/session-id.broken`) and the next run starts a fresh one. You do nothing for this.
+**A broken resumed session.** Two resumed runs of a message can fail at once with no tokens. The service then sets the thread's session aside (`runs/<gen-id>/session-id.broken`). The next run starts a new session. No operator step is needed.
 
-**Withdraw an abandoned message.** When a held message is not going to be reviewed (its work moved to another thread), withdraw it. The service stops dispatching it and the desk stops alerting; nothing is deleted or published. A reason is required:
+**Withdraw an abandoned message.** Withdraw a held message that will not be reviewed, for example because its work moved to another thread. The service no longer dispatches it. The desk no longer raises the held alert. The command deletes and publishes nothing. A reason is required:
 
 ```bash
 sudo -u bcauditor zsh /Users/bcauditor/auditor-service/shadow/withdraw.zsh <gen-id> <NN> "<reason>"
