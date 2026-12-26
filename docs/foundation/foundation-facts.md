@@ -62,7 +62,7 @@ Each count is the number of rows or headings of the enumeration it names, so it 
 
 Source: the contract family CHECK `schema_provisioner.provisioning_command.ck_provisioning_command_family` allows `source`, `admission`, `observation`, `canonical`, `metric`, `intervention`, `ai`. Not a contract kind: `ai`: The AI Contract is a provisional family outside the six contract kinds (owner, 2026-12-15, Q1).
 
-Contract kinds: 7.
+Contract kinds: 6.
 <!-- END GENERATED foundation-facts id=contract.kinds -->
 
 ## Contract version families (source, admission, observation, canonical, AI)
