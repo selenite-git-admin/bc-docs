@@ -311,7 +311,7 @@ The owner chose a slimmer form for `dev` windows on 2026-12-24 (owner decision 3
 
 The slim form keeps the owner's yes for each migration, one review, the restore proof, the backup and the rollback files. It holds until Platform 1.0. Production keeps the full form.
 
-The kit has not caught up with that decision. At the commit read for this chapter, `window.zsh live` still requires a serve-move line that names `from=<served build>`.
+An apply-only grant names the served build as `served=<40 hex>` on its apply line. A grant with a serve-move line names it as `from=<40 hex>` there. Every place that names a build must equal the running one. `return.zsh live` needs the same grant. This rule lands with `bc-db` pull request 414.
 
 ### Related Database Commands
 

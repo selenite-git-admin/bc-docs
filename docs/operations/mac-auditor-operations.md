@@ -67,14 +67,12 @@ Codex has no role in metric onboarding acts (grant `ead781aa`). It still reviews
 | Grant | What it allows |
 |---|---|
 | `6d37cbfc` | At most two rounds per unit, then escalation to the operator |
-| `afa1bbc3` | A third round without a new grant, limited to the listed fixes. A fourth round needs a recorded grant |
-| `06d8838c` | More rounds on the same thread while each closes findings. The auditor stops after the fifth |
+| `afa1bbc3` | A third round without a new grant, limited to the listed fixes |
+| `06d8838c` | More rounds on the same thread while each closes findings |
 | `ad3d7a6e` | One more unit of up to two rounds, for a pull request that changes no platform behaviour |
 | `d8b54d8c` | One more narrow round in the Kaveri KPI arc |
 
 Grant `06d8838c` ends by itself on the day the first live tenant is declared. The other grants hold until the operator ends them.
-
-**Limitation.** Grants `afa1bbc3` and `06d8838c` differ on round four, and the register records the question as open. The code follows the stricter text: `fast-track.mjs` refuses a fourth round without a grant.
 
 **Governing source.** DEC-44456d, DEC-081931, bc-external-audit `service/shadow/standing-grants.json`, `service/shadow/standing.mjs`.
 
@@ -214,7 +212,7 @@ The desk reads the auditor's usage, because the auditor has no screen of its own
 | `codex app-server`, `account/rateLimits/read` | 15 minutes | Live usage, whether a limit is reached, and reset credits |
 | Latest public Codex release | 12 hours | Whether an update is available |
 
-The desk sends Slack notices for a reached limit, for available or expiring reset credits, and for a Codex update. It reads no sign-in token itself.
+The desk sends Slack notices for a reached limit, for available or expiring reset credits, and for a Codex update. It reads no sign-in token itself. The owner dropped Slack on 2026-12-26. `TSK-66e703` removes its senders.
 
 **Limitation.** The Slack update notice still suggests `--no-quarantine`, which Homebrew 7 refuses. Use the procedure in this chapter.
 

@@ -257,7 +257,7 @@ Every answer except the page and its scripts is JSON. A `POST` body holds at mos
 
 ## Notices
 
-Every 2 minutes the desk checks what needs the operator and posts it to Slack. It reports red alerts, waiting requests, board items marked `needs_you`, usage limits, reset credits and Codex updates. A repeating notice is sent at most once an hour.
+Every 2 minutes the desk checks what needs the operator and posts it to Slack. It reports red alerts, waiting requests, board items marked `needs_you`, usage limits, reset credits and Codex updates. A repeating notice is sent at most once an hour. The owner dropped Slack on 2026-12-26. `TSK-66e703` removes its senders.
 
 The desk sends notices only when `~bcauditor/.config/bc-audit/slack-webhook` holds a Slack webhook address.
 
