@@ -188,7 +188,7 @@ DUMP="$HOME/bc-stack/backups/pg/pg_dumpall-STAMP.sql.gz"
 [[ -f "$DUMP" && -f "$DUMP.sha256" ]] &&
 [[ "$(shasum -a 256 "$DUMP" | cut -d' ' -f1)" == "$(cut -d' ' -f1 "$DUMP.sha256")" ]] &&
 "$HOME/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh" --do postgres-restore --dump "$DUMP" ||
-echo "STOP: dump missing, checksum wrong, or restore failed"
+{ echo "STOP: dump missing, checksum wrong, or restore failed"; false; }
 ```
 
 Without `--dump`, `find_newest_dump()` in `rebuild.zsh` returns `latest.sql.gz` first when present and can restore older data.
@@ -261,7 +261,7 @@ DUMP="$HOME/bc-stack/backups/pg/pg_dumpall-STAMP.sql.gz"
 [[ -f "$DUMP" && -f "$DUMP.sha256" ]] &&
 [[ "$(shasum -a 256 "$DUMP" | cut -d' ' -f1)" == "$(cut -d' ' -f1 "$DUMP.sha256")" ]] &&
 "$HOME/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh" --do postgres-restore --dump "$DUMP" ||
-echo "STOP: dump missing, checksum wrong, or restore failed"
+{ echo "STOP: dump missing, checksum wrong, or restore failed"; false; }
 ```
 
 Always pass `--dump <file>` instead of relying on `latest.sql.gz`, because the cluster must be empty and a wrong restore cannot simply be repeated.
