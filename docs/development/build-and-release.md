@@ -132,7 +132,7 @@ The token TTL is a known operational constraint; per the drift inventory below, 
 
 ## Continuous Integration and Release Tooling
 
-Most repositories now run GitHub Actions, and eight have required checks on `main`. bc-core and bc-db route their heavy jobs to a self-hosted MacBook runner when it is online. **Continuous Integration and CI Runners** owns this: the required checks per repository, the `pick-runner` routing, the runner's isolation model, its operation, and the change route. (The table this section used to carry said "no CI anywhere"; that was the readiness-baseline state and no longer holds.)
+Most repositories run GitHub Actions. [Continuous Integration, Guards and Runner Hosts](continuous-integration.md) records the required checks, the runner routing and the change route.
 
 The platform also does not use a formal release tool in the readiness baseline. No semantic-release configuration, no changesets manifest, no release manifest live in any repo. Per-repo `package.json` carries a static `version` field that is set by hand. The readiness-baseline release path is "the artifact runs locally; a deploy is recorded in Infrastructure when it happens."
 

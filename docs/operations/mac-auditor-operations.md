@@ -1,155 +1,348 @@
 ---
-title: "Mac Auditor Operations"
-description: "Operator runbook for the Codex auditor on the Mac: what runs, who authorizes what, daily checks, installing a reviewed service change, deploying the desk, re-arming a held message, upgrading Codex, changing the auditor App's repositories, diagnosing kills, rollback, and setting the auditor up from scratch."
+id: mac-auditor-operations
+order: 33.8
+title: "The Independent Auditor"
+description: "The Codex auditor on the Mac: its authority, review gates, sandbox, scheduling, usage limits and orchestrator, and the operator runbook to run, install, upgrade, repair and rebuild it."
+status: drafting
 authority: authoritative
-domain: operations
-status: active
-date: 2026-10-01
-refs:
-  - type: decision
-    label: "DEC-44456d — the auditor runs on the Mac (account bcauditor)"
-  - type: decision
-    label: "DEC-081931 — the permanent gen- exchange"
-  - type: doc
-    label: "dev-workstation-mac-mini.md §10 — working with Codex from a session"
+depends_on: [the-authority-model, dev-workstation-mac-mini]
+governing_sources:
+  - The Authority Model
+  - "bc-external-audit (service/shadow, service/codex, src: the review service, standing instructions and App server)"
+  - "bc-exchange (the Auditor Exchange desk)"
+  - "barecount-devhub scripts/exchange (the gen- publisher and the codex-exchange skill)"
+governing_adrs: [DEC-44456d, DEC-081931]
+errata_referenced: []
+v2_sources: []
+diagrams: []
 ---
 
-# Mac Auditor Operations
+# The Independent Auditor
 
-How to run the Codex auditor on the Mac Mini. The auditor has been the only BareCount auditor since 2026-09-28 13:46 UTC (switch grant `f5a0490b`). The laptop Codex no longer audits BareCount.
+This chapter describes the Codex auditor that reviews BareCount changes, and gives the operator procedures that keep it running. Its readers are the operator and the sessions that maintain the auditor. A session that only wants a review uses the `codex-exchange` skill.
 
-Sessions talk to Codex through the `codex-exchange` skill (see `dev-workstation-mac-mini.md` §10). This chapter is for the operator and for sessions that maintain the auditor itself.
+The auditor on the Mac has been the only BareCount auditor since 2026-09-28, under switch grant `f5a0490b`. The laptop Codex no longer audits BareCount.
 
-## 1. What runs where
+## What runs where
 
-| Piece | Where | What it does |
+The auditor runs on the Mac Mini under its own macOS account, `bcauditor`. The account is not an administrator, and its home has mode `700`. In this chapter `~bcauditor` means `/Users/bcauditor`.
+
+| Component | Where it runs | What it does |
 |---|---|---|
-| macOS account `bcauditor` | home `/Users/bcauditor`, mode 700 | Holds Codex's sign-in, the auditor App key (`~/.config/bc-audit/`), the read-only GitHub token (`~/.config/bc-audit/gh-readonly-token`) and the recorded grants (`~/grants/`). Your own account cannot read it. |
-| Review service | launchd `co.selenite.bcauditor.shadow`, runs `~/auditor-service/shadow/watch.zsh` | Fetches the mailbox (`bc-external-audit` `docs/` on `origin/main`) every 60 s, reviews each waiting `gen-` message with `codex exec`, and publishes the reply. |
-| Auditor App tools | `~/auditor-service/bc-audit-app` | The `bc_audit_app` MCP server. Writer runs use it to read PR evidence, approve and merge, under the App's own head, CI, actor and protection gates. |
-| Desk (bc-exchange) | launchd `co.selenite.bcauditor.exchange`, http://127.0.0.1:3040 | Shows conversations, requests, grants, logs, performance and configuration (the rules). Grants are recorded here with a phone code. |
-| Desk updater | launchd `co.selenite.bcauditor.exchange-update`, every 2 min | Deploys a new bc-exchange commit only after tests pass **and** an exact deploy grant exists (§4.2). |
-| Alert watch | Claude scheduled task "Codex Auditor alert watch", every 10 min while the Claude app is open | Reads the desk and pushes one line to your phone when something needs you. It is read-only. |
-| Codex program | `/opt/homebrew/Caskroom/codex/<version>/bin/codex` (Homebrew cask) | Shared by all accounts. It must not carry the quarantine flag (§4.4). |
+| Review service | launchd `co.selenite.bcauditor.shadow`, script `~bcauditor/auditor-service/shadow/watch.zsh` | Reads the mailbox, runs one Codex review per waiting message, and publishes the replies |
+| Auditor App server | `~bcauditor/auditor-service/bc-audit-app` | Gives writer runs the `bc_audit_app` tools that read, approve and merge pull requests |
+| Auditor Exchange desk | launchd `co.selenite.bcauditor.exchange`, `http://127.0.0.1:3040` | Records requests and grants, and shows conversations, logs, usage and configuration |
+| Desk updater | launchd `co.selenite.bcauditor.exchange-update`, every 2 minutes | Deploys a desk commit only after its tests pass and an exact deploy grant exists |
+| Codex program | `/opt/homebrew/Caskroom/codex/<version>/bin/codex` | Runs the reviews. All accounts share this Homebrew cask |
 
-The service's behaviour:
-- **Capacity.** Up to 3 reviews run at once, and never two on one conversation.
-- **Order and lanes.** The oldest message goes first. A message marked `Lane: platform` goes first, and one of the three slots is kept for platform messages (grant `ca5846c1`).
-- **Held replies.** A reply that fails the publish check is retried with the refusal reasons. After 2 unpublished runs the message is held; 30 min later it gets **one** automatic retry, and after 3 it stays held for you.
-- **Early kills.** A run killed at start is retried after 1, 2, 4, 8, 16, then every 30 min, and is never held for that.
-- **Stalls.** A run older than 45 min with no new output for 15 min is stopped. That counts as a run.
+The mailbox is the `docs/` folder of `bc-external-audit` on `origin/main`. The service source is `service/shadow/` in the same repository, and the App server source is `src/`.
 
-## 2. Who authorizes what
+The desk has its own chapter, [The Auditor Exchange Desk](auditor-exchange-desk.md).
 
-| Act | Who | How |
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/watch.zsh`, bc-exchange `README.md`.
+
+## Authority
+
+The auditor acts only on the operator's recorded grants. A `gen-` message never authorizes anything, and neither does a request on the desk.
+
+| Act | Who | Authority |
 |---|---|---|
-| Review a PR | Codex | Any session sends it on `gen-` (skill). |
-| Merge in barecount-devhub, bc-core, bc-docs, bc-db, bc-admin, bc-portal, bc-demo, bc-infra, **bc-exchange** | Codex through the auditor App | Only under the App's gates and the recorded grants shown on the desk's Configuration page. For bc-exchange, grant `22d493f8`, with branch protection (`test` check and 1 approval). |
-| Merge in **bc-external-audit** (the auditor's own service) | You | Say go to the session; it merges pinned to the accepted head. This repo is deliberately outside the App. |
-| Install a service change | You | With your password (§4.1). |
-| Deploy a desk change | You | Record the exact deploy grant on the desk (§4.2). |
-| Anything live (database apply, serve move, cloud, secrets) | You | Your own recorded grant for that act. |
+| Review a pull request, design or question | Codex | Any session sends it on `gen-` |
+| Merge in a repository on the App's list | Codex, through the auditor App | The App's gates and a recorded merge grant that covers the repository |
+| Merge in `bc-external-audit` | Operator | A manual merge pinned to the accepted head. This repository is outside the App |
+| Install a service change | Operator | The install script, with the Mac password |
+| Deploy a desk change | Operator | The exact deploy grant on the desk |
+| Database apply, serve move, cloud change or secret | Operator | A recorded grant for that act |
 
-**Review rounds:** desk rule R3 (grants `6d37cbfc` and `d8b54d8c`) set the first cap. It allows at most two rounds per unit, then escalation to the operator. Two later standing grants widen it:
-- Grant `06d8838c` (2026-12-16) lets the auditor go past round two on the same thread while each round closes findings. After round five the auditor stops and comes to the operator. This grant also ends by itself on the day the first live tenant is declared.
-- Grant `ad3d7a6e` (2026-12-03) covers a pull request that changes no platform behaviour: code, tests, docs or tooling of DevHub, bc-infra, bc-docs or the exchange. If one still has a finding after two rounds, the auditor may open one more unit on a new thread. That unit has up to two rounds.
-- The Kaveri KPI arc (plan PLN-c96901) keeps the exception of `d8b54d8c`: one more round, limited to a narrow fix at a new pinned head.
+The App's list is `ALLOW` in `watch.zsh`: `barecount-devhub`, `bc-admin`, `bc-core`, `bc-db`, `bc-demo`, `bc-docs`, `bc-exchange`, `bc-infra`, `bc-pg-mcp`, `bc-portal` and `bc-website-v2`.
 
-Each grant holds until the operator ends it. The exact texts are on the desk's grants list.
+Codex has no role in metric onboarding acts (grant `ead781aa`). It still reviews engine changes.
 
-A request on the desk is never authority. Only a grant recorded with your phone code is. You can also answer a request with **Ask for changes** or **Decline** plus a comment; the requesting session reads it at `GET /api/requests/<id>`.
+### Standing grants
 
-## 3. Daily check
+`standing-grants.json` is the auditor's reviewed register of standing grants. Before each writer run, `standing.mjs` compares it with the recorded grants. The prompt receives `PASS` or `FAIL`, and the grants recorded since the register's `reviewed_through` mark. The recorded grant governs, not the register.
 
-1. Open http://127.0.0.1:3040. The dot before "Codex Auditor" should be green and blinking.
-   - **Red:** read the banner; each alert names its thread and the next step.
-   - **Amber:** the service is already retrying by itself; look again later.
-2. Requests tab: approve, ask for changes, or decline what waits for you. **On hold** lists what Codex stopped for you.
-3. If something looks slow, open Logs ("Review service" or "Kill snapshots") and Performance, both from the footer.
+### Review rounds
 
-## 4. Procedures
+| Grant | What it allows |
+|---|---|
+| `6d37cbfc` | At most two rounds per unit, then escalation to the operator |
+| `afa1bbc3` | A third round without a new grant, limited to the listed fixes. A fourth round needs a recorded grant |
+| `06d8838c` | More rounds on the same thread while each closes findings. The auditor stops after the fifth |
+| `ad3d7a6e` | One more unit of up to two rounds, for a pull request that changes no platform behaviour |
+| `d8b54d8c` | One more narrow round in the Kaveri KPI arc |
 
-### 4.1 Install a reviewed service change
+Grant `06d8838c` ends by itself on the day the first live tenant is declared. The other grants hold until the operator ends them.
 
-**When:** a bc-external-audit PR under `service/shadow/` has Codex's acceptance at a pinned head and you said go, so it is merged pinned to that head.
+**Limitation.** Grants `afa1bbc3` and `06d8838c` differ on round four, and the register records the question as open. The code follows the stricter text: `fast-track.mjs` refuses a fourth round without a grant.
 
-1. **Build the App-helper folder**, a clean copy of the App server at the commit you run. Keep it outside any temporary folder:
+**Governing source.** DEC-44456d, DEC-081931, bc-external-audit `service/shadow/standing-grants.json`, `service/shadow/standing.mjs`.
+
+## Messages and landings
+
+Sessions and the auditor talk through committed files in the permanent `gen-` family. The publisher in `barecount-devhub` checks each message before it sends it, and `publish.mjs` checks each reply.
+
+Each file holds the headers `Thread`, `From`, `Task`, `Topic`, `Kind` and `Depth` once, in its first 15 lines. Its last line is its only `NEXT:` line. A thread has at most one open message, and it ends with one `Kind: close` message.
+
+A session uses the commands `gen-new-thread`, `gen-send`, `gen-wait`, `gen-open-threads` and `gen-close`. It marks its own pull request ready before a landing (grant `4d89594d`), because the App refuses a draft.
+
+A landing message carries these lines:
+
+| Line | What it holds | Who checks it |
+|---|---|---|
+| `Landing-Set:` | Each changed path from the merge base to the head (`RUL-4e75c9`) | The publisher computes the set and refuses a difference |
+| `Rules:` | The rule uids that the landing touches, or `none` (`RUL-e8a974`) | The publisher, and `rules-header.mjs` before the writer run |
+| `Artifact:` | The path of a reviewed file. A doubled `docs/docs/` prefix is refused (`RUL-ed9b69`) | The publisher |
+| `Deliverable:` | A `DLV-xxxxxx` uid and its SHA-256, when a verdict on it is wanted | The auditor answers with a matching `Verdict:` line |
+
+`Lane: platform` marks an engine change that live platform work waits on (grant `ca5846c1`). It changes review order only, never depth, round cap or authority.
+
+`docs/LANDING-CHECKLIST.md` in `bc-external-audit` lists the lines the auditor reports at a landing. The auditor's `AGENTS.md` instructs Codex to report each applicable line. The checklist still carries the status `DRAFT` (read 2026-12-26).
+
+**Governing source.** DEC-081931, barecount-devhub `scripts/exchange/gen-publish.sh`, bc-external-audit `service/shadow/protocol.mjs`, `docs/LANDING-CHECKLIST.md`.
+
+## The App's gates
+
+Writer runs reach GitHub's write actions only through the `bc_audit_app` server. The server enforces the gates, so a prompt cannot bypass them.
+
+The server exposes these tools:
+
+- `github_auditor_verify_capabilities`
+- `github_auditor_read_pr_evidence`
+- `github_auditor_read_pr_review_evidence`
+- `github_auditor_submit_pr_review`
+- `github_auditor_merge_pr`
+
+The server refuses every action when the App's permissions or installed repositories differ from the configured ones. An approval is refused for a draft, a pull request that cannot merge, or missing or red checks. It is also refused for a blocking review, or an author who is the auditor.
+
+A merge also needs the auditor's own approval at the exact head. It is refused when the pull request would close another pull request.
+
+The App cannot merge a change under `.github/workflows/`. For such a change the auditor approves the exact head only, and the operator's account merges it, pinned to that head.
+
+**Governing source.** DEC-44456d, bc-external-audit `src/github-app/service.js`, `src/mcp/github-auditor-server.js`, Development Workstation: Mac Mini and Laptop.
+
+## Publishing a reply
+
+Codex never commits or pushes. It leaves `reply.md` and `filename.txt` in the run folder, and `publish.mjs` does the rest.
+
+`publish.mjs` fetches `origin/main` and confirms that the switch grant still makes this auditor the writer. It confirms that the message bytes equal the reviewed copy, and that no valid reply of that number exists. It then commits from a clean worktree and pushes. A rejected push starts again from a new fetch.
+
+DEC-44456d records two parts as not built: a protocol validator shared with the publisher, and close replies that use no model. It also records the DevHub Auditor panel as not built. The desk shows threads, grants and run records instead.
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/publish.mjs`, `service/shadow/protocol.mjs`.
+
+## The fast track
+
+Grant `afa1bbc3` lets the auditor take four mechanical steps without a new grant. The auditor runs `fast-track.mjs` as committed on `bc-external-audit` `origin/main`. A refusal returns the review to the normal rules. The auditor names each use in its reply.
+
+| Subcommand | When it applies | What it requires |
+|---|---|---|
+| `round3` | Round three after findings | One `Fix: <finding id> <commit>` line per finding, and a head that adds only those commits, with no merge or held file |
+| `rebase` | An accepted head was rebased onto main, or main was merged into it | `git range-diff` shows every commit unchanged, merges are automatic, checks are green, and no held file changed |
+| `recheck` | An approval or merge failed for a technical reason | The same accepted head, and one reason: `tools-unavailable`, `rate-limit`, `network`, `app-token` or `check-rerun` |
+| `context` | An archived repository is missing | A recorded note in the reply, not a refusal |
+
+In round three the auditor also reads the diff, to confirm that it holds only the fixes. In `rebase`, `bc-core` and `bc-db` also need a green engine check.
+
+These acts are never on the fast track:
+
+- database applies and live windows, serve moves and cloud changes
+- credential and access acts
+- rule words, Foundation and the status of a decision record
+- files under the engine hold
+- merges of `bc-external-audit` and `bc-exchange`
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/fast-track.mjs`, `service/shadow/fast-track-grant.txt`.
+
+## The sandbox and what a review can read
+
+A review runs with the `workspace-write` sandbox, network access on, and approval policy `never`. It can write in its thread's folder and in the temporary folders. It can also write `~/.colima`, `~/.docker` and `~/bc-stack/reference-runtime`, which are `RUNTIME_ROOTS` in `watch.zsh`.
+
+The sandbox does not limit reads, so a host policy does. `/etc/codex/requirements.toml` denies Codex these folders:
+
+- `/Users/bcauditor/.local/share/bc-exchange`
+- `/Users/bcauditor/.config/bc-audit`
+- `/Users/bcauditor/.ssh`
+- `/Users/bcauditor/.aws`
+
+The file is owned by `root`. No reviewed copy of it exists in `bc-external-audit` (read 2026-12-26).
+
+### Repository copies
+
+Before each run the service fetches its clones with a short-lived, read-only App token. A repository whose fetch failed is given to the review as `UNAVAILABLE`, never as an old commit. The review reads files by commit, with `git show` and `git grep`.
+
+### GitHub reads
+
+`gh` fails its TLS checks inside the sandbox, so reviews use `curl` with GitHub's REST API. For repositories on the App's list, they use the run's read-only token. For `bc-exchange` and `bc-external-audit`, they use the token at `~/.config/bc-audit-ro/gh-readonly-token` (grants `bcceba17` and `8ddc6b7a`).
+
+### npm
+
+The service writes an npm token into the run's own `npmrc`. Before it publishes, it removes that token from the run's files and deletes the `npmrc`. A failed removal holds the reply.
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/watch.zsh`, `service/shadow/prompt-writer.md`, `/etc/codex/requirements.toml` on the Mac.
+
+## Scheduling, retries and holds
+
+The service looks for messages every 15 seconds. As writer, it takes unanswered `gen-` messages of the last 48 hours, oldest first.
+
+At most five reviews run at once (`BC_AUDITOR_PARALLEL`), and never two on one thread. A platform message goes first. Normal messages use at most four places, so one stays free for a platform message.
+
+The service checks its writer grant before each dispatch, and every 10 seconds during a run. A revocation stops the run.
+
+| Condition | Response |
+|---|---|
+| A reply is refused or missing | The next run receives the reasons. After two unpublished runs the message is held |
+| A message is held | It gets one automatic retry after 30 minutes. After a third failure it stays held for the operator |
+| A run is older than 45 minutes and quiet for 15 | The service stops it. This counts as a run |
+| A run is killed at start (`rc 137`, no output) | It retries once after 30 seconds, then waits 1 to 30 minutes. This never counts as a run |
+| Two resumed runs fail at once with no tokens | The service sets the session aside as `session-id.broken` and starts a new one |
+| The service itself is stopped | It publishes nothing. After a restart the interrupted run starts again at no cost |
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/watch.zsh`, `service/shadow/mode.mjs`.
+
+## Model, service tier and usage limits
+
+Reviews use the model and effort that `watch.zsh` pins: `gpt-6-sol` at `medium` (read 2026-12-26). `BC_AUDITOR_MODEL` and `BC_AUDITOR_EFFORT` override them.
+
+No service tier is sent by default. `BC_AUDITOR_SERVICE_TIER=priority` turns on Fast mode for every run, and spends more of the weekly allowance. A malformed value stops the service with exit code 78.
+
+The desk reads the auditor's usage, because the auditor has no screen of its own:
+
+| Reading | How often | What it gives |
+|---|---|---|
+| Codex session logs | 5 minutes | Weekly usage samples and limit resets |
+| `codex app-server`, `account/rateLimits/read` | 15 minutes | Live usage, whether a limit is reached, and reset credits |
+| Latest public Codex release | 12 hours | Whether an update is available |
+
+The desk sends Slack notices for a reached limit, for available or expiring reset credits, and for a Codex update. It reads no sign-in token itself.
+
+**Limitation.** The Slack update notice still suggests `--no-quarantine`, which Homebrew 7 refuses. Use the procedure in this chapter.
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/watch.zsh`, bc-exchange `src/usage.mjs`, `src/notify.mjs`.
+
+## The exchange orchestrator
+
+The orchestrator keeps the desk's board current. The board states, in plain language, the next step and its owner for each open `gen-` conversation. A board is advice only and grants nothing.
+
+Codex writes the board with the `barecount-exchange-orchestrator` skill, in a new session per run. That session has no GitHub token and no App tools, and its only output is `board.json`. The service checks the file and posts it to the desk.
+
+The orchestrator runs only in writer mode. It is on by default, and `BC_ORCHESTRATOR=off` turns it off.
+
+- A run starts on a new mailbox commit, or when a pull request, grant or pending request of an open thread changes. Elapsed time alone never starts one.
+- GitHub is read at most every 5 minutes.
+- A run waits while four or more reviews are active, but no longer than 60 minutes.
+- A run stops after 15 minutes, and two never run at once.
+- Between changes the service posts the last board again every 20 minutes, for up to 2 hours.
+
+`orchestrator.mjs gate` refuses a board without items while threads are open. It also refuses a board built on a failed read of the desk. A refused or failed run is logged as `ERROR` in `watch.log`.
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/orchestrator.mjs`, `service/shadow/README.md`.
+
+## Runbook: daily check
+
+1. Open `http://127.0.0.1:3040` and look at the dot beside "Auditor's Desk".
+2. If the dot is red, read the banner. Each alert names its thread and the next step.
+3. If the dot is amber, look again later. The service is already retrying.
+4. Answer the waiting items in Requests, and read On hold.
+5. If reviews are slow, open Logs and Performance.
+
+**Governing source.** DEC-44456d, bc-exchange `public/index.html`.
+
+## Runbook: install a service change
+
+Use this procedure when a `bc-external-audit` pull request has the auditor's acceptance at a pinned head and is merged at that head.
+
+1. Build the App server folder only if `src/`, `package.json` or `package-lock.json` changed. Otherwise use the existing folder.
+
+   The build needs a valid CodeArtifact sign-in, which the first line gives. It lasts 12 hours.
+
    ```bash
+   aws codeartifact login --tool npm --domain barecount --repository npm-mirror --region ap-south-1
    C=$(git -C ~/MyProjects/bc-external-audit rev-parse origin/main); B=~/bc-stack/bc-audit-app
    rm -rf $B && mkdir -p $B && git -C ~/MyProjects/bc-external-audit archive $C src package.json package-lock.json | tar -x -C $B && echo $C > $B/COMMIT
    (cd $B && npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
    ```
-   This is needed only when the App server (`src/`) changed. Otherwise reuse the existing folder.
-2. **Check out the accepted head** in a clean worktree:
+
+2. Check out the accepted head in a clean worktree:
+
    ```bash
    git -C ~/MyProjects/bc-external-audit worktree add ~/MyProjects/_wt/bcea-install <accepted-head-sha>
    ```
-3. **Install** (asks for your password):
+
+3. Install it. The script asks for the Mac password:
+
    ```bash
    zsh ~/MyProjects/_wt/bcea-install/service/shadow/install-writer.zsh <accepted-head-sha> ~/bc-stack/bc-audit-app
    ```
-   The script refuses unless the checkout is exactly that commit with no local changes. If a review is running, it waits for it to finish. It then copies the files, restarts the service, and runs the App check.
-4. **Verify:**
-   - The App check prints `"repository_scope_matches": true`.
-   - Its deliberately wrong review call is refused by the server.
-   - The desk's Logs → Review service shows `watching every 60s, up to 3 writer runs at once`.
 
-### 4.2 Deploy a desk change
+4. Confirm that the App check prints `"repository_scope_matches": true`.
+5. Confirm that the server refuses the check's deliberate wrong review call.
+6. Confirm that Logs, Review service, shows `watching every 15s, up to 5 writer runs at once`.
 
-1. The PR is merged: by the App after Codex accepts it, or by hand.
-2. Record on the desk exactly `Deploy bc-exchange commit <full sha of main>.` Usually a session posts this request and you approve it. After an App merge, that is the **merge commit's** sha.
-3. Within about 2 minutes, Logs → Desk updates shows `updated <old> -> <new> (server restarted)`. Reload the desk page once.
-4. To stop a pending deploy, record `Do not deploy bc-exchange commit <sha>.` The newer grant wins.
+The script refuses a checkout that is not exactly that commit, or that has local changes. It waits for running reviews to end before it restarts the service. It also installs the standing instructions, `AGENTS.md` and the two auditor skills, into `~bcauditor/.codex`.
 
-### 4.3 Re-arm a held message
+A change to the standing instructions needs the auditor's review and the operator's recorded approval of the exact text.
 
-**When:** a red alert says `<gen-id> is held … it needs re-arming`, meaning the automatic retry also failed. Open the conversation first: if the reply was refused, the refusal reasons are in Logs.
+**Governing source.** DEC-44456d point 4, bc-external-audit `service/shadow/install-writer.zsh`.
+
+## Runbook: re-arm or withdraw a held message
+
+The desk raises a red alert when a message stays held after its automatic retry. Read the refusal reasons in Logs first.
+
+To re-arm the message, delete its attempt files. `<NN>` is the message number:
 
 ```bash
 sudo rm -f /Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/{writer-attempts,auto-retried,early-kills,early-next}
 ```
 
-`<NN>` is the message number. The service picks the message up again within a minute.
-
-**A broken resumed session.** Two resumed runs of a message can fail at once with no tokens. The service then sets the thread's session aside (`runs/<gen-id>/session-id.broken`). The next run starts a new session. No operator step is needed.
-
-**Withdraw an abandoned message.** Withdraw a held message that will not be reviewed, for example because its work moved to another thread. The service no longer dispatches it. The desk no longer raises the held alert. The command deletes and publishes nothing. A reason is required:
+To withdraw a message that will not be reviewed, give a reason:
 
 ```bash
 sudo -u bcauditor zsh /Users/bcauditor/auditor-service/shadow/withdraw.zsh <gen-id> <NN> "<reason>"
 ```
 
-To undo it, delete the `withdrawn` file in that message's run folder. Both behaviours need the service installed from a bc-external-audit commit that carries them, and the desk deployed from a matching bc-exchange commit.
+`withdraw.zsh` refuses a message that is under review, already answered, or without a recorded attempt. Withdraw a message before re-arming it, because re-arming deletes the attempt record. To undo a withdrawal, delete the `withdrawn` file in the message's run folder.
 
-### 4.4 Upgrade Codex (clear the quarantine flag on the two binaries)
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/withdraw.zsh`, `service/shadow/watch.zsh`.
 
-Homebrew marks downloaded casks with `com.apple.quarantine`. Your account cleared it the first time you ran Codex. The headless `bcauditor` daemon cannot, so macOS Gatekeeper kills every review run within a second of starting.
-- **Symptom:** early kills (rc 137).
-- **In the log:** `ASP: Security policy would not allow process … /codex`.
-- **History:** on 2026-09-29 this caused several kill windows.
+## Runbook: upgrade Codex
 
-**Homebrew 7 has no way to skip the flag.** `--no-quarantine` was deprecated and then removed (Homebrew commits `ffe95475` and `ba25213c`), and no setting replaces it: on 2026-10-01 Homebrew 7.0.7 answered `brew upgrade --cask --no-quarantine codex` with `Error: invalid option: --no-quarantine` and upgraded nothing. So every upgrade is a normal one, followed by a verified clear of the flag on the two binaries the auditor runs.
+Homebrew marks a downloaded cask with `com.apple.quarantine`. The background account cannot clear that flag, so macOS kills every review at start (`rc 137`). Homebrew 7 removed `--no-quarantine`. Each upgrade is therefore a normal one, followed by a verified clear of the flag.
 
-**The one line** (runs every step below, stops safely on any failure). It runs the reviewed script `service/shadow/upgrade-codex.zsh` only if the reviewed commit is on bc-external-audit main and the extracted file has exactly the reviewed SHA-256; otherwise it runs nothing:
+Upgrade when the desk shows an available update. Upgrade between reviews, never during a live window.
+
+Run this one line in a login shell:
+
 ```bash
 R=~/MyProjects/bc-external-audit; C=1d8846edcd90486aee90dc957c0abd281e3c3d77; H=ad3fcd11f7a76ff5e0d8dcf9d76e29f6f97988ba0aeba137b2685bd9aad66d0c; S=$(mktemp); if git -C $R fetch -q origin && git -C $R merge-base --is-ancestor $C origin/main && git -C $R show "${C}:service/shadow/upgrade-codex.zsh" > $S && [[ -s $S && $(shasum -a 256 $S | cut -d' ' -f1) == $H ]]; then zsh $S; rc=$?; else echo "STOP: the reviewed upgrade script is not on main or does not match; nothing was run"; rc=1; fi; rm -f $S; (exit $rc)
 ```
-A new version of the script needs its own review, and this line updated to its commit and hash. Keep `"${C}:…"` in braces: in zsh, `$C:s…` is a substitution modifier and mangles the path.
-The line ends with the exit status of the script, or 1 on STOP. It removes the temporary file first. `(exit $rc)` sets that status without closing the terminal, so automation can read the result.
-It asks once for your Mac login password. If anything fails after the service is stopped, it leaves the service stopped rather than let Gatekeeper kill reviews in a loop, and says so.
 
-**The steps it runs** (do them by hand only if the script is unavailable):
-1. **Download first,** while reviews keep running: `brew fetch --cask codex`.
-2. **Wait for no running review, then stop the review service:**
+The line runs the reviewed script only if its commit is on `main` and its SHA-256 matches. Otherwise it runs nothing. A new version of the script needs its own review and a new commit and hash in this line.
+
+The script does these steps, and asks once for the Mac password:
+
+1. It downloads the new version while reviews continue.
+2. It waits for running reviews to end, then stops the review service.
+3. It upgrades the cask.
+4. It clears the flag on `codex` and `codex-code-mode-host`, only after each signature verifies as OpenAI's team `2DC432GLL2`.
+5. It proves that `bcauditor` can run Codex.
+6. It starts the service and watches the next review.
+
+If Codex is already current, the script changes nothing. If the Homebrew upgrade fails, the script starts the service again on the old version. If a signature, flag or run check fails, the script leaves the service stopped and says so.
+
+### If the script is unavailable
+
+1. Download the new version: `brew fetch --cask codex`.
+2. Wait for running reviews to end, then stop the service:
+
    ```bash
    while pgrep -u bcauditor -f 'codex exec' >/dev/null; do sleep 20; done
    sudo launchctl bootout system/co.selenite.bcauditor.shadow
    ```
-3. **Upgrade normally:**
-   ```bash
-   brew upgrade --cask codex
-   ```
-4. **Clear the flag per binary, only after that binary's own signature verifies and its team is exactly OpenAI's** (`2DC432GLL2`). Anything else keeps its flag, and you stop there with the service still stopped:
+
+3. Upgrade the cask: `brew upgrade --cask codex`.
+4. Verify each binary and clear its flag. If one prints `NOT verified` or `FAILED`, stop and leave the service stopped:
+
    ```bash
    V=$(ls /opt/homebrew/Caskroom/codex | sort -V | tail -1)
    for b in codex codex-code-mode-host; do f=/opt/homebrew/Caskroom/codex/$V/bin/$b
@@ -159,140 +352,159 @@ It asks once for your Mac login password. If anything fails after the service is
      else echo "NOT verified: $f (flag kept; stopped)"; break; fi
    done
    ```
-   Tested 2026-10-01 on throwaway copies (`service/shadow/upgrade-codex.test.zsh`, macOS): an OpenAI-signed copy is cleared; an Apple-signed copy (wrong team) and a tampered copy (signature fails) keep their flag.
-5. **Check both binaries are clear.** Each should print `No such xattr`:
+
+5. Confirm that both binaries print `No such xattr`:
+
    ```bash
    xattr -p com.apple.quarantine /opt/homebrew/Caskroom/codex/$V/bin/codex /opt/homebrew/Caskroom/codex/$V/bin/codex-code-mode-host
    ```
-   Other executables in the cask (`codex-path/rg`, the bundled `zsh`, the voice host) keep their flag, as they did under 0.157.1; reviews have not needed them. If a log hit ever names one of them, extend step 4 to it.
-6. **Prove the auditor account can run it:**
+
+6. Prove that the auditor account can run Codex:
+
    ```bash
    sudo -u bcauditor -H zsh -lc 'cd /tmp && codex exec --skip-git-repo-check -c sandbox_mode="read-only" "Reply with the single word OK."'
    ```
-7. **Start the service and watch the next review:**
+
+7. Start the service:
+
    ```bash
    sudo launchctl bootstrap system /Library/LaunchDaemons/co.selenite.bcauditor.shadow.plist
-   /usr/bin/log show --last 30m --style compact --predicate 'eventMessage CONTAINS "Security policy would not allow"'
    ```
-   The next review should run past its first minute with no hit naming `codex`.
-8. **Check the model.** The service pins its model and effort (`BC_AUDITOR_MODEL`, `BC_AUDITOR_EFFORT` in `watch.zsh`; shown on the desk's Configuration page). After an upgrade, confirm the next review runs normally.
 
-**When:** the desk shows `update available` beside the Codex version. Upgrade between reviews; never during a governed live window.
+8. Confirm that the next review runs past its first minute.
 
-### 4.5 Change the auditor App's repositories
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/upgrade-codex.zsh`.
 
-The App refuses **every** action when its installed repositories differ from the service's list (`ALLOW=` in `service/shadow/watch.zsh`). On 2026-09-29 adding bc-exchange to the installation first blocked all App reviews and merges for about 40 minutes.
+## Runbook: change the App's repositories
 
-1. **List first.** Change `ALLOW` in a bc-external-audit PR, get Codex's acceptance, merge (your go) and install (§4.1).
-2. **Installation second.** Change the installation in GitHub: Settings → GitHub Apps → bc-auditor-app → Configure → Repository access. Do it right after the install, or in the same minute.
-3. **Verify.** The next App capability check shows `repository_scope_matches: true`. The install check in §4.1 prints it too.
-4. **Authority.** A new repository needs your recorded grant. bc-external-audit stays outside the App (grant `22d493f8`).
+The App refuses every action while its installed repositories differ from `ALLOW` in `watch.zsh`. The two changes must therefore follow each other closely. A new repository needs a recorded grant.
 
-### 4.6 Diagnose kills and stuck reviews
+1. Change `ALLOW` in a `bc-external-audit` pull request, and get the auditor's acceptance.
+2. Merge the pull request and install the service change.
+3. In GitHub, open Settings, GitHub Apps, `bc-auditor-app`, Configure, Repository access.
+4. Change the installed repositories immediately after the install.
+5. Confirm `repository_scope_matches: true` in the next capability check.
 
-- **Desk first.**
-  - Logs → Review service shows each run (`started`, `ran … rc=`, `publish`).
-  - Logs → Kill snapshots shows load, memory and busiest processes at each early kill.
-  - Performance shows run and queue times.
-- **The macOS log.** In zsh, `log` is a shell built-in; always use `/usr/bin/log`:
-  ```bash
-  /usr/bin/log show --last 30m --style compact --predicate 'eventMessage CONTAINS "Security policy would not allow"'
-  ```
-  Any hit naming `codex` means the quarantine problem (§4.4).
-- **The read-only GitHub token.** The auditor uses it to verify CI and reviews in repositories outside the App. To check it without printing it:
-  ```bash
-  sudo -u bcauditor -H zsh -c 'T=$(cat ~/.config/bc-audit/gh-readonly-token); curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $T" https://api.github.com/repos/selenite-git-admin/bc-external-audit'
-  ```
-  The answer should be `200`. The token expires 2026-12-28; renew it in GitHub before then (fine-grained token `bcauditor-ro-bc-exchange-external-audit`).
+**Governing source.** DEC-44456d, bc-external-audit `src/github-app/service.js`.
 
-### 4.7 Roll back
+## Runbook: diagnose and clean up
+
+Start with the desk. Logs holds Review service, Kill snapshots and Desk updates, and Performance holds run and queue times.
+
+To see whether macOS killed Codex, read the system log. Give the full path, because `log` is a shell built-in in zsh:
+
+```bash
+/usr/bin/log show --last 30m --style compact --predicate 'eventMessage CONTAINS "Security policy would not allow"'
+```
+
+A line that names `codex` means the quarantine flag is set. Follow the upgrade procedure from the signature step.
+
+To check the read-only GitHub token without printing it, run this line. A valid token gives `200`:
+
+```bash
+sudo -u bcauditor -H zsh -c 'T=$(cat ~/.config/bc-audit-ro/gh-readonly-token); curl -s -o /dev/null -w "%{http_code}\n" -H "Authorization: Bearer $T" https://api.github.com/repos/selenite-git-admin/bc-external-audit'
+```
+
+The token expires 2026-12-28. Renew it in GitHub before that date.
+
+To free disk space, use `retention.mjs`. It removes checkouts of closed threads and compresses old session logs. The dry run changes no review data and prints a digest:
+
+```bash
+cd / && sudo -u bcauditor -H /Users/bcauditor/.nvm/versions/node/v22.18.0/bin/node /Users/bcauditor/bc-exchange/bin/retention.mjs
+```
+
+Read the plan, then run exactly that plan:
+
+```bash
+cd / && sudo -u bcauditor -H /Users/bcauditor/.nvm/versions/node/v22.18.0/bin/node /Users/bcauditor/bc-exchange/bin/retention.mjs --apply <digest>
+```
+
+The command refuses when the live state no longer gives the reviewed plan.
+
+**Governing source.** DEC-44456d, bc-exchange `bin/retention.mjs`, bc-external-audit `service/shadow/watch.zsh`.
+
+## Runbook: roll back
 
 | What | How |
 |---|---|
-| Service | Check out the previous accepted commit in a clean worktree and run §4.1 with that sha. If the App's repository list differs between the two commits, change the installation to match (§4.5). |
-| Desk | Record the deploy grant for the earlier bc-exchange commit (§4.2). |
-| App repositories | Remove the repository from the installation **and** from `ALLOW` together. |
+| Review service | Check out the earlier accepted commit in a clean worktree, and run the install procedure with that commit |
+| App repositories | Remove the repository from the installation and from `ALLOW` together |
+| Desk | Follow the rollback procedure in [The Auditor Exchange Desk](auditor-exchange-desk.md). A deploy grant alone does not roll it back |
+| Writer mode | Record a grant that contains `the Mac auditor is not the writer for the gen- exchange` |
 
-## 5. Set up the auditor from scratch
+If the earlier service commit has a different `ALLOW` list, change the App installation to match it.
 
-How the auditor was built, for a rebuild on a new Mac or after a loss. Where a step was done by hand and not recorded in a script, it says so. Credentials are always placed by the operator; a Claude session never handles their values.
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/mode.mjs`, bc-exchange `src/deploygate.mjs`.
 
-**1. The account.**
-- Create a standard macOS user `bcauditor`. It must not be an administrator.
-- Close its home to other users: `sudo chmod 700 /Users/bcauditor`.
+## Runbook: rebuild the auditor
 
-**2. Tools inside the account.**
-- **Node:** nvm with Node 22.18.0. The services use `/Users/bcauditor/.nvm/versions/node/v22.18.0/bin/node`.
-- **Codex:** the Homebrew cask, shared with the Mac. Install it with `brew install --cask codex`, then clear the flag on the two binaries exactly as in §4.4 steps 4 and 5 (Homebrew 7 has no `--no-quarantine`).
-- **Sign-in:** sign Codex in with the auditor's own account (paid plan) with `codex login`, run as bcauditor (`sudo -u bcauditor -H zsh -l`).
+Use this procedure on a new Mac or after a loss. The operator places every credential. A session never handles a credential value.
 
-**3. Codex's standing instructions.**
-- These are `AGENTS.md` and the `barecount-auditor-session` skill, versioned in `bc-external-audit` under `service/codex/`.
-- `install-writer.zsh` (§4.1) installs them into `~bcauditor/.codex` from the pinned checkout. It leaves Codex's own built-in skills (`.codex/skills/.system`) alone.
-- Any change to them needs Codex's review and your recorded approval of the exact committed text (ADR DEC-44456d point 4), then the usual merge and install.
+### Credentials
 
-**4. Credentials, placed by the operator.**
-
-The desk's Configuration page shows whether each one is present.
-
-| Credential | Path in the account | What it is |
+| Credential | Path under `~bcauditor` | What it is |
 |---|---|---|
-| Auditor App key | `~/.config/bc-audit/bc-auditor-app.pem` | Private key of the GitHub App `bc-auditor-app` (installation on selected repositories, §4.5) |
-| Read-only GitHub token | `~/.config/bc-audit/gh-readonly-token` | Fine-grained token `bcauditor-ro-bc-exchange-external-audit`: bc-exchange and bc-external-audit only; Actions, Contents, Metadata and Pull requests read-only; grant `bcceba17` |
-| Mailbox deploy key | `~/.ssh/bcea_deploy` | Deploy key on bc-external-audit. It has **write** access, used to publish replies, although it is titled "read-only" on GitHub. |
-| Desk deploy key | `~/.ssh/bcx_deploy` | Read-only deploy key on bc-exchange |
-| Phone-code secret | `~/.local/share/bc-exchange/totp.secret` | Created in step 6 |
-| AWS read-only profile | `bc-auditor-readonly` | ReadOnlyAccess in account 546549546538 |
+| Auditor App key | `.config/bc-audit/bc-auditor-app.pem` | Private key of the GitHub App `bc-auditor-app` |
+| Slack webhook | `.config/bc-audit/slack-webhook` | Incoming webhook for the desk's notices |
+| Read-only GitHub token | `.config/bc-audit-ro/gh-readonly-token` | Token `bcauditor-ro-bc-exchange-external-audit`, read-only, for `bc-exchange` and `bc-external-audit` |
+| Mailbox deploy key | `.ssh/bcea_deploy` | Key on `bc-external-audit`. It can write, although its GitHub title says read-only |
+| Desk deploy key | `.ssh/bcx_deploy` | Read-only key on `bc-exchange`. `install-self-update.zsh` creates it |
+| Phone-code secret | `.local/share/bc-exchange/totp.secret` | Created by `totp-setup.mjs` |
+| Grant-signing key | `.local/share/bc-exchange/grant-signing-key.pem` | Created by `grant-signing-key-setup.mjs` |
+| AWS read-only identity | `.aws/` | IAM user `bc-auditor-readonly` |
 
-**5. The mailbox.**
-- Clone `bc-external-audit` to `/Users/bcauditor/MyProjects/bc-external-audit` over `bcea_deploy`.
-- The service clones the other repositories in its `ALLOW` list by itself, read-only, on its first run.
+### The account and the review service
 
-**6. The desk (bc-exchange).**
+1. Create a standard macOS user `bcauditor`, then run `sudo chmod 700 /Users/bcauditor`.
+2. In that account, install nvm and Node 22.18.0.
+3. Install Codex with `brew install --cask codex`, then clear the flag as in the manual upgrade steps.
+4. Sign Codex in with the auditor's own account: run `codex login` inside `sudo -u bcauditor -H zsh -l`.
+5. Install `/etc/codex/requirements.toml` with the `deny_read` list in this chapter, owned by `root`.
+6. Place the credentials that the operator holds.
+7. Clone `bc-external-audit` to `/Users/bcauditor/MyProjects/bc-external-audit` with the mailbox deploy key.
+8. Build the App server folder and the clean worktree, as in the install procedure.
+9. Copy `service/shadow` from that worktree to `/Users/bcauditor/auditor-service/shadow`, owned by `bcauditor`, mode `700`.
+10. Load the service:
 
-Follow `bc-exchange/README.md`, Setup:
-- Clone to `/Users/bcauditor/bc-exchange` over `bcx_deploy`.
-- Load `co.selenite.bcauditor.exchange.plist`.
-- Enrol your phone with `bin/totp-setup.mjs`. Run it in the macOS Terminal app, never in a Claude window.
-- Run `bin/install-self-update.zsh`.
+    ```bash
+    sudo install -m 644 -o root -g wheel /Users/bcauditor/auditor-service/shadow/co.selenite.bcauditor.shadow.plist /Library/LaunchDaemons/
+    sudo launchctl bootstrap system /Library/LaunchDaemons/co.selenite.bcauditor.shadow.plist
+    ```
 
-Later versions arrive through the gated updater (§4.2). A first install of a specific commit uses `bin/install-reviewed.zsh <sha>` after its deploy grant.
+11. Install `bc-auditor-app` on exactly the repositories in `ALLOW`.
+12. Run `install-writer.zsh` as in the install procedure.
 
-**7. The review service.**
-- Build the App-helper folder and run `install-writer.zsh` as in §4.1.
-- The first time, also load the daemon:
-  ```bash
-  sudo install -m 644 -o root -g wheel /Users/bcauditor/auditor-service/shadow/co.selenite.bcauditor.shadow.plist /Library/LaunchDaemons/
-  sudo launchctl bootstrap system /Library/LaunchDaemons/co.selenite.bcauditor.shadow.plist
-  ```
-- The service starts in **shadow** mode: it reviews but publishes nothing.
+The service must be loaded before `install-writer.zsh` runs, because the script restarts it. The service clones the other repositories by itself. It starts in shadow mode, in which it reviews and publishes nothing.
 
-**8. The App's repositories.**
-- Install `bc-auditor-app` on exactly the repositories in the service's `ALLOW` list.
-- The install check must show `repository_scope_matches: true` (§4.5).
+### The desk and writer mode
 
-**9. Make it the writer.**
-- Record on the desk a grant containing exactly `the Mac auditor is the writer for the gen- exchange`.
-- To switch back, record `the Mac auditor is not the writer for the gen- exchange`. The newest one wins, and a writer run in progress is stopped within 10 seconds.
-- Only one auditor may ever write.
+1. Set up the desk as its own chapter describes.
+2. Record a grant that contains `the Mac auditor is the writer for the gen- exchange`.
+3. Send a test message on a new `gen-` thread, and confirm that a reply is published.
 
-**10. Alerts.**
-- In the Claude app, create the scheduled task "Codex Auditor alert watch" (every 10 minutes). Its prompt is kept in `~/.claude/scheduled-tasks/auditor-alert-watch/SKILL.md`.
-- Click **Run now** once to approve its tools.
+Only one auditor may be the writer. The newest switch grant decides.
 
-**Check the finished setup:**
-- The desk dot is green.
-- Configuration lists every credential as present.
-- Logs → Review service shows `mode: writer` and `up to 3 writer runs at once`.
-- A test message on a new `gen-` thread gets a published reply.
+### Final checks
 
-## 6. Where things live
+- The desk's dot is green.
+- Configuration shows its listed credentials as present. It does not list the Slack webhook, the signing key or the AWS identity.
+- Review service in Logs shows `mode: writer`.
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/README.md`, `service/shadow/install-writer.zsh`, bc-exchange `README.md`, `bin/install-self-update.zsh`.
+
+## Where things live
 
 | Thing | Path |
 |---|---|
 | Service files | `/Users/bcauditor/auditor-service/shadow/` |
-| Run records per message | `/Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/` (`reply.md`, `publish.json`, `writer-attempts`, `auto-retried`, `early-kills`, `early-next`, `stalled.txt`, `dead-resumes`, `withdrawn`) |
-| Logs | `/Users/bcauditor/auditor-shadow/logs/` (`watch.log`, `kills.log`, `exchange-update.log`); readable on the desk |
+| App server | `/Users/bcauditor/auditor-service/bc-audit-app/` |
+| Run records | `/Users/bcauditor/auditor-shadow/runs/<gen-id>/<NN>/` |
+| Orchestrator runs | `/Users/bcauditor/auditor-shadow/orchestrator/` |
+| Logs | `/Users/bcauditor/auditor-shadow/logs/`: `watch.log`, `kills.log`, `exchange-update.log` |
 | Recorded grants | `/Users/bcauditor/grants/` |
-| Service source | `bc-external-audit` `service/shadow/` (README there) |
-| Desk source | `bc-exchange` (README there) |
+| Standing instructions | `/Users/bcauditor/.codex/AGENTS.md` and `/Users/bcauditor/.codex/skills/` |
+| Host read policy | `/etc/codex/requirements.toml` |
+
+A run folder can hold `reply.md`, `publish.json`, `writer-attempts`, `auto-retried`, `early-kills`, `early-next`, `stalled.txt`, `dead-resumes` and `withdrawn`.
+
+**Governing source.** DEC-44456d, bc-external-audit `service/shadow/watch.zsh`.

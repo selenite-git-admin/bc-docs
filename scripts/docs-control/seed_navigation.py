@@ -158,6 +158,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
         [
             "development/development-overview.md",
             "development/devhub.md",
+            "development/sessions-hooks-and-mcp.md",
             "development/the-controller-operating-model.md",
             "development/decision-and-change-procedure.md",
             "development/build-and-release.md",
@@ -245,6 +246,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
             "operations/runtime-runbook.md",
             "operations/runtime-operations.md",
             "operations/mac-auditor-operations.md",
+            "operations/auditor-exchange-desk.md",
             "reference/runbooks/operations/cognito-identity-remediation.md",
         ],
     ),
