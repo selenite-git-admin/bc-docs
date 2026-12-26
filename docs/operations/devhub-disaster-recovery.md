@@ -179,16 +179,16 @@ brew services start colima
 
 4. Compare `pg_dumpall-<stamp>.sql.gz` files in `~/bc-stack/backups/pg/` and `s3://barecount-dev-artifacts/mac-mini-pg/` to identify the newest dump.
 5. Download the newest `.sql.gz` and `.sha256` pair into `~/bc-stack/backups/pg/` when S3 holds a newer dump.
-6. Check the chosen dump against its `.sha256` sidecar in `~/bc-stack/backups/pg/`.
+6. Check the chosen dump against its sidecar and restore that exact file with `--dump`.
+
+Replace `STAMP` with the stamp of the chosen dump. The block restores only when the dump, its sidecar and the checksum pass.
 
 ```zsh
-cd ~/bc-stack/backups/pg && shasum -a 256 -c <pg_dumpall-file.sql.gz>.sha256
-```
-
-7. Pass that exact file path with `--dump` to `rebuild.zsh --do postgres-restore`.
-
-```zsh
-~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh --do postgres-restore --dump ~/bc-stack/backups/pg/<pg_dumpall-file.sql.gz>
+DUMP="$HOME/bc-stack/backups/pg/pg_dumpall-STAMP.sql.gz"
+[[ -f "$DUMP" && -f "$DUMP.sha256" ]] &&
+[[ "$(shasum -a 256 "$DUMP" | cut -d' ' -f1)" == "$(cut -d' ' -f1 "$DUMP.sha256")" ]] &&
+"$HOME/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh" --do postgres-restore --dump "$DUMP" ||
+echo "STOP: dump missing, checksum wrong, or restore failed"
 ```
 
 Without `--dump`, `find_newest_dump()` in `rebuild.zsh` returns `latest.sql.gz` first when present and can restore older data.
@@ -252,11 +252,16 @@ In that bare-metal path, Git cloning (`rebuild.zsh --do clones`) runs before `bc
 
 4. Restore `bcauditor`, `bcdesk`, `bc-exchange`, custody host files, login-shell secrets hook, and launch agents under desk grants.
 5. Start empty containers with `~/bc-stack/up.sh`, then identify and download the newest `pg_dumpall-<stamp>.sql.gz` and `.sha256` from `s3://barecount-dev-artifacts/mac-mini-pg/`.
-6. Check the `.sha256` sidecar in `~/bc-stack/backups/pg/`, then pass that exact file path with `--dump`.
+6. Check the chosen dump against its sidecar and restore that exact file with `--dump`.
+
+Replace `STAMP` with the stamp of the chosen dump. The block restores only when the dump, its sidecar and the checksum pass.
 
 ```zsh
-cd ~/bc-stack/backups/pg && shasum -a 256 -c <pg_dumpall-file.sql.gz>.sha256
-~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh --do postgres-restore --dump ~/bc-stack/backups/pg/<pg_dumpall-file.sql.gz>
+DUMP="$HOME/bc-stack/backups/pg/pg_dumpall-STAMP.sql.gz"
+[[ -f "$DUMP" && -f "$DUMP.sha256" ]] &&
+[[ "$(shasum -a 256 "$DUMP" | cut -d' ' -f1)" == "$(cut -d' ' -f1 "$DUMP.sha256")" ]] &&
+"$HOME/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh" --do postgres-restore --dump "$DUMP" ||
+echo "STOP: dump missing, checksum wrong, or restore failed"
 ```
 
 Always pass `--dump <file>` instead of relying on `latest.sql.gz`, because the cluster must be empty and a wrong restore cannot simply be repeated.
@@ -312,8 +317,11 @@ node ~/MyProjects/bc-infra/ops/backup/cli.mjs check
 
 2. Pick the newest regular `pg_dumpall-<stamp>.sql.gz` file by timestamp, not `latest.sql.gz`, and run a disposable restore proof.
 
+Replace `STAMP` with the stamp of that file.
+
 ```zsh
-node ~/MyProjects/bc-infra/ops/backup/cli.mjs do restore-proof <pg_dumpall-<stamp>.sql.gz>
+DUMP="$HOME/bc-stack/backups/pg/pg_dumpall-STAMP.sql.gz"
+node "$HOME/MyProjects/bc-infra/ops/backup/cli.mjs" do restore-proof "$DUMP"
 ```
 
 3. Verify the remote Claude manifest and restore all memory files plus one transcript into a temporary folder.
