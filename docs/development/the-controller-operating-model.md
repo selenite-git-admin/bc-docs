@@ -171,14 +171,14 @@ Review escalation has one more rule, from the Audit area. Desk rule R3 allows at
 
 ## Messages Between Controllers
 
-DevHub carries messages between controllers. A sender records a message, and the recipient acknowledges it in its own session. The driver that released messages between those two steps is retired.
+DevHub carries messages between controllers. A sender records a message, a driver outside every session releases it, and the recipient acknowledges it in its own session. The driver is not running, and its retirement is proposed.
 
 ### How a message moves
 
 A message is one row in `controller_message`. Every later step is an added row in `controller_message_event`, and `src/lib/exchange.js` derives the state from those rows.
 
 1. The sender's open controller session records the message with `devhub_message_send`.
-2. A release marks the message `delivered`. The retired driver did this step.
+2. The driver marks the message `delivered`, which releases it.
 3. The recipient's own session accepts, declines or redirects it with `devhub_message_ack`.
 4. The recipient closes an accepted message that needs an answer or work.
 
@@ -186,15 +186,15 @@ The sender states what the message needs: `ack`, `answer` or `done`. Accepting a
 
 A message that replaces an earlier one names it in `supersedes_uid` (RUL-04b91b). DevHub refuses a typed "Supersedes:" opening line.
 
-### The retired driver
+### What the driver does
 
-The driver is `scripts/host/bc-driver.js`. It is retired and is not to be started. It was also a Slack sender, and Slack was dropped on 2026-12-26 (`TSK-66e703`). As built, it released waiting messages and alerted the operator in three cases:
+The driver is `scripts/host/bc-driver.js`. It releases waiting messages and alerts the operator on Slack in three cases:
 
 - a released message stays unacknowledged for 20 minutes
 - two deliveries fail
 - an accepted message passes its due time without an answer
 
-**Limitation.** On 2026-12-26 the DevHub worklist held only messages in the `sent` state. The hooks and the close gate below act only on `delivered` messages, so they do not see an unreleased message.
+**Not running at this revision.** On 2026-12-26 the Mac had no loaded launch agent for the driver. The DevHub worklist held only messages in the `sent` state. The hooks and the close gate below act only on `delivered` messages, so they do not see an unreleased message.
 
 ### What the hooks and the close gate do
 
@@ -284,9 +284,20 @@ A clear, an application restart or a reopened session gives the Claude session a
 
 DEC-6f7615 sets two paths for a silent Chief. The primary path is an alert to the operator from outside every session. The secondary path is the deputy.
 
-**Primary path.** The launch agent `com.barecount.devhub-watchdog` runs on the Mac every 30 seconds. It alerts Slack when DevHub or bc-core has not answered for 2 minutes. Slack was dropped on 2026-12-26, and `TSK-66e703` removes that alert. While DevHub answers, it also relays the alerts of `GET /api/liveness`. That read reports the Chief or the Architect after 20 minutes without progress.
+**Primary path.** The launch agent `com.barecount.devhub-watchdog` runs on the Mac every 30 seconds. It alerts Slack when DevHub or bc-core has not answered for 2 minutes. The operator dropped Slack on 2026-12-26, and `TSK-66e703` plans to remove this alert. DEC-6f7615 still names it as the primary path, and no replacement is decided. While DevHub answers, it also relays the alerts of `GET /api/liveness`. That read reports the Chief or the Architect after 20 minutes without progress.
 
-**Secondary path, retired.** The watcher session and the Chief Assistant were retired at the Chief reset. They are not to be started. The owner now reminds the Chief, and a low-cost subagent does the cold read. The code of the watcher and the stand-in gate remains in `src/lib/watcher.js`.
+**Secondary path.** The Architect names one watcher session, which records ticks and sends wakes. DevHub derives the state of a wake from its records in `src/lib/watcher.js`. The deputy opens a stand-in through a gate that requires all four conditions:
+
+- The wake is unanswered: the Chief made no progress, and a watcher tick came at least 25 minutes after delivery.
+- The deputy's last call was delivered at least five minutes earlier and is not acknowledged.
+- No other stand-in is open for the Chief.
+- The caller is the deputy's open controller session.
+
+The same gate serves the Architect, with the Chief as deputy.
+
+**Not running at this revision.** On 2026-12-26 `GET /api/liveness` gave the watcher's last tick as 2026-10-02. DEC-6f7615, item 9, sets the conditions before a stand-in counts as coverage.
+
+**Proposed, not decided.** Since the Chief reset, the operator reminds the Chief and a low-cost subagent does the cold read. Retiring the watcher path is proposed. No decision record amends DEC-6f7615, so its two paths remain the decision.
 
 **Governing source.** DEC-6f7615, DEC-41e4bc point 9, `barecount-devhub/src/lib/watcher.js` and `src/lib/session-rebind.js`, `bc-infra/ops/host-files/files/devhub-watchdog.js`, and `barecount-devhub/artifacts/chief/CHIEF-RESET-2026-10-14.md`.
 
@@ -313,7 +324,7 @@ Each charter below has the same shape: Purpose; Documents it answers for (path, 
 
 **Relationships.** Depends on DevHub (the substrate that will enforce roles, ownership, ledger and close), Audit (the desk where the daily seal grant is recorded), and every controller (their attested verdicts and their closes). Depended on by every controller (routing of unmapped work, escalation above the area owner), the operator (the daily rhythm), and Infra & CI (Cost Watch consumes its AWS cost readings).
 
-**Deputy.** The Architect is the Chief's deputy (DEC-6f7615). When the liveness check shows the Chief's session silent and a wake has gone unanswered through one tick, the Architect stands in: it reads the Chief's inbox and the desk's open questions, tells the operator what is waiting and who owns it, relays alerts and repeats the wake. It never rules on ownership or routing, approves a brief, builds or seals the attested-review list, opens or closes the day, or decides anything the operator gave the Chief. Each stand-in period is recorded and handed back with a summary the Chief acknowledges. The Chief is, in turn, the Architect's deputy on the same terms. That watcher session is retired: see "The Chief watch".
+**Deputy.** The Architect is the Chief's deputy (DEC-6f7615). When the liveness check shows the Chief's session silent and a wake has gone unanswered through one tick, the Architect stands in: it reads the Chief's inbox and the desk's open questions, tells the operator what is waiting and who owns it, relays alerts and repeats the wake. It never rules on ownership or routing, approves a brief, builds or seals the attested-review list, opens or closes the day, or decides anything the operator gave the Chief. Each stand-in period is recorded and handed back with a summary the Chief acknowledges. The Chief is, in turn, the Architect's deputy on the same terms. That watcher session is not running: see "The Chief watch".
 
 **Judgement rules.** Escalation follows worker, controller, area owner, Chief, operator, authority only (DEC-41e4bc point 2). Detect, don't trust self-report: what a session changed comes from an independent inventory (point 6). Governing kinds need an authenticated verdict; attested-only acceptances of other kinds are sealed daily (point 6). Unverified never passes at close (point 7). Agents lift and controllers verify (Context, Principles). Each phase needs the operator's separate database approval (Phases). The D268 rules, especially "if a shortcut tempts, stop and flag it" and "script output is not proof", apply to the Chief's own reporting (DEC-ebf0b4). The Development section's as-built rule governs how the Chief describes the fleet in documentation (`development-overview.md`).
 
@@ -351,7 +362,7 @@ These units date from 2026-09-30. The roster erratum is adopted, and phases 0 an
 
 **Relationships.** Depends on Docs (the hygiene check and the generators run in bc-docs CI), Audit (Codex approves each structural-integrity package before code), and DB (the live substrate that wins as fact). Depended on by every controller, because every section consumes Foundation as locked authority; Metric (invariants, contract grammar, plane discipline); Platform (the frozen-imports and forbidden-vocabulary gates); Chief (Foundation-gate overrides spawn tasks the Architect adjudicates).
 
-**Deputy for the Chief.** The Architect stands in for the Chief on operator-facing duties when the Chief's session is silent (DEC-6f7615), through a small watcher session it owns that checks the Chief on the decided tick. Standing in is relay and visibility, never decision. What the Architect produces while standing in is reviewed by the operator or by the Chief on return, and the Architect gives no Foundation-fit verdict on anything it handled as deputy. When the Architect's own session is silent, the Chief stands in on the same terms: Foundation-fit reviews and override adjudications wait, and the Chief tells the operator. That watcher session is retired: see "The Chief watch".
+**Deputy for the Chief.** The Architect stands in for the Chief on operator-facing duties when the Chief's session is silent (DEC-6f7615), through a small watcher session it owns that checks the Chief on the decided tick. Standing in is relay and visibility, never decision. What the Architect produces while standing in is reviewed by the operator or by the Chief on return, and the Architect gives no Foundation-fit verdict on anything it handled as deputy. When the Architect's own session is silent, the Chief stands in on the same terms: Foundation-fit reviews and override adjudications wait, and the Chief tells the operator. That watcher session is not running: see "The Chief watch".
 
 **Judgement rules.** Any fix that would violate an invariant stops and is presented as a violation (the Foundation "Disallowed behaviors" lists in `the-invariants.md`). Before any architectural, data, contract, boundary or behaviour-changing fix, answer four questions: why this location; why not an upper layer; why not a lower layer; design act or execution act (the gate is defined by DEC-79b62f; the fourth question is DEC-c48b0f, item 5: an execution-plane detector is a net, not a fix). A rule discovered by a detector is a missing declaration; name the design act first. Supersession pair in the same commit (DEC-623f8f rule 1, CI-enforced). Use `DEC-xxxxxx` in code and cross-references; D-codes are nicknames (rule 5). Orphan ADRs are not automatically stale (rule 6). Quarterly sweep, owner "platform lead" (rule 8). Reads never trigger evaluation; no substrate hand-edits (structural-integrity program, section 4). Verified state the Architect inherits: 619 ADR files (implemented 272, decided 200, superseded 126, proposed 12, reversed 8, accepted 1); zero supersession issues over 74 `supersedes` links; 31 `superseded` records lacking `superseded_by`; three records stuck in `proposed` beyond 30 days (DEC-116641, DEC-7a18af, DEC-9e68e0); 62 records missing `subdomain` or `focus`; eight non-canonical filenames; the DevHub mirror at 610 rows against 619 files (22 missing, 14 orphans, 5 supersession links the files do not assert); and the "repair location A to F" vocabulary and the Foundation hard rules used in at least nine evidence records but defined in no Foundation chapter, ADR or governance page.
 
