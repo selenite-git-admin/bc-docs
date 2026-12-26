@@ -34,15 +34,15 @@ DevHub itself runs on AWS EC2 (`bcp-dev-aps1-dvh-box`, `i-0b6db540e8c2f366f`), n
 
 ## What Is Backed Up Where
 
-Four layers protect BareCount data across local disk, AWS S3, AWS EBS, and GitHub.
+Separate layers across local disk, AWS S3, AWS EBS, and GitHub protect BareCount data.
 
 | Data | Layer | Destination | Schedule and writer | What is excluded |
 |---|---|---|---|---|
-| macOS accounts, apps, `~/MyProjects`, `~/bc-stack`, `~/.claude`, `~/ISO-Records` | Local Time Machine | `BareCount Backup`, an encrypted USB drive (`1000.0 GB`, FileVault on, read on 2026-12-26) | Hourly (`3600` seconds) via macOS Time Machine | `/private/var`, `/Users/anant/.colima`, `/Users/anant/Library/Caches` |
+| macOS accounts, apps, `~/MyProjects`, `~/bc-stack`, `~/.claude`, `~/ISO-Records` | Local Time Machine | `BareCount Backup`, an encrypted local drive (FileVault on) | Hourly (`3600` seconds) via macOS Time Machine | `/private/var`, `/Users/anant/.colima`, `/Users/anant/Library/Caches` |
 | Postgres cluster (`bc-postgres`) | Off-site S3 and local | `s3://barecount-dev-artifacts/mac-mini-pg/` (`ap-south-1`, SSE `AES256`) and `~/bc-stack/backups/pg/` | Nightly `02:00` local (`com.barecount.pg-backup`), plus `com.barecount.pg-backup-catchup` when newest dump is 20 hours old | Ephemeral Redis (`bc-redis`), `source-bench-data`, scratch containers |
 | Claude transcripts and project memory (`~/.claude/projects`) | Off-site S3 and DevHub AWS | `s3://barecount-dev-artifacts/claude-sessions/<host>/` (`ap-south-1`, SSE `AES256`, add-only) | Nightly `02:47` local (`com.barecount.claude-transcript-backup`) plus memory-write hook to DevHub | `*.lock`, `*.tmp`, `*.swp`, `*.part`, `*.DS_Store`, symlinks, and all of `~/.claude` outside `projects/` |
 | DevHub SQLite database (`data/devhub.db`) | AWS EC2, S3, and EBS | `s3://barecount-dev-artifacts/devhub-backups/` and AWS DLM EBS snapshots | On the AWS box: `node src/backup.js` at session close and on demand, plus daily EBS snapshot at `21:30 UTC` | No verified nightly box timer between closes |
-| Pushed Git history | Off-site GitHub | `github.com/selenite-git-admin/*` (12 repositories, read on 2026-12-26) | Operator and session pushes | Unpushed commits, stashes, dirty trees, `.env`, `artifacts/d623/`, local worktrees |
+| Pushed Git history | Off-site GitHub | `github.com/selenite-git-admin/*` (active BareCount repositories) | Operator and session pushes | Unpushed commits, stashes, dirty trees, `.env`, `artifacts/d623/`, local worktrees |
 
 ### Time Machine Exclusions
 
@@ -60,7 +60,7 @@ Host facts do not record the timestamp of the newest completed Time Machine snap
 
 The script uploads both `.sql.gz` and `.sha256` with `--checksum-algorithm SHA256` and confirms each object with `head-object` read-back.
 
-Local retention keeps the newest seven dumps in `~/bc-stack/backups/pg/` and updates the `latest.sql.gz` and `latest.sql.gz.sha256` symlinks.
+`~/bc-stack/pg-backup.sh` keeps the newest seven local dumps in `~/bc-stack/backups/pg/` and updates `latest.sql.gz` and `latest.sql.gz.sha256` only on local runs.
 
 `~/bc-stack/pg-backup-catchup.sh` invokes `pg-backup.sh` whenever the newest local dump is at least 20 hours old.
 
@@ -74,7 +74,7 @@ On the Mac Mini, `127.0.0.1:4000` is an SSM port forward managed by `com.barecou
 
 `~/bc-stack/host/claude-transcript-backup.zsh` clones `~/.claude/projects`, stores files by SHA-256 under `objects/`, verifies memory and five newest transcripts, then moves `manifests/latest.tsv`.
 
-**Governing source.** `bc-infra/ops/host-files/files/pg-backup.sh`, `bc-infra/ops/host-files/files/claude-transcript-backup.zsh`, `bc-infra/ops/backup/README.md`, `bc-infra/ops/devhub-box/README.md`, `bc-infra/ops/mac-rebuild/README.md` (PR 176, open).
+**Governing source.** `bc-infra/ops/host-files/files/pg-backup.sh`, `bc-infra/ops/host-files/files/pg-backup-catchup.sh`, `bc-infra/ops/host-files/files/claude-transcript-backup.zsh`, `bc-infra/ops/launch-agents/plists/com.barecount.devhub-db-migration-push.plist`, `bc-infra/ops/backup/README.md`, `bc-infra/ops/devhub-box/README.md`, `bc-infra/ops/mac-rebuild/README.md` (PR 176, open).
 
 ## What Is Not Off-Site Yet
 
@@ -82,9 +82,9 @@ Everything below exists only on the Mac Mini disk and, except Docker volumes and
 
 Losing both the Mac Mini and the Time Machine drive loses these items permanently until `bc-infra/ops/mac-rebuild/OFFSITE-DESIGN.md` is built.
 
-- `~/ISO-Records` (`308 MB`, read on 2026-12-26).
+- `~/ISO-Records`.
 - `bcdesk` desk ledger and grants, plus `bcauditor` account data (`/Users/bcauditor/`, `bc-exchange` state, and `/Users/Shared/bc-reference`).
-- `~/bc-stack/state` (`1,130 MB`, read on 2026-12-26), including custody records, backup records, incident logs, and ten historical `devhub-*.db` snapshots.
+- `~/bc-stack/state`, including custody records, backup records, incident logs, and historical `devhub-*.db` snapshots.
 - Non-custody `~/bc-stack/` config and records: `process-compose.yaml`, `mac-ports.yml`, `serve-moves/`, `drop-database/`, `evidence/`, and `archive/retired-host-files/`.
 - `~/.claude/` outside `~/.claude/projects/` (`settings.json`, `scheduled-tasks/`, `skills/`, hooks) and `~/.claude.json`.
 - Local credential files, keys, and tokens not guaranteed in AWS Secrets Manager: `~/bc-stack/.redis-password`, `~/bc-stack/secrets/`, `~/.aws/`, `~/.ssh/`, `~/.config/gh/`, Keychain, and TOTP seeds.
@@ -98,25 +98,24 @@ Losing both the Mac Mini and the Time Machine drive loses these items permanentl
 
 `~/.config/devhub/write-token` holds the same token bytes stored on the AWS DevHub box at `/var/lib/devhub/write-token`.
 
-Do not sign `gh` out or revoke the existing GitHub OAuth token while the AWS DevHub box relies on its twelve deploy keys.
+Do not sign `gh` out or revoke the existing GitHub OAuth token while the AWS DevHub box relies on its deploy keys.
 
 **Governing source.** `bc-infra/ops/mac-rebuild/README.md` (PR 176, open), `bc-infra/ops/mac-rebuild/OFFSITE-DESIGN.md` (PR 176, open), `bc-infra/ops/devhub-box/README.md`.
 
 ## Replacement Hardware
 
-The owner ruled on 2026-12-26 what may replace the machine.
+The owner ruled on 2026-12-26 that recovery does not use the MacBook. His words are in DevHub checkpoint 1123 on session SES-5d4982:
+
+> recovery should not concern MacBook. If Mini dies we have to buy at least Mini of same capacity, right? This set up wont run on a 8/256 GB MacBook.
 
 | Part | Requirement |
 |---|---|
-| Machine | Mac Mini, Apple M2 Pro or newer |
-| Memory | 16 GB at least |
-| Disk | 512 GB at least, with 1 TB recommended |
+| Machine | A replacement Mac Mini of at least the same capacity |
+| Capacity class | M2 Pro, 16 GB memory, 512 GB disk |
 
-Do not use the MacBook as the replacement host.
+The Chief recommends a 1 TB disk. That is a recommendation and not part of the owner's ruling.
 
-The current host is an Apple M2 Pro with 16 GB of memory and a 460 GB disk.
-
-**Governing source.** Owner ruling of 2026-12-26 and Development Workstation: Mac Mini and Laptop.
+**Governing source.** DevHub checkpoint 1123 on session SES-5d4982.
 
 ## Recovery Steps in Order
 
@@ -178,15 +177,27 @@ brew services start colima
 ~/bc-stack/up.sh
 ```
 
-4. Check `s3://barecount-dev-artifacts/mac-mini-pg/` for a dump newer than `~/bc-stack/backups/pg/latest.sql.gz`.
-5. Download any newer `.sql.gz` and `.sha256` pair into `~/bc-stack/backups/pg/` before restoring.
-6. Run the verified Postgres restore step.
+4. Compare `pg_dumpall-<stamp>.sql.gz` files in `~/bc-stack/backups/pg/` and `s3://barecount-dev-artifacts/mac-mini-pg/` to identify the newest dump.
+5. Download the newest `.sql.gz` and `.sha256` pair into `~/bc-stack/backups/pg/` when S3 holds a newer dump.
+6. Check the chosen dump against its `.sha256` sidecar in `~/bc-stack/backups/pg/`.
 
 ```zsh
-~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh --do postgres-restore
+cd ~/bc-stack/backups/pg && shasum -a 256 -c <pg_dumpall-file.sql.gz>.sha256
 ```
 
-`rebuild.zsh --do postgres-restore` checks the `.sha256` file, `gzip -t`, and the dump trailer, and refuses a non-empty cluster.
+7. Pass that exact file path with `--dump` to `rebuild.zsh --do postgres-restore`.
+
+```zsh
+~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh --do postgres-restore --dump ~/bc-stack/backups/pg/<pg_dumpall-file.sql.gz>
+```
+
+Without `--dump`, `find_newest_dump()` in `rebuild.zsh` returns `latest.sql.gz` first when present and can restore older data.
+
+The cluster must be empty, so a wrong restore cannot simply be repeated without recreating an empty volume.
+
+With `--dump <file>` (valid only with `--do postgres-restore`), `rebuild.zsh` bypasses `find_newest_dump()` and requires `<file>.sha256` beside `<file>`.
+
+It verifies the `.sha256` digest, `gzip -t`, and the dump trailer, and refuses a non-empty cluster.
 
 It skips the single `CREATE ROLE barecount;` line in the roles section and passes `PGOPTIONS="-c default_transaction_read_only=off"` to `psql`.
 
@@ -226,9 +237,9 @@ When `BareCount Backup` is also lost, follow `bc-infra/ops/mac-rebuild/README.md
 
 In that bare-metal path, Git cloning (`rebuild.zsh --do clones`) runs before `bc-stack` setup and before `postgres-restore`.
 
-1. Run `rebuild.zsh --list` to inspect the nine ordered steps.
+1. Run `rebuild.zsh --list` to inspect the ordered steps.
 2. Finish macOS setup, Homebrew install from `https://brew.sh`, `nvm` install, AWS credentials, `gh auth login`, and DevHub write token copy.
-3. Run the safe steps in order: `clt`, `homebrew`, `node`, `clones`, `bc-stack`, `colima`, and `postgres-restore`.
+3. Run the safe setup steps in order: `clt`, `homebrew`, `node`, `clones`, `bc-stack`, and `colima`.
 
 ```zsh
 ~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh --do clt
@@ -240,8 +251,17 @@ In that bare-metal path, Git cloning (`rebuild.zsh --do clones`) runs before `bc
 ```
 
 4. Restore `bcauditor`, `bcdesk`, `bc-exchange`, custody host files, login-shell secrets hook, and launch agents under desk grants.
-5. Download the newest `pg_dumpall-*.sql.gz` and `.sha256` from `s3://barecount-dev-artifacts/mac-mini-pg/`, then run `rebuild.zsh --do postgres-restore`.
-6. Restore `~/.claude/projects` from `s3://barecount-dev-artifacts/claude-sessions/<host>/` using the manifest loop in `bc-infra/ops/claude-transcripts/README.md`.
+5. Start empty containers with `~/bc-stack/up.sh`, then identify and download the newest `pg_dumpall-<stamp>.sql.gz` and `.sha256` from `s3://barecount-dev-artifacts/mac-mini-pg/`.
+6. Check the `.sha256` sidecar in `~/bc-stack/backups/pg/`, then pass that exact file path with `--dump`.
+
+```zsh
+cd ~/bc-stack/backups/pg && shasum -a 256 -c <pg_dumpall-file.sql.gz>.sha256
+~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh --do postgres-restore --dump ~/bc-stack/backups/pg/<pg_dumpall-file.sql.gz>
+```
+
+Always pass `--dump <file>` instead of relying on `latest.sql.gz`, because the cluster must be empty and a wrong restore cannot simply be repeated.
+
+7. Restore `~/.claude/projects` from `s3://barecount-dev-artifacts/claude-sessions/<host>/` using the manifest loop in `bc-infra/ops/claude-transcripts/README.md`.
 
 ```zsh
 aws s3 cp s3://barecount-dev-artifacts/claude-sessions/MacMini/manifests/latest.tsv restore-manifest.tsv --profile default --region ap-south-1
@@ -249,7 +269,7 @@ while IFS=$'\t' read -r digest size path; do mkdir -p "restored/$(dirname "$path
 cd restored && awk -F '\t' '{ print $1 "  " $3 }' ../restore-manifest.tsv | shasum -a 256 -c --quiet
 ```
 
-7. Set `"cleanupPeriodDays": 3650` in `~/.claude/settings.json`, install the `codex-exchange` skill, and run `~/bc-stack/claude-mcp-setup.sh`.
+8. Set `"cleanupPeriodDays": 3650` in `~/.claude/settings.json`, install the `codex-exchange` skill, and run `~/bc-stack/claude-mcp-setup.sh`.
 
 ### DevHub AWS Box Restore
 
@@ -274,7 +294,7 @@ A DevHub-lane follow-up is placing the full rehearsal procedure in `bc-infra/ops
 
 `com.barecount.backup-restore-proof` runs `/Users/anant/bc-stack/host/backup-restore-proof.mjs` daily at `04:15` local.
 
-When the newest proven record in `~/bc-stack/state/backup/` is at least 118 hours old, it proves the newest local dump.
+When the newest proven record in `~/bc-stack/state/backup/` is at least 118 hours old, it picks the newest regular `pg_dumpall-<stamp>.sql.gz` file, never `latest.sql.gz`.
 
 It updates detached worktree `~/bc-stack/worktrees/bc-infra-backup-proof` to `origin/main` and runs `node ops/backup/cli.mjs do restore-proof <file>`.
 
@@ -290,7 +310,7 @@ Run these read-only or disposable checks on the Mac Mini during rehearsal:
 node ~/MyProjects/bc-infra/ops/backup/cli.mjs check
 ```
 
-2. Run a disposable Postgres restore proof on a named local dump.
+2. Pick the newest regular `pg_dumpall-<stamp>.sql.gz` file by timestamp, not `latest.sql.gz`, and run a disposable restore proof.
 
 ```zsh
 node ~/MyProjects/bc-infra/ops/backup/cli.mjs do restore-proof <pg_dumpall-<stamp>.sql.gz>
@@ -303,7 +323,7 @@ node ~/MyProjects/bc-infra/ops/backup/cli.mjs do restore-proof <pg_dumpall-<stam
 ~/bc-stack/host/claude-transcript-backup.zsh --restore-check
 ```
 
-4. Run the non-destructive rebuild checker across all nine steps.
+4. Run the non-destructive rebuild checker across all ordered steps.
 
 ```zsh
 ~/MyProjects/bc-infra/ops/mac-rebuild/rebuild.zsh
