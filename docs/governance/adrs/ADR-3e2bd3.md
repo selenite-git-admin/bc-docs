@@ -287,5 +287,5 @@ The files were read at bc-docs `6d7eb7ae`, bc-core `225a0bfd` and bc-db `1ac0df1
 | M162 | bc-db migrations/0162_tenant_account_classification_equals_default.sql:6, 18 |
 | M210 | bc-db migrations/0210_tenant_binding_names_map_version_through_registered_source.sql:20-21, 33 |
 | M224 | bc-db migrations/0224_map_version_held_and_value_change_notice.sql:14-15, 26-27 |
-| OWN | barecount-devhub artifacts/chief/owner-decisions-2026-12-26.md:13-18 |
+| OWN | barecount-devhub artifacts/chief/owner-decisions-2026-12-26.md:13-18, at commit `e35edce4115676525b8688092eff04ca47f9b928` |
 | REV | barecount-devhub artifacts/operator-review/DECISIONS-workflow-review.md:1415 |
