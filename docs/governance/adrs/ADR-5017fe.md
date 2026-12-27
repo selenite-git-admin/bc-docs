@@ -81,3 +81,16 @@ BareCount introduces a **Standard Field Registry** — a platform-level metadata
 2. **SO→CO binding becomes near-mechanical** — same vocabulary on both sides
 3. **Differentiator**: BareCount governs the vocabulary of observation — every field registered, every observation traceable to a registered semantic element
 4. **The Standard Field is the single identity anchor** across the entire observation chain
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Standard field names follow: `{object_class}_{property}` or `{object_class}_{qualifier}_{property}` pattern.
+> Examples: `company_code`, `document_number`, `fiscal_year`, `amount_local`, `amount_doc`, `gl_account`.
+> - **Tenant extension fields**: prefixed `z_`, tenant-scoped. XBRL extension model. Owned by tenant.
+> 4. Tenant extension fields are scoped — visible only to the owning tenant.
+> - **Source Aliases**: The registry captures all known source representations (BUKRS, COMP_CODE, etc.) enabling auto-suggestion during Reader authoring.
+> [from rationale_text] CRITICAL REALIZATION (captured during implementation): The Standard Field (SF) is the single identity anchor across the entire execution model. **SF = SO Field = Resolved Field.** The identity chain: SF (platform vocabulary) → binds to SO field (what the Reader observes, using SF name) → resolves to CO field (canonical evaluation, same SF name carries through). This means: (1) No orphan fields — every field in SO/CO/metric traces back to the registry. (2) No naming drift — company_code is company_code everywhere, source aliases (BUKRS, ORG_ID) bridge system-specific names. (3) Tenant extensions governed — z_ prefix fields go through the same registry, tenant-scoped. The SF Registry is not just a lookup table — it is the vocabulary layer that makes the entire SO→CO→MO chain traceable and auditable. IMPLEMENTATION: bc-core schema (Drizzle + SQL migration 0018) + CRUD API + 38-field finance seed. bc-admin StandardFieldsPage under Platform nav with stat cards, domain filters, expandable ISO 11179 detail rows.

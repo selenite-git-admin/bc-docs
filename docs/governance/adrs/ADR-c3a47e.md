@@ -35,3 +35,11 @@ HOLD: proposed. Decided-status + any execution each need a recorded byte-bound o
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — DB half applied: bc-db 0040/0041, infrastructure.fixture_reset_event live. Left: bc-core tenant-reset governed act not found; ledger has 0 events.*
 
 *Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): cancelled. bc-db 0040 and 0041 hold the fixture classification and the reset event ledger. PRG-70 milestone M1.2 removed the fixture tenant database. DEC-89db41 puts demo-world data on the demo plane. The owner dropped the unbuilt part on 2026-12-24. Read at bc-db 337f5de, bc-docs 54498b0 on 2026-12-24.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] Merged bc-docs PR #193 at head 726a9361 (merge commit 0b415b9b, head verified as a parent; ADR file sha a7a6232a exactly as granted) under operator grant #267 (2026-10-16T05-31-27-789Z-863c0d68, byte-verified) + the bc-docs merge grant 1bea8fcd (Codex merged via the auditor App, approval review 5543528779). Codex gen-79071c-01 ACCEPTED WITH BOUNDARY. DEC-c3a47e proposed→decided. ADR file status-line flip proposed→decided is the follow-on hygiene step (the file on main currently reads status: proposed).

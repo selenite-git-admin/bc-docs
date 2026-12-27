@@ -33,3 +33,12 @@ No-customer-lineage is therefore provable THREE ways: no direct privilege path, 
 **DECIDED** — ratified by operator desk grant 2026-10-26T06-59-10-794Z-6adad783 (text_sha256 6adad783a82dabed2413adc9f4e1120f8c783b9743c4729607230da8e8a3cb1d), accepting r3. Design-only: the execution (bc-db migration for schema demo + role bc_demo_runtime + exact least-privilege grants + REVOKE from PUBLIC + catalog-postcondition checks, the guarded demo-tx runner + shrink-only spec generalization, the owner-plane fixture loader + admissibility check) is a SEPARATE operator-gated DBCP unit (validator change + DDL → terms gate + DB yes), not opened by this design act.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-db 0047 demo runtime plane applied; bc-core d575 plane specs; demo.* schema live.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] The audit resolved F1 (guarded-tx surface, no raw handle, RT(demo) + current_database), F2 (effective-privilege + indirect-reach allowlist over views/SECURITY DEFINER/triggers/FDW + exact-object least-privilege + PUBLIC-safe + no tbc_* CONNECT), F3 (wholesale synthetic fixture, world-version at B+C not a universal E column, sole owner-plane writer, customer-lineage rejection), and the final visibility-ordering correction (the lineage check gates VISIBILITY via staging/atomic promotion or single-tx load+check — fail-closed before any row is runtime-SELECT-able).
+> The new demo plane is schema demo.* INSIDE bc_platform_dev (tenant-identical fact shapes, immutable/versioned), provisioned and OWNED by the owner-plane schema-provisioner, written/read ONLY by a new non-escalating, owns-nothing login bc_demo_runtime reached only via a request-scoped DEMO_DATA_DB provider (DEMO_DATABASE_URL), symmetric with TENANT_DATA_DB.
