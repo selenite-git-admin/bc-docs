@@ -8,9 +8,6 @@ project: platform
 domain: metrics
 subdomain: metrics/certification
 focus: lifecycle
-supersedes:
-  - DEC-793e13
-  - DEC-9f7c18
 ---
 
 # Two-step metric certification in `mcf` and retirement of the `metric_audit` schema; the panel flags and never blocks
@@ -51,7 +48,7 @@ Keeping dead `metric_audit` tables and splitting them to satisfy RL-165's 20-col
    - Drops schema `metric_audit`: all 39 tables (including the 9 preserved feed and signer archive tables holding 46 orphaned pre-launch rows across 7 populated tables, snapshotted in the pre-window backup), view `v_audit_run`, and all 61 `metric_audit` functions (relocating `fn_demoed_record_activatable` to `mcf.fn_demoed_record_activatable`).
    - Drops collateral dependent objects: `mcf.rejected_version_retirement`, `mcf.mcv_closure_dependency`, `metric_directory.off_pool_exception_event`, `metric_directory.off_pool_operative`, `mcf.fn_rre_record_insert_guard`, and `metric_directory.fn_off_pool_guard` / `fn_off_pool_operative_maint` / `fn_effective_off_pool`.
    - Creates `mcf.certification_transition_evidence` and five slim `mcf` functions (`mcf.fn_demoed_record_activatable`, `mcf.fn_mcv_certify_refusal`, `mcf.fn_mcv_certify_ready`, `mcf.fn_transition_evidence_guard`, `mcf.fn_require_admit_evidence`).
-   - Rewrites outside-schema `mcf` functions referencing `metric_audit.` or `rejected_version_retirement` (`mcf.fn_customer_current_gate_refusal`, `mcf.fn_mcv_state_transition_check`, `mcf.fn_rre_archive_guard`, `mcf.fn_wvr_record_insert_guard`, plus `fn_audit_panel_run_valid` and the remaining `mcf` functions referencing `rejected_version_retirement`).
+   - Drops `mcf.fn_audit_panel_run_valid(metric_audit.decision)` and `mcf.fn_rre_refuse_change`, and rewrites seven existing `mcf` functions that depended on the retired objects (`fn_customer_current_gate_refusal`, `fn_mcv_state_transition_check`, `fn_mcvc_insert_guard`, `fn_place_world_metric_version`, `fn_rre_archive_guard`, `fn_wvr_record_insert_guard`, `fn_wvr_terminal_cert_guard`).
    - Repoints `trg_audit_panel_run_immutable` and `trg_audit_panel_roster_immutable` to `infrastructure.fn_reject_mutation()`, drops `trg_c7_require_reintake_evidence`, and replaces `trg_c8_require_admit_evidence` with `trg_mcf_require_admit_evidence`.
    - Reduces W6-P `bc_platform_runtime` EXECUTE grant pins from 32 to 23 (`-11` dropped `metric_audit` pinned functions, `+2` new `mcf.fn_mcv_certify_ready(uuid)` and `mcf.fn_mcv_certify_refusal(uuid)`).
    - Deletes the retired `bc-core` modules: `src/registry/metric-audit/` (48 files), `src/registry/mcf/directory-audit/` (9 files), and the retired `certification-runs`, `panel-decision`, `admission-evidence`, and `retire-rejected` endpoints and services.
@@ -59,7 +56,7 @@ Keeping dead `metric_audit` tables and splitting them to satisfy RL-165's 20-col
 6. **Self-certification label stands (carried from `DEC-793e13`).** Platform certification is self-certification, never external or independent audit. No document, ADR, or product surface may describe a state `bc-core` reaches on its own as externally or independently audited. The compliance-chapter scope note for ISO 27001 / SOC 2 auditors is untouched.
 
 7. **Supersessions and amendments.**
-   - **Supersedes** (their status flips to `superseded` when the owner accepts this ADR with the window grant): `DEC-793e13` and `DEC-9f7c18`.
+   - **Proposes to supersede** (their status flips, and the `supersedes` field is set, when the owner accepts this ADR with the window grant): `DEC-793e13` and `DEC-9f7c18`.
    - **Amends in place:**
 
 | ADR | What changes | What stays |
