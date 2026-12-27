@@ -33,7 +33,7 @@ Postgres, Redis, bc-core, bc-admin and bc-portal run on the Mac Mini, handled th
 | bc-admin | `~/bc-stack/servers.sh start bc-admin` | 3010 | Vite dev server |
 | bc-portal | `~/bc-stack/servers.sh start bc-portal` | 3000 | Vite dev server |
 
-The served bc-core is not the main clone. Its block in `~/bc-stack/process-compose.yaml` names a clean detached worktree under `~/MyProjects/_wt/` as `working_dir`. The launcher `~/bc-stack/serve-core-ref-v2.sh` starts it at one pinned commit and dist manifest. Read the yaml for the tree and commit served now. They change at every serve move. A pull in `~/MyProjects/bc-core` does not change them. Moving the serve is a live act. Follow [Serve Moves and Live Windows](serve-moves-and-live-windows.md).
+The served bc-core is not the main clone. Its block in `~/bc-stack/process-compose.yaml` names a clean detached worktree under `~/MyProjects/_wt/` as `working_dir`. The launcher `~/bc-stack/serve-core-ref-v2.sh` starts it at one pinned commit and dist manifest. Read the yaml for the tree and commit served now. They change at every serve move. A pull in `~/MyProjects/bc-core` does not change them. Moving the serve is a live act. Follow [Live Operations](serve-moves-and-live-windows.md).
 
 A developer can run a separate bc-core from their own checkout with `npm run start:dev:aws`. It loads the `dev` secrets from AWS Secrets Manager. It needs `BC_DEV_SECRETS_PROFILE` in the shell environment. The fallback is `npm run start:dev` with a plain `.env`. Port 3100 belongs to the served build while it runs.
 
@@ -101,16 +101,13 @@ Every evidence object is also archived to `s3://barecount-evidence-worm-dev/evid
 
 ## 8. SDG datasets (simulated source)
 
-- Current dataset: `GET http://localhost:6100/admin/dataset` (datasetId = `sap-ecc-s{seed}-m{months}-v{version}`, per-table coverage + posting-date ranges). History: `/admin/datasets`.
-- Regenerate (explicit act): `POST http://localhost:6100/admin/regenerate {"seed":42,"months":12}`.
-- **Regenerating a sim that live readers point at changes source reality.** Admitted history is immutable (fine), but subsequent delta fetches will diverge. For load/what-if datasets, start a second instance: `--port 6198 --months 48` — never regen the instance bound to pilot1 mid-cycle.
+- `bc-sdg` is archived under DEC-76aea4. Its simulators on port 6100 are retired.
 
 ## 9. Backup and recovery (`dev`)
 
-Backup both DBs (run from bc-core, uses `.env` creds):
+Back up the platform database (run from bc-core, uses `.env` creds). `tbc_pilot1_dev` is retired (recorded in ADR-a57eb8 live state).
 ```
 docker exec -t $(docker ps -qf name=postgres) pg_dump -U barecount -d bc_platform_dev -Fc > backup/bc_platform_dev_$(date +%Y%m%d).dump
-docker exec -t $(docker ps -qf name=postgres) pg_dump -U barecount -d tbc_pilot1_dev -Fc > backup/tbc_pilot1_dev_$(date +%Y%m%d).dump
 ```
 Restore with `pg_restore -d <db> <dump>`. Backup and recovery for a platform hosted in the cloud (`stg`, `prod`; neither is built), with RDS snapshots and PITR, is an R8 operator item — see the decision list in the program report.
 

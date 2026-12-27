@@ -26,7 +26,7 @@ diagrams: []
 
 ## Scope
 
-This chapter records the operational view of platform security: the JWT authentication boundary at the request edge, the per-tenant scope discipline that prevents cross-tenant data exposure, the secrets surface (Cognito credentials, AWS service-account keys, CodeArtifact tokens, Bedrock access), the supply-chain governance via the AWS CodeArtifact npm mirror, the PII classification trail at the Source Field layer (DEC-490520), the pre-commit hook surface that bc-qa installs across repositories, and the security-operations gaps the platform records explicitly. It records the boundary between Security Operations and the deploy-time provisioning of those security primitives (Infrastructure, Deployment Topology). It records the as-built drift between the procedure and the platform's current security posture.
+This chapter records the operational view of platform security. It covers the JWT boundary, tenant scope, secrets, CodeArtifact supply-chain controls, and field PII classification (DEC-490520). Per-repo CI is the only QA enforcement home (`bc-qa` is archived under DEC-5b760c). It records the boundary between Security Operations and the deploy-time provisioning of those security primitives (Infrastructure, Deployment Topology). It records the as-built drift between the procedure and the platform's current security posture.
 
 This chapter does not redefine the AuthN substrate (Cognito; Infrastructure governs the deployment), the tenant ownership boundary (Tenancy and Binding), the audit substrate that records security events (Audit and Activity Logging in Implementation), or the formal compliance control map (Compliance section, queued).
 
@@ -42,7 +42,7 @@ A security-operations cycle produces:
 | JWT access and ID tokens (15-minute validity) | Cognito issuer | `cognito-jwt.strategy.ts` validates incoming tokens against the JWKS URL |
 | Refreshed CodeArtifact npm token (twelve-hour TTL) | AWS CodeArtifact under the `barecount` domain | `aws codeartifact login` operator action |
 | PII classification per source field | `source.source_field.pii_classification` | The PII classification step at field admission per DEC-490520 |
-| Pre-commit hook artifacts | Per-repository `.git/hooks/pre-commit` from `bc-qa/hooks/install-hooks.sh` | Engineer onboarding |
+| Per-repo CI QA checks | Repository CI configuration (`bc-qa` archived under DEC-5b760c) | Per-repo CI |
 
 The procedure produces no infrastructure-as-code mutations. The deploy-time provisioning of the user pool itself is owned by the `cd-deploy.yml` GitHub Actions file against AuthStack (Deployment Topology); this chapter records what runs against the provisioned substrate operationally.
 
@@ -55,7 +55,7 @@ The procedure produces no infrastructure-as-code mutations. The deploy-time prov
 | AuthStack deployed in the target AWS account | The Cognito user pool is the request-boundary substrate; without the pool, no JWT validation is possible |
 | Platform AWS profile configured locally | Per CLAUDE.md, every AWS CLI operation runs against the named platform profile (account identifier, region code, and profile name are deploy coordinates owned by Infrastructure); the default profile points at a different account |
 | CodeArtifact domain `barecount` and repository `npm-mirror` provisioned | All `npm install` routes through CodeArtifact per DEC-441665; absence breaks dependency installation |
-| bc-qa cloned alongside bc-core | The pre-commit hook installer at `bc-qa/hooks/install-hooks.sh` runs against each repository the engineer wants gated |
+| Per-repo CI QA gates | `bc-qa` and its hook installer are archived under DEC-5b760c. Per-repo CI is the only QA enforcement home. |
 
 A precondition that fails is not bypassed.
 
@@ -94,13 +94,13 @@ The platform's secrets surface lives at four substrates. Each is governed by a d
 
 The CodeArtifact rotation is the most frequent operational task an engineer performs. CLAUDE.md records the renewal command; absence of a renewed token surfaces as HTTP 401 or 403 on `npm install`.
 
-The Bedrock access key is NOT a separate secret. bc-ai's `boto3.Session(profile_name='barecount', region_name='ap-south-1').client('bedrock-runtime')` uses the local AWS profile credentials; the per-engineer credential is the boundary.
+The Bedrock access key is not a separate secret. `bc-ai` is retired under DEC-ffee4e, and the Registry Authoring Panel runs in bc-core.
 
-**Governing source.** `platform-infra-stack/cdk/lib/constructs/aurora-postgres.ts`; `bc-ai/app/clients/bedrock.py`; CLAUDE.md.
+**Governing source.** `platform-infra-stack/cdk/lib/constructs/aurora-postgres.ts`, DEC-ffee4e, CLAUDE.md.
 
 ## Supply-Chain Governance: AWS CodeArtifact
 
-Every npm install in the five npm-consuming repositories (barecount-devhub, bc-core, bc-portal, bc-admin, bc-qa) routes through AWS CodeArtifact's `npm-mirror` repository per `DEC-441665`. The mirror delegates to `npm-public`, which delegates to npmjs.org. A package not yet seen by the platform is fetched on first install and cached for subsequent installs. bc-ai (Python) and bc-docs (markdown) do not consume the npm registry.
+Npm installs in barecount-devhub, bc-core, bc-portal, and bc-admin route through AWS CodeArtifact's `npm-mirror` under `DEC-441665` (`bc-qa` is archived under DEC-5b760c). The mirror delegates to `npm-public`, which delegates to npmjs.org. A package not yet seen by the platform is fetched on first install and cached for subsequent installs. `bc-docs` does not consume the npm registry, and `bc-ai` is retired under DEC-ffee4e.
 
 | Property | Value |
 |---|---|
@@ -129,7 +129,7 @@ The classification surface admits the four values listed in the readiness baseli
 
 ## bc-qa Pre-Commit Hooks
 
-The pre-commit gate at `bc-qa/hooks/pre-commit` runs against any repository that has installed it via `bash bc-qa/hooks/install-hooks.sh <repo-path>`. The hook enforces:
+`bc-qa`, its hook installer, its shell audit layer, and `devhub_qa_audit` are retired under DEC-5b760c. Per-repo CI is the only QA enforcement home.
 
 | Check | Form |
 |---|---|
@@ -137,11 +137,11 @@ The pre-commit gate at `bc-qa/hooks/pre-commit` runs against any repository that
 | `@ts-ignore` discouraged | Use `@ts-expect-error` with justification comment |
 | `console.log/info/debug/trace` not in `src/` | Only `console.warn()` and `console.error()` admissible |
 | ESLint clean | Per `@barecount/eslint-config` from CodeArtifact |
-| Python `ruff` clean for bc-ai | Per `pyproject.toml` `[tool.ruff]` rules |
+| Python `ruff` for `bc-ai` | Retired (`bc-ai` is retired under DEC-ffee4e) |
 
-The hook is a safety net, not the only enforcement. The post-hoc audit at `bc-qa/audits/audit-repo.sh <repo-path>` runs the full check set against any repository on demand, and the `devhub_qa_audit` MCP tool triggers audits from Claude sessions.
+Per-repo CI enforces each repository's own lint and test checks under DEC-5b760c.
 
-**Governing source.** `bc-qa/hooks/pre-commit`; `bc-qa/hooks/install-hooks.sh`; CLAUDE.md (Coding Standards section).
+**Governing source.** DEC-5b760c, DEC-ffee4e, CLAUDE.md (Coding Standards section).
 
 ## Audit Substrate
 
@@ -173,7 +173,7 @@ AWS CloudTrail is not consumed in the readiness baseline. The Cognito user pool 
 | Pre-commit hook missing on the engineer's clone | The hook is opt-in; an engineer who has not run `install-hooks.sh` skips local enforcement; the post-hoc `bc-qa` audit and CI ESLint gate (where wired) catch the same violations later |
 | PII field misclassified at admission | The wrong `pii_classification` propagates through the chain; correction requires re-running the PII classification step and updating `source.source_field`; later COs and Metric Snapshots inherit the correction at next evaluation |
 
-**Governing source.** `bc-core/src/auth/`; `bc-qa/`; `bc-ai/`.
+**Governing source.** `bc-core/src/auth/`, DEC-5b760c, DEC-ffee4e.
 
 ## Drift Inventory
 
@@ -183,11 +183,11 @@ AWS CloudTrail is not consumed in the readiness baseline. The Cognito user pool 
 | MFA optional in dev | The deployed Cognito user pool has MFA optional in dev and required in prod (per `cognito-user-pool.ts`); the gap is intentional during platform development but recorded |
 | Tenant secret rotation is manual | Tenant `runtime.connection` rows hold per-tenant credentials; rotation is operator-initiated re-authoring; no automated rotation surface in the readiness baseline |
 | Pre-commit hook is opt-in | Engineers who have not installed the hook skip local enforcement; post-hoc audit and CI gates catch the same issues later but the latency is days, not seconds |
-| ESLint and TypeScript strict gates partially wired | CLAUDE.md records per-repo severity (block in bc-core and bc-admin; warn in bc-portal; skip in bc-ai and devhub); CI enforcement matches the severity but per-repo `.github/workflows/` test workflows are absent in the readiness baseline |
+| ESLint and TypeScript strict gates partially wired | Per-repo CI enforces each repository's lint config (`bc-qa` archived under DEC-5b760c). `bc-ai` is retired under DEC-ffee4e. |
 | No formal Security Operations dashboard | No single pane of glass for JWT rejections, scope mismatches, CodeArtifact pulls, PII classification volume, or Cognito admin actions; each emission point is its own surface |
-| Bedrock per-tenant usage not recorded | bc-ai writes one evidence row per invocation but the per-tenant aggregation is not surfaced in the readiness baseline; per-tenant AI cost attribution is queued in AI Usage Visibility (drafted) |
+| Bedrock per-tenant usage not recorded | `bc-ai` is retired under DEC-ffee4e. Per-tenant AI cost attribution is queued in AI Usage Visibility. |
 
-**Governing source.** Audit and Activity Logging; `bc-ai/`; `bc-core/`.
+**Governing source.** Audit and Activity Logging, `bc-core/`, DEC-ffee4e.
 
 | JWT tenant selector match not enforced | `ScopeGuard` enforces platform-versus-tenant route scope only; it does not compare `custom:tenant_id` to `x-tenant-id` or subdomain. | High |
 

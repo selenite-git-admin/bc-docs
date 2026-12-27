@@ -100,3 +100,13 @@ Invariants: **I** meaning once (per-LE partition; consolidation separate declare
 IN: the system-only invariant + the governed LE-bearing field (customer_payment proof case); the universal opaque-id stamp + the §2 selector/purpose-marker; the DEC-7a8cbc amendment + identity-grouping coverage proof; the Layer-A observation prerequisite, honestly costed + SEQUENCED behind the G3 admission fix; the ten-reader id predicate + key-form branch + two-LE test; the reverse code-keyed consumers (§10); the D9-successor mint + alias (never-reuse) + key-form + cutover + LOCKSTEP inbound-FK re-key (3 holders) by re-emission; iterate-per-LE; the class-level grain=LE reshape gate (23 defs, 7 current, pinned) + days_working_capital dedup; per-LE snapshot id key. OUT (named follow-ons): consolidation (Leg D); multi-source/mesh; bukrs retirement. DECIDED by recorded operator grant `2026-10-21T11-23-38-693Z-b472437a` (decided-status ONLY). Every execution unit (CC strip, migration, Kaveri re-observe/re-key, activation, PR merge) still takes its own DBCP + operator gate; the Layer-A/G3 admission fix comes first.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — bc-core 304309f6, 74d5d847, 335624da (LE-bearing classification, per-LE partition); bc-db 6 commits. Left: sequenced G3 admission fix and universal admission-context stamp not confirmed.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> **No contract — canonical OR metric — may declare or need an LE axis, grain, dimension, filter, variable-binding or derivation.** Observation is per SOURCE-ENTITY coordinate (DEC-17112b: runtime.reader_observation_binding keyed on source_entity, NOT per platform-LE); the source→LE resolution and stamp happen once at the canonical boundary; evaluation partitions by the stamped LE; the SO carries the source company coordinate as a confirmed cross-reference only.
+> Also clarifies DEC-4aa1ff §D7 wording ("declared [in the CC] xref derivation" → "system-applied xref derivation") and retires the per-CC reference-kind LE field path (DEC-7f2e73) for the LE case.
+> - Kaveri: with a single realized LE, Δ=0 vs the so_sc_snedd oracle is a TESTABLE EXPECTATION to re-verify per metric after Legs A–C (conditional on every relevant CO resolving to the sole LE and unchanged input selection) — NOT proven now. Validation stays PAUSED until Legs A–C (and the DSO reshape) land.

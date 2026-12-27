@@ -2,7 +2,7 @@
 id: canonical-field-seeding
 order: 54
 title: "Canonical Field Seeding"
-status: drafting
+status: retired
 authority: authoritative
 depends_on: [the-object-model, the-contract-grammar, the-authority-model, business-vocabulary, metric-catalog, business-field-and-business-object-onboarding, data-model-and-schema]
 governing_sources:
@@ -28,7 +28,9 @@ diagrams: []
 
 # Canonical Field Seeding
 
-> **Bridging note.** Where this chapter refers to Business Field, Business Object, or Canonical Field, the semantic-identity role those primitives served is superseded by the **Business Concept Framework (BCF)** — the `concept_registry` schema (Entity / Characteristic / Business Concept), authored through governed ceremonies (AI panel + C5 operator-confirm + F3 write). The legacy `contract.business_field` / `contract.business_object` / canonical-field tables remain in use for OC/CC `field_selection` binding, so the mechanics described here stay valid for that purpose; for semantic identity — "what does this field mean?" — consult the BCF registry. Governing ADRs: DEC-02f5a9 (greenfield), DEC-61850f (adoption). See The Contract Grammar and The Object Model for the Registry model.
+> **Retired procedure. Do not run it.** Canonical Field is retired for Business Concept under DEC-cb9d4f. The steps below are kept as history. To add a concept, use [Business Concept onboarding](business-field-and-business-object-onboarding.md).
+
+> **Bridging note.** `Business Field` and `Canonical Field` are retired for Business Concept under DEC-cb9d4f (DEC-02f5a9, FND-ERR-013). `Business Object` is retired for entity under DEC-cb9d4f. The legacy `contract.business_field`, `contract.business_object`, and `contract.canonical_field` tables are retired and no longer in use. See The Contract Grammar and Business Concept Registry for the current model.
 
 ## Scope
 
@@ -81,7 +83,7 @@ The procedure does not run speculatively. Every CF is traceable to a metric form
 |---|---|
 | Cognito authenticated session for a platform actor | CF mutations are `@PlatformOnly()` JWT-guarded |
 | The bc-core canonical-field surface is reachable | The procedure writes via `POST /api/canonical-fields` and reads via `GET /api/canonical-fields` |
-| Metric definitions are registered with formula variables | The demand signal is `metric.metric_formula_variable.field_name`; without metric definitions there is nothing to seed |
+| Metric definitions are registered | Legacy `metric.metric_formula_variable` is retired under DEC-80eade. Metric formulas live in `mcf.*`. |
 
 A precondition that fails is not bypassed. The procedure does not seed CFs from a speculative list; the demand signal is mandatory.
 
@@ -89,21 +91,9 @@ A precondition that fails is not bypassed. The procedure does not seed CFs from 
 
 ## Step 1: Extract the Demand Signal
 
-The actor extracts the set of unique variable field names from current metric formulas:
+Legacy `metric.metric_formula` and `metric.metric_formula_variable` are retired under DEC-80eade. Metric formulas live in `mcf.*`.
 
-```
-SELECT DISTINCT mfv.field_name
-FROM metric.metric_formula_variable mfv
-JOIN metric.metric_formula mf
-  ON mf.metric_formula_id = mfv.metric_formula_id
-WHERE mfv.role IN ('input', 'output')
-  AND mf.is_current = true
-ORDER BY mfv.field_name;
-```
-
-The query returns the set of names that the platform's current metric formulas depend on. Every name in this set must eventually be a registered CF; the chapter calls this the demand signal.
-
-**Governing source.** Metric Catalog.
+**Governing source.** DEC-80eade.
 
 ## Step 2: Read Existing CFs
 
@@ -117,25 +107,9 @@ The actor collects the registered set of `field_name` values.
 
 ## Step 3: Identify Gaps
 
-The actor compares the demand signal (Step 1) against the registered set (Step 2). Names in the demand signal but not in the registered set are gaps. The chapter recommends the gap query in SQL form because the result is the work list the seeding session operates on:
+This gap query against `metric.metric_formula_variable` and `contract.canonical_field` is retired (DEC-80eade, DEC-cb9d4f).
 
-```
-SELECT mfv.field_name, COUNT(*) AS formula_count
-FROM metric.metric_formula_variable mfv
-JOIN metric.metric_formula mf
-  ON mf.metric_formula_id = mfv.metric_formula_id
-LEFT JOIN contract.canonical_field cf
-  ON cf.field_name = mfv.field_name
-WHERE cf.canonical_field_id IS NULL
-  AND mfv.role IN ('input', 'output')
-  AND mf.is_current = true
-GROUP BY mfv.field_name
-ORDER BY formula_count DESC;
-```
-
-`formula_count` ranks the gaps by how many metric formulas reference each missing CF; the highest-impact gaps land first in the seeding session.
-
-**Governing source.** Metric Catalog; The Contract Grammar.
+**Governing source.** DEC-80eade, DEC-cb9d4f.
 
 ## Step 4: Register CFs Individually
 
@@ -186,168 +160,37 @@ The bulk endpoint enforces the same per-row validation as the single endpoint; a
 
 ## Step 6: Verify Zero Gaps
 
-After registration, the actor re-runs the gap query (Step 3) and confirms the result is empty:
+This verification query against `metric.metric_formula_variable` and `contract.canonical_field` is retired (DEC-80eade, DEC-cb9d4f).
 
-```
-SELECT mfv.field_name, cf.canonical_field_id
-FROM metric.metric_formula_variable mfv
-LEFT JOIN contract.canonical_field cf
-  ON cf.field_name = mfv.field_name
-WHERE cf.canonical_field_id IS NULL
-  AND mfv.role IN ('input', 'output');
-```
-
-Zero rows confirm that every formula variable has a corresponding CF. Any remaining row identifies an incomplete seeding session and is fixed before the actor proceeds to Canonical Contract Creation.
-
-**Governing source.** The Contract Grammar; Chain Completeness and Verdict.
+**Governing source.** DEC-80eade, DEC-cb9d4f.
 
 ## CF Certification
 
-CF seeding (Steps 1-6) admits CFs in pre-SDA `draft` state. Admission proves the CF is named correctly and traceable to a demand signal. Admission does **not** prove the CF can participate in a metric chain. Certification — under the Semantic Definitions Authority (SDA, DEC-a17d0f) — does, by carrying the CF through the unified six-state lifecycle to `certified` with an explicit `semantic_family` classification under SDA gates G1–G8 and the related authoring-time gates G9–G11.
+`Canonical Field` certification and the `/api/semantic-definitions/cf/*` workflow are retired under DEC-cb9d4f (DEC-02f5a9, FND-ERR-013). `contract.certification_record` is frozen deny-all (DEC-7f9597, recorded as frozen in DEC-fbc085). `bc-ai` is retired under DEC-ffee4e.
 
-A CF that is not `certified` (or whose `semantic_family` is null) may not serve as an input to a metric contract that is activating. The activation gate (Step 0, separate slice) refuses MC activation on any input CF whose state is not `(status_code='certified', semantic_family IS NOT NULL)`. Already-active MCs are unaffected by retroactive enforcement; only new activations consult the gate.
-
-**Governing authority for the certification step.** DEC-a17d0f (Semantic Definitions Authority). SDA owns the lifecycle (six states: `proposed → reviewing → certified → deprecated → superseded` plus terminal `withdrawn`; `is_archived` as an independent visibility flag), the deterministic gates G1–G8 at certification time and G9–G11 at authoring time, the override matrix (overridable G1 / G2b / G3 / G4 with rationale ≥ 40 chars + auto-spawned follow-up TSK; non-overridable G2a / G5 / G6 / G7 / G8 / G10 Class-A), and the evidence ledger `contract.certification_record` (DBCP-1c).
-
-**Supporting amendments.** DEC-b7affa (D404 — G11 BF↔CF semantic-family compatibility, mostly non-overridable, fires at `cc_field_mapping` authoring time). DEC-a49413 (D407 — implementation profile naming the multi-vendor advisory panel for CF `semantic_family` classification + `cf_dedup` advisory).
-
-**AI posture.** Per DEC-a17d0f §5, bc-ai is admitted as **advisory evidence requiring human acknowledgement, never autonomous authority**. AI verdicts never transition state, never block, never certify. Deterministic gates are the only blocking authority.
-
-**Governing source.** DEC-a17d0f; DEC-b7affa; DEC-a49413.
+**Governing source.** DEC-cb9d4f, DEC-7f9597, DEC-ffee4e.
 
 ## Step 7: Submit for Review with proposed semantic_family
 
-The actor submits a draft CF to SDA review with a proposed `semantic_family`:
-
-```
-POST /api/semantic-definitions/cf/:id/submit-for-review
-{ "semanticFamily": "measure-currency" }
-```
-
-The `semantic_family` value is chosen from the closed enum sourced from `bc-core/src/registry/semantic/compatibility-filter.service.ts:36-59` (24 values; per DEC-a17d0f §7, normalised by DBCP-1a into `master.semantic_family`):
-
-| Group | Values |
-|---|---|
-| Identifier / code | `identifier`, `code` |
-| Descriptor | `name`, `text` |
-| Measure | `measure-currency`, `measure-count`, `measure-ratio`, `measure-percent`, `measure-score` |
-| Temporal | `date`, `period`, `datetime`, `duration` |
-| Conformed dimension | `dim-calendar-date`, `dim-fiscal-period`, `dim-currency`, `dim-country`, `dim-legal-entity`, `dim-gl-account`, `dim-cost-center`, `dim-customer`, `dim-vendor`, `dim-product` |
-
-The actor may consult the SDA's advisory suggest endpoint before submitting, for a recommendation only:
-
-```
-POST /api/semantic-definitions/cf/:id/classify/suggest
-```
-
-This invokes the multi-vendor advisory panel (Gemini Maker / OpenAI Checker / Claude Moderator per DEC-a49413) in advisory mode without state change. Response carries a recommended family + rationale. **The recommendation is advisory; the operator's submitted value is what the SDA gates evaluate.**
-
-**Governing source.** DEC-a17d0f §6 (service surface); DEC-a49413 (panel composition); DEC-804874 (semantic_family column).
+The `/api/semantic-definitions/cf/*` endpoints are retired under DEC-cb9d4f.
 
 ## Step 8: Preview SDA gates
 
-Before committing the certify transition, the actor previews the gate run:
-
-```
-POST /api/semantic-definitions/cf/:id/certify/preview
-```
-
-The response reports per-gate verdicts from SDA's `gates.ts` evaluator. For CF certification at the `reviewing → certified` transition, gates G1–G8 are evaluated (per DEC-a17d0f §4):
-
-| Gate | Concern | Overridable? |
-|---|---|---|
-| G1 | Naming profile (P3 — CF) compliance | Yes (rationale + follow-up TSK) |
-| G2a | Exact-identity uniqueness | No |
-| G2b | Normalized-form collision | Yes |
-| G3 | Definition presence and quality | Yes |
-| G4 | Provenance presence | Yes |
-| **G5** | **`semantic_family` populated and in master enum (CF-binding)** | **No** |
-| **G6** | **Data type / unit compatibility per `semantic_family` compatibility matrix** | **No** |
-| G8 | Anti-BO-prefix on CF naming | No |
-
-Gates G9 (reference admissibility at authoring time), G10 (Meaning-once on `cc_field_mapping`), and G11 (BF↔CF compatibility — DEC-b7affa) fire downstream when this CF is referenced by a CC or MC; they do not run at CF certification time.
-
-The advisory panel (Gemini / OpenAI / Claude per DEC-a49413) runs alongside the gate evaluation and writes evidence to `advisory_verdicts[]`. The panel does not produce a gate verdict; its combined acknowledgement state maps to SDA §5's `green / amber / red / unverified` vocabulary.
-
-**Governing source.** DEC-a17d0f §4; DEC-a49413 §2.
+The SDA gate preview endpoint is retired under DEC-cb9d4f.
 
 ## Step 9: Certify
 
-```
-POST /api/semantic-definitions/cf/:id/certify
-{
-  "semanticFamily": "measure-currency",
-  "overrides": [
-    { "gateCode": "G3", "rationale": "..." }     // only when an overridable gate failed
-  ],
-  "acknowledgements": [
-    { "surface": "advisory_panel", "verdict": "amber", "rationale": "..." }   // only when AI verdict requires
-  ]
-}
-```
-
-Per SDA's contract:
-
-- **Hard refusal** on any non-overridable gate (G2a / G5 / G6 / G7-BF / G8-CF / G10 Class-A) — the CF stays at its current state; SDA writes a `return_to_author` row to `contract.certification_record` with `gate_results_json` carrying the failed gate evidence.
-- **Overridable gate failure** — operator may proceed by supplying `overrides[]` entries with rationale ≥ 40 chars; SDA auto-spawns a follow-up TSK tagged `sda-override`, records its UID in `override_followup_task_uid`, and proceeds.
-- **AI advisory amber / red / unverified** — operator must supply matching `acknowledgements[]` rationale ≥ 40 chars per DEC-a17d0f §5; same auto-spawned follow-up mechanic. If a deterministic gate fails, AI acknowledgement does not bypass.
-
-On success the CF transitions `reviewing → certified` with `semantic_family` recorded. The transition is terminal for the certified value; re-classification requires `deprecated → superseded` with a successor CF carrying the corrected family (per SDA §2).
-
-`contract.certification_record` is written per DEC-a17d0f §7. All columns populated to SDA's contract: `primitive_type='canonical_field'`, `primitive_id`, `action_code`, `from_state_code` / `to_state_code` per the six-state lifecycle, `gate_results_json` as a `GateResult[]` array per `bc-core/src/registry/semantic-definitions/gates.ts`, `advisory_verdicts_json` carrying entries `{surface, verdict, confidence, rationale, model_id, prompt_hash, timestamp, acknowledgement}` per DEC-a17d0f §5 (one entry per panel participant + one for `cf_dedup`), and `override_*` fields populated when the override / acknowledgement path is used.
-
-`contract.l_node_semantic_trace` is **not** used for CF certification evidence — that table is MC × variable × L-node chain-trace evidence (D366).
-
-On a successful `reviewing → certified` transition, SDA fires the D366 refresh hook for every CC that maps this CF, so L-node verdicts re-roll for affected metric contracts: `LNodeSemanticService.refreshAffectedMetrics(ccId)` is called per CC fanned out from `cc_field_mapping WHERE canonical_field_id = :cfId` (per DEC-a49413 §6).
-
-**Governing source.** DEC-a17d0f §§4–7; DEC-a49413 §§5–6; DEC-804874 (D366).
+The SDA certify endpoint is retired under DEC-cb9d4f. `contract.certification_record` is frozen deny-all (DEC-7f9597, recorded as frozen in DEC-fbc085). Legacy `l_node` tables and `LNodeSemanticService` are retired under DEC-b390ef.
 
 ## Step 10: Bulk Certification
 
-The SDA's certify path admits bulk operations for the one-time backfill of pre-SDA CFs in `draft` with `semantic_family IS NULL`:
-
-```
-POST /api/semantic-definitions/cf/batch-certify
-{
-  "certifications": [
-    { "cfId": "...", "semanticFamily": "measure-currency", "overrides": [], "acknowledgements": [] },
-    { "cfId": "...", "semanticFamily": "period",           "overrides": [], "acknowledgements": [] }
-  ]
-}
-```
-
-Per-CF discipline follows SDA's contract:
-
-| Rule | Form |
-|---|---|
-| Per-CF gates run independently | One CF's gate failures do not affect other CFs in the batch |
-| Per-CF advisory panels run concurrently across CFs (N ≤ 5 default), sequentially within a CF | Maker → Checker → Moderator within a CF; up to N CFs in flight |
-| Per-CF overrides + acknowledgements | Each requires per-CF rationale ≥ 40 chars + per-CF auto-spawned follow-up TSK. No batch-level override |
-| Atomic per CF | One `certification_record` row per CF per attempt; failures leave the CF at its current SDA state |
-
-The pre-SDA CF backfill is coordinated with SDA Phase 1 DBCP-1d (bulk `draft → proposed` migration).
-
-**Governing source.** DEC-a17d0f §§4, 9; DEC-a49413 §7.
+The bulk certify endpoint is retired under DEC-cb9d4f.
 
 ## Step 11: Verify Certification Coverage
 
-After certification (single or bulk), the actor verifies zero uncertified CFs in the demand signal:
+This SQL check against `metric.metric_formula_variable` and `contract.canonical_field` is retired (DEC-80eade, DEC-cb9d4f).
 
-```sql
-SELECT mfv.field_name, cf.status_code, cf.semantic_family
-FROM metric.metric_formula_variable mfv
-JOIN metric.metric_formula mf
-  ON mf.metric_formula_id = mfv.metric_formula_id
-LEFT JOIN contract.canonical_field cf
-  ON cf.field_name = mfv.field_name
-WHERE mfv.role IN ('input', 'output')
-  AND mf.is_current = true
-  AND (cf.status_code IS DISTINCT FROM 'certified' OR cf.semantic_family IS NULL);
-```
-
-Zero rows confirm every metric formula variable resolves to a `certified` CF with a populated `semantic_family`. Any remaining row blocks MC activation for the metric(s) that reference it (Step 0 gate, separate slice).
-
-**Governing source.** DEC-a17d0f; Chain Completeness and Verdict.
+**Governing source.** DEC-80eade, DEC-cb9d4f.
 
 ## Naming Rules
 
@@ -418,9 +261,9 @@ The chapter records four forbidden patterns. They are forbidden because each one
 | Use BO-scoped names for CFs | CFs use metric vocabulary; the CC `cc_field_mapping` translates BF (BO-scoped) to CF (metric-scoped). A BO-prefixed CF collapses the distinction |
 | Skip the verification step (Step 6) | Unverified CF seeding propagates gaps into CC creation (missing `cc_field_mapping` targets) and MC creation (unbound variables); the verification is the chapter's confirmation that the demand signal is satisfied |
 | Seed CFs without a demand signal | Every CF is traceable to a metric formula variable or to a grain reference; speculative CFs accumulate as registry noise that later chapters cannot clean up |
-| Backfill `semantic_family` directly via SQL | Bypasses the SDA gates and the evidence trail in `contract.certification_record`. All transitions go through the SDA state-transition endpoints (DEC-a17d0f §6) |
+| Backfill `semantic_family` directly via SQL | `contract.certification_record` is frozen deny-all (DEC-7f9597, recorded as frozen in DEC-fbc085), and SDA endpoints are retired under DEC-cb9d4f. |
 | Treat a non-overridable SDA gate (G2a, G5, G6, G7-BF, G8-CF, G10 Class-A) as overridable | The SDA's non-overridable gates have no override path. Operator remediation is to fix the inputs and re-submit (DEC-a17d0f §4) |
-| Use AI panel consensus as an autonomous certifier | bc-ai is advisory evidence only per DEC-a17d0f §5. Human certifier acknowledgement is the lock; AI verdicts never transition state, never block, never certify |
+| Use AI panel output as an autonomous certifier | `bc-ai` is retired under DEC-ffee4e. Human approval remains required, and AI verdicts never certify autonomously. |
 
 **Governing source.** The Contract Grammar; Chain Completeness and Verdict; DEC-a17d0f; DEC-a49413.
 

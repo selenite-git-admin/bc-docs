@@ -12,7 +12,7 @@ governing_sources:
 governing_adrs:
   - DEC-771baf (Tenant database architecture and run scope)
   - DEC-f02230 (Tenant DB schema organization)
-  - DEC-2c79c8 (Per-tenant SQL isolation; evidence tables in tenant schemas)
+  - DEC-7df811 (Database-per-tenant isolation; supersedes DEC-2c79c8)
   - DEC-ebb3cd (Evidence and lineage write semantics — D387: best-effort + proof_status; per-evaluation lineage cardinality). For metric evaluation its best-effort rule and `proof_status` marker are replaced by DEC-48d222; it still governs the boundaries not yet brought to the atomic posture
   - DEC-48d222 (D578: atomic proof for metric evaluation — Evidence and Lineage join the Snapshot transaction; WORM archive best-effort)
   - DEC-09fb2f (D575: tenant evidence-chain immutability and runtime identity separation)
@@ -35,7 +35,7 @@ This chapter follows the authoritative Foundation reading in which Evidence and 
 
 The durability contract now differs by boundary (section Proof durability):
 - **Metric evaluation is atomic** (DEC-48d222, D578). The act's Evidence and Lineage are written in the Metric Snapshot's own tenant transaction. If they cannot be written, the snapshot is not recorded: no proof, no record.
-- **The other boundaries remain best-effort** per DEC-ebb3cd (D387) until their own governed units bring them to the atomic posture.
+- **Local RDS proof writes are atomic across boundaries.** Best-effort under DEC-ebb3cd applies only to S3 WORM archive publication (DEC-48d222).
 - **One admission path is already atomic.** The admission-batch path writes Evidence and Lineage in its own transaction (DEC-48d222).
 - **The `proof_status` marker is retired.** DEC-ebb3cd's durable `proof_status` marker exists in no schema, platform or tenant; the proof is read from the preserved records themselves.
 
@@ -50,7 +50,7 @@ The platform produces two proof object types at every proof-emitting evaluation-
 | Evidence Object | Records that a proof-emitting act occurred, what was referenced, under what conditions, and with what outcome | Tenant | Tenant evidence store defined by current tenant-schema ADRs and Data Model and Schema |
 | Lineage Object | Records explicit reference relationships established at a proof-emitting act | Tenant | Tenant lineage store defined by current tenant-schema ADRs and Data Model and Schema |
 
-Both proof object types are immutable and append-only per the Evidence Object section of The Object Model and the Lineage Object section of The Object Model. They are not modified after emission; corrections take the form of new acts that produce new proof. DEC-2c79c8 isolates the proof storage tables per tenant. DEC-f02230 governs the tenant schema in which they reside.
+Both proof object types are immutable and append-only per the Evidence Object section of The Object Model and the Lineage Object section of The Object Model. They are not modified after emission; corrections take the form of new acts that produce new proof. DEC-7df811 isolates proof storage in one database per tenant (superseding DEC-2c79c8). DEC-f02230 governs the tenant schema in which they reside.
 
 ## Evidence Object at runtime
 
@@ -58,7 +58,7 @@ The Evidence Object records that a proof-emitting act occurred and what its outc
 
 | Evidence concern | Runtime effect |
 |---|---|
-| Emission act | Evidence is emitted synchronously with the act it describes: a progression-object emission, a record-level outcome at admission, or a governed action outcome-resolution act against a preserved Action Object. For metric evaluation the write is part of the act's transaction (DEC-48d222); at the boundaries still on DEC-ebb3cd it is best-effort, and a failed write does not roll back the act. |
+| Emission act | Evidence is emitted synchronously with the act it describes: a progression-object emission, a record-level outcome at admission, or a governed action outcome-resolution act against a preserved Action Object. Local Evidence and Lineage writes commit atomically with the act (DEC-48d222). Only S3 WORM archive publication stays best-effort. |
 | Recorded content | The Evidence record captures evaluation type, inputs, outputs, evaluation context, outcome, and timestamp per the Evidence Object section of The Object Model. The exact record schema lives in the Contract Schemas reference and the relevant tenant-schema ADRs. |
 | Immutability | Evidence is not modified after emission. A correction is a new act that produces a new Evidence record. Retention policy may apply to historical Evidence; modification does not. |
 | Coverage | Every proof-emitting act emits at least one Evidence record. Acts that do not produce a new progression object, such as rejected admissions and action outcome resolution, still emit Evidence describing the act. Whether a given act's proof is present is read from the preserved Evidence and Lineage records, never from a marker. |
@@ -90,8 +90,8 @@ Per the Lineage Object section of The Object Model, deeper traversal of the depe
 
 ### Boundaries still on DEC-ebb3cd (D387)
 
-Admission, canonical evaluation and action evaluation still emit proof best-effort, per DEC-ebb3cd, until their own governed units bring them to the atomic posture:
-- a failed proof write does not roll back the act;
+Local RDS proof writes across admission, canonical evaluation, and action evaluation are atomic. DEC-48d222 re-scoped DEC-ebb3cd best-effort to S3 WORM archive publication:
+- A failed local proof write rolls back the act.
 - a missing proof write is **not** inferred or reconstructed: the preserved records are the only proof, and an act without them is not authoritatively proved.
 
 The admission-batch path is the exception (DEC-48d222). It already writes Evidence and Lineage in the transaction of the act. The WORM archive copy stays deferred.
@@ -184,7 +184,7 @@ Retention of Evidence and Lineage is governed at the storage layer. Retention po
 
 | Retention rule | Effect on authoritative status |
 |---|---|
-| Evidence and Lineage are emitted with the act | Per the Proof emission at every boundary section of The Evaluation Boundaries, the Orthogonal proof objects section of The Object Model, DEC-48d222 (metric evaluation: in the act's transaction) and DEC-ebb3cd (other boundaries: best-effort), the act is authoritatively proved when its preserved Evidence and Lineage records exist. For a metric evaluation, the proof projection reports how strong that proof is. |
+| Evidence and Lineage are emitted with the act | Local Evidence and Lineage commit in the act's transaction (DEC-48d222). The act is authoritatively proved when its preserved records exist. For a metric evaluation, the proof projection reports how strong that proof is. |
 | Retention policy preserves Evidence and Lineage over a declared period | The act remains authoritatively proved while its preserved proof records exist. |
 | Retention policy ages Evidence or Lineage out of the authoritative evidence chain | Per the Orthogonal proof objects section of The Object Model and Invariant VI, the platform does not treat the act as authoritatively proved for audit. Consumers observe aged-out proof as the absence of preserved Evidence and Lineage records; nothing is rewritten on the progression row. |
 | Storage failure removes Evidence or Lineage outside retention policy | The same rule applies. Recovery that restores the preserved proof records restores authoritative auditability; reconstruction that synthesizes new records does not. |
@@ -222,7 +222,7 @@ Subsequent chapters describe how the proof chain is consumed by tenant-scoped su
 - SOC 2 Conformance
 - DEC-771baf: Tenant database architecture and run scope (Decisions)
 - DEC-f02230: Tenant DB schema organization (Decisions)
-- DEC-2c79c8: Per-tenant SQL isolation; evidence tables in tenant schemas (Decisions)
+- DEC-7df811: Database-per-tenant isolation, superseding DEC-2c79c8 (Decisions)
 - DEC-ebb3cd: Evidence and Lineage write semantics (D387) (Decisions)
 - DEC-48d222: Atomic proof for metric evaluation (D578) (Decisions)
 - DEC-09fb2f: Tenant evidence-chain immutability and runtime identity separation (D575) (Decisions)

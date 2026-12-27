@@ -16,8 +16,8 @@ governing_sources:
 governing_adrs:
   - DEC-ae331f (Staged pursuit of ISO 27001 readiness and SOC 2 Type I on reduced criteria; Type I first on Security plus Confidentiality plus Processing Integrity, with Availability and Privacy added per maturity gates)
   - DEC-ebf0b4 (Session Discipline and Data Integrity Rules; the D268 ten-rule policy)
-  - DEC-bebaec (Chain Completeness SSOT; the platform's processing-integrity authority)
-  - DEC-804874 (L-Node Verification with Semantic Family Classification; the session-close gate per D366)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
+  - DEC-804874 (Superseded by DEC-b390ef, legacy l_node tables and gate retired)
   - DEC-1918d0 (Two-database split; the confidentiality control)
   - DEC-771baf (Tenant database topology; the confidentiality refinement)
   - DEC-3395bc (bc-docs SSOT cutover; the docs anti-scraping mechanism)
@@ -67,8 +67,8 @@ The Common Criteria are the SOC 2 baseline that every engagement honors. The CC 
 | CC1 Control Environment | `CLAUDE.md`, the founder discipline, the Decision and Change Procedure substrate, the eight ADR hygiene rules per `DEC-623f8f`, the ten D268 rules per `DEC-ebf0b4` |
 | CC2 Communication | DevHub session boot, the `change_records` table, the `plan_approvals` table, the per-session activity log |
 | CC3 Risk Assessment | DevHub `risks` table per Risk and Vendor Management; per-row category, likelihood, impact, score, mitigation, owner, status |
-| CC4 Monitoring | bc-qa audits (on-demand) per Quality Assurance; ADR hygiene audit; audit harness per `DEC-8391fd`; `audit_findings` table |
-| CC5 Control Activities | bc-qa preventive gates (ESLint, ts-strict, no-eval); pre-commit hook; the change-record approval procedure; the L-node semantic gate at session close per `DEC-804874` |
+| CC4 Monitoring | Per-repo CI checks (`bc-qa` archived under DEC-5b760c), decision-record hygiene audit, and `audit_findings` table |
+| CC5 Control Activities | Per-repo CI gates (`bc-qa` archived under DEC-5b760c) and the change-record approval procedure. The `DEC-804874` L-node gate is retired under DEC-b390ef. |
 | CC6 Logical and Physical Access | Cognito JWT authentication; ScopeGuard; `@PlatformOnly()` and tenant-scoped decorators; two-database split per `DEC-1918d0`; per-tenant topology per `DEC-771baf` |
 | CC7 System Operations | Operations section chapters (Deployment Topology, Observability and Telemetry, Performance and Scale, Incident and Change Management) |
 | CC8 Change Management | Decision and Change Procedure; the change-record plan-and-report pair; the D268 self-audit at session close |
@@ -106,13 +106,13 @@ The Processing Integrity category is the platform's strongest Trust Services Cri
 | Immutability and append-only authoritative state | The Object Model Invariant III; corrections produce new versions |
 | Evidence emission | Invariant VI; every governed boundary act emits Evidence; no authoritative state without Evidence |
 | Lineage emission | Per-progression-object Lineage rows; the proof chain is reconstructable |
-| Chain completeness verdict | `DEC-bebaec` (Chain Completeness SSOT); the persisted `chain_status` table is the canonical processing-integrity verdict |
-| L-node semantic verification | `DEC-804874` (L-Node Verification with Semantic Family Classification); per-MC L1 through L8 verdicts |
-| Session-close gate | The L-node gate per CLAUDE.md (Session Protocol step six); regression in the chain semantic state during a session window blocks close |
+| Chain status surface | `contract.chain_status` (DEC-bebaec) is retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. |
+| Legacy L-node verification | Retired (`DEC-804874` superseded by DEC-b390ef, legacy `l_node` tables retired). |
+| Session-close gate | The `DEC-804874` L-node gate is retired under DEC-b390ef. See Sessions, Hooks and MCP Tooling for current close gates. |
 
-The chain integrity SSOT and the L-node gate are the load-bearing PI controls. The Foundation invariants provide the discipline; the Operating Model's contract chain is the runtime; the persisted verdict tables are the audit trail. A SOC 2 PI audit reads these substrates as the primary evidence.
+`mcf.mcv_chain_status` is the chain status substrate. The Foundation invariants provide the discipline, and the contract chain is the runtime. A SOC 2 PI audit reads these substrates as primary evidence.
 
-**Governing source.** Foundation; Operating Model: Chain Completeness and Verdict; DEC-bebaec; DEC-804874.
+**Governing source.** Foundation, DEC-b390ef.
 
 ## Availability (A): Excluded from Type I per DEC-ae331f
 
@@ -159,7 +159,7 @@ Per `DEC-ae331f`, the platform's first engagement is Type I on the three reduced
 | Type I first | The first audit is Type I; Type II is gated on maturity |
 | Reduced TSC scope | Security plus Confidentiality plus Processing Integrity only; Availability and Privacy are excluded from the first engagement |
 | No audit underway in the readiness baseline | The chapter records substrate, not attestation; no SOC 2 report exists |
-| The chain integrity SSOT is the PI substrate | The persisted `chain_status` and `l_node_semantic_verdict` tables are the canonical PI authority; ad-hoc PI claims are not made |
+| Chain status is the PI substrate | `contract.chain_status` and `l_node` tables are retired under DEC-b390ef. `mcf.mcv_chain_status` holds chain status. |
 | The two-database split is the C substrate | Confidentiality is structural; cross-tier prevention is connection-isolation, not application-level |
 | The change-record plan-and-report pair is the CC8 substrate | Every governed change carries the plan and the report |
 
@@ -171,7 +171,7 @@ Per `DEC-ae331f`, the platform's first engagement is Type I on the three reduced
 |---|---|
 | Type I engagement reveals an undocumented control | The control is added to the chapter and to the supporting substrate; an ADR records the addition |
 | Type I engagement reveals a missing change record | The session is reconstructed from the activity log and the change record is written retroactively or the discipline gap is recorded honestly |
-| The L-node gate fails open under bc-core outage | The gate's fail-open behavior per `DEC-804874` is documented; the audit reads the override rationale or the fail-open warning in the change record |
+| Legacy L-node gate (retired) | The `DEC-804874` L-node gate is retired under DEC-b390ef. See Sessions, Hooks and MCP Tooling for current close gates. |
 | The risk register has unregistered risks | The audit raises the gap; operator runs `devhub_risk_add` to create the rows |
 | The NC register has unresolved blocking findings | The audit reads the NC register's lifecycle status; unresolved blocking NCs are an open finding |
 | Maturity gate is missed | Type II engagement is deferred; the readiness window extends |
@@ -185,11 +185,11 @@ Per `DEC-ae331f`, the platform's first engagement is Type I on the three reduced
 | No SOC 2 audit underway | Recorded; the chapter records substrate, not attestation |
 | No SLAs, no on-call rotation, no formal status page (Availability gap) | Recorded per Operations: Incident and Change Management; the Type II Availability addition is gated on maturity |
 | No formal management-review meeting cadence (CC1) | Recorded; the founder cold-read substrate carries the discipline in the readiness baseline |
-| No automated continuous monitoring (CC4) | Recorded; bc-qa audits are on-demand; the CI integration point exists but is not wired |
+| Automated continuous monitoring (CC4) | `bc-qa` is archived under DEC-5b760c. Per-repo CI is the only QA enforcement home. |
 | Audit logs are not append-only with HMAC signatures | Recorded; A.8.15 conformance via Audit and Activity Logging records the JSONL trail; cryptographic tamper-evidence is queued |
 | Change-record approval is recorded but not enforced as a blocking gate at session close | Recorded; CC8 substrate exists; enforcement gate is queued |
 | Privacy mechanism per `DEC-bd5492` has Phase 3 surface deferred (tenant DB nullification, JSONB masking) | Recorded per Privacy and the Immutable Fact; Privacy criterion is excluded from Type I scope per `DEC-ae331f` |
-| Provider-pricing drift is not auto-tracked (CC3 risk-assessment depth) | Recorded; static price snapshots in bc-ai code are operator-updated; auto-tracking is queued |
+| Provider-pricing drift is not auto-tracked (CC3 risk-assessment depth) | Recorded (`bc-ai` is retired under DEC-ffee4e). Auto-tracking is queued. |
 
 **Governing source.** DEC-ae331f; Operations chapters; Privacy and the Immutable Fact.
 
@@ -202,7 +202,7 @@ Per `DEC-ae331f`, the platform's first engagement is Type I on the three reduced
 | Decision and Change Procedure | The change-record substrate, the ADR hygiene rules, the D268 session discipline | The CC1 and CC8 mappings |
 | Audit and Activity Logging | The audit substrate | The CC2 monitoring substrate; the CC4 monitoring control |
 | Risk and Vendor Management | The risk register and vendor inventory | The CC3 mapping |
-| Quality Assurance | The bc-qa preventive control surface | The CC5 mapping |
+| Quality Assurance | Per-repo CI QA enforcement (`bc-qa` archived under DEC-5b760c) | The CC5 mapping |
 | Chain Completeness and Verdict | The platform's processing-integrity authority | The PI mapping |
 | Privacy and the Immutable Fact | The nullification mechanism | The future Privacy criterion's substrate |
 | Operations: Incident and Change Management | The incident triage path | The CC7 mapping; the future Availability criterion's substrate |
@@ -226,8 +226,8 @@ Per `DEC-ae331f`, the platform's first engagement is Type I on the three reduced
 - Operations: Performance and Scale
 - DEC-ae331f (Staged pursuit of ISO 27001 readiness and SOC 2 Type I on reduced criteria)
 - DEC-ebf0b4 (Session Discipline and Data Integrity Rules)
-- DEC-bebaec (Chain Completeness SSOT)
-- DEC-804874 (L-Node Verification with Semantic Family Classification)
+- DEC-bebaec (superseded by DEC-b390ef, replaced by `mcf.mcv_chain_status`)
+- DEC-804874 (superseded by DEC-b390ef, legacy `l_node` tables retired)
 - DEC-1918d0 (Two-database split)
 - DEC-771baf (Tenant database topology)
 - DEC-3395bc (bc-docs SSOT cutover)

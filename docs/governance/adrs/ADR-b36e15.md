@@ -99,3 +99,12 @@ AUTHORITY: recorded operator grant `2026-12-17T10-34-10-332Z-a7219021`, text sha
 'Released' and 'release' are not a state or an act; the platform side ends at certified (active).
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — bc-core 1f335dd2, 54f4e7dd, 7537340c (pool-ready binds to approved-and-beyond); bc-db 0037 freeze-from-approval applied (superseded by 0120).*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Authority: operator grants 01cac827 (#208 decision) + 7a84bacf (#210 review-through-acceptance + merge).
+> BOUNDARY — the merge records the DECIDED TEXT ONLY. The widened binding is UNUSABLE until two separate governed units land: (a) the bc-db content-freeze-from-approval migration extending contract.fn_cv_immutable_gov_check (DEC-7b15c7/D429) to freeze contract_json from approved onward (Invariant III; DB); (b) the app-level fact-producing draft-transition guard on BOTH write paths incl. ContractAnalyticsRepository.bulkTransition (Platform; bulkTransition's broader DEC-d9fa49 bypass is TSK-28678a + RSK-314ec1). Then the widened G4 evaluator (Platform #936). No 0036 byte change; no certification/tenant-eval/live-apply authorized. Nonblocking doc cleanup owed: narrow "planes cannot disagree" (they share ordering, not the eligible-state set).

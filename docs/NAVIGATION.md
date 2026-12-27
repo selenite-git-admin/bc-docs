@@ -20,6 +20,7 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [The Authority Model](foundation/the-authority-model.md)
 - [The Dual-Layer Interaction Model](foundation/the-dual-layer-interaction-model.md)
 - [The Governed Selection](foundation/the-governed-selection.md)
+- [Foundation facts (generated)](foundation/foundation-facts.md)
 
 ### Operating Model
 
@@ -97,9 +98,10 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [Development: Overview](development/development-overview.md)
 - [DevHub](development/devhub.md)
 - [The Controller Operating Model](development/the-controller-operating-model.md)
+- [Sessions, Hooks and MCP Tooling](development/sessions-hooks-and-mcp.md)
 - [Decision and Change Procedure](development/decision-and-change-procedure.md)
 - [Build and Release](development/build-and-release.md)
-- [Continuous Integration and CI Runners](development/continuous-integration.md)
+- [Continuous Integration, Guards and Runner Hosts](development/continuous-integration.md)
 - [Quality Assurance](development/quality-assurance.md)
 - [Metric Readiness Toolkit](development/metric-readiness-toolkit.md)
 - [Documentation System](development/documentation-system.md)
@@ -162,14 +164,16 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 - [Security Operations](operations/security-operations.md)
 - [Upgrade and Migration](operations/upgrade-and-migration.md)
 - [Evaluation-Evidence DBCP Application (E6-B singleton index, Invariant VI)](operations/evaluation-evidence-dbcp-application.md)
-- [Serve Moves and Live Windows](operations/serve-moves-and-live-windows.md)
+- [Live Operations](operations/serve-moves-and-live-windows.md)
+- [The Independent Auditor](operations/mac-auditor-operations.md)
+- [The Auditor Exchange Desk](operations/auditor-exchange-desk.md)
 - [Observability and Telemetry](operations/observability-and-telemetry.md)
 - [Performance and Scale](operations/performance-and-scale.md)
 - [Incident and Change Management](operations/incident-and-change-management.md)
 - [Support and Escalation](operations/support-and-escalation.md)
+- [DevHub Disaster Recovery](operations/devhub-disaster-recovery.md)
 - [Runtime Runbook](operations/runtime-runbook.md)
 - [Runtime Operations — engines, triggers, runs, campaigns, retirement](operations/runtime-operations.md)
-- [Mac Auditor Operations](operations/mac-auditor-operations.md)
 - [Cognito Identity Remediation (Runbook)](reference/runbooks/operations/cognito-identity-remediation.md)
 
 ### Compliance
@@ -187,7 +191,6 @@ Written by `scripts/docs-control/seed_navigation.py` from the structure it decla
 
 - [API Reference](reference/api/README.md)
 - [Schema Reference](reference/schemas/README.md)
-- [Foundation facts (generated)](reference/foundation-facts.md)
 - [Lifecycle map (generated)](reference/lifecycle-map.md)
 - [Enforcement Surface Map](reference/enforcement-surface-map.md)
 

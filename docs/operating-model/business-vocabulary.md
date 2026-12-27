@@ -142,7 +142,7 @@ in-process in bc-core; see AI Gates.)
 
 A concept is admissible to observation contract and canonical contract authoring when it is `active`, and `active` concepts are immutable
 (Invariant III). The states below are the registry's, as the generated section `concept_registry.states` in
-`reference/foundation-facts.md` states them. Say a state with its subject, for example "concept active".
+`foundation/foundation-facts.md` states them. Say a state with its subject, for example "concept active".
 
 | State | Meaning |
 |---|---|

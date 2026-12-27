@@ -11,7 +11,7 @@ governing_sources:
   - Contract Chain Assembly
   - Admission and Observation
 governing_adrs:
-  - DEC-bebaec (Chain Completeness SSOT)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
   - DEC-c9e623 (MLS Framework — defines lifecycle states a source change cascades through)
   - DEC-e7b7b3 (MLS State Substrate — the read model where a detected change surfaces)
 errata_referenced: []
@@ -54,7 +54,7 @@ Source-side changes are classified into three kinds. Each kind has a determinist
 
 | Kind | Definition | Detection | Version bump | Cascade |
 |---|---|---|---|---|
-| **additive** | A new field, table, or attribute appears that the active contract does not declare. The existing contract remains structurally valid. | Catalog scan diff (authoring) or runtime payload diff (drift detection) | **Minor** version bump on the contract. New artifact enters as `registered`, goes through approval, and is incorporated in the next minor version | Non-disruptive. Existing chains continue to operate against the prior version. New version supersedes once activated; transition window per DEC-bebaec |
+| **additive** | A new field, table, or attribute appears that the active contract does not declare. The existing contract remains structurally valid. | Catalog scan diff (authoring) or runtime payload diff (drift detection) | **Minor** version bump on the contract. New artifact enters as `registered`, goes through approval, and is incorporated in the next minor version | Non-disruptive. Existing chains continue to operate against the prior version. New version supersedes once activated (`contract.chain_status` under DEC-bebaec is retired under DEC-b390ef). |
 | **destructive** | A field, table, or attribute that the active contract declares is removed, renamed, or has its type narrowed incompatibly. The existing contract is structurally invalid against the new source shape | Same — catalog scan or runtime payload diff (a missing required field surfaces as admission rejection) | **Major** version bump on the contract. Requires explicit approval and downstream re-alignment | Disruptive. Records that fail validation against the prior contract are rejected (per the contract's `validation_policy`). Operator authors a new major version; cascade fanout per DEC-95687d (Nightly Reconciler) propagates the new version to bound tenants |
 | **semantic** | A field's name, type, and structural properties are unchanged, but its meaning has shifted (e.g., an amount field that previously excluded tax later includes it). The contract structurally accepts the new payload but the values are no longer comparable to historical values | **Cannot be auto-detected.** Requires human or AI-assisted review | Review queue; case-by-case decision (typically major bump if the semantic shift breaks downstream metric definitions) | No automatic action. Operator decides per metric whether to mark the prior contract version superseded. Historical snapshots produced under the prior contract remain truthful under their computation record |
 
@@ -128,7 +128,7 @@ When a change is classified additive:
 2. Standard approval flow runs (per Decision and Change Procedure)
 3. A new minor version of the affected contract is authored with the additive change incorporated
 4. Activation triggers `ContractActivationService` fanout (per DEC-95687d / D369): tenants bound to the prior version receive bindings to the new version; fact tables reconcile
-5. Prior version enters 48h transition window (per DEC-bebaec); both versions active
+5. Prior version enters the 48h transition window while both versions stay active
 6. After transition window, prior version auto-supersedes
 7. No data quarantine; no operator intervention beyond standard approval
 
@@ -202,7 +202,7 @@ In summary:
 | Auto-proposed major version on detected destructive drift | Recorded; operator-driven in the readiness baseline; AI-assisted authoring is a future surface |
 | Semantic drift review queue | Recorded; mechanism not yet locked. In the readiness baseline, semantic drift is undetected unless a downstream metric reader reports anomalous values |
 | `tenant.contract_binding` lifecycle on supersession (auto-migrate vs auto-suspend default) | Recorded; tracked under TSK-e6ffdc |
-| `chain_status.break_summary_json.reason_code` integration | Recorded under TSK-296271 (deferred per DEC-bebaec drift inventory); when implemented, populated `reason_code` values flow back into the MLS substrate via trigger binding |
+| Legacy chain status integration | Closed. `contract.chain_status` (DEC-bebaec) is retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. |
 
 ## Boundaries with Other Chapters
 
@@ -223,7 +223,7 @@ In summary:
 - Admission and Observation
 - Chain Completeness and Verdict
 - Decision and Change Procedure
-- DEC-bebaec (Chain Completeness SSOT) — version transition window
+- DEC-bebaec (superseded by DEC-b390ef, replaced by `mcf.mcv_chain_status`)
 - DEC-c9e623 (MLS Framework) — lifecycle states the cascade flows through
 - DEC-e7b7b3 (MLS State Substrate) — read model where detected changes surface
 - DEC-95687d (Nightly Reconciler) — the cascade fanout machinery

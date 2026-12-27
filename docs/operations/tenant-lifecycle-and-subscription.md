@@ -14,7 +14,7 @@ governing_adrs:
   - DEC-1392ee (Demo tier policy; AWS Shared only, 14-day trial, 30-day data retention)
   - DEC-a67518 (Tenant Onboarding Gate; BYO-DB and BC-Agent prerequisite)
   - DEC-771baf (Tenant database architecture; ownership boundary)
-  - DEC-2c79c8 (Per-tenant SQL isolation)
+  - DEC-7df811 (Database-per-tenant isolation; supersedes DEC-2c79c8)
   - DEC-f02230 (Tenant DB schema organization)
   - DEC-4a515b (Four process chains from day one; default catalog scope)
 errata_referenced: []
@@ -67,7 +67,7 @@ Per DEC-324d9e, the platform recognizes four subscription tiers. Per DEC-1392ee 
 | BYO-DB | Tenant-managed database in the customer's own infrastructure, accessed by the platform under negotiated connectivity | Onboarding Record in `ready` state per DEC-a67518 |
 | BC-Agent | Local agent runtime executed in the customer's environment, with data movement governed by the agent | Onboarding Record in `ready` state per DEC-a67518 |
 
-The hosting variant on the Subscription record selects the tenant database architecture for the tenant. Tenant database scope, ownership, and isolation remain governed by Tenancy and Binding (DEC-771baf, DEC-2c79c8, DEC-f02230). The Subscription does not redefine the tenant ownership boundary; it selects the infrastructure shape under which the boundary is realized.
+The hosting variant on the Subscription record selects the tenant database architecture for the tenant. Tenant database scope, ownership, and isolation remain governed by Tenancy and Binding (DEC-771baf, DEC-7df811, DEC-f02230). The Subscription does not redefine the tenant ownership boundary; it selects the infrastructure shape under which the boundary is realized.
 
 A Subscription record carrying a tier and hosting variant pair that the tier does not admit is rejected at the authoring act. A tier change that requires a hosting variant the prior tier did not admit may require an associated infrastructure transition; that transition is a deployment concern outside the scope of this chapter.
 
@@ -259,7 +259,7 @@ Failure modes are recorded as governance events on the Subscription record where
 | DEC-1392ee | Keeps lifecycle authority attached to tenant entitlement rather than ad hoc commercial state. |
 | DEC-a67518 | Bounds lifecycle notification language to operational intent until notification surfaces are active. |
 | DEC-771baf | Keeps onboarding and lifecycle gates explicit rather than hidden in scripts. |
-| DEC-2c79c8 | Defines the managed self-hosting variant considered by tier and hosting posture. |
+| DEC-7df811 | Retires schema-per-tenant isolation (DEC-2c79c8) and fixes database-per-tenant isolation. |
 | DEC-f02230 | Separates platform-managed deployment posture from tenant commercial lifecycle. |
 | DEC-4a515b | Preserves the four default chain entitlement as catalog posture without using it as billing implementation. |
 ## References

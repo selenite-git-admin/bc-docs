@@ -45,3 +45,17 @@ JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_namespace pn ON pn.oid = p.pronamespa
 WHERE NOT t.tgisinternal
   AND (pn.nspname, p.proname) IN (('contract','fn_contract_version_transition_legal'),('mcf','fn_mcv_state_transition_check'),('metric','fn_intentional_reuse_pattern_transition_legal'))
 ORDER BY 1, 2, 3;
+
+-- query: contract_kind_checks
+SELECT n.nspname AS schema_name, c.relname AS table_name, con.conname AS constraint_name, pg_get_constraintdef(con.oid) AS kind_check_def
+FROM pg_constraint con JOIN pg_class c ON c.oid = con.conrelid JOIN pg_namespace n ON n.oid = c.relnamespace
+JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum = ANY (con.conkey)
+WHERE con.contype = 'c' AND c.relkind = 'r' AND a.attname = 'contract_family_code'
+  AND pg_get_constraintdef(con.oid) LIKE '%= ANY (ARRAY[%'
+ORDER BY 1, 2, 3;
+
+-- query: contract_version_tables
+SELECT n.nspname AS schema_name, c.relname AS table_name
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE c.relkind = 'r' AND n.nspname IN ('contract', 'mcf') AND c.relname LIKE '%contract_version'
+ORDER BY 1, 2;

@@ -16,8 +16,8 @@ governing_adrs:
 
 # Odoo ERP — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed store
-> (`bc_seed.*`). This page indexes what is registered and its catalog root. The Odoo model/field definitions
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. The Odoo model/field definitions
 > below are **provisional seed provenance** sourced from Odoo's published LGPL source code — **not verified
 > source truth** — until verified against an exact Odoo release and the target instance's installed-module set.
 

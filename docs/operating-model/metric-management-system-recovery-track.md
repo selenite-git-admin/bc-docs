@@ -4,7 +4,7 @@ order: 10.95
 title: "Metric Management System — Recovery Track"
 status: drafting
 authority: authoritative
-depends_on: [metric-management-system, the-contract-grammar, the-evaluation-boundaries, the-authority-model, the-invariants, business-vocabulary, metric-evaluation, mcf-legacy-bridge]
+depends_on: [metric-management-system, the-contract-grammar, the-evaluation-boundaries, the-authority-model, the-invariants, business-vocabulary, metric-evaluation]
 governing_sources:
   - Foundation (scope and non-negotiability)
   - The Invariants (particularly Invariant III append-only, Invariant V non-replayable)
@@ -575,7 +575,7 @@ This section names what the doctrine implies for substrate and code. It does **n
 | [MCF Framework Audit](../evidence/audits/implementation/mcf-framework-audit-2026-06-22.md) | Evidence base. §4 stuck-MCV inventory, §5 coverage matrix, §6.1/§6.4/§6.7 gaps Recovery Track operationalises, §7A controlled-refactor sequence, §8.1 portfolio vocabulary. |
 | [Pre-doctrine decisions](../evidence/work-records/implementation/mcf-final-operating-flow-pre-doctrine-decisions-2026-06-22.md) | Locked decisions; particularly Decision 5 (Recovery Track as parallel doctrine — this chapter). |
 | [Metric Evaluation](metric-evaluation.md) | Runtime Track nucleus. Recovery Track does not write to it but Stage 8 → Stage 9 handoff sits at the boundary. |
-| [MCF Legacy Bridge](mcf-legacy-bridge.md) | Read-fallback policy. R7 / R8 paths that involve legacy `metric.metric_definition` reads use this bridge. |
+| [MCF Legacy Bridge](mcf-legacy-bridge.md) | Retired (see `mcf-legacy-bridge.md`). The legacy bridge and read-fallback policy are closed. |
 | [The Invariants](../foundation/the-invariants.md) | Invariants III (append-only), V (non-replayable), VI (evidence emitted) are the discipline this chapter inherits. |
 | [The Authority Model](../foundation/the-authority-model.md) | Authority ladder governing operator-driven recovery decisions. |
 | [ADR DEC-c3e57f / D422](../governance/adrs/ADR-c3e57f.md) | MCF foundational ADR. Cert grammar for R7 / R8. |

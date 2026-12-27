@@ -99,3 +99,29 @@ No naked field names. Every column/field must end with a representation term:
 3. **Developer cognitive load reduced** — `_ts` always means timestamp, `_flag` always means boolean.
 4. **Authoritative document maintained** at `foundation/governance/technical-naming-standard.md`.
 5. **D078 rename manifest** tracks the actual field-by-field rename mapping.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> | `_type` | Enumerated classifier | `source_type`, `contract_type` |
+> | `_uri` | External resource locator | `schema_uri`, `evidence_uri` |
+> | `_path` | File system or logical path | `config_path`, `export_path` |
+> | `_key` | Lookup/index key | `partition_key`, `sort_key` |
+> | `_hash` | Hash/digest value | `content_hash`, `checksum_hash` |
+> | `_version` | Version identifier | `schema_version`, `api_version` |
+> Rule: **No naked field names.** `status` → `task_status`. `source` → `source_name` or `source_ref`. `created` → `created_ts`. `active` → `active_flag`.
+> ### Case Conventions (one rule per surface, no exceptions)
+> ### Object Class Names (API routes and schemas)
+> API routes use the plural kebab-case form of the object class:
+> /api/v1/admission-contracts/:uid
+> /api/v1/source-objects/:uid/evidence
+> /api/v1/metric-snapshots/:uid
+> /api/v1/canonical-objects/:uid
+> Schema/type names use PascalCase with purpose suffix:
+> AdmissionContractCreateSchema
+> SourceObjectResponseDto
+> MetricSnapshotListQuery
+> **IN scope:** All code, schemas, APIs, and databases across bc-core, bc-portal, bc-admin, bc-docs, barecount-devhub, bc-sdg, bc-core-dashboard, bc-infra.

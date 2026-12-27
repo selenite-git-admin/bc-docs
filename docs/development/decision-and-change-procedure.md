@@ -117,7 +117,7 @@ Every governed change runs through a change-record pair that joins planning inte
 | Side | When written | Tool | Fields |
 |---|---|---|---|
 | Plan side | At session open or task transition to `wip` | `devhub_session_save_plan` (auto-writes the plan) or `devhub_change_record_save` with `plan_json` | `objective`, `approach`, `files_affected`, `risks`, `rollback` |
-| Report side | At session close or task transition to `completed` | `devhub_session_close` (prompts for the report) or `devhub_change_record_save` with `report_json` | `summary`, `files_changed`, `commits`, `verification`, `decisions_made`, `risks_identified`, `followup_tasks`, `incidents`, `rollback_path` |
+| Report side | At session close or task transition to `completed` | `devhub_session_close` or `devhub_change_record_save` with `report_json` | `summary_text`, `files_changed`, `commits`, `verification`, `decisions_made`, `risks_identified`, `followup_tasks`, `incidents`, `rollback_path` |
 
 The two sides share a `ref_uid` (a session UID `SES-xxxxxx` or task UID `TSK-xxxxxx`) and produce a single `CHG-xxxxxx` row in the `change_records` table. The shared UID is the linkage; the plan and the report are two halves of the same record.
 
@@ -142,28 +142,15 @@ A session that closes without the report-side change record is a discipline viol
 | 9 | Script output is not verification; an inspector or a re-read of the persisted state is |
 | 10 | If a shortcut tempts, stop and flag it; record the temptation rather than yielding |
 
-The self-audit at session close carries four fields: `rules_relevant` (the rules that applied), `rules_tested` (the rules where a shortcut tempted and was held), `near_misses` (close calls), and `rules_obeyed` (true only if no rule was violated). Omission of `self_audit_json` is treated as honest absence; fabrication of a clean report is the discipline violation that surfaces in subsequent audits.
+The self-audit at session close carries four fields: `rules_relevant` (the rules that applied), `rules_tested` (the rules where a shortcut tempted and was held), `near_misses` (close calls), and `rules_obeyed` (true only if no rule was violated). [Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records when the close requires it.
 
 **Governing source.** DEC-ebf0b4 (Session Discipline and Data Integrity Rules); CLAUDE.md (Session Discipline section).
 
-## The L-Node Semantic Gate
+## The Close Gates
 
-`DEC-804874` records the L-node semantic verdict mechanism. The gate runs at session close per CLAUDE.md (Session Protocol step six).
+The L-node gate is retired. The session close now checks chain status, among other gates. [Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records every gate and override.
 
-| Aspect | Form |
-|---|---|
-| Purpose | Detect regression in chain semantic state during a session window before accepting the close |
-| Substrate | The bc-core `contract.l_node_semantic_verdict` *(RETIRED — dropped D481 R3, never populated)* table holds per-MC L1 through L8 verdicts plus an `overall_verdict` and a `computed_at` timestamp |
-| Regression definition | An overall verdict transition from `complete` or `partial` to `broken` or `unlinked` during the session window (`computed_at > session.started_ts`) |
-| Block behavior | If a regression is detected and no `self_audit_json.l_node_override` is supplied, close is blocked and the MCP tool returns an error naming the regressed MCs |
-| Override behavior | An override of at least forty characters of rationale is required; on override, close proceeds, a followup task tagged `l-node-regression` is auto-spawned with the regression list and break reasons, and the rationale is preserved in the change record |
-| Fail-open behavior | If the gate cannot reach bc-core, Cognito, or the audit endpoint, the gate fails open with a non-blocking warning so that infrastructure outages do not block governed close |
-
-The legitimate override cases per CLAUDE.md are emergency fix, known-broken tenant (such as the `demo-selenite` tenant during its reset cycle), and migration in progress. Casual override is a discipline violation; the override rationale is preserved in the change record and visible to subsequent audits.
-
-The gate consumes the L-node verdict; it does not author the verdict. The verdict is authored by the bc-core L-node re-evaluation path; the per-MC inspector is `devhub_l_node_verify`, the bulk audit is `devhub_l_node_audit`, and the per-MC re-evaluation trigger is `devhub_l_node_refresh`.
-
-**Governing source.** DEC-804874 (L-Node Verification with Semantic Family Classification); CLAUDE.md (Session Protocol step six).
+**Governing source.** DEC-804874 (retired gate). CLAUDE.md (Session Protocol step six).
 
 ## Review Steps
 
@@ -236,7 +223,7 @@ The basis of the added question is DEC-47c3fb R5: above the canonical boundary, 
 | Plan before work | The plan-side change record is mandatory before any session work begins |
 | Report at close | The report-side change record is mandatory at session close |
 | Self-audit at close | The D268 self-audit is recorded at session close; honest absence is acceptable; fabrication is the violation |
-| L-node override is rationale-bearing | An override carries at least forty characters of rationale; the rationale is preserved |
+| An override is rationale-bearing | An override carries at least forty characters of rationale. The rationale is preserved |
 
 **Governing source.** DEC-a4e550; DEC-633b2a; DEC-623f8f; DEC-ebf0b4; DEC-804874; CLAUDE.md.
 
@@ -248,13 +235,12 @@ The basis of the added question is DEC-47c3fb R5: above the canonical boundary, 
 | Concurrent decision-record calls allocate the same D-code | Cannot occur: the allocator runs under `db.transaction()` and serializes |
 | Supersession-pair commit lands without target status flip | The auditor `audit_adrs.py` fails the push or pull request; the author amends the target ADR's frontmatter and recommits |
 | ADR proposed for more than thirty days | The auditor reports it as advisory (the auto-spawned task is not built, ADR-ERR-005); the owning controller advances the ADR to decided or closes it as reversed or superseded |
-| Session close blocked by L-node regression | Operator inspects the regression via `devhub_l_node_verify`; either fixes the regression and reruns close, or supplies an `l_node_override` rationale per CLAUDE.md |
-| L-node gate cannot reach bc-core | Gate fails open with a warning; close proceeds; regression detection runs again on the next session boot |
-| Session closes without `self_audit_json` | Honest absence is recorded; the absence is visible in subsequent audits |
+| Session close is refused | The close names every failure. [Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records each gate and its recovery |
+| A controller session closes without `self_audit_json` | The close refuses |
 | Session closes with fabricated clean self-audit | Fabrication is the violation; subsequent audits read the change record against the actual session activity log and surface the contradiction |
 | Plan-side change record absent at session start | The next session's boot output flags the gap; the operator writes the plan-side change record retroactively or accepts the discipline violation in the audit trail |
 
-**Governing source.** DEC-623f8f (audit script); DEC-804874 (L-node gate); DEC-ebf0b4 (session discipline).
+**Governing source.** DEC-623f8f (audit script). DEC-804874 (retired gate). DEC-ebf0b4 (session discipline).
 
 ## Drift Inventory
 
@@ -264,7 +250,6 @@ The basis of the added question is DEC-47c3fb R5: above the canonical boundary, 
 | Implementation-verification commit token (`closes: DEC-xxxxxx`) lacks an auto-flip post-merge hook | Recorded; the historical backfill script `bc-docs/scripts/adr-backfill-implemented.js` reads commit messages to propose flips; the post-merge hook is queued |
 | Subdomain and focus axes are free-form | Recorded; cluster-and-normalize after a corpus accumulates |
 | Existing ADRs are being backfilled with subdomain and focus | Recorded; the deep-triage sweep is a long-running governance task |
-| `change_records.report_json` upsert is not transaction-wrapped | Independent statements; the operator reruns the close to resolve a partial-write window |
 | `change_records.ref_uid` does not have an explicit FK to `sessions.uid` or `tasks.uid` | Soft-link by UID convention; orphans surface in `devhub_change_record_list` review |
 | Monthly ADR audit cron is not yet wired | Recorded; the audit script runs ad hoc; the cron schedule is a future surface owned by Operations |
 

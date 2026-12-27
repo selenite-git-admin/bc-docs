@@ -92,7 +92,7 @@ Within the Trust surface, three planes separate concerns by responsibility.
 |---|---|---|---|
 | Control plane | Contract authoring and registry; Source Catalog; master data; tenant identity records; Subscription records; governance state; chain status; AI Contract grammar | Platform DB | bc-core (control-plane modules) plus DevHub for governance protocol |
 | Execution plane | The four boundary acts (admission, canonical evaluation, metric evaluation, action evaluation); Source Objects, Canonical Objects, Metric Snapshots, Action Objects; Evidence and Lineage; Run records (admission, canonical, metric, action) | Tenant DB | bc-core (boundary modules) |
-| Delivery plane | Tenant-facing UI surfaces; platform-facing UI surfaces; read APIs for analytics integration; read-only AI visibility surfaces | Read-only views over Platform DB and Tenant DB; later in the spine than execution | bc-portal, bc-admin, bc-core delivery routes, and bc-ai visibility routes |
+| Delivery plane | Tenant-facing UI surfaces; platform-facing UI surfaces; read APIs for analytics integration; read-only AI visibility surfaces | Read-only views over Platform Database and Tenant Database, later in the spine than execution | bc-portal, bc-admin, and bc-core delivery routes (`bc-ai` is retired under DEC-ffee4e) |
 
 The control plane authors and governs. The execution plane runs the boundaries and produces authoritative state. The delivery plane surfaces results. External write-back and AI-triggered authoring are adjacent integration paths that consume delivered state; they are not delivery-plane writes and require their own governed act before any authoritative state changes. None of the three planes consumes a later plane: control plane state is the input to execution; execution state is the input to delivery; delivery does not author or execute.
 
@@ -158,13 +158,13 @@ The platform composes from a small set of repositories and two database scopes.
 | Repository | Role |
 |---|---|
 | bc-core | Hosts the contract registry and the four boundary acts. Single execution authority for the spine. NestJS monorepo. |
-| bc-ai | Hosts the AI runtime and AI agents. Python and FastAPI. Detailed in AI Architecture. |
+| `bc-ai` | Retired under DEC-ffee4e. The Registry Authoring Panel runs in bc-core. |
 | bc-portal | Tenant-facing browser shell. Vite and React. |
 | bc-admin | Platform-facing browser shell. Vite and React. Hosts the canonical embedded documentation reader (per DEC-b97390). |
 | DevHub | Hosts the governance backbone: sessions, plans, tasks, decisions, change records, activity log. MCP-server interface. Independent of bc-core. |
 | bc-pg-mcp | Hosts a PostgreSQL MCP server that surfaces platform and tenant database state to development tooling. Read-only at the architectural level. |
-| bc-core-dashboard | Hosts the operations dashboard for platform monitoring. Auxiliary to bc-core. |
-| bc-sdg | Synthetic data generator and per-system-type simulators. Auxiliary; not in production execution path. |
+| `bc-core-dashboard` | Retired under DEC-fbe2c2. Superseded by bc-admin. |
+| `bc-sdg` | Archived under DEC-76aea4. The synthetic-simulator architecture is retired. |
 | bc-website | Marketing site. Static. Not in the platform execution surface. |
 
 bc-core is the single execution authority for the spine. The architecture admits no tenant-side execution: the four boundary acts run only in bc-core. The `@PlatformOnly()` annotation on platform-only routes and the `@TenantScoped()` annotation on tenant-scoped routes are routing mechanisms inside bc-core, not separate runtimes.
@@ -198,8 +198,8 @@ Architecture records local service identity through fixed port reservations. Por
 | 3000 to 3099 | Frontends | bc-admin (platform-facing) | 3010 |
 | 3100 to 3199 | APIs | bc-core | 3100 |
 | 4000 to 4099 | Development tools | DevHub | 4000 |
-| 4100 to 4199 | Operations tooling | bc-core-dashboard | 4100 |
-| 4300 to 4399 | AI services | bc-ai | 4300 |
+| 4100 to 4199 | Operations tooling | `bc-core-dashboard` (retired under DEC-fbe2c2) | 4100 (retired) |
+| 4300 to 4399 | AI services | `bc-ai` (retired under DEC-ffee4e) | 4300 (retired) |
 | 5432 to 5499 | Databases | PostgreSQL local development topology | 5435 |
 | 6379 | Cache | Redis | 6379 |
 
@@ -222,7 +222,7 @@ A single source-to-action path traverses the architecture in a fixed sequence.
 | Metric evaluation | Execution plane | bc-core | Canonical Objects (and prior Metric Snapshots for secondary metrics) are read, the Metric Contract evaluates the formula, the Metric Snapshot is emitted, and Evidence and Lineage are recorded. |
 | Action evaluation | Execution plane | bc-core | Metric Snapshots are read, the Intervention Contract evaluates the intervention condition, the Action Object is emitted with set-once terminal-state attributes, and Evidence and Lineage are recorded. |
 | Surfacing | Delivery plane | bc-portal, bc-admin | Authoritative state is queried read-only and rendered for tenant users and platform operators. |
-| AI visibility | Delivery plane | bc-ai | AI agents read the Trust surface and surface advisory output on the Conversation surface. Any authoring triggered from that output leaves the delivery plane and enters a governed authoring act. |
+| AI visibility | Delivery plane | Retired (`bc-ai` retired under DEC-ffee4e) | `bc-ai` visibility and advisory routes are retired (DEC-ffee4e). Embedded AI panels run inside bc-core for governed authoring and certification (see AI Architecture). |
 | Action write-back request | Adjacent integration path | External | Action Objects with terminal state may be consumed by external integration paths. The write-back path is not a delivery-plane mutation and must be governed by the integration surface that owns the external act. |
 
 The control-plane steps in this path create governed platform records. The execution-plane steps produce authoritative runtime objects and emit Evidence and Lineage. Delivery-plane steps consume authoritative state read-only. Adjacent integration paths consume delivered state and require their own governed act before any external system is changed.

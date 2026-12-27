@@ -83,3 +83,26 @@ Registry:        Operations:        Tenant:              Platform Infrastructure
 5. **bc-admin = Contracts view, bc-portal = Catalog view** (audience-based rendering)
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Re-verified at origin/main: bc-admin 6e26710 TopBar + contextual sidebar layout restructure; DEC-c19242 flipped superseded by it.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> - **LeftSidebar**: contextual — shows sub-items for active section only, collapses to icon-only
+> - **Tenant data isolation enforced**: platform sees config/metadata/health, NOT tenant data (SOs, COs, metric snapshots)
+> - Sub-items: Tenant Registry, Tenant Configuration (registered systems/connectors/readers — view only), Tenant Health (reader runs, CO/Metric eval success ratios), Contract Scoping (bound contracts, overrides per D053), Tenant Infrastructure (stubs: placement, isolation, quotas, feature flags, webhooks)
+> - Admission Runs, Boundary Monitor (existed but not in sidebar)
+> - New: Connection Health, Integrity Report, Activity Log, Rejection Summary
+> - Cross-cutting action inbox: Open Tickets, Drift Alerts (D046), Incidents, Change Requests
+> - Fully designed in bc-docs (subscription-enforcement module) but nothing built in bc-core or bc-admin
+> - Plans & Tiers, Feature Gates/Entitlements, Usage Metering, Billing
+> - bc-core needs `/subscription/v1/*` and `/admin/v1/*` APIs per existing spec
+> - bc-admin gets aggregated health metrics only (boundary throughput, accept/reject rates)
+> Pricing (dropdown):               Tickets (dropdown):
+> ├─ Plans & Tiers                  ├─ Open Tickets
+> ├─ Feature Gates                  ├─ Drift Alerts
+> ├─ Usage Metering                 ├─ Incidents
+> └─ Billing                        └─ Change Requests
+> - Biggest gaps: Tenant (21), Pricing (12), Operations (4), Contract scoping (4)

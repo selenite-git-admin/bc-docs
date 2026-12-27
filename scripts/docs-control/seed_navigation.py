@@ -61,6 +61,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
             "foundation/the-authority-model.md",
             "foundation/the-dual-layer-interaction-model.md",
             "foundation/the-governed-selection.md",
+            "foundation/foundation-facts.md",
         ],
     ),
     (
@@ -157,6 +158,7 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
         [
             "development/development-overview.md",
             "development/devhub.md",
+            "development/sessions-hooks-and-mcp.md",
             "development/the-controller-operating-model.md",
             "development/decision-and-change-procedure.md",
             "development/build-and-release.md",
@@ -241,9 +243,11 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
             "operations/performance-and-scale.md",
             "operations/incident-and-change-management.md",
             "operations/support-and-escalation.md",
+            "operations/devhub-disaster-recovery.md",
             "operations/runtime-runbook.md",
             "operations/runtime-operations.md",
             "operations/mac-auditor-operations.md",
+            "operations/auditor-exchange-desk.md",
             "reference/runbooks/operations/cognito-identity-remediation.md",
         ],
     ),
@@ -265,7 +269,6 @@ PRIMARY_SECTIONS: list[tuple[str, str, list]] = [
 REFERENCE_GENERATED = [
     "reference/api/README.md",
     "reference/schemas/README.md",
-    "reference/foundation-facts.md",
     "reference/lifecycle-map.md",
     "reference/enforcement-surface-map.md",
 ]

@@ -176,3 +176,20 @@ The 5D matrix reveals catalog gaps:
 - Missing Predictive/Distributions? You know you're losing money but not which segments will leave next.
 - Everything Point-in-Time? You see snapshots but miss the trend story.
 - No Diagnostic metrics? You know what happened but never why.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Add 5 columns to metric_definition:
+> - purpose_code TEXT NOT NULL (enum: performance|efficiency|operational|predictive|diagnostic|reference)
+> - shape_code TEXT NOT NULL DEFAULT 'scalar' (enum: scalar|distribution|time_series|ratio_pair)
+> - temporality_code TEXT NOT NULL DEFAULT 'period' (enum: point_in_time|period|rolling|cumulative)
+> - precision_code TEXT NOT NULL DEFAULT 'final' (enum: flash|final)
+> - impact_code TEXT NOT NULL (enum: financial|time|quality|volume|risk|compliance|satisfaction)
+>
+> Shape-specific parameters stored in existing fields or new nullable columns:
+>
+> - typeCode (measure/ratio/variance) — partially replaced by shape_code

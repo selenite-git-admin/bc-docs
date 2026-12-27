@@ -72,7 +72,7 @@ The Registry Authoring Panel returns `APPROVE_FOR_DRAFT`, `OPERATOR_REVIEW` or `
 | Record | Where it lives in the Platform Database |
 |---|---|
 | Registry panel run outputs | `bcf.panel_output_record` |
-| Metric authoring panel runs | `mcf.metric_authoring_panel_run`, a one-to-one extension of `contract.panel_output_record` |
+| Metric authoring panel runs | `mcf.metric_authoring_panel_run` and `bcf.panel_output_record` (`contract.panel_output_record` is retired) |
 | Metric authoring panel transcripts | `mcf.metric_authoring_panel_transcript` |
 | One row per logical AI run | `ai_telemetry.ai_run_ledger`, append-only by trigger |
 | One row per model call | `ai_telemetry.ai_call_ledger`, immutable by trigger, prompts kept only as sha256 hashes |

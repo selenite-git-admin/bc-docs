@@ -56,3 +56,15 @@ BareCount work runs as a fleet of controller sessions with short-lived workers. 
 **Phases:** 0 availability; 1 roster, map, roles, ownership, binding, transfers; 2 ledger, inventory, close, memory hook; 3 briefs and full sweep; 4 work gate. Each phase needs the operator's separate database approval.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — DevHub tables controller, responsibility_area, responsibility_match, responsibility_reviewer, controller_message live; session protocol in project instructions.*
+
+## Amendment 1 (proposed 2026-12-26): no Slack channel or alert
+
+This amendment is proposed. It takes effect with Amendment 1 to DEC-6f7615, only when the grant is recorded and the controller chapter change has merged. Until then, points 9 and 10 stand as written.
+
+The operator dropped Slack on 2026-12-26 (`TSK-66e703`).
+
+- **Point 9.** The outage watchdog keeps the stop flag after 10 minutes. Its Slack alert after 2 minutes is retired.
+- **Point 10.** The Chief still runs a start-of-day and a wind-down with the operator, in the Claude app. The one-way channel `#chief-daily` is retired.
+
+Amendment 1 to DEC-6f7615 names the replacement alert and what is no longer covered.
+

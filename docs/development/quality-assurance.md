@@ -75,24 +75,9 @@ The `pipeline.cjs` file globs name `src/evaluation/`, `src/readers/`, `src/canon
 
 ## Enforcement per Repository
 
-What each repository's CI runs on every push and pull request, and whether the `warn`-level rules bind there. A `warn` rule binds only where ESLint runs with `--max-warnings 0`. Branch protection on `main` was read from the GitHub API on the same day.
+[Continuous Integration, Guards and Runner Hosts](continuous-integration.md) records the workflows, required checks, lint settings and branch protection of each repository. A `warn` rule binds only where ESLint runs with `--max-warnings 0`.
 
-| Repository | Lint in CI | Warn-level rules bind? | Other gates in CI | Branch protection on `main` |
-|---|---|---|---|---|
-| bc-core | `npx eslint . --max-warnings 0` (`.github/workflows/ci.yml:76`) | Yes | `npm run lint:columns` (ISO 11179 column names, `ci.yml:84`); `npm run typecheck` (three tsconfigs, `ci.yml:86`); vitest in three shards including the architecture tests (`ci.yml:155`); a database integration job | One approval, `quality-gate` check, enforced for administrators |
-| bc-portal | `npm run lint --workspace=apps/web` (`ci.yml:44`), which is `eslint src/ --max-warnings 0` (`apps/web/package.json:10`) | Yes | typecheck, build, vitest | One approval, `quality-gate`, enforced for administrators |
-| barecount-devhub | `npx eslint src/` (`ci.yml:105`; the step is named "errors fail; warnings backlog tracked separately") | No: errors only | hook-mode check, MCP tools-list check, exchange publisher tests, `npm test` (node test runner) | One approval, `quality-gate` and `unit-tests (macos-latest)`, enforced for administrators |
-| bc-admin | None: no ESLint step in `ci.yml` and no `lint` script in `package.json` | No: nothing lints | `npm run typecheck` (`ci.yml:63`; a hard gate since 2026-09-30, TSK-6d58ee), `npm run test` (`ci.yml:70`), `npx vite build` (`ci.yml:73`) | One approval, `build`, enforced for administrators |
-| bc-db | None (SQL and shell; no JavaScript source) | Not applicable | Five rehearsal shards of shell and node tests, aggregated by `quality-gate` | One approval, `quality-gate`, enforced for administrators |
-| bc-demo | None (Python) | Not applicable | pytest, build gates, `compileall` | One approval, `test` and `build-gates`, enforced for administrators |
-| bc-infra | None | Not applicable | `npm test`, `cdk synth`, `cdk diff --fail` with a replacement guard (`ci-validate.yml`) | One approval, `validate`, enforced for administrators |
-| bc-docs | None | Not applicable | `python scripts/docs-control/audit_adrs.py` (`adr-hygiene.yml:25`; merge-blocking on supersession issues only) | One approval, `adr-hygiene`, enforced for administrators |
-| bc-exchange | None (`node --check` syntax checks only, `ci.yml:18`) | Not applicable | `npm test` | One approval, `test`; not enforced for administrators |
-| bc-external-audit | No CI workflow at all | Not applicable | None | No branch protection; the operator merges by hand after the auditor's review (see ISO 27001 Conformance, A.8.32) |
-
-So the Power of Ten `warn` rules (function length, nesting depth, callback depth, nested ternaries, console use, module-level `let`) bind in bc-core and bc-portal only. In barecount-devhub they are advisory; in bc-admin nothing lints at all. The `error` rules (`no-eval`, `prefer-const`, `no-var`, `no-empty`) bind wherever ESLint runs: bc-core, bc-portal and barecount-devhub.
-
-There is no developer-machine hook anywhere except barecount-devhub's own scoped pre-commit hook (`scripts/hooks/pre-commit`, installed through `core.hooksPath`), which guards the MCP tools list and runbook paths and runs no lint. The bc-qa hook that earlier versions of this chapter and of InfoSec and Access Control described is gone.
+[Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records the hooks on the Mac. The bc-qa hook that earlier versions of this chapter and of InfoSec and Access Control described is gone.
 
 **Governing source.** Each repository's `.github/workflows/*.yml` and `package.json`; the GitHub branch-protection API, read 2026-09-30.
 
@@ -147,7 +132,7 @@ Its consumers are the DevHub ISO readiness page (counts by status and open rows 
 | Per-repository CI is the only enforcement home | No cross-repository audit runs; severity is each repository's own configuration (DEC-5b760c) |
 | The DevHub table is the only register | No file register; `bc-qa/audits/nc-register.json` is retired and must not be cited |
 | The executable configuration is the authority for rule levels | Prose summaries (including the project instructions) restate; the `.cjs` files and each repository's `eslint.config` decide |
-| A `warn` rule binds only under `--max-warnings 0` | Today: bc-core and bc-portal |
+| A `warn` rule binds only under `--max-warnings 0` | [Continuous Integration, Guards and Runner Hosts](continuous-integration.md) records where |
 | The safety-critical directories are `src/boundary/**` in bc-core | The shared `pipeline.cjs` globs match nothing; bc-core restates the rules for the real directory |
 | The shared package is delivered through CodeArtifact | Every install resolves `@barecount/eslint-config` through the `barecount` domain (Build and Release) |
 | No claim without an enforcer | Rule 14 is a convention; the register has no writer; both are recorded as such |
@@ -159,8 +144,8 @@ Its consumers are the DevHub ISO readiness page (counts by status and open rows 
 | Failure | Behavior |
 |---|---|
 | A lint error or a failing test on a pull request | The repository's CI check fails; branch protection refuses the merge until the head is green |
-| A warning in bc-core or bc-portal | Fails the build (`--max-warnings 0`); the change is fixed or the rule is deliberately disabled inline with a reason, which review sees |
-| A warning in barecount-devhub | Passes CI; it joins the warnings backlog and nothing tracks it except the Guards page rule scan |
+| A warning under `--max-warnings 0` | Fails the build. The change is fixed, or the rule is disabled inline with a reason, which review sees |
+| A warning in barecount-devhub | Fails the build only above the warning ceiling, which may only fall |
 | A lint violation in bc-admin | Nothing catches it in CI; typecheck, tests and build are the only gates |
 | A new architecture-gate violation in bc-core | The shrink-only spec fails; the baseline may not be raised in the same pull request |
 | A CodeArtifact token expiry (401 or 403 on install) | The standard renewal (Build and Release) |
@@ -173,7 +158,6 @@ Its consumers are the DevHub ISO readiness page (counts by status and open rows 
 
 | Drift item | Status |
 |---|---|
-| Enforcement is uneven: `warn`-level Power of Ten rules bind only in bc-core and bc-portal; barecount-devhub passes warnings; bc-admin has no lint step | Recorded 2026-09-30; adding ESLint with `--max-warnings 0` to bc-admin and barecount-devhub CI is queued with the Admin Portal and DevHub controllers |
 | The shared `pipeline.cjs` globs match no directory in any consumer | Recorded; bc-core restates the rules for `src/boundary/**`; renaming the globs in the package is queued |
 | Rule 14 has no enforcer while `DEC-f0c0f7` reads `implemented` | Recorded; build `@barecount/no-hardcoded-selects` in the shared package, or amend the ADR by erratum |
 | The non-conformance register has no writer and has been frozen since 2026-08-24 | Recorded; the operator decided the writer (DevHub's rule scan) and the bulk waiver on 2026-09-30 (grant `594d93aa`); the waiver is applied; build TSK-aae076 |

@@ -47,3 +47,14 @@ The owner decided this on 2026-12-11 ("yes drop FX").
 - Keep only ECB. Rejected for the same reasons.
 
 *Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-core 9701c6ad removed the public readers. The file of DEC-5dfee7 reads superseded. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> 1. BareCount is an observer, not a system of record. It observes only source systems the tenant runs. It does not supply public reference data (central-bank or market FX rates, World Bank, FRED or similar) as a source.
+> The approved exact-decimal fix for the ECB and FRED readers (owner, 2026-12-11) is withdrawn, and its engine exception is not requested.
+> [from rationale_text] Owner, chat 2026-12-11: "Providing FX source system through platform was very initial idea. Later we realized that tenant's ERP systems have them if they need it. We are observer not system of records." Then: "yes drop FX".
+> [from rationale_text] Live read the same day: no source system, reader flavor, admission run, rate table, or observation, canonical or metric contract version refers to ECB, FRED or OER. Only the code remains.

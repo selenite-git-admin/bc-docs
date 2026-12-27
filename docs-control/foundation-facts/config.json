@@ -97,5 +97,46 @@
       "subject": "contract.intervention_contract_version",
       "reason": "Its state is held in status_code, which has no state CHECK in the substrate (design finding F3)."
     }
-  ]
+  ],
+  "contract_kinds": {
+    "check_constraint": "schema_provisioner.provisioning_command.ck_provisioning_command_family",
+    "kinds": [
+      {
+        "code": "source",
+        "grammar_name": "Source Contract",
+        "table": "contract.source_contract_version"
+      },
+      {
+        "code": "admission",
+        "grammar_name": "Admission Contract",
+        "table": "contract.admission_contract_version"
+      },
+      {
+        "code": "observation",
+        "grammar_name": "Observation Contract",
+        "table": "contract.observation_contract_version"
+      },
+      {
+        "code": "canonical",
+        "grammar_name": "Canonical Contract",
+        "table": "contract.canonical_contract_version"
+      },
+      {
+        "code": "metric",
+        "grammar_name": "MCF Metric Contract",
+        "table": "mcf.metric_contract_version"
+      },
+      {
+        "code": "intervention",
+        "grammar_name": "Intervention Contract",
+        "table": "contract.intervention_contract_version"
+      }
+    ],
+    "not_kinds": [
+      {
+        "code": "ai",
+        "reason": "The AI Contract is a provisional family outside the six contract kinds (owner, 2026-12-15, Q1)."
+      }
+    ]
+  }
 }

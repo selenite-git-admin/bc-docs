@@ -21,6 +21,8 @@ How BareCount's `dev` environment, its development machine, is split between the
 
 Set up on 2026-09-25 (DevHub session SES-f3d537). Read this before changing anything on either machine.
 
+**Disaster recovery** (a new Mac or a dead disk): see bc-infra `ops/mac-rebuild/README.md`. It says what is backed up where and gives the order of recovery. The script `ops/mac-rebuild/rebuild.zsh` checks each step. It changes nothing unless told to.
+
 **Environment names.** The list is `dev`, `stg`, `prod` ([The Definition of Operations](platform-refactor-program/definition-operations.md), section 1; ruling G13). `dev` is the only one that exists: these two machines and the cloud resources named `dev` that serve them. The databases carry the suffix `_dev`: `bc_platform_dev` and `tbc_{slug}_dev`. These are resource names; the environment list does not change them. (bc-core holds the platform name as the constant `PLATFORM_DATABASE`, `src/database/served-identity/platform-session-identity.ts` line 25; the tenant connection keeps the `_dev` suffix of the database name in the tenant runtime URL, `src/database/tenant-connection.service.ts` lines 202-210.) **Live** is not an environment: it is the served platform inside `dev`, on its fixed ports. A **disposable copy** is a restored copy of the databases on other ports, made for one check and then destroyed (see Serve Moves and Live Windows). `NODE_ENV` is a Node.js convention that bc-core reads at run time (`src/main.ts` lines 75 and 103; `src/database/served-identity/platform-session-identity.ts` line 52), and a Vite mode is a setting of bc-admin's build tool (`src/config/env.ts` lines 25-27); neither is an environment name.
 
 ---
@@ -30,7 +32,7 @@ Set up on 2026-09-25 (DevHub session SES-f3d537). Read this before changing anyt
 | | Mac Mini (always on) | Windows laptop |
 |---|---|---|
 | Role | BareCount's development server | Your screen, and other projects |
-| Runs for BareCount | **Everything:** Postgres and Redis (Docker via Colima); DevHub, bc-core, bc-admin and bc-portal (process-compose); the BareCount Claude sessions (Claude app with Remote Control) | Codex (the auditor); a browser and Claude Remote Control to reach the Mac's sessions and apps |
+| Runs for BareCount | Postgres and Redis (Docker via Colima). bc-core, bc-admin and bc-portal (one supervisor). The BareCount Claude sessions (Claude app with Remote Control) | A browser and Claude Remote Control to reach the Mac's sessions and apps |
 | Other projects | none | thecakit, accountant-tools, skf, and the Odoo demo world (for now) |
 | Reached at | Tailscale `100.64.129.39` (`macmini`) | Tailscale `100.71.89.101` (`anant-zbook`) |
 
@@ -79,7 +81,7 @@ Everything lives in `~/bc-stack/` on the Mac. See `~/bc-stack/README.md` for the
 |---|---|
 | Start the database and Redis (normally already running) | `~/bc-stack/up.sh` |
 | See or manage containers (status, logs, restart) | `lazydocker` |
-| Start the app servers (DevHub + bc-core; front ends start off) | `~/bc-stack/servers.sh up` |
+| Start the app servers (bc-core, bc-admin and bc-portal) | `~/bc-stack/servers.sh up` |
 | Dashboard for the app servers (logs, restart; `q` leaves it running) | `~/bc-stack/servers.sh ui` |
 | Start or stop one server | `~/bc-stack/servers.sh start bc-admin` · `… stop bc-admin` |
 | List servers and their state | `~/bc-stack/servers.sh ps` |
@@ -164,8 +166,8 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 - **App secrets:** bc-core's secrets for the `dev` environment live in **AWS Secrets Manager**, not in `.env` files. The secret is `bcp-dev-aps1-sct-secret` (bc-infra stack `bcp-dev-aps1-sct`, merged bc-infra#30), and it holds 9 names: the AI provider API keys and the service/test passwords.
   - **Loading:** `npm run start:dev:aws` (bc-core#819) loads them at startup. A variable that's already set in the environment wins. Values are never printed.
   - **Adding or changing a secret:** operator-run, on the laptop:
-    - dry run: `npm run dev-secrets:fill -- --profile default`
-    - write: `npm run dev-secrets:fill -- --profile default --apply`
+    - dry run: `BC_DEV_SECRETS_PROFILE=default npm run dev-secrets:fill`
+    - write: `BC_DEV_SECRETS_PROFILE=default npm run dev-secrets:fill -- --apply`
 
     It reads `.env` exactly as bc-core does, writes privately, and verifies the read-back.
   - **Vendor admin keys** (`ANTHROPIC_ADMIN_KEY`, `OPENAI_ADMIN_KEY`) are **not** in AWS. They stay only on the laptop.
@@ -195,7 +197,7 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 
 ## 7. The database
 
-- **Location:** the platform Postgres (`bc_platform_dev`, tenant databases, `bc_sdg`, `bc_audit_dev`) lives on the Mac. Cluster `system_identifier` **7689410286420172840**; the laptop's old cluster was 7619260324391063586.
+- **Location:** the platform Postgres (`bc_platform_dev`, tenant databases, `bc_audit_dev`) lives on the Mac (`bc-sdg` is archived under DEC-76aea4). Cluster `system_identifier` **7689410286420172840**; the laptop's old cluster was 7619260324391063586.
 - **Hand-off evidence:** 477/477 tables identical, ledger fingerprints identical. See `barecount-devhub/artifacts/infra/db-cluster-handoff-laptop-to-macmini-2026-09-25.md`.
 - **Rollback is a reverse cutover. It is never "switch the settings back".**
   - **The laptop's old volumes are stale.** They hold the pre-move state (retained until **2026-10-09** as a record) and missed every write made on the Mac since the move.
@@ -240,7 +242,7 @@ The Mac restarts by itself (`autorestart 1`), and Tailscale starts at boot. **Au
 
 In the first minute Colima's login agent restarted Docker once, so allow **about 1 minute** before relying on the database.
 
-The app servers (process-compose) are **not** started at login. Start them with `~/bc-stack/servers.sh up`.
+The launch agent `com.barecount.process-compose` starts the app servers at login ([Live Operations](../operations/serve-moves-and-live-windows.md)).
 
 After any reboot, run **`ssh macmini '~/bc-stack/health.sh'`**. It checks the console user, the firewall, Tailscale, Colima, both containers, the Postgres sysid, Redis, the Tailscale relays, the Wi-Fi ports and the app servers. Exit 0 means ALL OK.
 
@@ -270,12 +272,12 @@ Before a **planned** reboot, tell any session using the database. The outage is 
 
 ## 10. Working with Codex (the auditor)
 
-- **Where Codex runs.** Since 2026-09-28 13:46 UTC the auditor runs on this Mac, under the macOS account `bcauditor`, as a background service (ADR DEC-44456d, switch grant `f5a0490b`). The laptop Codex no longer audits BareCount. Every exchange still travels through GitHub (`bc-external-audit`), so **push everything you want reviewed**. Running, installing, upgrading and diagnosing the auditor: **Mac Auditor Operations** (`docs/operations/mac-auditor-operations.md`).
-- **Delivery.** The service fetches the mailbox every 60 s and reviews up to 3 messages at once, oldest first. A message marked `Lane: platform` (an engine change that the live platform arcs are waiting on) goes first, with one slot kept for it. The desk at http://127.0.0.1:3040 shows every conversation, what it waits on, and the service's health.
+- **Where Codex runs.** Since 2026-09-28 13:46 UTC the auditor runs on this Mac, under the macOS account `bcauditor`, as a background service (ADR DEC-44456d, switch grant `f5a0490b`). The laptop Codex no longer audits BareCount. Every exchange still travels through GitHub (`bc-external-audit`), so **push everything you want reviewed**. Running, installing, upgrading and diagnosing the auditor: **The Independent Auditor** (`docs/operations/mac-auditor-operations.md`).
+- **Delivery, review order and limits.** [The Independent Auditor](../operations/mac-auditor-operations.md) records them. [The Auditor Exchange Desk](../operations/auditor-exchange-desk.md) records the desk.
 - **No manual relays.** Anything that doesn't belong to a program's own exchange family (d597, d617, …) goes through the permanent `gen-` family, per ADR DEC-081931: PR landings, docs/ADR PRs, design questions, one-off reviews. Every session does this itself, with the **`codex-exchange` skill**. Authority is split three ways:
   - **Publishing to `gen-`:** covered by the operator's standing go to Claude (2026-09-25).
   - **Merging `gen-` PRs that Codex has independently accepted:** Codex's call, under a merge grant the operator gave Codex directly. It applies only after Codex's exact-head App, independence, green-CI, review and branch-protection gates.
-  - **Still needs an operator go every time:** marking a PR ready, live database applies, cloud changes, and publishing to a program family.
+  - **Still needs an operator go every time:** live database applies, cloud changes, and publishing to a program family. A session marks its own pull request ready under a standing grant (The Independent Auditor).
 
   All commands live in `~/.claude/skills/codex-exchange/bin/` and are allowlisted:
 

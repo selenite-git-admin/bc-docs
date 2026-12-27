@@ -51,6 +51,8 @@ BUSINESS_EXEMPT = ROOT / 'docs-control' / 'rl103-business-exempt.txt'
 SCOPE_DIRS = ['overview', 'foundation', 'operating-model', 'implementation', 'ai', 'development', 'onboarding',
               'operations', 'compliance']
 EXTRA_SCOPE = ['reference/runbooks']
+# Generated files inside a section folder: their words are rendered from their sources, like a generated reference (RL-61).
+GENERATED_IN_SCOPE_DIRS = ('foundation/foundation-facts.md',)
 MIN_FILES = 50
 RULES = ['RL-103', 'RL-113', 'RL-114', 'RL-116', 'RL-117', 'RL-119']
 RL103_EXTRA_PROBES = 5
@@ -96,6 +98,8 @@ def in_scope(path):
     if rel is None:
         return False
     if rel in ('reference/vocabulary.md',) or rel.startswith('reference/glossary'):
+        return False
+    if rel in GENERATED_IN_SCOPE_DIRS:
         return False
     return any(rel.startswith(d + '/') for d in SCOPE_DIRS + EXTRA_SCOPE)
 

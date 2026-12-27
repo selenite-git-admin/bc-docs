@@ -286,3 +286,13 @@ Still open (deferred to DBCP or successor ADRs):
 5. Admission rule versioning scheme (semver, monotonic int, dated tags?) for the version-bump re-review trigger.
 6. **OAGIS onboarding service fallback-definition compliance gap.** `bc-core/src/registry/oagis-onboarding.service.ts` currently auto-certifies imported BFs via `bulkCertifyFields(...)` immediately after `bulkCreateFields(...)`. When the source `field.description` is empty, the row enters the catalog with a synthetic fallback definition (legacy: `"<bfName> from OAGIS <comp.name>"`, often resolving to `"… from OAGIS undefined"`; patched-but-uncommitted: `"<bfName> on <compLabel> (OAGIS <nounLabel>)"`). Both forms violate §2.2. The patched form is *cleaner* but still synthetic and remains inadmissible for `certified_catalog`. The auto-certify step must be made conditional on a real definition source, or moved out of the importer path. Tracked as a code-fix slice separate from this ADR. Existing rows with synthetic definitions are addressed by subsequent audit cycles and DBCP-1q-B / future DBCPs, not retroactively in DBCP-1q-A.
 7. LLM/embedding stack choice for the future `G3_DOMAIN_SANITY` and `G4_DUPLICATE` gates (separate ADR).
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> | `G1_LEXICAL` | Lexical hygiene | machine | Definition matches banned-template regex; definition is restatement of `field_code` (Levenshtein > 0.85); `field_code` matches junk pattern; `data_type` unset or raw CCTS primitive without semantic mapping |
+> | `G2_ANCHOR` | Anchor predicate | machine | BF has none of: BO membership with `is_required` or `is_business_key` or non-null rationale; alias; SDA evidence; `cc_field_mapping` reference; foundational whitelist entry |
+> [from rationale_text] Hard gates G1+G3+G4+G5 cleanly separate signal from G2 naming noise: T4 canary 316→15 hard fails (was 74); Phase 1/2 re-audit 1,400→13 hard fails (was 196).

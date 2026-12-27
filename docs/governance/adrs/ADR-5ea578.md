@@ -50,3 +50,11 @@ Independent audit refinements (Codex review, 2026-07-01) — accepted:
 - Fixed (P1): the spec loader now requires governance_state_code='active' (not just is_current) — a draft/review current version is never evaluated. Fixed (P1): the variable resolver surfaces constant / metric_input roles as UNRESOLVED (was silently skipped), so a formula that MIXES a CO variable with a constant/composite variable fail-closes at assembly instead of leaving that role unbound at runtime (the silent-wrong-number surface decision 2/5 guard against). Fixed (P2): run finalize verifies it matched a row (throws on silent no-op from bad routing).
 - Scope clarification on decision 3 idempotency: the exactly-once guarantee holds WITHIN a run (a retry of the persist step against the same run_id is idempotent via ON CONFLICT DO NOTHING). A whole-call queue REDELIVERY opens a NEW run -> a new act that SUPERSEDES (not resume). Resume-same-run on redelivery requires the caller to pass an idempotency/run key — that belongs to SS3 / the Evaluation Orchestrator (study §13), not the ADR #1 core.
 - Scope clarification on decision 8 / period_aggregate: because the period_aggregate gate is identity in ADR #1 (no temporal predicate — study §3.1), the caller MUST supply candidates already scoped to a single period for a period_aggregate metric (persistence stamps every emitted row with the requested period). This is a hard SS3 caller precondition, documented in metric-spec-assembler.ts, until ADR #2 adds the per-input period predicate. as_of metrics are unaffected (resolveAsOf selects at P).
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Partially. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] Confirmed built and runtime-proven: the governed metric evaluation runtime (D472) is wired, the run object is in use, and the evaluation act is transactional/idempotent over real canonical objects. Flipped proposed → implemented during 2026-07-03 registry triage.

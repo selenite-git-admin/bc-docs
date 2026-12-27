@@ -26,7 +26,7 @@ diagrams: []
 
 ## Scope
 
-This chapter records the smaller deployables that support BareCount development and platform observability without participating in the tenant-data execution path: bc-core-dashboard (an operational dashboard for bc-core), bc-sdg (the synthetic data generator with per-system-type simulators), and bc-website (the marketing site). Per the Documentation System chapter thesis, treatment is lighter than Backend Services: each service's section records purpose, runtime, port, role, deployment shape, and a short list of constraints and failure modes. The chapter does not enumerate per-page UI detail, per-simulator data shape, or per-route API surface.
+This chapter records auxiliary deployables outside the tenant-data execution path. `bc-core-dashboard` is retired under DEC-fbe2c2, and `bc-sdg` is archived under DEC-76aea4. Per the Documentation System chapter thesis, treatment is lighter than Backend Services: each service's section records purpose, runtime, port, role, deployment shape, and a short list of constraints and failure modes. The chapter does not enumerate per-page UI detail, per-simulator data shape, or per-route API surface.
 
 This chapter sits adjacent to Backend Services. Backend Services records the deployable backend services that participate in the contract-execution spine (bc-core, DevHub, bc-pg-mcp). Auxiliary Services records deployables that are independent of the spine: none of them produces authoritative tenant state, none of them is on the request path that traverses the four boundary acts, and none of them holds tenant data.
 
@@ -40,11 +40,11 @@ The platform composes from three auxiliary deployables. Each is independently st
 
 | Service | Runtime | Default port | Role |
 |---|---|---|---|
-| bc-core-dashboard | Node.js with Express and EJS (JavaScript) | 4100 | Stateless operational dashboard, registry browser, and trusted-host API tester for bc-core |
-| bc-sdg | TypeScript with Fastify and Drizzle | 4200 | Synthetic data generator with per-system-type simulators (SAP S/4HANA, SAP ECC, Salesforce, MES); serves generated data over OData |
-| bc-website | Astro with React and Tailwind | 4200 (dev only) | Static marketing site; production build emits static files for CDN hosting |
+| `bc-core-dashboard` | Retired under DEC-fbe2c2 | 4100 (retired) | Superseded by bc-admin |
+| `bc-sdg` | Archived under DEC-76aea4 | 4200 (retired) | Synthetic-simulator architecture is retired |
+| bc-website | Astro with React and Tailwind | 4200 (dev only) | Static marketing site. Production build emits static files for CDN hosting. |
 
-Two of the three (bc-sdg, bc-website) bind to port 4200 in their default configurations. The collision is a development-time concern only when both run on the same host concurrently; production hosting of bc-website does not bind a runtime port. Port 4200 sits outside the DEC-e50b83 reservation table; the table reserves 3000 to 3099 (frontends), 3100 to 3199 (APIs), 4000 to 4099 (development tools), 4100 to 4199 (operations tooling), 4300 to 4399 (AI services), and database and cache ports. Auxiliary deployables on 4200 occupy unreserved space; a future port-reservation update either includes 4200 in a new range or moves the auxiliary services into reserved space.
+Ports 4100, 4200 for `bc-sdg`, and 4300 are retired. `bc-core-dashboard` is retired under DEC-fbe2c2, and `bc-sdg` is archived under DEC-76aea4.
 
 **Governing source.** Architecture; Backend Services; DEC-e50b83.
 
@@ -52,28 +52,23 @@ Two of the three (bc-sdg, bc-website) bind to port 4200 in their default configu
 
 ### Purpose
 
-bc-core-dashboard is a stateless operational dashboard for bc-core. It renders platform health, the registry catalogue (connectors, connections, readers, schemas), the boundary statistics (admission runs, metric snapshots, action objects), and an interactive HTTP request tester that proxies requests to bc-core. The dashboard is intended as a developer and operator visibility surface, but the current API tester is a trusted-host-only proxy surface rather than a read-only guarantee.
+`bc-core-dashboard` is retired under DEC-fbe2c2 and superseded by bc-admin.
 
 ### At a glance
 
 | Property | Value |
 |---|---|
-| Runtime | Node.js with Express and EJS (JavaScript) |
-| Port | 4100 (configurable via `PORT` env var) |
-| Backend dependency | bc-core HTTP API (`BC_CORE_URL` env var; no other dependencies) |
-| Authentication | None at the dashboard's own boundary; the dashboard is trusted-host-only in the current configuration |
-| Persistence | None; the dashboard is stateless and proxies all data from bc-core on each request |
-| Source repository | `C:\MyProjects\bc-core-dashboard` |
+| Status | Retired under DEC-fbe2c2 (superseded by bc-admin) |
+| Port | 4100 (retired) |
+| Source repository | `bc-core-dashboard` (archived, Windows laptop path retired) |
 
 ### Behavior
 
-The dashboard fetches data from bc-core on each page load (no caching beyond per-request HTTP) and renders Express + EJS templates. The interactive API tester proxies arbitrary HTTP requests to bc-core, bounded by a configurable timeout. Because the proxy is not documented here as restricted to safe read methods, the dashboard cannot be treated as a read-only boundary. The dashboard is intentionally simple: no build step beyond `npm install`, no compiled output, no server-side state.
+This service is retired under DEC-fbe2c2. Administrative and observability surfaces live in bc-admin.
 
 ### Constraints
 
-- bc-core-dashboard holds no local state and writes to no database directly. Any platform or tenant state change still occurs only if bc-core accepts the proxied request under its own route semantics.
-- bc-core-dashboard has no authentication boundary in the current implementation. Public exposure of the dashboard would expose bc-core read paths and the API tester proxy to unauthenticated callers. The current operating model is local-developer use only; deploying the dashboard outside a trusted host requires a security-hardening pass (added authentication, API tester method restrictions, proxy removal, or a reverse-proxy auth layer) that is not part of the current dashboard.
-- The dashboard's `BC_CORE_URL` default points at `http://localhost:3000` in `src/index.js`; the actual bc-core port per DEC-e50b83 is 3100. The default is incorrect against the port reservation and is set per-environment via the env var.
+- `bc-core-dashboard` is retired under DEC-fbe2c2 and is no longer run locally.
 
 ### Failure modes
 
@@ -104,27 +99,21 @@ bc-sdg is a synthetic data generator with per-system-type simulators. It generat
 | Generation library | `@faker-js/faker` for realistic synthetic values |
 | Per-system simulators | S/4HANA Public Cloud, S/4HANA On-Premise, SAP ECC EHP8; optional Salesforce Sales Cloud and MES |
 | Industry profiles | Six built-in (manufacturing, pharma, automotive parts, chemicals, FMCG, real estate); each declares company structure, transaction volumes, and optional cross-system integrations |
-| Source repository | `C:\MyProjects\bc-sdg` |
+| Source repository | `bc-sdg` (archived under DEC-76aea4, Windows laptop path retired) |
 
 ### Behavior
 
-bc-sdg's CLI generates data into its own PostgreSQL database via Drizzle batch inserts. Its HTTP server then serves the generated data through OData endpoints that mimic the corresponding source-system protocols (SAP OData V4 for S/4HANA, OData V2 for ECC). bc-core's Reader Flavors connect to those endpoints as if they were real source systems; admission then runs against synthetic data without modification to the platform's reader code.
-
-bc-sdg writes only to its own database. It does not call bc-core's API, does not write to Platform DB or Tenant DB, and is not in the request path that produces authoritative tenant state. The synthetic-data methodology (which scenarios are generated, what coverage they aim for, how the bench's qa-tenant convention works) is owned by Synthetic Data and Testing.
+`bc-sdg` is archived under DEC-76aea4. The synthetic-simulator architecture is retired.
 
 ### Constraints
 
-- bc-sdg writes only to its own database (`bc_sdg`). It does not bypass bc-core's authoring boundary, because the data it produces is consumed by bc-core's Readers as ordinary source-system input, not injected into Platform DB or Tenant DB directly.
-- bc-sdg is not part of the tenant-data execution path. Production tenant runtimes do not host bc-sdg; the generator is a development and testing surface.
-- bc-sdg's port (4200) is outside the DEC-e50b83 reservation table; the port discipline is a development-time convention pending a port-reservation update.
+- `bc-sdg` is archived under DEC-76aea4, and its ports 4200 and 6100 are retired.
 
 ### Failure modes
 
 | Cause | System response |
 |---|---|
-| `bc_sdg` PostgreSQL unreachable | CLI generation rejects with a connection error; OData server rejects requests with a connection error; no synthetic data is produced or served |
-| OData endpoint shape drifts from a target system's actual OData contract | Reader Flavors that depend on the drifted shape reject during admission; the failure surfaces as a Reader Flavor failure inside bc-core, not as a bc-sdg failure |
-| Generation profile is incomplete or invalid | CLI rejects with a profile-validation error; no partial data is written |
+| Service retired | `bc-sdg` is archived under DEC-76aea4 and no longer runs. |
 
 **Governing source.** Architecture; Backend Services.
 
@@ -143,7 +132,7 @@ bc-website is the BareCount marketing website. It is a static site that presents
 | Dev port | 4200 (configured in `.claude/launch.json`) |
 | Production hosting | CDN or static-file hosting; specific target is configured outside the repository |
 | Backend dependency | None |
-| Source repository | `C:\MyProjects\bc-website` |
+| Source repository | `bc-website` (Windows laptop path retired) |
 
 ### Behavior
 
@@ -167,13 +156,13 @@ The site is an Astro project with React components and Tailwind styling. Pages a
 
 The three auxiliary services share a common posture relative to the platform execution spine:
 
-| Property | bc-core-dashboard | bc-sdg | bc-website |
+| Property | `bc-core-dashboard` | `bc-sdg` | bc-website |
 |---|---|---|---|
+| Status | Retired under DEC-fbe2c2 (superseded by bc-admin) | Archived under DEC-76aea4 | Static marketing site |
 | In tenant-data execution path | No | No | No |
-| Holds tenant data | No | No (holds synthetic data only, in its own database) | No |
-| Calls bc-core authoring routes | No intended authoring role; unrestricted API tester proxy is a trusted-host-only mutation risk | No (does not call bc-core at all) | No |
-| Production deployment posture | Local-developer or trusted-host use; not in production tenant runtimes | Local-developer or test-bench host; not in production tenant runtimes | CDN-hosted static site; not on the platform execution surface |
-| Port reserved per DEC-e50b83 | Yes (4100) | No (4200, unreserved) | No (4200 dev only, unreserved) |
+| Holds tenant data | No | No | No |
+| Production deployment posture | Retired | Retired | CDN-hosted static site |
+| Port | 4100 (retired) | 4200 (retired) | 4200 (dev only) |
 
 None of the three has a dependency that the bc-core execution spine consumes at runtime. The execution spine continues to produce authoritative state regardless of whether any auxiliary service is up, deployed, or even built.
 
@@ -183,7 +172,7 @@ None of the three has a dependency that the bc-core execution spine consumes at 
 
 | Decision | Title | Auxiliary-service impact |
 |---|---|---|
-| DEC-e50b83 | Master port reservation | bc-core-dashboard occupies a reserved port (4100); bc-sdg and bc-website use unreserved port 4200; a future reservation update either reserves 4200 or moves the services into reserved space |
+| DEC-e50b83 | Master port reservation | Port 4100 (`bc-core-dashboard`, DEC-fbe2c2) and port 4200 for `bc-sdg` (DEC-76aea4) are retired. |
 | DEC-9b23a7 | pm2 removed; independent service startup | Each auxiliary service starts independently in its own repository under its own watch; no central supervisor coordinates them |
 | DEC-c06f41 | Spine expansion to eight sections plus home | The Auxiliary Services chapter exists in the reshaped Implementation section per DEC-c06f41 |
 

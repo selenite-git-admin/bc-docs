@@ -55,14 +55,14 @@ Every platform repo that the Claude Code agent operates against carries a `CLAUD
 | `bc-core` | NestJS-specific instructions: docker compose for postgres and redis; canonical DDL location; Drizzle and migration paths; tenancy header conventions; testing harness commands |
 | `bc-admin` | React and Vite specifics: dev server command; sync-docs procedure for the embedded reader; tenant-platform scope rules; component conventions |
 | `bc-portal` | Customer-frontend specifics |
-| `bc-ai` | Python uvicorn specifics; the Python rule set (ruff, mypy strict) |
-| `bc-qa` | QA tooling specifics; the audit-runner invocation; the gate-config layout |
+| `bc-ai` | Retired under DEC-ffee4e |
+| `bc-qa` | Archived under DEC-5b760c (per-repo CI is the only QA enforcement home) |
 
 The barecount-devhub CLAUDE.md is the master harness because every Claude session opens against barecount-devhub first (per the session protocol). The per-repo CLAUDE.md files inherit the master rules and add repo-specific surface.
 
 The CLAUDE.md files are committed; the agent reads them at session start and treats them as instructions. A drift between CLAUDE.md and the actual repo state is a discipline violation: the file is the agent's instruction surface, and an instruction that does not match reality misleads the agent.
 
-**Governing source.** Per-repo `CLAUDE.md` (barecount-devhub master, bc-core, bc-admin, bc-portal, bc-ai, bc-qa).
+**Governing source.** Per-repo `CLAUDE.md` (barecount-devhub master, bc-core, bc-admin, bc-portal).
 
 ## Standard Operating Procedures
 
@@ -78,7 +78,7 @@ The Claude Code harness state for the barecount-devhub repo lives under `.claude
 
 | Path | Form |
 |---|---|
-| `.claude/settings.json` | The shared settings, including MCP server registration |
+| `.mcp.json` (repository root) | The MCP server registration |
 | `.claude/settings.local.json` | The local-only settings (not committed) |
 | `.claude/launch.json` | Per-service launch configurations; the worktree harness reads this for service start commands |
 | `.claude/api-reference.md` | The DevHub API reference, read on demand |
@@ -92,18 +92,9 @@ A worktree is a git worktree that a Claude session can attach to so that multipl
 
 ## MCP Server Registration
 
-Two MCP servers are registered in `barecount-devhub/.claude/settings.json` for Claude session consumption.
+[Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records the MCP server registration, the DevHub MCP server and the PostgreSQL MCP server. Backend Services records the read-only guard of `bc-pg-mcp`.
 
-| Server | Purpose | Form |
-|---|---|---|
-| `bc-postgres` | Read-only PostgreSQL access for the agent (`pg_query`, `pg_count`, `pg_describe_table`, `pg_list_tables`, `pg_list_indexes`, `pg_list_schemas`, `pg_server_info`) | A node-spawned stdio server at `C:/MyProjects/bc-pg-mcp/dist/index.js`; the database URL, schema set, row cap, and output format are configured through environment variables |
-| `devhub` | The DevHub MCP server | A node-spawned stdio server that proxies to the DevHub HTTP API at the reserved DevHub port |
-
-The MCP servers are spawned by the Claude Code harness as stdio children. Per pattern 71: the agent observes the MCP servers' behavior, not just their names. The `bc-postgres` row cap and the schema allowlist are configurable knobs whose precise enforcement scope is documented in Backend Services: the `PGMCP_SCHEMAS` allowlist applies to schema-aware tools and configured introspection surfaces (it is NOT a parser for arbitrary SQL in `pg_query`), and the `PGMCP_MAX_ROWS` cap appends a `LIMIT` clause only when the client query has none (it does NOT override an explicit `LIMIT` already in the SQL). The substantive read-only guarantees come from the three composed layers in `pg_query` itself — the runtime-side SQL guard, parameterized execution, and PostgreSQL's `default_transaction_read_only=on` connection setting — as detailed in the bc-pg-mcp Behavior section of Backend Services. The DevHub MCP transport is the engineering-coordination registry surface.
-
-The MCP server registration is per-repo; only barecount-devhub's `.claude/settings.json` records the platform-wide servers. Other repos may carry their own `.claude/settings.json` with repo-specific MCP entries; the platform discipline is to keep platform MCP servers in the master harness and avoid per-repo divergence.
-
-**Governing source.** `barecount-devhub/.claude/settings.json`; `bc-pg-mcp/`; DevHub.
+**Governing source.** `barecount-devhub/.mcp.json`; `bc-pg-mcp/`; DevHub.
 
 ## The Worktree Harness
 
@@ -116,7 +107,7 @@ A Claude session can spawn a git worktree to operate against an isolated copy of
 | `bc-portal` | bc-portal Vite dev server |
 | `bc-admin` | bc-admin Vite dev server |
 | `intra-site` | An internal site dev server |
-| `bc-core-dashboard` | The bc-core operational dashboard surface |
+| `bc-core-dashboard` | Retired under DEC-fbe2c2 (superseded by bc-admin) |
 
 Each launch entry names the working directory, the start command, and the reserved port that Infrastructure assigns. Reserved ports are owned by Infrastructure per `DEC-e50b83`; the launch.json simply names the entry the harness invokes.
 
@@ -187,7 +178,7 @@ Per CLAUDE.md (Database Change Protocol section), no database change runs withou
 | 2 | Wait for explicit approval (the user types "yes", "go", or equivalent) |
 | 3 | Only then execute |
 
-The protocol applies to: adding, removing, or renaming tables or columns; changing column types, constraints, defaults, or indexes; adding or modifying Drizzle schema definitions; creating or modifying migration files; changing seed data structure (not content); modifying the canonical DDL files under `bc-core/docker/redesign/`.
+The protocol covers table, column, constraint, and index changes, Drizzle type updates, and `bc-db` migrations. `bc-core/docker/redesign/` is frozen under DEC-4c1396.
 
 Per `DEC-1918d0`, the canonical DDL is the source of authority for the schema; the Drizzle schemas track the canonical DDL; the migrations directory contains evolution files that fold back into the canonical DDL on the queued schedule.
 
@@ -204,7 +195,7 @@ Every Claude session honors the six-step session protocol per CLAUDE.md (Session
 | Open | `devhub_session_open` |
 | Plan | `devhub_session_save_plan` (mandatory before any work) |
 | Work | `devhub_session_checkpoint` at every governed mutation; `devhub_task_add` and `devhub_task_update` for task tracking |
-| Close | `devhub_session_close` with the D268 self-audit; the L-node semantic gate may block close if a regression is detected |
+| Close | `devhub_session_close` with the self-audit. [Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records the close gates |
 
 Per `DEC-ebf0b4`, the ten session-discipline rules govern session behavior. The four rules with the strongest developer-experience surface: rule four (one-then-many; prove on a single instance before scaling), rule six (checkpoint after every governed mutation), rule seven (self-audit at session close), rule ten (if a shortcut tempts, stop and flag it).
 
@@ -249,7 +240,7 @@ The cold-read is the gate that flips a chapter from `drafting` to `reviewing`; l
 | MCP server fails to start | The agent surfaces the failure; the operator restarts the server and reruns the failing tool |
 | Database change attempted without user approval | The agent halts and asks for approval; the discipline override prevents the change |
 | AWS CLI invocation runs against the default profile | bc-core fails to authenticate against the platform AWS account; the agent re-runs with the named profile |
-| Session close is blocked by the L-node gate | Operator inspects the regression via `devhub_l_node_verify`; either fixes or supplies an `l_node_override` rationale |
+| Session close is refused | [Sessions, Hooks and MCP Tooling](sessions-hooks-and-mcp.md) records each gate and its recovery |
 | Founder cold-read produces an `_opt2.md` that contradicts the canonical | The agent diff-validates against the actual code; substantive disagreements are surfaced as debate items before promotion |
 
 **Governing source.** CLAUDE.md (Recovery Protocol section); DevHub; Decision and Change Procedure.
@@ -259,7 +250,8 @@ The cold-read is the gate that flips a chapter from `drafting` to `reviewing`; l
 | Drift item | Status |
 |---|---|
 | CLAUDE.md `preview_*` instruction is stale | Recorded; auto-memory operational checklist supersedes; CLAUDE.md amendment is queued |
-| `bc-core-dashboard` and `bc-core` launch.json entries are stubs | Recorded; pending full pm2 removal completion |
+| `bc-core-dashboard` launch entry | Closed. `bc-core-dashboard` is retired under DEC-fbe2c2 and superseded by bc-admin. |
+| `bc-core` launch.json entry is a stub | Recorded |
 | Per-repo CLAUDE.md files have not been audited for consistency with the master harness | Recorded; periodic audit is queued |
 | Worktree cleanup on abrupt session termination relies on the next session's sweep | Recorded; the harness cleanup is best-effort |
 | Auto-memory file lives outside the committed repo (in the operator's user profile) | Recorded; the auto-memory is local to the developer machine and does not propagate across operators |

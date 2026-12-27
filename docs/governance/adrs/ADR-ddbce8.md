@@ -70,3 +70,14 @@ Existing reader domains: customer → customer_experience, service → services,
 2. **Master tables seeded** with 19 domains and subdomains
 3. **All domain/subdomain text columns validate** against master values
 4. **API-driven UI** — no hardcoded domain lists in frontend code
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Create master taxonomy tables `registry.business_domain` and `registry.business_subdomain` as the single source of truth for business capability classification across the platform.
+> **Module** stays as source-catalog-internal (tier 4 of Provider > System > Version > Module > Object > Field). Not exposed as a cross-cutting filter axis.
+> **API-driven:** All UI pages fetch domain/subdomain options from `GET /business-domains` and `GET /business-subdomains` endpoints. No frontend hardcoding or deriving from data.
+> **Migration:** Existing text domain/subdomain columns on reader and contract tables are kept but must validate against master values.

@@ -89,3 +89,11 @@ The legacy JSON schemas in `legacy-v2/docs/system/foundation/contract-schemas/` 
 **B. Relational-first:** Normalize all contract bodies into tables. Rejected — source/admission/canonical bodies are inherently variable-shape (schema declarations, rule sets). Normalizing pushes toward EAV patterns.
 
 **C. Compile model:** Author in tables, compile to JSON at publish. Rejected — adds complexity (two representations + sync) without clear benefit over Option A.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] REVERSED: Two-layer architecture (JSON for execution + catalog tables for UI) creates dual source of truth for critical contract data. Sync between contract_json and catalog tables is a maintenance and correctness hazard. Need a single-location principle instead.

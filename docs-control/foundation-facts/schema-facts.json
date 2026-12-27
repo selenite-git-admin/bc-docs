@@ -1,6 +1,6 @@
 {
   "source_database": "bc_platform_dev",
-  "read_on": "2026-12-15",
+  "read_on": "2026-12-26",
   "reader": "bc-postgres MCP pg_query (SELECT only), catalog reads only",
   "queries_file": "docs-control/foundation-facts/schema-facts.sql",
   "note": "Each key holds the rows of the query of the same name in schema-facts.sql, in that query's order.",
@@ -254,7 +254,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 1,
       "from_state_code": "draft",
       "to_state_code": "review",
@@ -263,7 +263,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 2,
       "from_state_code": "review",
       "to_state_code": "approved",
@@ -272,7 +272,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 3,
       "from_state_code": "approved",
       "to_state_code": "audit_pending",
@@ -281,7 +281,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 4,
       "from_state_code": "audit_pending",
       "to_state_code": "active",
@@ -290,7 +290,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 5,
       "from_state_code": "audit_pending",
       "to_state_code": "audit_blocked",
@@ -299,7 +299,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 6,
       "from_state_code": "active",
       "to_state_code": "audit_blocked",
@@ -308,7 +308,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 7,
       "from_state_code": "active",
       "to_state_code": "audit_pending",
@@ -317,7 +317,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 8,
       "from_state_code": "audit_blocked",
       "to_state_code": "audit_pending",
@@ -326,7 +326,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 9,
       "from_state_code": "superseded",
       "to_state_code": "audit_pending",
@@ -335,7 +335,7 @@
     {
       "schema_name": "mcf",
       "function_name": "fn_mcv_state_transition_check",
-      "body_md5": "e21bc6c8355370e605f53ef9952983c2",
+      "body_md5": "c4cf1f1455e2e0074c0516263cfb66b8",
       "edge_ordinal": 10,
       "from_state_code": "active",
       "to_state_code": "superseded",
@@ -402,6 +402,44 @@
       "table_name": "intentional_reuse_pattern",
       "trigger_name": "trg_intentional_reuse_pattern_transition_legal",
       "function_name": "metric.fn_intentional_reuse_pattern_transition_legal"
+    }
+  ],
+  "contract_kind_checks": [
+    {
+      "schema_name": "schema_provisioner",
+      "table_name": "provisioning_command",
+      "constraint_name": "ck_provisioning_command_family",
+      "kind_check_def": "CHECK ((contract_family_code = ANY (ARRAY['source'::text, 'admission'::text, 'observation'::text, 'canonical'::text, 'metric'::text, 'intervention'::text, 'ai'::text])))"
+    }
+  ],
+  "contract_version_tables": [
+    {
+      "schema_name": "contract",
+      "table_name": "admission_contract_version"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "ai_contract_version"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "canonical_contract_version"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "intervention_contract_version"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "observation_contract_version"
+    },
+    {
+      "schema_name": "contract",
+      "table_name": "source_contract_version"
+    },
+    {
+      "schema_name": "mcf",
+      "table_name": "metric_contract_version"
     }
   ]
 }
