@@ -1,7 +1,7 @@
 ---
 uid: DEC-6234ca
 title: "Two-step metric certification in `mcf` and retirement of the `metric_audit` schema; the panel flags and never blocks"
-description: "Retires the `metric_audit` schema (39 tables, 1 view, 61 functions) in `bc-db` migration `0253` and replaces the six-step run-and-decision sequence with a two-step `mcf` certification path (`request-audit`, demo proof, `admit`) where the AI panel flags and never blocks; supersedes `DEC-793e13` and `DEC-9f7c18`, and amends `DEC-c48b0f`, `DEC-346ae7`, `DEC-05815d`, and `DEC-414ba2`."
+description: "Retires the `metric_audit` schema (39 tables, 1 view, 61 functions) in `bc-db` migration `0253` and replaces the run-and-decision sequence with a two-step `mcf` certification path (`request-audit`, demo proof, `admit`) where the AI panel flags and never blocks; proposes to supersede `DEC-793e13` and `DEC-9f7c18`, and amends `DEC-c48b0f`, `DEC-346ae7`, `DEC-05815d`, and `DEC-414ba2`."
 status: proposed
 date: 2026-12-27
 project: platform
@@ -22,7 +22,7 @@ Keeping dead `metric_audit` tables and splitting them to satisfy RL-165's 20-col
 
 ## Decision
 
-1. **Two-step certification in `mcf`.** Metric certification moves from six steps to two governed write acts separated by demo proof. There is no separate `certified` state between `audit_pending` and `active`:
+1. **Two-step certification in `mcf`.** Metric certification moves from the run-and-decision sequence to two governed write acts separated by demo proof. There is no separate `certified` state between `audit_pending` and `active`:
    - **Step 1 — Request certification (`POST /api/mcf/metric-contract-versions/:mcvUid/request-audit`).** Checks literal `mcf_publisher`, `@ServedBuildAct`, active `mcf` `framework_policy`, MCV in `approved`, not corrected or retired, declaration-level lifecycle gate (`G1`/`G2`/currency), operative Metric Directory realization, and v3-computable closure. Writes `mcf.certification_record` (`audit_migrate`), `mcf.certification_authority` (for operator actors), and `mcf.certification_transition_evidence` (`audit_migrate`), and sets the MCV to `audit_pending`. Precondition refusals return HTTP 422 with no lifecycle row written (closing G32). `rehearse: true` runs inside a rolled-back transaction (`dryRun` is refused with 400).
    - **Demo proof (unchanged).** Runs against the `audit_pending` MCV and records `mcf.demoed_evidence_bridge`, `mcf.metric_version_demoed_result`, and `mcf.demoed_bridge_proof_attestation` (plus `mcf.exactness_reproof_evidence` when the snapshot is not `EXACT`).
    - **Step 2 — Certify and activate (`POST /api/mcf/metric-contract-versions/:mcvUid/admit`).**
