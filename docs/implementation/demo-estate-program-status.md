@@ -12,7 +12,7 @@ governing_sources:
 
 # Demo-estate simulator — program status (as-built)
 
-This is the **living current-state SSOT** for the bc-demo demo-estate simulator program. It reconciles
+The `bc-demo` v2.1 simulator is retired. This page is a historical record, not current state. It reconciles
 the two design-time authorities — the requirements (`demo-estate-simulator-requirements.md`, D566) and
 the Codex-accepted v2.1 program design (bound to bc-demo `58c07de`) — against **what has actually been
 built**. The accepted design contract is immutable; where execution went beyond it (max-coverage, U6)

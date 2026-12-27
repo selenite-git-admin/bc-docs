@@ -4,7 +4,7 @@ slug: world-bank
 title: "World Bank Open Data"
 description: "BareCount source-admission posture. Vendor facts must be verified during source onboarding."
 type: source-systems
-status: published
+status: retired
 domain: reference-data
 subdomain: development
 focus: governance
@@ -28,7 +28,7 @@ Product-market descriptions, customer counts, pricing, release cadence, API limi
 
 ## 1. Proof Status
 
-**Proof status:** `designed`.
+**Status:** `retired` (DEC-23d95a); historical `proof_status`: `designed`. BareCount supplies no public reference data and observes only the tenant's own source systems.
 
 Architecture documented; no reader executor built; no admission has occurred. The API surface is simple (REST + JSON, no auth) so the build cost is small once prioritised.
 

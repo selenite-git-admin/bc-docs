@@ -4,7 +4,7 @@ slug: ecb
 title: "ECB Exchange Rates"
 description: "BareCount source-admission posture. Vendor facts must be verified during source onboarding."
 type: source-systems
-status: published
+status: retired
 domain: reference-data
 subdomain: currency
 focus: governance
@@ -15,6 +15,7 @@ reader_flavors:
   - exchange-rate-reader-ecb
 admission_contract_versions: []
 governing_adrs:
+  - DEC-23d95a   # BareCount supplies no public reference data; ecb-sdmx, fred-api, oer-api removed
   - DEC-b10dad   # D043 — Exchange Rate Reader Architecture (one reader, multiple flavors)
   - DEC-6cb4f3   # D385 — Source Systems framework
 supersedes: legacy-v2/reference/sources/ecb.md
@@ -30,7 +31,7 @@ Product-market descriptions, customer counts, pricing, release cadence, API limi
 
 ## 1. Proof Status
 
-**Proof status:** `shape_tested`.
+**Status:** `retired` (DEC-23d95a); historical `proof_status`: `shape_tested`. BareCount supplies no public reference data, and `ecb-sdmx`, `fred-api`, and `oer-api` are removed from `bc-core`.
 
 The `EcbSdmxExecutor` (`bc-core/src/boundary/reader-runtime/executors/ecb-sdmx.executor.ts`) has unit-test coverage (`ecb-sdmx.executor.spec.ts`) validating SDMX 2.1 XML parsing, dimension extraction, and SO emission. Public ECB endpoint reachability is exercised in tests.
 
@@ -45,9 +46,9 @@ ECB is a strong candidate to be the first source page promoted to `first_hand_pr
 
 | Flavor | Target | Executor | AC version |
 |---|---|---|---|
-| `exchange-rate-reader-ecb` | ECB SDMX 2.1 EXR data flow | `EcbSdmxExecutor` | — (not yet pinned to a numbered AC) |
+| `exchange-rate-reader-ecb` (retired) | ECB SDMX 2.1 EXR | `EcbSdmxExecutor` removed under DEC-23d95a | Retired |
 
-Per D043, the `exchange_rate_reader` has multiple flavors (`ecb`, `oer`, `fred`, candidate `imf_sdr`, candidate `rbi`). All flavors emit the same SO structure (`exchange_rate_observation`: currency pair, rate, date, source authority); flavor-specific admission contracts handle protocol differences.
+`ecb-sdmx`, `fred-api`, and `oer-api` are removed from `bc-core` under DEC-23d95a. FX reference rates come only from the tenant's own ERP.
 
 ---
 
@@ -110,7 +111,7 @@ Date range filtering via `?startPeriod=YYYY-MM-DD&endPeriod=YYYY-MM-DD`.
 
 ### 6.3 Executor handling
 
-`EcbSdmxExecutor` parses the SDMX 2.1 XML envelope, walks `<generic:Series>` and `<generic:Obs>` nodes, extracts the dimension tuple and observation value, and emits one `RunObservationItem` per series-observation. Provenance includes the source URL and fetch timestamp.
+`EcbSdmxExecutor` is removed from `bc-core` under DEC-23d95a.
 
 ---
 
@@ -148,6 +149,7 @@ When the first customer's metric uses ECB-admitted rates in a production canonic
 
 | Resource | Link |
 |---|---|
+| ADR — No public reference data | [ADR-23d95a](../../governance/adrs/ADR-23d95a.md) |
 | ADR — Exchange Rate Reader Architecture (D043) | legacy-v2/docs/decisions/ADR-DEC-b10dad.md (pending v3 reconciliation) |
 | ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../governance/adrs/ADR-6cb4f3.md) |
 | ECB Data Portal | https://data.ecb.europa.eu/ |

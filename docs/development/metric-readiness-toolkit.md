@@ -10,9 +10,10 @@ governing_sources:
   - Metric Catalog (operating-model)
   - Quality Gates and Chain Integrity (operating-model)
 governing_adrs:
-  - DEC-a8b33e (D397 — Metric Lifecycle Funnel; canonical 7-stage ladder is the truth source every dial in this chapter projects from)
-  - DEC-4ca5a5 (D398 — Metric Landscape; the bc-admin UI consolidation that retired the Lifecycle Funnel + Tenant Metrics pages)
-  - DEC-28b176 (D394 — Metric Readiness Model — three independent dials + per-formula-token audit; AMENDED by DEC-a8b33e)
+  - DEC-b049f6 (MCF-native readiness projection replaces the legacy metric funnel, dials, and Landscape source; supersedes DEC-a8b33e, DEC-28b176, DEC-4ca5a5; Amendment 1 deletes the retired 410 routes)
+  - DEC-a8b33e (Superseded by DEC-b049f6)
+  - DEC-4ca5a5 (Superseded by DEC-b049f6)
+  - DEC-28b176 (Superseded by DEC-b049f6)
   - DEC-bebaec (D305 — Chain Completeness SSOT) — **SUPERSEDED for this chapter (Runtime Spine R3, D481).**
     `contract.chain_status` was never populated and has been DROPPED; the toolkit's lifecycle counts come
     from the D397 ladder (`MetricFunnelService.getLadder()`), and MCF-governed metrics are evidenced by the
@@ -45,9 +46,9 @@ The toolkit lives across five non-overlapping pillars. Each owns one operational
 
 | Pillar | Owns | Surface |
 |---|---|---|
-| **Readiness** | "Is the platform/tenant ready" | `/api/admin/readiness/*` |
-| **Tenant Metrics** | "Per-MC operational drill for one tenant" | `/api/admin/tenant-metrics/*` |
-| **Test Bench** | "Explicit invocation primitive" | `/api/admin/test-bench/*` and `/api/t/test-bench/*` |
+| **Readiness** | Replaced by `GET /api/registry/mcf/readiness-projection` | `/api/admin/readiness/*` deleted under DEC-b049f6 Amendment 1 |
+| **Tenant Metrics** | Retired | `/api/admin/tenant-metrics/*` deleted under DEC-b049f6 Amendment 1 |
+| **Test Bench** | Legacy test-bench routes retired | The two legacy test-bench routes were deleted under DEC-b049f6 Amendment 1 |
 | **Inspector** | "Read-only chain provenance per MC" | `/api/admin/inspection/*` |
 | **Schema Provisioner** | "Chain-walk-driven onboarding + reconcile" | `/api/schema-provisioner/*` |
 
@@ -55,14 +56,14 @@ The Readiness pillar (the subject of this chapter) is the daily diagnostic. Tena
 
 ## Canonical 7-stage funnel — the truth source these dials project from
 
-[DEC-a8b33e (D397)](../governance/adrs/ADR-a8b33e.md) locked one canonical metric-lifecycle ladder owned by `MetricFunnelService.getLadder()` and exposed at `GET /api/admin/registry/funnel-ladder`. Every count in this chapter — every dial, every per-MC drill — is a projection of that single source. Reading the dials below as standalone numbers is a mental model that pre-dates DEC-a8b33e; the dials are window panes on the same underlying ladder.
+`MetricFunnelService.getLadder()` and `GET /api/admin/registry/funnel-ladder` are retired and deleted under DEC-b049f6 (Amendment 1). The platform readiness view is `GET /api/registry/mcf/readiness-projection`.
 
 The seven stages, each a strict subset of the previous:
 
 | # | Stage | Predicate (summary) |
 |---|---|---|
 | 1 | Seed Metrics | non-deprecated `metric.metric_definition` |
-| 2 | Contracted Metrics | Stage 1 ∩ non-archived `contract.metric_contract` with resolvable definition |
+| 2 | Contracted Metrics | `contract.metric_contract` is retired under DEC-80eade (replaced by `mcf.*`). |
 | 3 | Active Metrics | Stage 2 ∩ ≥1 `metric_contract_version.governance_state_code='active'` |
 | 4 | Platform Ready Metrics | Stage 3 ∩ chain complete ∩ formula uses supported primitives ∩ audit not failed ∩ MLS-14 passes |
 | 5 | Tenant Ready Metrics | Stage 4 ∩ active `tenant.contract_binding` for current version |
@@ -86,86 +87,31 @@ How the dials below project onto the ladder:
 | `Tenant Readiness.wouldProduceIfBound` | Off-funnel formula-token diagnostic | per-token audit walk (not part of the ladder) |
 | `tenant-metrics/snapshot.rows[].stage` | Per-row Stage 5/6/7 classification | `FunnelMembership` from `getLadder({ includeMembership: true })` |
 
-By construction, no dial can return numbers inconsistent with another. The endpoints that follow are the operator's day-to-day surface; the canonical ladder endpoint above is the underlying truth source if a count looks wrong. The bc-admin UI surfaces all of this on a single page at `/catalog/metrics/landscape` per [DEC-4ca5a5 (D398)](../governance/adrs/ADR-4ca5a5.md).
+DEC-b049f6 superseded DEC-4ca5a5 (the `/catalog/metrics/landscape` funnel page). Platform readiness reads from `GET /api/registry/mcf/readiness-projection`.
 
 ## The three dials (Readiness pillar)
 
-Background and rationale: [DEC-28b176 (D394)](../governance/adrs/ADR-28b176.md).
+DEC-b049f6 superseded DEC-28b176 and retired the three-dial endpoints.
 
 ### Dial 1 — Catalog Readiness
 
-```
-GET /api/admin/readiness/catalog
-→ { totalMcs, chainComplete, formulaSupported, ready }
-```
-
-Platform-wide. No tenant. **Canonical projection**: `ready` ≡ Stage 4 (Platform Ready); `totalMcs` ≡ Stage 3 (Active); `chainComplete` and `formulaSupported` derive from Stage 3 minus the relevant side bucket. The endpoint is a thin wrapper over `MetricFunnelService.getLadder()` per DEC-a8b33e. `ready = chainComplete AND formulaSupported`. Sample shape:
-
-```json
-{
-  "computedAt": "2026-05-08T02:00:00Z",
-  "totalMcs": 376,
-  "chainComplete": 376,
-  "formulaSupported": 360,
-  "ready": 360
-}
-```
+`GET /api/admin/readiness/catalog` was deleted under DEC-b049f6 Amendment 1. Use `GET /api/registry/mcf/readiness-projection`.
 
 ### Dial 2 — Tenant Pilot Scope
 
-```
-GET /api/admin/readiness/tenant?tenant=<slug>
-→ { bound, producing, wouldProduceIfBound, activeBindingsRaw, staleBindings }
-```
-
-Per-tenant. **Canonical projection**: `bound` ≡ Stage 5 (Tenant Ready); `producing` ≡ Stage 7 (Live, strict — fresh fact rows linked through `metric_snapshot_index` to the accepted evaluation selected for the read, per DEC-a8b33e). `activeBindingsRaw` and `staleBindings` are side diagnostics: `activeBindingsRaw = bound + staleBindings` is the prior dial's number (active rows in `tenant.contract_binding`); `staleBindings` are bindings to MCs that aren't Platform Ready (Stage 4∉ladder) and form the cleanup queue. `wouldProduceIfBound` is the strict per-formula-token clean-and-unbound count and lives off-funnel because it asks a different question (would it produce *if bound*) from the ladder (does it produce for the requested read).
+`GET /api/admin/readiness/tenant` was deleted under DEC-b049f6 Amendment 1.
 
 ### Dial 3 — Pilot Health
 
-**Canonical projection**: ratio of Stage 7 to Stage 5 (`live / tenant_ready`). The third tile on the bc-admin Tenant Metrics page, folded into the Landscape page per DEC-4ca5a5. Computed from Dial 2 (`producing / bound`) with `+N would produce if bound` as the sub-label. Movement here means data flowed for a bound MC (or a CC mapping was repaired).
+This dial is retired under DEC-b049f6.
 
 ## Per-formula-token audit (strict diagnostic)
 
-```
-GET /api/admin/readiness/tenant/<slug>/formula-token-audit
-→ { totals, topBrokenCfs, bySubfunction, rows: [{ metricContractName, overall, tokens: [...] }] }
-```
-
-The audit underlies `wouldProduceIfBound`. For every active MC, every input variable's `field_code` is classified:
-
-| Status | Reason | Class |
-|---|---|---|
-| `clean` | `populated (bf=<bf_name>)` | every gate passed |
-| `broken` | `no_mapping` | no `contract.cc_field_mapping` row for this CF on any bound CC |
-| `broken` | `type_mismatch (op=SUM, bf=<bf>, bf_type=date)` | numeric op (`SUM/AVG/MIN/MAX/ABS`) on a non-numeric BF (date/string/code/timestamp/boolean) |
-| `broken` | `null_in_tenant (bf=<bf>, cc=<cc>)` | mapping + type compatible, but the BF column has zero non-null values in the tenant's CC fact table |
-
-An MC is `overall: clean` only when every input field passes all three gates AND the formula text uses only supported primitives (`SUM/AVG/MIN/MAX/COUNT/COUNT_DISTINCT/ABS`).
-
-Shape-only rollup example for a tenant catalog:
-
-```
-totals: { totalMcs: <count>, cleanMcs: <count>, brokenMcs: <count> }
-broken-token reasons:
-  null_in_tenant   <count>   ← upstream source-data emission gap
-  type_mismatch    <count>   ← authoring-shape bug, repointable
-  no_mapping       <count>   ← CF unmapped, easy fix
-```
-
-The reason categorization is the prioritization. When `null_in_tenant` dominates, the work is in source-data emission (the source world — the bc-demo Odoo world; the former bc-sdg / SAP simulator was archived 2026-09-06 when SAP was retired), not chain authoring. Use the endpoint for live counts; this chapter preserves the interpretation shape only.
+`GET /api/admin/readiness/tenant/:slug/formula-token-audit` was deleted under DEC-b049f6 Amendment 1.
 
 ## Curated binding (Readiness pillar's only writer)
 
-```
-GET /api/admin/readiness/tenant/<slug>/binding-candidates
-→ list of unbound, audit-clean MCs (= the wouldProduceIfBound set, enumerated)
-
-POST /api/admin/readiness/tenant/<slug>/bind
-  body: { metricContractIds: string[] }
-→ { inserted, alreadyPresent, skipped }
-```
-
-This path is **curated**: the operator picks a subset and binds explicitly. It's the right shape for demo work and for tightly-scoped pilots where the operator wants to control which metrics are activated.
+`GET /api/admin/readiness/tenant/:slug/binding-candidates` and `POST /api/admin/readiness/tenant/:slug/bind` were deleted under DEC-b049f6 Amendment 1.
 
 The complementary path is Schema Provisioner's `POST /api/schema-provisioner/onboard-connector`, which walks the chain forward from a connector and binds everything reachable. It's the right shape for tenant onboarding when the tenant should activate the full chain.
 
@@ -175,27 +121,18 @@ After binding, a separate reconcile call provisions `fact.ms_*_v*` tables: `POST
 
 | Question | Endpoint |
 |---|---|
-| "Is the catalog shippable?" | `GET /admin/readiness/catalog` |
-| "What's this tenant's pilot health?" | `GET /admin/readiness/tenant?tenant=<slug>` |
-| "Which MCs would produce if I bound them?" | `GET /admin/readiness/tenant/<slug>/binding-candidates` |
-| "Why is this catalog broken — authoring or source data?" | `GET /admin/readiness/tenant/<slug>/formula-token-audit` |
-| "I want to bind these specific MCs to this tenant" | `POST /admin/readiness/tenant/<slug>/bind` |
-| "Show me the per-MC drill for this tenant" | `GET /admin/tenant-metrics/snapshot?tenant=<slug>` |
-| "Run this metric for this tenant on demand" | `POST /admin/test-bench/evaluate-mc-for-tenant` |
+| "What is the platform readiness view?" | `GET /api/registry/mcf/readiness-projection` (DEC-b049f6) |
+| "Show me the chain status detail" | `GET /api/registry/mcf/chain-status` (DEC-b049f6) |
 | "Show me the chain provenance for this MC" | `GET /admin/inspection/header/...` (and other Inspector views) |
-| "Onboard this connector to this tenant (full chain)" | `POST /schema-provisioner/onboard-connector` |
+| "Onboard this connector to this tenant" | `POST /schema-provisioner/onboard-connector` |
 
 ## DevHub MCP wrappers
 
-Three tools wrap the Readiness pillar so Claude sessions don't need curl-with-token plumbing:
-
 | Tool | Wraps |
 |---|---|
-| `devhub_readiness_dial` | `GET /admin/readiness/{catalog,tenant}` |
-| `devhub_formula_token_audit` | `GET /admin/readiness/tenant/<slug>/formula-token-audit` |
-| `devhub_tenant_bind_metrics` | `POST /admin/readiness/tenant/<slug>/bind` (with explicit approval gate per [D268](../governance/adrs/ADR-ebf0b4.md)) |
-
-The bind tool defaults to dry-run (returns the candidates that *would* be bound) and requires `confirm: true` to execute. This honours the DB Change Protocol — bindings are platform-DB writes that need approval. `evaluate-mc-for-tenant` is not yet wrapped; use the curl path until it is.
+| `devhub_readiness_dial` | `GET /api/registry/mcf/readiness-projection` (DEC-b049f6) |
+| `devhub_formula_token_audit` | Retired (underlying route deleted under DEC-b049f6 Amendment 1) |
+| `devhub_tenant_bind_metrics` | Retired (underlying route deleted under DEC-b049f6 Amendment 1) |
 
 ## Deprecations
 
@@ -209,9 +146,8 @@ The route is removed in commit `<filled at deprecation time>`; the `ArSurveyServ
 
 ## Operating cadence
 
-- **Per session (Claude or operator)**: open session → call `devhub_readiness_dial` for the relevant tenant → if a number is wrong, call `devhub_formula_token_audit` to see why → fix or bind → re-call dial to verify movement → close session.
-- **Weekly**: re-run `devhub_formula_token_audit` for each tenant; watch the `null_in_tenant / type_mismatch / no_mapping` breakdown for drift; file follow-ups when reason categories change unexpectedly.
-- **Per change**: when an MC, CC, or BF is added or modified, the audit is the verification. Don't trust the engine's "evaluation accepted" alone — check the audit too, because the engine accepts numerically-coerced strings (e.g. `Number("2025") = 2025`) which the audit correctly flags as `type_mismatch`.
+- **Per session:** open the session, call `devhub_readiness_dial` for the tenant, then close the session.
+- The token audit and tenant bind tools are retired (DEC-b049f6 Amendment 1).
 
 ## Cross-references
 

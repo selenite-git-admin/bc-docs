@@ -16,8 +16,8 @@ governing_adrs:
 
 # Tally Prime — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed store
-> (`bc_seed.*`). This page indexes what is registered and its catalog root. For Tally Prime **nothing is
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. For Tally Prime **nothing is
 > registered and no provisional seed has been loaded** — the object list below is a **candidate footprint**
 > derived from official integration documentation only, **not verified source truth** and not seed provenance.
 

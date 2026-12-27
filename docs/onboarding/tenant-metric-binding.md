@@ -81,7 +81,7 @@ The current **served route inventory has no deactivation/unbind route** for a te
 
 ## Retired surface (410 Gone)
 
-Per **DEC-b049f6** (M17/D547 retirement pattern; the legacy-metric binding corpus has been empty since M17), the following are retained only as explicit **410 Gone** refusals — **do not use them**:
+Per **DEC-b049f6** Amendment 1, the legacy 410 routes below were deleted and now answer "not found". Do not call them.
 
 | Retired route | Replacement |
 |---|---|

@@ -101,16 +101,13 @@ Every evidence object is also archived to `s3://barecount-evidence-worm-dev/evid
 
 ## 8. SDG datasets (simulated source)
 
-- Current dataset: `GET http://localhost:6100/admin/dataset` (datasetId = `sap-ecc-s{seed}-m{months}-v{version}`, per-table coverage + posting-date ranges). History: `/admin/datasets`.
-- Regenerate (explicit act): `POST http://localhost:6100/admin/regenerate {"seed":42,"months":12}`.
-- **Regenerating a sim that live readers point at changes source reality.** Admitted history is immutable (fine), but subsequent delta fetches will diverge. For load/what-if datasets, start a second instance: `--port 6198 --months 48` — never regen the instance bound to pilot1 mid-cycle.
+- `bc-sdg` is archived under DEC-76aea4. Its simulators on port 6100 are retired.
 
 ## 9. Backup and recovery (`dev`)
 
-Backup both DBs (run from bc-core, uses `.env` creds):
+Back up the platform database (run from bc-core, uses `.env` creds). `tbc_pilot1_dev` is retired (recorded in ADR-a57eb8 live state).
 ```
 docker exec -t $(docker ps -qf name=postgres) pg_dump -U barecount -d bc_platform_dev -Fc > backup/bc_platform_dev_$(date +%Y%m%d).dump
-docker exec -t $(docker ps -qf name=postgres) pg_dump -U barecount -d tbc_pilot1_dev -Fc > backup/tbc_pilot1_dev_$(date +%Y%m%d).dump
 ```
 Restore with `pg_restore -d <db> <dump>`. Backup and recovery for a platform hosted in the cloud (`stg`, `prod`; neither is built), with RDS snapshots and PITR, is an R8 operator item — see the decision list in the program report.
 

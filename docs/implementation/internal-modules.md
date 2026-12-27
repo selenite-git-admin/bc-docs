@@ -19,8 +19,8 @@ governing_adrs:
   - DEC-1918d0 (Deployment and database architecture; ten normalization rules)
   - DEC-771baf (Tenant database topology; platform-tenant one-way dependency)
   - DEC-c06f41 (Spine expansion to eight sections plus home)
-  - DEC-bebaec (Chain completeness SSOT in contract.chain_status)
-  - DEC-804874 (L-node semantic verification gate at session close)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
+  - DEC-804874 (Superseded by DEC-b390ef, legacy l_node tables retired)
   - DEC-3395bc (v3 documentation structure; bc-core JWT-guarded /api/docs/*)
 errata_referenced: []
 v2_sources:
@@ -55,7 +55,7 @@ bc-core composes from one root module and twenty-seven feature and infrastructur
 | Privacy and erasure | NullificationModule |
 | Catalog aggregation | BusinessCatalogModule, MetricCatalogModule |
 | Documentation read-surface | DocsModule |
-| Support and ops | SupportModule, FunctionAdminModule, TestBenchModule |
+| Support and ops | SupportModule, TestBenchModule (`FunctionAdminModule` removed under reversed DEC-e44afd) |
 
 Every module sits under `src/` in the bc-core repository. Module files end in `*.module.ts` and follow NestJS conventions: an `@Module()`-decorated class declaring `imports`, `controllers`, `providers`, and `exports`. The root module is `src/app.module.ts`; it composes the feature modules, mounts the global ClsModule for request-scoped context, and registers global interceptors and filters.
 
@@ -115,7 +115,7 @@ Seven modules compose the contract-registry surface inside bc-core. They host th
 
 ### ContractModule
 
-ContractModule lives at `src/registry/contract.module.ts`. It is the platform-side contract registry: the CRUD surface for the seven contract families, the platform-side authoring validator, the formula audit and metric readiness derivations, and the host for ChainStatusService (the SSOT reader and re-evaluation API for `contract.chain_status` *(RETIRED — dropped D481 R3; live surface: `mcf.mcv_chain_status`)* per DEC-bebaec). The chain-readiness verdict semantics, the L1 to L7 layer definitions, and the per-variable funnel are owned by Operating Model Chain Completeness and Verdict; ContractModule hosts the API.
+ContractModule lives at `src/registry/contract.module.ts`. It hosts the platform contract registry and authoring validation. `ChainStatusService` and `contract.chain_status` are retired (replaced by `mcf.mcv_chain_status` under DEC-b390ef).
 
 **Governing source.** Architecture; DEC-bebaec.
 
@@ -163,7 +163,7 @@ Three modules host the runtime production of authoritative state at the four gov
 
 BoundaryModule lives at `src/boundary/boundary.module.ts` and is the largest module in the catalog. It hosts all four evaluation boundaries (admission, canonical evaluation, metric evaluation, action evaluation) in one NestJS module. The grouping is a code-organization choice; the four boundaries remain semantically distinct as defined by Operating Model The Evaluation Boundaries.
 
-The module hosts three evaluation engines (CanonicalEvaluationEngine, MetricEvaluationEngine, ActionEvaluationEngine) that the corresponding boundary services delegate to for the deterministic per-record computation. There is no separate observation engine; the admission-boundary computation surface is the ObservationService directly.
+`CanonicalEvaluationEngine` (DEC-acce2b) and `MetricEvaluationEngine` (DEC-483f1e, DEC-5ea578) are retired and removed from `bc-core`. The legacy action-boundary code and routes were also removed from `bc-core` (see Runtime Retirement Register Evidence). The Action boundary remains one of the four Foundation boundaries. There is no separate observation engine; the admission-boundary computation surface is the ObservationService directly.
 
 The module also registers an executor catalogue: ExecutorRegistryService plus per-source-class executors for the Reader Flavors that admission can invoke. Executors register into ExecutorRegistryService at module-init time, indexed by the Reader Flavor's protocol class name and the legacy flavor name; new executors are added as new Reader Flavors land.
 
@@ -199,7 +199,7 @@ The platform-side onboarding controllers expose the surfaces that the bc-admin o
 
 ### SemanticModule
 
-SemanticModule lives at `src/registry/semantic/semantic.module.ts`. It hosts the deterministic compatibility filter introduced by DEC-804874, the HTTP client that calls bc-ai for orchestrated agent operations, and the L-node semantic verdict producer that DevHub's session-close gate consults. The module isolates the AI integration boundary so that other modules consume L-node verdicts and AI agent outputs through a single named surface.
+`SemanticModule` hosted the `DEC-804874` L-node gate and `bc-ai` HTTP client. Both are retired (`bc-ai` under DEC-ffee4e, legacy `l_node` tables under DEC-b390ef).
 
 **Governing source.** Architecture; DEC-804874.
 
@@ -265,7 +265,7 @@ SupportModule lives at `src/support/support.module.ts`. It hosts the internal su
 
 ### FunctionAdminModule
 
-FunctionAdminModule lives at `src/function-admin/function-admin.module.ts` and imports DatabaseModule and AuthModule. It hosts the function-admin governance surface.
+`FunctionAdminModule` and the Function Admin Console API are removed (DEC-e44afd reversed).
 
 ### TestBenchModule
 
@@ -311,7 +311,7 @@ The failure modes Backend Services records for bc-core (database connection fail
 | ExecutorRegistryService cannot find a registered executor for the requested Reader Flavor | BoundaryModule | Admission rejects the runtime invocation with a registry-miss error; the Source Object is not produced; the Run record records the miss |
 | EvidenceService or Lineage write fails after a boundary act produced an authoritative object | EvidenceModule | Current boundary services log the failure rather than consistently rolling back the authoritative write. This is an implementation gap against the proof-emitted-at-boundary commitment and remains visible until the boundary transaction path is tightened. |
 | Onboarding controller in ExecutionModule receives an authoring request that violates a chain-readiness gate | ExecutionModule | The request rejects with a gate-failure Problem Detail naming the failed gate; the gate semantics themselves are owned by the chapter that defines the gate |
-| ChainStatusService re-evaluation fails because `contract.chain_status` *(RETIRED — dropped D481 R3; live surface: `mcf.mcv_chain_status`)* is unreadable | ContractModule | The re-evaluation call returns the prior persisted state with a stale-flag warning; the SSOT remains the persisted table per DEC-bebaec |
+| `ChainStatusService` and `contract.chain_status` (retired) | ContractModule | Retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. |
 | NullificationExecutorService cannot complete an erasure because the receiving external system rejects the tombstone | NullificationModule | The erasure act records partial completion; the protocol response is owned by Privacy and the Immutable Fact |
 
 Module-level failures all surface as Problem Detail responses through the global ProblemDetailFilter; they are recorded in the operational audit log through AuditService when AuditModule's interceptor is invoked on the failed request.
@@ -325,8 +325,8 @@ Module-level failures all surface as Problem Detail responses through the global
 | DEC-1918d0 | Deployment and database architecture; ten normalization rules | Two-database split realized in DatabaseModule's two connection paths and in the asymmetric write rule the contract-registry and evaluation-boundary modules honor |
 | DEC-771baf | Tenant database topology; platform-tenant one-way dependency | TenancyModule and DatabaseModule cooperate to keep the boundary one-directional: TenantMiddleware resolves the operational tenant identifier into CLS, DatabaseModule's TenantDataProvider consumes that identifier per request to select the addressed Tenant DB connection, and tenant-scoped repositories read and write through that connection. ScopeGuard enforces platform-vs-tenant route scope only |
 | DEC-c06f41 | Spine expansion to eight sections plus home | The Internal Modules chapter exists in the reshaped Implementation section per DEC-c06f41 |
-| DEC-bebaec | Chain completeness SSOT in `contract.chain_status` *(RETIRED — dropped D481 R3; live surface: `mcf.mcv_chain_status`)* | ContractModule hosts ChainStatusService as the SSOT reader and refresher |
-| DEC-804874 | L-node semantic verification gate at session close | SemanticModule hosts LNodeSemanticService that DevHub's session-close gate calls |
+| DEC-bebaec | Superseded by DEC-b390ef | `ChainStatusService` and `contract.chain_status` are retired and replaced by `mcf.mcv_chain_status`. |
+| DEC-804874 | Superseded by DEC-b390ef | Legacy `l_node` tables and `LNodeSemanticService` are retired. |
 | DEC-3395bc | v3 documentation structure; bc-core JWT-guarded `/api/docs/*` | DocsModule hosts the documentation read-surface |
 
 **Governing source.** The Authority Model.

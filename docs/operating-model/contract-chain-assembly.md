@@ -33,7 +33,7 @@ word_target: 4000
 
 # Contract Chain Assembly
 
-> **Bridging note (BCF).** Where this chapter uses *Business Field*, *Business Object*, or *Canonical Field*, the semantic-identity role those primitives served is superseded by the **Business Concept Framework (BCF)** — the `concept_registry` schema (Entity / Characteristic / Business Concept), authored through governed ceremonies (AI panel + operator-confirm certification + single-writer). The legacy `contract.business_field` / `contract.business_object` / canonical-field tables remain in use for OC/CC `field_selection` binding, so the mechanics described here stay valid for that purpose; for semantic identity — "what does this field mean?" — consult the BCF registry. Governing ADRs: DEC-02f5a9 (greenfield), DEC-61850f (adoption). See Business Concept Registry.
+> **Bridging note.** `Business Field` and `Canonical Field` are retired for Business Concept under DEC-cb9d4f (DEC-02f5a9, FND-ERR-013). `Business Object` is retired for entity under DEC-cb9d4f. The legacy `contract.business_field`, `contract.business_object`, and `contract.canonical_field` tables are retired and no longer in use. See The Contract Grammar and Business Concept Registry for the current model.
 
 > **Where the older sections differ (DEC-02f5a9).** The note above is too wide for this chapter. Rows 1 and 2 of the Assembly Summary still use the old primitive names. So do the Source, Admission, Observation and Metric Contract sections and the diagram. Those parts have not been rewritten. Where they differ from The Contract Grammar or from Vocabulary Transition below, those two govern:
 >

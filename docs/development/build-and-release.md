@@ -41,8 +41,8 @@ Every BareCount repo that consumes npm dependencies routes installs through AWS 
 | `bc-core` | Yes | Routes installs through CodeArtifact |
 | `bc-portal` | Yes | Routes installs through CodeArtifact (npm workspaces; the workspace `.npmrc` covers the apps under it) |
 | `bc-admin` | Yes | Routes installs through CodeArtifact |
-| `bc-qa` | Yes | Routes installs through CodeArtifact (publishes the `@barecount/eslint-config` package back to CodeArtifact) |
-| `bc-ai` | Not applicable | Python service; pip-based dependency resolution; not part of npm registry routing |
+| `bc-qa` | Archived | Archived under DEC-5b760c. `@barecount/eslint-config` source moved to `bc-core`. |
+| `bc-ai` | Retired | Retired under DEC-ffee4e. |
 | `bc-docs` | Not applicable | Markdown-only; no runtime dependencies |
 
 The `.npmrc` files are committed; the registry URL embeds an AWS account identifier and a region code that are deploy coordinates owned by Infrastructure. The per-repo file points at the same domain and repository so that every repo resolves against the same cached package set.
@@ -61,11 +61,11 @@ Per `DEC-890417` superseded, the platform does not orchestrate services through 
 | `bc-core` | `npm run start:dev` (`nest start --watch`) | NestJS `--watch` via SWC |
 | `bc-portal` | `npm run dev` (delegates to the workspace's web app `vite`) | Vite HMR |
 | `bc-admin` | `npm run dev` (`vite`) | Vite HMR |
-| `bc-ai` | `python -m uvicorn main:app` (the Python service has no npm dev script) | Uvicorn auto-reload |
-| `bc-qa` | None (no runtime; tooling-only repo) | Not applicable |
+| `bc-ai` | Retired under DEC-ffee4e | Not applicable |
+| `bc-qa` | Archived under DEC-5b760c | Not applicable |
 | `bc-docs` | None (markdown-only); the bc-admin reader renders chapters via Vite HMR after `bc-admin/scripts/sync-docs.js` runs | Indirect (through bc-admin's HMR) |
 
-The deprecated `ecosystem.config.cjs` files for pm2 are still committed in `barecount-devhub` and `bc-ai` as historical reference per pattern 71. They are marked deprecated in their own headers and are not consumed by the as-built path.
+`pm2` was removed from the dev workflow under DEC-9b23a7, and `bc-ai` is retired under DEC-ffee4e. `ecosystem.config.cjs` is no longer present.
 
 **Governing source.** CLAUDE.md (Dev Service Management section); per-repo `package.json`.
 
@@ -78,7 +78,7 @@ Three repos build runtime artifacts. The remaining repos either ship source (mar
 | `bc-core` | `npm run build` (`nest build`) | `dist/` (NestJS standard) |
 | `bc-portal` | `npm run build` (delegates to the workspace web app's `vite build`) | `apps/web/dist/` (Vite standard) |
 | `bc-admin` | `npm run build` (`vite build`) | `dist/` (Vite standard) |
-| `barecount-devhub`, `bc-qa`, `bc-docs` | Not defined | Source-shipped repos |
+| `barecount-devhub`, `bc-docs` | Not defined | Source-shipped repos (`bc-qa` is archived under DEC-5b760c) |
 
 Type-check and lint commands are repo-local. `bc-core` exposes both `npm run typecheck` (`tsc --noEmit`) and `npm run lint` (`eslint .` plus a column-name lint). `bc-admin` exposes `npm run typecheck`. `bc-portal` and `barecount-devhub` rely on the pre-commit hook for lint enforcement; per-repo CLI lint commands are not standardized.
 
@@ -90,22 +90,22 @@ bc-core consumes a docker compose substrate for the local PostgreSQL and Redis s
 
 | Substrate | Container image (family) | Init payload |
 |---|---|---|
-| PostgreSQL | postgres 17.x alpine | `01-platform-schemas.sql`, `02-platform-tables.sql`, `03-tenant-db.sql` (the canonical DDL) |
+| PostgreSQL | postgres 17.x alpine | None (`bc-db` forward migrations are the platform schema authority under DEC-4c1396) |
 | Redis | redis 7.x alpine | None (cache; no init payload) |
 
 The container image versions, the host-port mappings, and the data-volume layout are deploy coordinates owned by Infrastructure. This chapter records that compose is the local-development substrate and that the canonical DDL is the init payload; the operational topology is owned by Deployment Topology.
 
-The canonical DDL lives at `bc-core/docker/redesign/`. Per `DEC-1918d0`, the platform-DB DDL is split across seventeen files under `02-platform-tables/` (one per concern: master, source, contract, metric, runtime, tenant, users, operations, execution, pricing, infrastructure, support, deferred-fks, test-bench, date-dim, fiscal-calendar, plus an aggregator); the tenant-DB DDL is `03-tenant-db.sql`; an aggregator `02-platform-tables.sql` references the seventeen-file set. The migrations directory `bc-core/docker/redesign/migrations/` carries forty-two evolution files in `YYYYMMdd-descriptor.sql` plus paired `.revert.sql` form. Per CLAUDE.md, the migrations directory contains thirty-six tables that have not yet been folded back into the canonical files; the fold-back is `TSK-cc631d` in DevHub.
+`bc-core/docker/redesign/` is frozen under DEC-4c1396. Forward migrations in `bc-db` are the sole platform schema authoring and apply path.
 
-**Governing source.** `bc-core/docker/redesign/`; DEC-1918d0; Infrastructure.
+**Governing source.** DEC-4c1396, DEC-1918d0, Infrastructure.
 
 ## Drizzle and the Schema Surface
 
-bc-core's Drizzle schema mirrors the canonical DDL. The Drizzle config at `bc-core/drizzle.config.ts` declares the schema directory, the dialect, and the migration output directory. The Drizzle migrations are not the canonical DDL; the canonical DDL is the docker-init payload. Drizzle is the type surface that the application uses to query the database; the canonical DDL is what the database actually contains.
+bc-core's Drizzle schema is a type surface regenerated from the applied schema (DEC-4c1396). Drizzle migration lineage stays abandoned, and `bc-core/drizzle.config.ts` is retired.
 
 When the canonical DDL evolves, the Drizzle schema is updated in the same change. When the two diverge, the canonical DDL wins and the Drizzle schema is corrected to match.
 
-**Governing source.** `bc-core/drizzle.config.ts`; CLAUDE.md (Database Change Protocol section).
+**Governing source.** DEC-4c1396, CLAUDE.md (Database Change Protocol section).
 
 ## Seed Scripts
 
@@ -144,7 +144,7 @@ The platform also does not use a formal release tool in the readiness baseline. 
 |---|---|
 | CodeArtifact mandatory | Every install routes through CodeArtifact; `.npmrc` overrides to npmjs.org are disallowed per CLAUDE.md |
 | Per-repo independence | Each service starts in its own repo; no platform-wide supervisor |
-| Canonical DDL is authority | The bc-core canonical DDL under `docker/redesign/` is the schema authority; Drizzle schemas track the canonical DDL; migrations drift back into the canonical DDL on the fold-back schedule |
+| `bc-db` spine is authority | `bc-db` forward migrations are the sole platform schema path under DEC-4c1396. `docker/redesign/` is frozen, and Drizzle is a type surface. |
 | Database changes are gated | Per CLAUDE.md, every database change requires explicit user approval; this constraint binds Build and Release because schema-evolution releases run through the same governance |
 | Token renewal is operator-driven | The CodeArtifact token window is renewed manually; no automated renewal cron is wired |
 | CI is required where protected | Eight repositories require checks on `main`; the per-repository table is in Continuous Integration and CI Runners |
@@ -174,7 +174,7 @@ The platform also does not use a formal release tool in the readiness baseline. 
 | No formal release tool | Recorded; per-repo `version` fields are hand-set; semantic-release, changesets, or a release manifest are queued |
 | `bc-core` has no `npm run seed` script | Recorded; the docker init payload is the canonical seeding path; business catalog seeding is owned by the governed onboarding sequences |
 | `bc-core` migrations directory carries thirty-six tables not folded back into canonical DDL | Recorded as `TSK-cc631d` in DevHub |
-| Deprecated pm2 `ecosystem.config.cjs` files still committed | Recorded; the files are marked deprecated in their own headers and are not consumed; they remain as historical reference per pattern 71 |
+| `pm2` workflow removed | Closed. `pm2` was removed under DEC-9b23a7, and `ecosystem.config.cjs` is no longer present. |
 | CodeArtifact token renewal is manual | Recorded; an automated renewal cron is queued |
 | `npm run lint` and `npm run typecheck` are not standardized across repos | Recorded; bc-core and bc-admin carry lint commands; bc-portal and barecount-devhub rely on the pre-commit hook |
 
@@ -187,7 +187,7 @@ The platform also does not use a formal release tool in the readiness baseline. 
 | Infrastructure | The as-deployed AWS substrate, including CodeArtifact deploy coordinates (account, region, profile, domain, repository), reserved ports, and IAM | The build-side procedure that consumes those coordinates |
 | Operations: Deployment Topology | The operational topology of the deployed platform; the per-environment substrate; the deploy procedure as run by Operations | The build-side artifact that Operations deploys |
 | Continuous Integration and CI Runners | Where CI runs, the required checks, the self-hosted runner and its change route | That CI exists and where to find it |
-| Quality Assurance | The bc-qa repository, the audit harness, the gate-config, and the eslint-config package | The build-side commands that consume the QA tooling |
+| Quality Assurance | Per-repo CI QA enforcement (`bc-qa` is archived under DEC-5b760c) | The build-side commands that run per-repo checks |
 | Documentation System | The bc-docs SSOT and the bc-admin reader build path through `bc-admin/scripts/sync-docs.js` | The sync-docs script as a build-time procedure that produces the manifest the bc-core docs endpoints serve |
 | Decision and Change Procedure | The session protocol and the change-record substrate that govern release-bearing changes | The build-side commands that release-bearing changes invoke |
 

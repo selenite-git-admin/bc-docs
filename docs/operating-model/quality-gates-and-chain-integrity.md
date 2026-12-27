@@ -11,7 +11,7 @@ governing_adrs:
   - DEC-40b650 (AI-assisted verification hybrid gated model)
   - DEC-804874 (D366 L-node semantic verification cross-family)
   - DEC-b5631b (Field Data Type Quality Gate)
-  - DEC-bebaec (D305 Chain Completeness SSOT)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
   - DEC-490520 (PII classification propagation)
 errata_referenced: []
 v2_sources: []
@@ -234,16 +234,16 @@ The check does not run the gates again. Gates evaluate each artifact at its auth
 
 - The chain integrity check is read-only.
 - The check produces a readiness result; it does not write to a contract artifact, primitive registration, or certification record.
-- The check uses chain status under DEC-bebaec as the source of truth for completeness.
+- The check reads `mcf.mcv_chain_status` (`contract.chain_status` under DEC-bebaec is retired under DEC-b390ef).
 - A red chain-integrity verdict identifies the failed rule and participating artifacts.
 
 **Failure modes.**
 
 - If the check encounters a missing artifact reference, it records the chain as incomplete and identifies the missing artifact.
-- If the check disagrees with chain status under DEC-bebaec, the disagreement is recorded for the readiness path. The check itself does not write the persisted record.
+- If the check disagrees with `mcf.mcv_chain_status`, the disagreement is recorded for review. The check itself does not write the persisted record.
 - If assembled artifacts have inconsistent verdict histories, the check records the inconsistency and routes the chain to manual review.
 
-**Governing source.** DEC-bebaec; Contract Chain Assembly; The Authority Model.
+**Governing source.** DEC-b390ef, Contract Chain Assembly, The Authority Model.
 
 ## AI Verification Posture
 

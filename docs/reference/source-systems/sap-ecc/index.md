@@ -74,7 +74,7 @@ Two orthogonal vocabularies — never infer one from the other (D526 Amendment 1
 
 **Evidence maturity — `designed`** as of 2026-04-28. Evidence maturity requires *governed* evidence; none exists for ECC yet, so no maturity above `designed` can be projected (Codex P0-2).
 
-- **Ungoverned historical background (not a maturity claim):** the OData V2 executor (`bc-core/src/boundary/reader-runtime/executors/sap-odata-v2.executor.ts`) was exercised against the BareCount internal SAP ECC **simulator profile** at `bc-sdg` port 6100 (mimicking ECC OData V2 shapes — `/Date(epoch)/`, `__metadata`, `$skiptoken`, CSRF). This proved **conformance to the declared simulator profile — not SAP ECC itself**, and it is **not a governed evidence object** (no UID/digest). It cannot lift `proof_status` on its own. See [evidence.md](evidence.md).
+- **Ungoverned historical background (not a maturity claim):** the OData V2 executor (`bc-core/src/boundary/reader-runtime/executors/sap-odata-v2.executor.ts`) was exercised against the BareCount internal SAP ECC **simulator profile** at `bc-sdg` port 6100 (mimicking ECC OData V2 shapes — `/Date(epoch)/`, `__metadata`, `$skiptoken`, CSRF). The `bc-sdg` simulator is now archived (DEC-76aea4). This proved **conformance to the declared simulator profile — not SAP ECC itself**, and it is **not a governed evidence object** (no UID/digest). It cannot lift `proof_status` on its own. See [evidence.md](evidence.md).
 - **Zero validation against a real SAP ECC tenant.** No customer Gateway service or ABAP transport run has produced admissions through the BareCount chain.
 - Promotion to `shape_tested` requires a **minted governed proof-scope/evidence object** with `proof_scope_refs[]` / `source_realization_refs[]` populated; `first_hand_proven` requires a real-instance entity/scope-specific governed evidence entry — **never** a whole-system promotion of "SAP ECC."
 - Zero-claims rule (D385): until a real ECC instance has produced metric snapshots end-to-end, **no external "we work with SAP ECC" claim may be made.**
@@ -89,7 +89,7 @@ Two orthogonal vocabularies — never infer one from the other (D526 Amendment 1
 |---|---|---|---|
 | `sap-ecc-odata-v2` | SAP ECC with SAP Gateway Foundation activated | `SapOdataV2Executor` | — (not yet built for real ECC) |
 
-The simulator-shaped reader binding used in current testing is the same flavor configured against the bc-sdg simulator endpoint. The first real ECC tenant will require a real Communication Arrangement-equivalent setup on the customer's Gateway.
+Prior ungoverned testing configured the same flavor against the retired `bc-sdg` simulator endpoint (DEC-76aea4). The first real ECC tenant will require a real Communication Arrangement-equivalent setup on the customer's Gateway.
 
 ---
 

@@ -16,8 +16,8 @@ governing_adrs:
 
 # Salesforce — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed store
-> (`bc_seed.*`). This page indexes what is registered and its catalog root. The sObject/field definitions below
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. The sObject/field definitions below
 > are **provisional seed provenance** sourced from the official Salesforce Object Reference — **not verified
 > source truth** — until verified against a specific org's Describe output at a pinned API version.
 

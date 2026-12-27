@@ -13,7 +13,7 @@ governing_sources:
 governing_adrs:
   - DEC-771baf (Tenant database architecture; platform-tenant one-way dependency)
   - DEC-f02230 (Tenant DB schema organization)
-  - DEC-2c79c8 (Per-tenant SQL isolation)
+  - DEC-7df811 (Database-per-tenant isolation; supersedes DEC-2c79c8)
   - DEC-bd5492 (Sentinel-based privacy erasure; referenced in deferrals)
   - DEC-f7d4fc (Source adoption in tenant_binding; overrides of any family in contract_binding)
   - DEC-ec9e89 (Tenant Override level 3; contract_binding holds overrides of every family)
@@ -54,7 +54,7 @@ Tenancy uses one platform-scoped registration record and four tenant-scoped arti
 
 Tenant identity is the only artifact recorded in the platform database. Every other tenant artifact is held in the tenant database governed by DEC-771baf.
 
-**Governing source.** DEC-771baf; DEC-f02230; DEC-2c79c8; Data Model and Schema.
+**Governing source.** DEC-771baf, DEC-f02230, DEC-7df811, Data Model and Schema.
 
 ## Tenant Database Scope and Ownership Boundary
 
@@ -70,7 +70,7 @@ DEC-771baf establishes the tenancy ownership boundary. The boundary is one-direc
 
 Per DEC-771baf, the platform never reads tenant state to produce platform-level outputs. Per DEC-f02230 and its active tenant-schema amendments, the tenant database is organized into schemas that govern the storage of tenant artifacts. Exact schema names and table identifiers are described in Data Model and Schema.
 
-**Governing source.** DEC-771baf; DEC-f02230; DEC-2c79c8; Sources and the Catalog; Data Model and Schema.
+**Governing source.** DEC-771baf, DEC-f02230, DEC-7df811, Sources and the Catalog, Data Model and Schema.
 
 ## Three-Level Governance Recap
 
@@ -182,9 +182,9 @@ The tenant database holds the artifacts that earlier chapters introduced as tena
 | Proof retention policy | Proof Retention Policy section of this chapter | Per-tenant retention configuration applied at the storage layer to Evidence and Lineage |
 | Tenant operational state | This chapter | Per-tenant self-description and operational metadata |
 
-Storage isolation is governed by DEC-2c79c8 and DEC-f02230. The platform does not read tenant artifacts to produce platform-level outputs. Tenant-administered acts operate against the tenant's own database under tenant authorization, not under platform-direct access.
+Storage isolation is database-per-tenant under DEC-7df811 (superseding DEC-2c79c8) and DEC-f02230. The platform does not read tenant artifacts to produce platform-level outputs. Tenant-administered acts operate against the tenant's own database under tenant authorization, not under platform-direct access.
 
-**Governing source.** DEC-771baf; DEC-f02230; DEC-2c79c8; Admission and Observation; Canonical Evaluation; Metric Evaluation; Action Evaluation; Evidence and Lineage.
+**Governing source.** DEC-771baf, DEC-f02230, DEC-7df811, Admission, Canonical Evaluation, Metric Evaluation, Action Evaluation, Evidence and Lineage.
 
 ## References
 
@@ -205,7 +205,7 @@ Storage isolation is governed by DEC-2c79c8 and DEC-f02230. The platform does no
 - SOC 2 Conformance
 - DEC-771baf: Tenant database architecture and one-way dependency
 - DEC-f02230: Tenant DB schema organization
-- DEC-2c79c8: Per-tenant SQL isolation
+- DEC-7df811: Database-per-tenant isolation (supersedes DEC-2c79c8)
 - DEC-bd5492: Sentinel-based privacy erasure
 - Contract Schemas reference
 - Decisions: ADR Registry

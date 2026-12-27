@@ -31,7 +31,7 @@ Product-market descriptions, customer counts, pricing, release cadence, API limi
 
 ## 1. Proof Status
 
-**Proof status:** `shape_tested`.
+**Proof status:** `shape_tested`. The scraped SAP S/4HANA source catalog and its contract chain are retired as contamination under DEC-ea9bdc.
 
 What this means concretely:
 
@@ -62,7 +62,7 @@ The ECC simulator path uses `SapOdataV2Executor` and is documented separately on
 
 CDS view definitions, field metadata, key/foreign-key relationships, value-help associations. Used to seed Source Catalog Tier 5 (Source Tables) and Tier 6 (Fields). Acquired without admitting customer business data, via:
 
-- **Public catalogue** — pre-seeded from SAP Cloudification Repository (`github.com/SAP/abap-atc-cr-cv-s4hc`, released CDS view catalog), CDS Finder Excel field-level mappings, and `se80.co.uk` definitions. None of this touches a customer system.
+- **Public catalogue** (retired): scraped SAP S/4HANA source catalogs (including CDS Finder Excel and `se80.co.uk` definitions) are retired as contamination under DEC-ea9bdc.
 - **Customer-specific extension** — when the customer has Z-tables or custom CDS views, a BareCount-published ABAP transport (read-only DDIC reader) can be installed and run by the customer's Basis team. Indirect Static Read.
 
 ### 3.2 Business data (UniBAT Reader admission)
@@ -135,7 +135,7 @@ Future entity-by-entity decisions will use whichever is cleanest:
 
 ### 6.5 Schema discovery
 
-OData `$metadata` document at the entity root yields entity types, properties, key fields. We do not yet auto-ingest `$metadata` to bootstrap admission contract creation; this is a future ergonomics improvement (the source catalogue in the readiness baseline is seeded from public sources — see §3.1).
+OData `$metadata` document at the entity root yields entity types, properties, key fields. Auto-admitting `$metadata` is not built yet, and the scraped public SAP catalog is retired under DEC-ea9bdc.
 
 ### 6.6 Network plumbing
 

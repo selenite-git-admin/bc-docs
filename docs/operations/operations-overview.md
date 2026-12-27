@@ -18,7 +18,7 @@ governing_adrs:
   - DEC-1918d0 (Two-database split; Operations honors the platform plus tenant DB topology)
   - DEC-771baf (Tenant database topology; one tenant database per tenant)
   - DEC-324d9e (Stripe billing; four subscription tiers; four hosting variants)
-  - DEC-bebaec (Chain Completeness SSOT)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
 errata_referenced: []
 v2_sources: []
 diagrams: []
@@ -60,7 +60,7 @@ Operations has nine chapters: this overview plus the eight chapters that follow.
 |---|---|---|
 | Tenant lifecycle | Tenant Lifecycle and Subscription | Navigation entry for the Subscription artifact, the tier model, the hosting variants, and the lifecycle state machine |
 | Deployment substrate | Deployment Topology | Navigation entry for the deployment procedure, the AuthStack and dormant PlatformInfraStack, the environment names (`dev`, `stg`, `prod`) and what each is today, and the per-hosting-variant realization status |
-| Security and compliance posture | Security Operations | Navigation entry for the JWT authentication boundary, the secrets surface, the supply-chain governance via CodeArtifact, the PII classification trail, and the bc-qa pre-commit hook surface |
+| Security and compliance posture | Security Operations | Covers the JWT boundary, secrets, CodeArtifact supply-chain controls, and PII classification. `bc-qa` is archived under DEC-5b760c, and per-repo CI enforces QA. |
 | Change management | Upgrade and Migration; Incident and Change Management | Navigation entry for the migration discipline (DDL, contract, chain rebuild, golden snapshot, clean-slate reset) and the change-record substrate (DevHub plan-and-report pair; D268 self-audit; L-node semantic gate) |
 | Operational read substrate | Observability and Telemetry; Performance and Scale | Navigation entry for the emission surfaces (structured logs, health endpoints, document JSONL trail, AI evidence table, chain status SSOT, DevHub activity log) and the performance posture (per-tenant isolation, metric engine cost, AI rate limits) |
 | Customer-facing operations | Support and Escalation | Navigation entry for the per-tier support posture, the platform-side escalation path, the incident-class scope for customer-facing events, and the customer communication cadence |
@@ -113,13 +113,13 @@ Several concerns thread through multiple Operations chapters. The cross-cutting 
 | As-built honesty over aspirational posture | Every Operations chapter | Per pattern 81; each chapter records its drift inventory explicitly; aspirational surfaces are recorded as queued, not asserted as real |
 | The four hosting variants | Tenant Lifecycle and Subscription (authority); Deployment Topology (realization status); Security Operations (per-variant credential surface) | The variant inventory authority is Tenant Lifecycle and Subscription; other Operations chapters consume it for their per-variant view |
 | The DevHub change-record substrate | Incident and Change Management (authority); Upgrade and Migration; Deployment Topology; Security Operations | The change-record discipline is the same regardless of which Operations chapter triggers a change; the substrate is shared |
-| The chain status SSOT | Observability and Telemetry; Performance and Scale; Incident and Change Management; Support and Escalation | Per DEC-bebaec; the SSOT is the operational read for chain completeness; Operations chapters that need a chain-state read use the SSOT, not ad-hoc queries |
+| The chain status surface | Observability and Telemetry; Performance and Scale; Incident and Change Management; Support and Escalation | `contract.chain_status` (DEC-bebaec) is retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. Operations chapters read `mcf.mcv_chain_status`. |
 | The tier model | Tenant Lifecycle and Subscription (authority); Support and Escalation (per-tier posture); Security Operations (per-tier credential discipline) | Per DEC-324d9e; the tier model carries different commercial and operational arrangements per tier |
 | Per-tenant isolation | Deployment Topology; Security Operations; Performance and Scale; Upgrade and Migration | Per DEC-771baf; the per-tenant database is the platform's isolation boundary at the operational layer |
 
 A chapter that introduces a new claim about any cross-cutting concern aligns with the threading discipline. A later section that consumes an Operations chapter consumes the cross-cutting concern as the chapter states it.
 
-**Governing source.** The owning Operations chapters; The Authority Model; Foundation; Operating Model: Overview; Implementation: Overview; DEC-1918d0; DEC-771baf; DEC-bebaec; DEC-324d9e.
+**Governing source.** The owning Operations chapters, The Authority Model, Foundation, Operating Model: Overview, Implementation: Overview, DEC-1918d0, DEC-771baf, DEC-b390ef, DEC-324d9e.
 
 ## Constraints
 
@@ -152,7 +152,7 @@ A chapter that violates any of these constraints is incorrect against the sectio
 
 **Governing source.** Decisions: ADR Registry; DEC-3395bc.
 
-| DEC-bebaec | Keeps chain-status and test-bench reconciliation routed to owning chapters while this overview remains navigational. |
+| DEC-bebaec | Superseded by DEC-b390ef. `contract.chain_status` is retired and replaced by `mcf.mcv_chain_status`. |
 
 ## References
 
