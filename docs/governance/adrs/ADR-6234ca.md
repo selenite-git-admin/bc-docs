@@ -1,0 +1,70 @@
+---
+uid: DEC-6234ca
+title: "Two-step metric certification in `mcf` and retirement of the `metric_audit` schema; the panel flags and never blocks"
+description: "Retires the `metric_audit` schema (39 tables, 1 view, 61 functions) in `bc-db` migration `0253` and replaces the six-step run-and-decision sequence with a two-step `mcf` certification path (`request-audit`, demo proof, `admit`) where the AI panel flags and never blocks; supersedes `DEC-793e13` and `DEC-9f7c18`, and amends `DEC-c48b0f`, `DEC-346ae7`, `DEC-05815d`, and `DEC-414ba2`."
+status: proposed
+date: 2026-12-27
+project: platform
+domain: metrics
+subdomain: metrics/certification
+focus: lifecycle
+supersedes:
+  - DEC-793e13
+  - DEC-9f7c18
+---
+
+# Two-step metric certification in `mcf` and retirement of the `metric_audit` schema; the panel flags and never blocks
+
+## Context
+
+Under `DEC-346ae7` (Amendment 1, 2026-12-17), an active metric version makes one claim (`certified`) resting on three parts: meaning from the realized Metric Directory member version, formula expressing that meaning, and calculation proven by deterministic checks plus Demoed proof, while the AI panel acts as an advisory flagger that never blocks.
+
+The `metric_audit` schema (39 tables, 1 view, 61 functions) and its `bc-core` code existed for the earlier multi-step external-audit exchange, checker-import lane, and audit-run/decision ceremony (`DEC-793e13`, `DEC-9f7c18`). In live state before the RL-165 window, the platform held 0 MCVs, 0 `mcf.certification_record` rows, 0 `metric_audit.decision` rows, and 0 `metric_audit.audit_run` rows. `metric_audit.decision` only echoed `judgeCandidate`, `fn_c6_run_cascade` had 0 `bc-core` callers, `mcf.mcv_closure_dependency` had 0 rows and 0 writers, and the 46 rows across 7 preserved feed and signer archive tables had zero active referents after `bc-db` migration `0079` copied and cleared the pre-launch corpus.
+
+Keeping dead `metric_audit` tables and splitting them to satisfy RL-165's 20-column cap would add four child tables and over 1,000 lines of migration SQL to preserve retired machinery. Retiring the schema in one replacement migration (`0253`) inside the RL-165 window (`0249`–`0255`) removes unused schema debt, avoids rewriting two `metric_audit` functions in `0252`, cuts W6-P `bc_platform_runtime` EXECUTE pins from 32 to 23, and aligns the database and server directly with `DEC-346ae7` Amendment 1 while preserving every emitted-evidence invariant in `mcf`.
+
+## Decision
+
+1. **Two-step certification in `mcf`.** Metric certification moves from six steps to two governed write acts separated by demo proof. There is no separate `certified` state between `audit_pending` and `active`:
+   - **Step 1 — Request certification (`POST /api/mcf/metric-contract-versions/:mcvUid/request-audit`).** Checks literal `mcf_publisher`, `@ServedBuildAct`, active `mcf` `framework_policy`, MCV in `approved`, not corrected or retired, declaration-level lifecycle gate (`G1`/`G2`/currency), operative Metric Directory realization, and v3-computable closure. Writes `mcf.certification_record` (`audit_migrate`), `mcf.certification_authority` (for operator actors), and `mcf.certification_transition_evidence` (`audit_migrate`), and sets the MCV to `audit_pending`. Precondition refusals return HTTP 422 with no lifecycle row written (closing G32). `rehearse: true` runs inside a rolled-back transaction (`dryRun` is refused with 400).
+   - **Demo proof (unchanged).** Runs against the `audit_pending` MCV and records `mcf.demoed_evidence_bridge`, `mcf.metric_version_demoed_result`, and `mcf.demoed_bridge_proof_attestation` (plus `mcf.exactness_reproof_evidence` when the snapshot is not `EXACT`).
+   - **Step 2 — Certify and activate (`POST /api/mcf/metric-contract-versions/:mcvUid/admit`).**
+     - *Before the commit transaction (real calls only):* runs the advisory certification panel (`AuditPanelExportService.runForMember`) over the frozen package, or reuses an existing `mcf.audit_contextual_panel_run` for the same `package_signature_hash`. On vendor or configuration failure, `admit` fails open with a `panel_unavailable` flag. If `final_decision !== 'PANEL_VERIFIED'`, `admit` returns advisory `flags` (`record_with: 'devhub_task'`). Rehearsals never call vendors or write rows.
+     - *Inside the commit transaction:* checks literal `mcf_publisher`, `@ServedBuildAct`, active `mcf` `framework_policy`, idempotency claim, MCV locked `FOR UPDATE` in `audit_pending` and not retired, epoch closure lock and stored pins (RL-03 / RUL-133ad6), lifecycle gate, current Demoed proof (`c16`, `c17`, `c18`), pinned inputs proven active (RL-33 / RUL-3f51aa), exactness or reproducibility eligibility (`c9`: `EXACT_SNAPSHOT`, `EXACT_REPROOF`, or `REPRODUCIBLE`), and fresh `mcf.mcv_chain_status` verdict `'ready'` (`c15`). Emits `mcf.certification_record` (`audit_admit`), `mcf.certification_authority` (for operator actors), and `mcf.certification_transition_evidence`. Asserts `mcf.fn_mcv_certify_ready(mcvUid)` (`c1`, `c2`, `c5`, `c9`, `c14`, `c15`, `c16`, `c17`, `c18`) and sets the MCV to `active` (`is_current = TRUE`), enforced by database triggers including deferred `trg_mcf_require_admit_evidence`, `trg_cau_required_by_commit`, and `trg_audit_cert_finalize`.
+
+2. **Minimum emitted evidence (Invariant VI).** Every certification act emits durable evidence rather than inferring it:
+   - `mcf.certification_record` (`audit_migrate` and `audit_admit` certificates).
+   - `mcf.certification_authority` (append-only verified sign-in role proof for operator certificates).
+   - `mcf.mcv_chain_status` (in-transaction `'ready'` verdict, dependency fingerprint, timestamp).
+   - `mcf.certification_transition_evidence` (new 14-column append-only table in `mcf`, replacing 16-column `metric_audit.transition_evidence`; binds `transition_evidence_uid`, `certification_record_id`, `metric_contract_version_uid`, `action_code`, `from_state_code`, `to_state_code`, `chain_verdict_code`, `chain_dependency_fingerprint_hash`, `chain_recomputed_at`, `demoed_evidence_bridge_uid`, `served_numeric_profile_code`, `exactness_basis_code`, nullable `panel_run_uid` referencing `mcf.audit_contextual_panel_run`, and `recorded_at`; drops `request_uid`, `decision_uid`, `block_reason_kind`, and `invalidation_uid`).
+   - `mcf.audit_contextual_panel_run` and `mcf.audit_panel_roster_registration` (already in `mcf`; raw seat outputs, scores, calibrated roster, and `PANEL_VERIFIED`/`PANEL_REJECTED` ruling).
+   - Panel flags are written to no platform database table. They are returned as advisory `flags` for a DevHub `panel-flag` task and re-derived from `mcf.certification_transition_evidence` and `mcf.audit_contextual_panel_run`.
+
+3. **Advisory panel never blocks.** The certification panel runs on every real certification as an advisory flagger only. Neither `PANEL_REJECTED` nor a vendor outage blocks certification.
+
+4. **Removed lifecycle paths.** Three retired paths are removed in both database and server code:
+   - **Re-audit of an active version (C7 reintake):** `active -> audit_pending`, `reintake_batch*`, `trg_c7_require_reintake_evidence`, and `POST .../:mcvUid/readmit-corrected` are removed. Corrections author a new version and supersede the active version.
+   - **The `audit_blocked` cascade (C6):** `audit_blocked` state transitions, `metric_audit.invalidation`, `fn_c6_run_cascade`, and `mcf.mcv_closure_dependency` are removed.
+   - **The rejected exit:** `mcf.rejected_version_retirement` and `POST .../:mcvUid/retire-rejected` are removed. All pre-certification exits use `withdraw-retire`.
+
+5. **Database and code retirement (`bc-db` migration `0253`, inside RL-165 window `0249`–`0255`).**
+   - Drops schema `metric_audit`: all 39 tables (including the 9 preserved feed and signer archive tables holding 46 orphaned pre-launch rows across 7 populated tables, snapshotted in the pre-window backup), view `v_audit_run`, and all 61 `metric_audit` functions (relocating `fn_demoed_record_activatable` to `mcf.fn_demoed_record_activatable`).
+   - Drops collateral dependent objects: `mcf.rejected_version_retirement`, `mcf.mcv_closure_dependency`, `metric_directory.off_pool_exception_event`, `metric_directory.off_pool_operative`, `mcf.fn_rre_record_insert_guard`, and `metric_directory.fn_off_pool_guard` / `fn_off_pool_operative_maint` / `fn_effective_off_pool`.
+   - Creates `mcf.certification_transition_evidence` and five slim `mcf` functions (`mcf.fn_demoed_record_activatable`, `mcf.fn_mcv_certify_refusal`, `mcf.fn_mcv_certify_ready`, `mcf.fn_transition_evidence_guard`, `mcf.fn_require_admit_evidence`).
+   - Rewrites outside-schema `mcf` functions referencing `metric_audit.` or `rejected_version_retirement` (`mcf.fn_customer_current_gate_refusal`, `mcf.fn_mcv_state_transition_check`, `mcf.fn_rre_archive_guard`, `mcf.fn_wvr_record_insert_guard`, plus `fn_audit_panel_run_valid` and the remaining `mcf` functions referencing `rejected_version_retirement`).
+   - Repoints `trg_audit_panel_run_immutable` and `trg_audit_panel_roster_immutable` to `infrastructure.fn_reject_mutation()`, drops `trg_c7_require_reintake_evidence`, and replaces `trg_c8_require_admit_evidence` with `trg_mcf_require_admit_evidence`.
+   - Reduces W6-P `bc_platform_runtime` EXECUTE grant pins from 32 to 23 (`-11` dropped `metric_audit` pinned functions, `+2` new `mcf.fn_mcv_certify_ready(uuid)` and `mcf.fn_mcv_certify_refusal(uuid)`).
+   - Deletes the retired `bc-core` modules: `src/registry/metric-audit/` (48 files), `src/registry/mcf/directory-audit/` (9 files), and the retired `certification-runs`, `panel-decision`, `admission-evidence`, and `retire-rejected` endpoints and services.
+
+6. **Self-certification label stands (carried from `DEC-793e13`).** Platform certification is self-certification, never external or independent audit. No document, ADR, or product surface may describe a state `bc-core` reaches on its own as externally or independently audited. The compliance-chapter scope note for ISO 27001 / SOC 2 auditors is untouched.
+
+7. **Supersessions and amendments.**
+   - **Supersedes** (their status flips to `superseded` when the owner accepts this ADR with the window grant): `DEC-793e13` and `DEC-9f7c18`.
+   - **Amends in place:**
+
+| ADR | What changes | What stays |
+|---|---|---|
+| `DEC-c48b0f` | Certification runs as two `mcf` steps (`request-audit`, `admit`) without `metric_audit.audit_run`, `decision`, or `transition_evidence`. Emits `mcf.certification_transition_evidence` and runs the advisory panel pre-transaction inside `admit` with fail-open `flags`. | Metric certification is an MCF lifecycle act (item 1); panel reviews frozen package and `PANEL_REJECTED` flags without blocking (Amendment 1); certification gates `active` and requires Demoed (item 3); rules before judgement (item 4); plane discipline (item 5); reconciliation criterion (item 6). |
+| `DEC-346ae7` | Records the substrate retirement implementing Amendment 1: `metric_audit` is dropped in `bc-db` `0253`, deterministic checks run directly inside `admit` (`mcf.fn_mcv_certify_ready`), and panel runs bind to `mcf.certification_transition_evidence` with non-blocking DevHub flags. | Amendment 1's single claim (`certified`): Meaning is the realized Metric Directory member version definition (asserted, not cited), Formula expresses it, Calculation is proven by mechanical checks and Demoed; panel runs at every certification, flags, and never blocks. `DEC-92f709` and `DEC-f21388` reconciliations stand. |
+| `DEC-05815d` | Decision 3's report contextual block, `c8` gate check, and external checker report/wire verification are retired with `metric_audit.decision`, `audit_run`, and the checker lane. Panel runs bind directly via `mcf.certification_transition_evidence.panel_run_uid`. | Decision 3(a)–(b) and Amendment 3: in-process multi-model panel over the frozen package under a calibrated cross-family roster (Anthropic excluded), emitting raw seat outputs, scores, and ruling in `mcf.audit_contextual_panel_run`; `PANEL_REJECTED` flags and never blocks; meaning comes from the Directory member version. |
+| `DEC-414ba2` | Audit-run intake and `metric_audit.decision` are retired. Exactness and reproducibility eligibility (`c9`) are checked directly inside `admit`, and the basis label (`EXACT_SNAPSHOT`, `EXACT_REPROOF`, `REPRODUCIBLE`) is recorded on `mcf.certification_transition_evidence.exactness_basis_code`. | All three binding conditions: (1) distinct label, never substitution; (2) error bound / operation count `k` travels in `mcf.exactness_reproof_evidence`; (3) exactness still wins where mathematically available. |
