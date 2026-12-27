@@ -12,6 +12,8 @@ governing_sources:
 
 # bc-demo — Demo-Estate Simulator v2: Requirements & Disposition Register
 
+> **Retired.** The `bc-demo` v2 simulator is retired. This 2026-08-10 requirements draft is kept as history.
+
 **Status:** DRAFT for operator review · 2026-08-10 · Session SES-3b3307
 **Decides:** what the product is, what it must achieve (externally-anchored), what of v1 crosses the
 boundary and what does not, the future-ready repo layout, and the v2.0 acceptance gate.

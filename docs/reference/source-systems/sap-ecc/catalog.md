@@ -16,8 +16,8 @@ governing_adrs:
 
 # SAP ECC — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed store
-> (`bc_seed.*`). This page indexes what is registered and its catalog root. The ECC table/field definitions below
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. The ECC table/field definitions below
 > are **provisional seed provenance** sourced from community catalogues — **not verified source truth** — until
 > verified against an exact ECC release DDIC.
 
@@ -37,8 +37,8 @@ a **pending/unresolved projection** (Codex P1-3 — the docket must be internall
 | source_system (`system_type_code`) | ⧗ pending governed ref | label `sap_ecc`; authority = `source_registry_ref` (null) |
 | source_version | ⧗ pending | ECC EhP levels TBD |
 | source_module | ⧗ pending | FI / MM / SD (planned) |
-| source_object (tables) | ⧗ pending (provisional seed only) | seeded from public catalogues, no customer system touched; not governed |
-| source_field | ⧗ pending (provisional seed only) | classic ABAP DD field defs (leanx.eu / se80.co.uk); not governed |
+| source_object (tables) | ⧗ pending | Scraped SAP ECC catalogs are retired as contamination under DEC-ea9bdc. |
+| source_field | ⧗ pending | Scraped SAP ECC catalogs (`leanx.eu`, `se80.co.uk`) are retired as contamination under DEC-ea9bdc. |
 | catalog_verification_log | ⧗ pending | not yet run vs an exact-release SAP Data Dictionary |
 
 ## Tables / entities cataloged

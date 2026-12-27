@@ -4,7 +4,7 @@ order: 10.9
 title: "Metric Management System"
 status: drafting
 authority: authoritative
-depends_on: [the-contract-grammar, the-evaluation-boundaries, the-authority-model, the-object-model, business-vocabulary, metric-evaluation, mcf-legacy-bridge]
+depends_on: [the-contract-grammar, the-evaluation-boundaries, the-authority-model, the-object-model, business-vocabulary, metric-evaluation]
 governing_sources:
   - Foundation (scope and non-negotiability)
   - The Contract Grammar (Metric Contract section)
@@ -236,7 +236,7 @@ needs_intent_clarification    — Metric Intent has unresolved ambiguity blockin
 
 **Outputs.**
 
-- One `contract.panel_output_record` row (BCF-shared) and one `mcf.metric_authoring_panel_run` row.
+- One `bcf.panel_output_record` verdict row and one `mcf.metric_authoring_panel_run` row (`contract.panel_output_record` is retired).
 - Three `mcf.metric_authoring_panel_transcript` rows (maker, checker, moderator).
 - A `consensus_payload_json.verdict_code` of `APPROVE_FOR_DRAFT` / `OPERATOR_REVIEW` / `REJECT_DEFECT`.
 
@@ -736,7 +736,7 @@ See §3.2 for the stage definition and §7.1 for the substrate listing. The colu
 | [The Object Model](../foundation/the-object-model.md) | Authority for the Metric Snapshot. Stage 9's output. |
 | [The Authority Model](../foundation/the-authority-model.md) | Authority ladder. The doctrine's cert grammar (Stages 4 / 8 / 10) sits inside this ladder. |
 | [Metric Evaluation](metric-evaluation.md) | Current Runtime Track nucleus; Stage 9 handoff target. |
-| [MCF Legacy Bridge](mcf-legacy-bridge.md) | Read-fallback policy between MCF authority and legacy metric corpus during the dual-authority transition window. |
+| [MCF Legacy Bridge](mcf-legacy-bridge.md) | Retired (see `mcf-legacy-bridge.md`). The legacy write bridge and read-fallback policy are closed. |
 | Substrate (Drizzle): `bc-core/src/database/schema/mcf/` | 24 schema files defining the MCF substrate; specific files cited in §3.4 and §6.6. |
 | Substrate (DDL): `bc-core/docker/redesign/04..19-mcf-*.sql` | 19 DDL files governing the substrate's progressive build-out under the M-track. |
 

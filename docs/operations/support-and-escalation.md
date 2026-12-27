@@ -66,7 +66,7 @@ When a customer concern surfaces, the platform-side response runs through the sa
 | Step | Form |
 |---|---|
 | 1. Triage | The platform team reviews the customer concern; classifies it as a support question (documentation), a configuration concern (Tenant Onboarding or Connection authoring), an incident (chain regression, AI verdict anomaly, infrastructure failure), or a change request (new feature, contract migration, threshold update) |
-| 2. Open a session | The platform team opens a DevHub session against the relevant project (`bc-core`, `bc-admin`, `bc-portal`, `bc-ai`, etc.) per CLAUDE.md session protocol |
+| 2. Open a session | The platform team opens a DevHub session against the relevant project (`bc-core`, `bc-admin`, `bc-portal`) per CLAUDE.md session protocol. `bc-ai` is retired under DEC-ffee4e. |
 | 3. Save plan | The session plan records the customer concern, the proposed response, the affected files, the risks |
 | 4. Run the response | The session runs the response; mid-session checkpoints record progress |
 | 5. Close session with change record | The session close writes the change record; the report-side carries the verification, the followup tasks, and the customer-facing communication |
@@ -134,7 +134,7 @@ The chapter records the absence honestly. A mature support function will need au
 | Customer email arrives outside business hours | No on-call response; the email queues until the next business day |
 | Customer reports chain regression | Operator opens a session; runs MC Chain Integrity diagnostic; remediates; communicates back |
 | Customer reports tenant DB unreachable | Operator inspects the tenant database connectivity; the per-tenant database isolation makes this a per-tenant question; remediates per the failure cause |
-| Customer reports AI suggestion looks wrong | Operator inspects the bc-ai evidence trail for the affected agent; per AI Trust and Verification, the maker-checker-gate verdict surfaces the issue; remediates per the underlying cause (prompt drift, model regression, source data drift) |
+| Customer reports AI suggestion looks wrong | `bc-ai` is retired under DEC-ffee4e. The operator inspects the bc-core panel records (see AI Architecture) and remediates the cause. |
 | Customer reports unexpected metric value | Operator opens a session; runs the MC Chain Integrity diagnostic; if the value is correct, the customer's expectation is mismatched and the response is documentation-driven; if the value is wrong, the diagnostic identifies the preceding-layer gap and the remediation runs through the appropriate Onboarding chapter |
 | Customer disputes a Subscription tier or billing event | Operator engages the billing platform's surface (Stripe per DEC-324d9e) to inspect; the platform-side response runs through Tenant Lifecycle and Subscription |
 

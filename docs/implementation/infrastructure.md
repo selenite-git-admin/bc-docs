@@ -99,7 +99,7 @@ Several resources the platform depends on are not provisioned by `platform-infra
 | Redis (cloud) | Local-only via `docker-compose.yml` on port 6379; no cloud Redis provisioned | No ElastiCache or self-managed Redis in IaC; bc-core's `REDIS_URL` for a platform hosted in the cloud (`stg`, `prod`) is undefined |
 | S3 buckets the platform uses | The `SecureBucket` construct exists but instantiates no buckets; bc-core's S3 archiver targets bucket names supplied via env vars | No CDK creates the evidence-archive bucket, the SAP scraper bucket, or the typed-fact archive bucket |
 | Tenant DB provisioning | bc-core application code (`src/registry/seed/seed-tenant-dbs.ts`); not in IaC | Provisioning honors the two-database architecture per DEC-1918d0: each tenant gets a separate `tbc_{slug}_dev` database created via `CREATE DATABASE` with `docker/redesign/03-tenant-db.sql` applied. The gap recorded here is only that provisioning runs from application code rather than IaC, which is intentional given the runtime nature of tenant onboarding |
-| bc-ai cloud deployment | Local-only via uvicorn under pm2 on port 4300; no Dockerfile, no Lambda handler, no ECS task | bc-ai has no cloud deployment posture; production AI surface depends on the local-pm2 model not being the long-term posture |
+| `bc-ai` deployment | Retired under DEC-ffee4e. Port 4300 is retired, and `pm2` is retired under DEC-9b23a7. | None. The Registry Authoring Panel runs in bc-core. |
 
 **Governing source.** `platform-infra-stack/cdk/lib/`; `bc-core/src/registry/seed/seed-tenant-dbs.ts`; `bc-core/docker/redesign/03-tenant-db.sql`; `bc-ai/main.py`.
 
@@ -128,12 +128,12 @@ The schema-change files under `docker/redesign/` are the schema-change mechanism
 
 ## bc-ai Local Runtime
 
-bc-ai runs locally under uvicorn on port 4300, supervised by pm2. The runtime stack is Python 3.12 with FastAPI, plus Anthropic SDK, Google Gemini SDK, and boto3 for Bedrock. There is no cloud deployment posture for bc-ai at the time of writing.
+The `bc-ai` Python service is retired under DEC-ffee4e. Port 4300 is retired, and `pm2` is retired under DEC-9b23a7. Its Registry Authoring Panel runs in bc-core.
 
 | Property | Value |
 |---|---|
-| Runtime | Python 3.12 with FastAPI; uvicorn on port 4300 |
-| Supervision | pm2 (local development) |
+| Runtime | Retired (`bc-ai` under DEC-ffee4e, port 4300 retired) |
+| Supervision | Retired (`pm2` removed from dev workflow under DEC-9b23a7) |
 | Bedrock client | boto3 with `Session(profile_name='barecount', region_name='ap-south-1').client('bedrock-runtime')`; uses inference profile IDs (`apac.anthropic.claude-sonnet-4-...`, `global.anthropic.claude-haiku-4-5-...`, `apac.amazon.nova-pro-v1:0`, etc.); no raw model IDs |
 | Anthropic SDK direct | `anthropic.Anthropic(api_key=settings.anthropic_api_key)`; routes used when `entry.provider == "anthropic-api"`; bare model IDs (correct for the Anthropic SDK path) |
 | Gemini SDK | `google.generativeai`; default model `gemini-2.5-flash`; the auditor agent is configured with `gemini-2.5-pro` |
@@ -151,13 +151,13 @@ Tenant provisioning runs from bc-core application code, not from infrastructure-
 
 1. Inserts the tenant identity row into `tenant.tenants` in the platform database (recording slug, schema name, status).
 2. Issues `CREATE DATABASE tbc_{slug}_{env} OWNER barecount` against the PostgreSQL instance, producing a separate per-tenant database.
-3. Reads `docker/redesign/03-tenant-db.sql` (the single source of truth for the tenant database schema) and applies it to the new database via the `postgres.js` `sql.unsafe()` driver path. The script strips psql meta-commands (`\connect`, `\c`) so the same DDL file can be applied to any tenant database the connection targets.
+3. Applies the tenant database skeleton DDL owned by `bc-db` (DEC-75fc71, DEC-826390). `bc-core/docker/redesign/` is frozen under DEC-4c1396.
 
-This produces the seven per-tenant schemas (envelope, progression, fact, evidence, admin, organization, tenant_dim) plus the fixed tables across them; dynamic `fact.*` tables are created per activated contract by SchemaProvisionerModule. The implementation honors the two-database architectural commitment per DEC-1918d0 and DEC-771baf: one Tenant DB per tenant, named `tbc_{slug}_dev` for the dev environment.
+This creates the per-tenant schemas (progression, fact, evidence, admin, organization, tenant_dim) plus fixed tables. The `envelope` schema is retired under DEC-95687d. Dynamic `fact.*` tables are created by SchemaProvisionerModule. The implementation honors the two-database architectural commitment per DEC-1918d0 and DEC-771baf: one Tenant Database per tenant, named `tbc_{slug}_dev` for the dev environment.
 
 The active deployment at the time of writing has one tenant: `sandbox1`. The corresponding database `tbc_sandbox1_dev` exists in the local PostgreSQL instance and serves as the development and test target for D369 M4.2e progression-table read migration and related work.
 
-A legacy schema-per-tenant path exists in `src/tenant-management/tenant-provisioning.service.ts` (per D084 and D087); this file remains in the repository but is not the active tenant-database provisioning path under D368. New tenant onboarding goes through `seed-tenant-dbs.ts` and the `scripts/provision-tenant.mjs` wrapper.
+The schema-per-tenant isolation model is retired under DEC-7df811, and `src/tenant-management/tenant-provisioning.service.ts` is no longer in the repository. New tenant onboarding goes through `seed-tenant-dbs.ts` and the `scripts/provision-tenant.mjs` wrapper.
 
 **Governing source.** `bc-core/src/registry/seed/seed-tenant-dbs.ts`; commit `489a600`; DEC-1918d0; DEC-771baf.
 
@@ -220,7 +220,7 @@ The deployment role is `arn:aws:iam::<ACCOUNT_ID>:role/GitHubCICDInfraRole`, gra
 |---|---|---|
 | DEC-1918d0 | Deployment and database architecture; ten normalization rules | Two-database split is the architectural commitment and the operational reality; tenant provisioning runs through `seed-tenant-dbs.ts` per D368 |
 | DEC-771baf | Tenant database topology; platform-tenant one-way dependency | The infrastructure preserves asymmetric ownership: each tenant database is created and owned per-tenant; the platform database holds only platform-side definitions and the tenant identity registry |
-| DEC-e50b83 | Master port reservation | Local development binds bc-core on 3100, DevHub on 4000, bc-ai on 4300, Postgres on 5434, Redis on 6379 |
+| DEC-e50b83 | Master port reservation | Local development binds bc-core on 3100, DevHub on 4000, Postgres on 5434, and Redis on 6379. Port 4300 is retired (`bc-ai` retired under DEC-ffee4e). |
 | DEC-324d9e | Subscription tiers and hosting variants | Hosting variants exist as commercial and operational categories per Tenant Lifecycle and Subscription; per-variant IaC realization is queued |
 | DEC-441665 | NPM supply chain mitigation via AWS CodeArtifact | All npm installations route through `barecount/npm-mirror` in ap-south-1; CI uses CodeArtifact via OIDC |
 | DEC-c06f41 | Spine expansion to eight sections plus home | The Infrastructure chapter exists in the reshaped Implementation section per DEC-c06f41 |

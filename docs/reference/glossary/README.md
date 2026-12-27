@@ -32,13 +32,13 @@ collection: glossary
 
 **bc-admin.** The platform's React and Vite admin frontend. The canonical reader for the documentation per `DEC-b97390`. First-use: [Frontend Experience](../../implementation/frontend-experience.md). Related: [Documentation System](../../development/documentation-system.md); [Developer Experience](../../development/developer-experience.md).
 
-**bc-ai.** The platform's Python and FastAPI AI service. Hosts agents, gates, evidence, and housekeeping. First-use: [AI Architecture](../../ai/ai-architecture.md). Related: [Backend Services](../../implementation/backend-services.md); [AI Agents](../../ai/ai-agents.md).
+**bc-ai.** Retired Python AI service (`DEC-ffee4e`). Its Registry Authoring Panel runs in bc-core. First-use: [AI Architecture](../../ai/ai-architecture.md).
 
 **bc-core.** The platform's NestJS runtime service. Hosts the contract-execution boundaries, the auth gate, the docs surface, the per-tenant connection routing. First-use: [Backend Services](../../implementation/backend-services.md). Related: [Architecture](../../implementation/architecture.md); [API Surface](../../implementation/api-surface.md).
 
 **bc-portal.** The platform's React and Vite customer frontend. Carries three incomplete UI iterations under active redesign per the corpus's drift inventory. First-use: [Frontend Experience](../../implementation/frontend-experience.md). Related: [Architecture](../../implementation/architecture.md).
 
-**bc-qa.** The platform's standalone quality-assurance repository per `DEC-ee6018`. Holds the audit harness, pre-commit hooks, eslint-config package, and NC register shared across all platform repos. First-use: [Quality Assurance](../../development/quality-assurance.md). Related: [Build and Release](../../development/build-and-release.md); [InfoSec and Access Control](../../compliance/infosec-and-access-control.md).
+**bc-qa.** Archived quality-assurance repository (`DEC-5b760c`). Per-repo CI is the only QA enforcement home, and DevHub holds non-conformity records. First-use: [Quality Assurance](../../development/quality-assurance.md).
 
 **Business Field (BF).** An atomic business-side field definition that contracts reference when selecting, validating, or mapping data. Composed into Business Objects with required, key, and role flags. First-use: [Business Vocabulary](../../operating-model/business-vocabulary.md). Related: [The Contract Grammar](../../foundation/the-contract-grammar.md); [Canonical Evaluation](../../operating-model/canonical-evaluation.md).
 
@@ -58,7 +58,7 @@ collection: glossary
 
 **CCPA.** The California Consumer Privacy Act of 2018, amended by the CPRA in 2020. Per `DEC-bd5492`, the platform implements the right to delete (Section 1798.105) with a forty-five-day deadline through sentinel-based nullification. First-use: [Privacy and the Immutable Fact](../../compliance/privacy-and-the-immutable-fact.md). Related: [InfoSec and Access Control](../../compliance/infosec-and-access-control.md).
 
-**Chain Completeness.** The platform's governance verdict for whether a Metric Contract can compute end-to-end against its sources, by verifying seven-link variable resolution and per-contract structural checks. SSOT per `DEC-bebaec`. First-use: [Chain Completeness and Verdict](../../operating-model/chain-completeness-and-verdict.md). Related: [Quality Gates and Chain Integrity](../../operating-model/quality-gates-and-chain-integrity.md); [Metric Catalog](../../operating-model/metric-catalog.md).
+**Chain Completeness.** The governance check for whether a metric contract resolves against its sources. `contract.chain_status` (`DEC-bebaec`) is retired under `DEC-b390ef` and replaced by `mcf.mcv_chain_status`. First-use: [Chain Completeness and Verdict](../../operating-model/chain-completeness-and-verdict.md).
 
 **Change Record.** An ISO 27001 plan-and-report pair recorded for each session per `DEC-ebf0b4`. Plan side records intent at session open; report side records outcome at session close. Both share the session UID as `ref_uid`. First-use: [Decision and Change Procedure](../../development/decision-and-change-procedure.md). Related: [DevHub](../../development/devhub.md); [ISO 27001 Conformance](../../compliance/iso-27001-conformance.md).
 
@@ -132,7 +132,7 @@ collection: glossary
 
 ## M
 
-**Maker-Checker-Gate triplet.** The bc-ai agent pattern: a maker model proposes; a checker model (cross-family where applicable) verifies; the gate routes a verdict to bc-core. First-use: [AI Architecture](../../ai/ai-architecture.md). Related: [AI Agents](../../ai/ai-agents.md); [AI Trust and Verification](../../ai/ai-trust-and-verification.md).
+**Maker-Checker-Gate triplet.** Retired `bc-ai` agent pattern (`DEC-ffee4e`). Current three-seat AI panels run inside bc-core. First-use: [AI Architecture](../../ai/ai-architecture.md).
 
 **MCP Server.** A Model Context Protocol server. An independent runtime that registers a family of tools and exposes them to a Claude Code session over stdio. First-use: [DevHub](../../development/devhub.md). Related: [Developer Experience](../../development/developer-experience.md); [Backend Services](../../implementation/backend-services.md).
 
@@ -148,7 +148,7 @@ collection: glossary
 
 ## N
 
-**NC (Non-Conformity Record).** A QA governance record raised when code-quality checks find violations. Tracked through the bc-qa register and the DevHub `qa_nc_records` table with status (open, investigating, resolved, accepted, waived) and resolution path. First-use: [Quality Assurance](../../development/quality-assurance.md). Related: [DevHub](../../development/devhub.md); [ISO 27001 Conformance](../../compliance/iso-27001-conformance.md).
+**NC (Non-Conformity Record).** A QA governance record raised when code-quality checks find violations. Tracked in the DevHub `qa_nc_records` table (`bc-qa` is archived under `DEC-5b760c`). First-use: [Quality Assurance](../../development/quality-assurance.md).
 
 **Nullification.** See `Sentinel Nullification`.
 

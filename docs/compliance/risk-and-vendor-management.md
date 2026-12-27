@@ -78,15 +78,15 @@ The platform consumes eleven external vendor surfaces. Each surface has a define
 |---|---|---|---|
 | AWS Cognito | JWT issuance, JWKS endpoint, token validation | bc-core JwtAuthGuard plus CognitoJwtStrategy | Authentication unavailable; HTTP 401 across every authenticated route; the platform is unreachable until Cognito recovers |
 | AWS CodeArtifact | npm registry mirror per `DEC-441665` | npm install in every npm-consuming repo (barecount-devhub, bc-core, bc-portal, bc-admin) | Token expiry returns HTTP 401 or 403 on install; the operator runs the renewal command per Build and Release |
-| AWS Bedrock | Foundation-model invocation surface (Claude, Gemini, Titan) | bc-ai agents per AI Architecture and AI Agents | AI verification unavailable; gates fall back to the per-gate posture defined in AI Gates (advisory or unverified per the gate's own policy) |
+| AWS Bedrock | Foundation-model invocation surface per AI Architecture | Embedded panels in bc-core (`bc-ai` retired under DEC-ffee4e) | AI verification unavailable; gates fall back to the per-gate posture defined in AI Gates (advisory or unverified per the gate's own policy) |
 | AWS S3 | Object storage for static assets and WORM archives | bc-portal and bc-admin SPA bundles, S3 nullification markers per Privacy and the Immutable Fact | Static assets unreachable; bc-admin or bc-portal cannot load; nullification markers cannot be placed |
 | AWS Secrets Manager | API keys, OAuth tokens, Cognito client secrets, third-party credentials | bc-core service startup, runtime secret reads | Secrets unavailable; consumer services cannot authenticate; bc-core fails to start |
 | AWS RDS PostgreSQL | Platform DB plus per-tenant DBs per `DEC-1918d0` and `DEC-771baf` | bc-core registry, contract, boundary, audit services | Database unavailable; every API endpoint returns 5xx; the platform is unreachable until PostgreSQL recovers |
 | Stripe | Subscription, payment, invoicing surface per `DEC-324d9e` | bc-admin Subscription menu surfaces; bc-core webhook receiver | Billing surface unavailable; tenant subscription transitions stall; the platform's runtime continues serving existing tenants per their current binding |
 | npmjs.org | Origin behind the CodeArtifact mirror | Indirect via CodeArtifact only; no direct npmjs.org consumption per `DEC-441665` | npmjs.org unavailable; existing cached versions continue to install; new package versions are blocked until npmjs.org recovers |
-| Anthropic Claude API | AI agent reasoning (housekeeping, KPI verification, BO classification) per the AI section | bc-ai agents per AI Architecture | Provider unavailable; the consuming agent's verdict is unavailable; the gate falls back per AI Gates |
-| Google Gemini API | Cross-family verification, grounded search, BO field evaluation | bc-ai agents per AI Architecture | Provider unavailable; same fall-back behavior as Claude |
-| OpenAI API | Optional AI agent surface; consumption is per-agent-configurable | bc-ai agents where the agent's primary or checker is configured for OpenAI | Provider unavailable; same fall-back behavior |
+| Anthropic Claude API | Panel seats in bc-core per AI Architecture | Embedded panels in bc-core (`bc-ai` retired under DEC-ffee4e) | Provider unavailable; the consuming agent's verdict is unavailable; the gate falls back per AI Gates |
+| Google Gemini API | Unused (`bc-ai` retired under DEC-ffee4e) | None (retired with `bc-ai`) | Not called by current panels in bc-core |
+| OpenAI API | Metric authoring panel checker seat per AI Architecture | Embedded metric authoring panel in bc-core (`bc-ai` retired under DEC-ffee4e) | Provider unavailable; same fall-back behavior |
 
 **Governing source.** Per-vendor consumer chapter (AI Architecture for Bedrock and the AI providers; Operations: Tenant Lifecycle and Subscription for Stripe; Build and Release for CodeArtifact and npmjs.org); CLAUDE.md (AWS section).
 
@@ -141,7 +141,7 @@ Each vendor surface produces a risk profile that the DevHub registry should reco
 |---|---|
 | `RSK-cb8929` is registered and `mitigated`, but its review date (2026-04-05) has passed; the register as a whole had no movement from 2026-04-29 to 2026-09-30 | Recorded 2026-09-30 from the risk-review digest; a review pass with owners and dates is a Compliance & Quality unit |
 | The eleven external vendor surfaces are not all enumerated as `risks` rows | Recorded; the per-vendor risk profile is documented in this chapter; the registry rows are queued |
-| Provider price drift is recorded per AI Usage Visibility but auto-tracking is queued | Recorded; the static price snapshots in bc-ai code are operator-updated |
+| Provider price drift is recorded per AI Usage Visibility but auto-tracking is queued | Recorded (`bc-ai` is retired under DEC-ffee4e). Spend is tracked per AI Architecture. |
 | Quarterly risk review schedule is not yet wired | Recorded; per `DEC-623f8f` the ADR audit script runs ad hoc; the risk-register equivalent cadence is queued |
 | AWS service outage detection is operator-driven | Recorded; CloudWatch alarms and AWS service-health subscriptions are queued per Operations: Observability and Telemetry |
 | OpenAI API consumption is per-agent-configurable but not centrally tracked | Recorded; the per-agent provider configuration is owned by the agent definition |

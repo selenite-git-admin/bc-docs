@@ -4,7 +4,7 @@ order: 10.8
 title: "The Metric Directory"
 status: drafting
 authority: authoritative
-depends_on: [business-vocabulary, metric-management-system, metric-catalog, metric-evaluation, mcf-legacy-bridge]
+depends_on: [business-vocabulary, metric-management-system, metric-catalog, metric-evaluation]
 governing_sources:
   - Foundation (Invariant I — meaning is evaluated once, at its boundary; Invariant IV — all references are explicit)
   - Business Vocabulary (BCF — concepts, semantic roles, canonical_value_set)

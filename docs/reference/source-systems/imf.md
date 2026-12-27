@@ -4,7 +4,7 @@ slug: imf
 title: "International Monetary Fund (IMF)"
 description: "BareCount source-admission posture. Vendor facts must be verified during source onboarding."
 type: source-systems
-status: published
+status: retired
 domain: reference-data
 subdomain: macro
 focus: governance
@@ -14,6 +14,7 @@ official_docs_url: https://data.imf.org/en/Resource-Pages/IMF-API
 reader_flavors: []
 admission_contract_versions: []
 governing_adrs:
+  - DEC-23d95a   # BareCount supplies no public reference data
   - DEC-b10dad   # D043 — Exchange Rate Reader Architecture (IMF SDR is a candidate flavor)
   - DEC-6cb4f3   # D385 — Source Systems framework
 supersedes: legacy-v2/reference/sources/imf.md
@@ -29,7 +30,7 @@ Product-market descriptions, customer counts, pricing, release cadence, API limi
 
 ## 1. Proof Status
 
-**Proof status:** `designed`.
+**Status:** `retired` (DEC-23d95a); historical `proof_status`: `designed`. BareCount supplies no public reference data and observes only the tenant's own source systems.
 
 What this means concretely:
 
@@ -50,7 +51,7 @@ Empty list. Candidate flavors when scoped:
 - `trade-statistics-reader-imf-dot` — Direction of Trade Statistics monthly bilateral trade.
 - `commodity-price-reader-imf-pcps` — Primary Commodity Price System monthly.
 
-A new SDMX-2.1/3.0 executor would underlie all of these (separate from `EcbSdmxExecutor`, since the dataflow shapes differ).
+Public reference-data readers are retired under DEC-23d95a. `EcbSdmxExecutor` is removed from `bc-core`.
 
 ---
 
@@ -171,7 +172,7 @@ When the IMF executor exists, no per-tenant configuration is needed — IMF flav
 
 ## 10. Known Gaps
 
-1. **SDMX 2.1 / 3.0 executor** — separate from `EcbSdmxExecutor` (different envelope shape, 3.0 uses SDMX-JSON).
+1. **Public reference-data readers retired (DEC-23d95a).** BareCount observes only the tenant's own source systems.
 2. **DataMapper executor** — small REST adapter for WEO simplified queries.
 3. **Attribution discipline at admission** — provenance must include IMF dataset ID + access timestamp to satisfy attribution requirement.
 4. **Dataset-specific admission contracts** — each dataset (`IFS`, `WEO`, `BOP`, …) has its own dimension shape and would need a flavor-specific AC.
@@ -184,6 +185,7 @@ When the IMF executor exists, no per-tenant configuration is needed — IMF flav
 
 | Resource | Link |
 |---|---|
+| ADR — No public reference data | [ADR-23d95a](../../governance/adrs/ADR-23d95a.md) |
 | ADR — Exchange Rate Reader Architecture (D043) | legacy-v2/docs/decisions/ADR-DEC-b10dad.md (pending v3 reconciliation) |
 | ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../governance/adrs/ADR-6cb4f3.md) |
 | IMF Data Portal | https://data.imf.org |

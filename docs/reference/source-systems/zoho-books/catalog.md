@@ -16,8 +16,8 @@ governing_adrs:
 
 # Zoho Books — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed
-> store (`bc_seed.*`). This page indexes what is registered and its catalog root. The Zoho Books module
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. The Zoho Books module
 > definitions below are **provisional seed provenance** sourced from the official API documentation — **not
 > verified source truth** — until verified against a live organization's actual module shapes (edition- and
 > customization-scoped).

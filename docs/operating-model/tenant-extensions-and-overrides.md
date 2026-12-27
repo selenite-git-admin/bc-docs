@@ -13,7 +13,7 @@ governing_sources:
   - Tenancy and Binding, Contract Binding section
 governing_adrs:
   - DEC-771baf (Tenant database architecture; ownership boundary)
-  - DEC-2c79c8 (Per-tenant SQL isolation)
+  - DEC-7df811 (Database-per-tenant isolation; supersedes DEC-2c79c8)
   - DEC-f02230 (Tenant DB schema organization)
   - DEC-97bb94 (N:1 SO to CO multi-source canonical evaluation)
 errata_referenced:
@@ -263,7 +263,7 @@ The failure modes are recorded as governance events in the tenant-side change re
 - API Surface
 - DEC-771baf: Tenant database architecture and one-way dependency
 - DEC-f02230: Tenant DB schema organization
-- DEC-2c79c8: Per-tenant SQL isolation
+- DEC-7df811: Database-per-tenant isolation (supersedes DEC-2c79c8)
 - DEC-97bb94: N:1 SO to CO multi-source canonical evaluation
 - FND-ERR-004: Multi-source composition at canonical evaluation, not admission
 - Contract Schemas reference

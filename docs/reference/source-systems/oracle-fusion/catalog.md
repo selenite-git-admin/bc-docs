@@ -16,8 +16,8 @@ governing_adrs:
 
 # Oracle Fusion Cloud ERP — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed store
-> (`bc_seed.*`). This page indexes what is registered and its catalog root. The Fusion table/resource definitions
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. The Fusion table/resource definitions
 > below are **provisional seed provenance**: they are sourced from Oracle's own public
 > [Tables and Views for Financials](https://docs.oracle.com/en/cloud/saas/financials/25d/oedmf/index.html)
 > reference — vendor-authored, which is stronger provenance than a community catalogue, but **still provisional**
