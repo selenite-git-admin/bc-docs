@@ -127,3 +127,11 @@ BFs are not FK-linked to BOs in the DDL (a BF may be used by multiple BOs). The 
 - D253 — Structural completeness (all keys required)
 - D225 — Bottom-up BO/BF generation from metric formula variables
 - D164 — Contracts are platform-only (primitives inherit this)
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> They receive the same D253 governance treatment as contract families: defined shape, all keys required, x-governance tags, master schemas registered in contract.contract_meta_schema.

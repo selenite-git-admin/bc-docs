@@ -177,3 +177,11 @@ Manually author help articles for bc-portal. Doesn't scale, goes stale, duplicat
 | B | `/api/ai/docs/ask` RAG endpoint + bc-portal Help Assistant drawer | 2–3 sessions |
 | C | Agent grounding (inject doc chunks into existing 5 agent prompts) | 1 session |
 | D | bc-admin AI drawer expansion (platform knowledge mode) | 1 session |
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] Reversed 2026-07-03 per D483 (DEC-ffee4e): the design was bc-ai-homed (ChromaDB vector store + retrieval endpoints inside the Python service) and bc-ai is retired. Never implemented (was proposed since April). A docs-RAG capability, if revisited, needs a fresh design homed in the TS stack or an external service — not a revival of this ADR.

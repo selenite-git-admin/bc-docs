@@ -39,3 +39,11 @@ DEC-fa7c63 (D631, decided, N = 3) requires DSO = ar_balance / billed(W) × days(
 - **Realized:** bc-core#863 (merge `09d087f5`; D-1 to D-4) and bc-db 0024 (merge `84e61336`, migration SHA-256 `9882fab4…`; D-5). Both were applied and served live on 2026-09-28 by serve move 4 (0024 applied; :3100 on `09d087f5`).
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Live mcf.metric_variable_binding.calendar_context_code; composite-metric-evaluation.service.ts resolves calendar_context bindings and refuses without a fiscal-period window.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> First and only code today: window_days = the count of calendar days in the evaluating metric's own declared window (D-1), summed from the resolved calendar periods and respecting D623's half-open period boundaries.

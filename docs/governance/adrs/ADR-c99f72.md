@@ -25,3 +25,11 @@ Operator decision 2026-09-09 ("approve W1.1 brief; D12 = B; D13 = yes") on the W
 **Custody.** Where this record and the accepted brief differ on execution detail, the accepted brief at its exact head governs; this record carries only the policy choice.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Path B capture script in bc-db (captures/, tools/; commit cites DEC-c99f72); baseline capture done, program closed.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> For the Platform DB Foundation Program's baseline capture (requirement FR-4c), the capture authority is a checked-in, auditor-reviewed, read-only capture script in bc-db (every statement inside BEGIN TRANSACTION READ ONLY; pg_dump --schema-only with owners, privileges and comments plus catalog queries; exact command strings, raw outputs and a sha256 manifest; executed inside the pinned engine container so tool versions match the version contract). It runs only after a hash-bound written operator authorization naming the target database and cluster system identifier, the script's git blob hash and a validity window, reviewed by the independent auditor before execution; the committed capture is verified by the custody verifier at the exact commit and on the fetched remote.

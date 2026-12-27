@@ -100,3 +100,11 @@ Conventions without enforcement erode over time, especially as the team grows. T
 ### Risks
 - **False positives** — Non-enum const arrays flagged. Mitigation: specific pattern matching + `qa-approved` escape hatch.
 - **API unavailability** — If `/masters` is down, dropdowns render empty. Mitigation: React Query retry + staleTime keeps last-known values.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Exceptions require an explicit `// qa-approved: static-enum` comment with justification.
