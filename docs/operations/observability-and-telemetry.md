@@ -12,7 +12,7 @@ governing_sources:
 governing_adrs:
   - DEC-3395bc (bc-docs SSOT cutover: the documentation layout, chapter list, voice discipline and editorial gates)
   - DEC-1918d0 (Deployment and database architecture)
-  - DEC-bebaec (Chain Completeness SSOT)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
 errata_referenced: []
 v2_sources: []
 diagrams: []
@@ -22,7 +22,7 @@ diagrams: []
 
 ## Scope
 
-This chapter records the operational view of platform observability and telemetry. It states the structured-logger discipline (no `console.log` in `src/`; only `console.warn` and `console.error` admissible), the health-endpoint surface (`/api/health`), the bc-core docs JSONL access log that CloudWatch reads at the log group, the bc-ai evidence table that records every AI invocation, the chain status SSOT as the operational read for chain completeness (DEC-bebaec), the metric snapshot table as the operational read for metric runtime, the access-log retention configured at the dormant `PlatformInfraStack` HTTP API construct (1-year retention as coded), and the gaps the chapter records honestly (no consolidated dashboard, no AWS CloudTrail consumption, no alerting wired in the readiness baseline). It records the boundary between Observability and Telemetry and the audit substrate that governs change records (Audit and Activity Logging in Implementation). It records the as-built drift between the procedure and the platform's readiness-baseline observability state.
+This chapter records the operational view of platform observability and telemetry. It states the structured-logger discipline (no `console.log` in `src/`, only `console.warn` and `console.error` admissible) and the `/api/health` endpoint surface. It covers the bc-core docs JSONL access log that CloudWatch reads at the log group. The `bc-ai` service is retired under DEC-ffee4e. Chain status reads come from `mcf.mcv_chain_status` (`contract.chain_status` is retired under DEC-b390ef), and the metric snapshot table is the operational read for metric runtime. It covers the access-log retention configured at the dormant `PlatformInfraStack` HTTP API construct (1-year retention as coded). It records the readiness-baseline gaps honestly: no consolidated dashboard, no AWS CloudTrail consumption, and no alerting wired. It records the boundary between Observability and Telemetry and the audit substrate that governs change records (Audit and Activity Logging in Implementation). It records the as-built drift between the procedure and the platform's readiness-baseline observability state.
 
 This chapter does not redefine the audit substrate (Audit and Activity Logging), the metric evaluation runtime (Metric Evaluation; Metric Catalog), or the chain status SSOT (Chain Completeness and Verdict).
 
@@ -38,7 +38,7 @@ The platform's readiness-baseline emission surface is decentralized across four 
 |---|---|---|
 | HTTP request log | bc-core stdout via NestJS default logger | Container stdout; CloudWatch when bc-core deploys to AWS; readiness baseline uses local stdout only |
 | Document access log | bc-core `DocsController.audit()` writes JSONL after successful docs controller handling | bc-core local file; CloudWatch picks up the JSONL at the log group when deployed; lookup misses and rate-limit denials are warning logs in the readiness baseline |
-| AI invocation evidence | bc-ai writes one row per Bedrock or Anthropic-direct call to its `evidence` table | bc-ai PostgreSQL evidence table |
+| AI invocation evidence | `bc-ai` is retired under DEC-ffee4e. The Registry Authoring Panel runs in bc-core. | See AI Architecture |
 | DevHub session and activity log | DevHub MCP records every session, checkpoint, change record, plan, and decision | DevHub SQLite at `data/devhub.db` |
 
 A consolidated observability pane is not part of the readiness baseline. Each emission surface is its own read; an operator answering "what happened in the last hour" reads each surface separately.
@@ -49,23 +49,23 @@ A consolidated observability pane is not part of the readiness baseline. Each em
 
 Per CLAUDE.md (Coding Standards section), `console.log/info/debug/trace` are forbidden in `src/` directories. Only `console.warn()` and `console.error()` are admissible. Structured logging through a logger instance is the platform's preferred path.
 
-The discipline is enforced by the `bc-qa` audit set (`audit-repo.sh <repo-path>`) and by the per-repo pre-commit hook (`bc-qa/hooks/pre-commit`). Scripts and seed files are exempt; structured logging in those is project judgment.
+`bc-qa` and its shell audit scripts are archived under DEC-5b760c. Per-repo CI is the only QA enforcement home. Scripts and seed files are exempt; structured logging in those is project judgment.
 
-The structured logger is not a single library decision in the readiness baseline. Different services use different loggers (NestJS default in bc-core; Python `logging` in bc-ai; Node `console.error` plus the discipline above in DevHub). A unified logger choice across the platform is not a committed platform baseline; the discipline is the per-repo audit gate.
+The structured logger is not a single library decision in the readiness baseline. Services use their own loggers, including NestJS default in bc-core and Node `console.error` in DevHub. `bc-ai` is retired under DEC-ffee4e. A unified logger choice across the platform is not a committed platform baseline; the discipline is the per-repo audit gate.
 
-**Governing source.** CLAUDE.md (Coding Standards section); `bc-qa/audits/`.
+**Governing source.** CLAUDE.md (Coding Standards section), DEC-5b760c.
 
 ## Health Endpoints
 
 | Service | Path | Purpose |
 |---|---|---|
 | bc-core | `GET /api/health` | Returns 200 when the service is responsive; full controller live at `bc-core/src/health/health.controller.ts` |
-| bc-ai | `GET /api/ai/health` | Returns 200 when the FastAPI app is responsive |
+| `bc-ai` | Retired | Retired under DEC-ffee4e |
 | Per-Connection health | `GET /api/connections/:connectionId/health` | Returns the operational status of a tenant's per-source-system Connection (live at `bc-core/src/registry/connection.controller.ts`) |
 
 A health endpoint is a liveness probe. None of the three constitute a deep readiness check (database reachability, later service reachability, queue depth, etc.); deeper readiness is queued.
 
-**Governing source.** `bc-core/src/health/health.controller.ts`; `bc-core/src/main.ts`; `bc-ai/main.py`.
+**Governing source.** `bc-core/src/health/health.controller.ts`, `bc-core/src/main.ts`.
 
 ## Document Access JSONL Trail
 
@@ -86,13 +86,13 @@ The evidence table is the operational telemetry substrate for AI verdicts, while
 **Governing source.** AI Evidence and Budgeting; `bc-ai/app/db/schema.sql`; `bc-ai/app/clients/bedrock.py`; `bc-ai/app/clients/anthropic_client.py`.
 ## Chain Status SSOT as Operational Read
 
-DEC-bebaec establishes `contract.chain_status` *(RETIRED — dropped D481 R3; live surface: `mcf.mcv_chain_status`)* as the SSOT for chain completeness. The operational consequence: an operator answering "is metric X computable end-to-end?" reads from the chain status SSOT, not from ad-hoc queries against the chain artifacts.
+`contract.chain_status` is retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. An operator checks chain status from `mcf.mcv_chain_status`, not ad-hoc queries.
 
-The MCP tool `devhub_chain_status` exposes the SSOT to Claude sessions; the bc-admin Metric Readiness page (per CLAUDE.md) is the operator-facing surface; the underlying API is `GET /registry/chain-status/summary` and `GET /registry/chain-status/funnel`.
+The legacy `/registry/chain-status/*` routes are retired. The MCP tool `devhub_chain_status` and the bc-admin Metric Readiness page read from `mcf.mcv_chain_status`.
 
-The chain status SSOT is the platform's first observability surface that aggregates across the contract chain. It is not a general-purpose metrics dashboard; it is a chain-completeness query surface.
+The chain status surface aggregates across the contract chain. It is not a general metrics dashboard.
 
-**Governing source.** DEC-bebaec; CLAUDE.md (Chain Completeness SSOT section); Chain Completeness and Verdict.
+**Governing source.** DEC-b390ef.
 
 ## Metric Snapshot Table
 
@@ -134,7 +134,7 @@ Each row in this table is a queued observability surface. The platform's readine
 
 | Cause | System response |
 |---|---|
-| `console.log` slipped past the pre-commit hook | The `bc-qa` audit catches it; CI gate fails for repos where ESLint blocks; the engineer rewrites |
+| `console.log` slipped past the pre-commit hook | Per-repo CI catches it (`bc-qa` is archived under DEC-5b760c). The engineer rewrites the call. |
 | bc-core stdout overflows in local dev | Container restart; logs lost; structured logging at the queued unified-logger choice would solve this with rotation |
 | bc-ai evidence write fails | bc-ai retries the write; if persistent failure, the AI invocation result returns to the caller but the audit trail is incomplete; recorded as a known integrity failure |
 | Chain status SSOT stale | Per DEC-bebaec, the SSOT is event-driven plus periodically reconciled via the chain-status reconcile endpoint; staleness surfaces as outdated read; the reconciliation is operator-initiated in the readiness baseline |

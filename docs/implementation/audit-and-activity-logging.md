@@ -59,7 +59,7 @@ A row written to either surface does not duplicate to the other. The runtime pro
 
 ## DevHub: The Operational Governance Substrate
 
-DevHub is the platform's primary operational governance substrate. It runs as a standalone Node.js plus better-sqlite3 plus EJS service per Backend Services and persists DevHub-governed events to a single SQLite database at `data/devhub.db`. The substrate is canonical for sessions, plans, change records, DevHub audit families, and lifecycle transitions that DevHub owns; it is not the substrate for bc-ai-local gate evidence, pre-commit failures, or git history.
+DevHub is the platform's primary operational governance substrate. It runs as a standalone Node.js plus better-sqlite3 plus EJS service per Backend Services and persists DevHub-governed events to a single SQLite database at `data/devhub.db`. DevHub is canonical for sessions, plans, change records, DevHub audit families, and lifecycle transitions that it owns. The `bc-ai` service is retired under DEC-ffee4e.
 
 The substrate has five clusters of audit-bearing tables. Each cluster is named by its authoritative role.
 
@@ -106,11 +106,11 @@ DevHub stores structured verdicts for three distinct audit types. Each type has 
 
 | Audit type | Verdict table | Finding table | Source of verdicts | Reader |
 |---|---|---|---|---|
-| Session governance audit | `process_audit` | `process_audit_finding` | bc-ai Gemini-based session governance auditor; POST `/api/process-audits` from `bc-ai/app/auditor/reporter.py` | none registered: `devhub_process_audit_list` and `devhub_process_audit_get` stopped 2026-11-14 (ruling G3) |
-| QA audit (code quality) | `qa_audit_runs` | `qa_nc_records` (auto-created from findings) | bc-qa shell-based audit runner; MCP tool `devhub_qa_audit` invokes `audit-repo.sh` and parses ESLint + custom-check output | `GET /api/qa/audits/:uid/report`, MCP read tools |
+| Session governance audit | `process_audit` | `process_audit_finding` | Retired (`bc-ai` is retired under DEC-ffee4e) | none registered: `devhub_process_audit_list` and `devhub_process_audit_get` stopped 2026-11-14 (ruling G3) |
+| QA audit (code quality) | `qa_audit_runs` | `qa_nc_records` (auto-created from findings) | `bc-qa` is archived under DEC-5b760c. Per-repo CI is the only QA enforcement home. | `GET /api/qa/audits/:uid/report`, MCP read tools |
 | ADR audit | `adr_audit_snapshot` | `adr_orphan_triage` (per-decision triage decisions) | The `devhub_adr_audit_save` MCP tool records a snapshot; the ADR-hygiene diagnostic `bc-docs/scripts/docs-control/audit_adrs.py` writes a report and gates CI, and no runner calls the MCP tool today | `devhub_adr_audit_history`; `devhub_adr_orphan_triage_list` stopped 2026-11-14 (ruling G3) |
 
-The session governance audit is advisory at the time of writing. A `fail` verdict from bc-ai's auditor records into `process_audit` but does not block session close; only the D366 L-node gate is the hard close-blocker. The QA audit is also advisory; non-conformances are auto-created with `nc_status: 'open'` and follow a triage workflow (open then investigating then resolved or waived or accepted) but the audit run itself does not block any platform operation. The ADR audit is purely diagnostic; it produces a snapshot per run with denormalized counts (`decided_count`, `implemented_count`, `superseded_count`, `proposed_count`, `supersession_issues`, `stuck_proposed`, `dcode_duplicates`) and a full payload, plus the orphan triage table for decisions that do not resolve cleanly under the D370 ADR Hygiene Policy.
+The `bc-ai` session auditor is retired under DEC-ffee4e. The `bc-qa` cross-repo audit runner is retired under DEC-5b760c. Per-repo CI is the only QA enforcement home, and DevHub holds non-conformity records. The ADR audit is purely diagnostic; it produces a snapshot per run with denormalized counts (`decided_count`, `implemented_count`, `superseded_count`, `proposed_count`, `supersession_issues`, `stuck_proposed`, `dcode_duplicates`) and a full payload, plus the orphan triage table for decisions that do not resolve cleanly under the D370 ADR Hygiene Policy.
 
 **Governing source.** `barecount-devhub/src/routes/process-audits.js`; `barecount-devhub/src/routes/qa.js`; `barecount-devhub/src/routes/adr.js`; `bc-docs/scripts/docs-control/audit_adrs.py`.
 
@@ -122,9 +122,9 @@ Two governance gates land in the session trail.
 
 The D268 self-audit (Rule 7) is persisted at session close when supplied. The persistence path is not a column on `sessions`; it is a key on `change_records.report_json` named `discipline_audit`. `devhub_session_close` accepts an optional `self_audit_json` argument and routes it through `devhub_change_record_save` with `report_json.discipline_audit` set only when the caller supplies the audit. The tool description explicitly states "omission is treated as honest absence, not a fake clean report"; absence is therefore represented by the missing key rather than by a fabricated clean report.
 
-The D366 L-node semantic gate is enforced at session close. `devhub_session_close` consults `contract.l_node_semantic_verdict` *(RETIRED — dropped D481 R3, never populated)* rows on bc-core's platform database whose `computedAt` falls within the session's window; if any verdict reached `red` during the session, close is blocked unless `self_audit_json.l_node_override` is supplied with a rationale of at least 40 characters. On override, a follow-up task tagged `l-node-regression` is auto-spawned with the merit-class list and the break reasons; the override rationale itself is recorded in the change record. The gate fails open when bc-core, Cognito, or the audit endpoint is unreachable, so infrastructure outage does not block session close.
+The `DEC-804874` L-node semantic gate and legacy `l_node` tables are retired (superseded by DEC-b390ef).
 
-**Governing source.** `barecount-devhub/src/mcp-server.js`; `barecount-devhub/src/routes/projects.js`; ADR DEC-ebf0b4 (D268); ADR DEC-804874 (D366).
+**Governing source.** `barecount-devhub/src/mcp-server.js`, `barecount-devhub/src/routes/projects.js`, DEC-ebf0b4, DEC-b390ef.
 
 ### Lifecycle With Implicit Audit
 
@@ -180,15 +180,13 @@ The bc-core bootstrap path logs application start to the NestJS logger, register
 
 ## bc-ai: Housekeeping and Verification Audit
 
-bc-ai is a Python plus FastAPI plus uvicorn service. It carries two distinct audit surfaces: a housekeeping run record (durable in bc-ai's local SQLite plus pushed to DevHub via REST) and a maker-checker-gate verdict trail (durable in bc-ai's local SQLite, not pushed to DevHub). The session governance auditor described in the previous DevHub section is bc-ai's third surface, the only one that posts directly to DevHub's audit family substrate.
+The `bc-ai` Python service is retired under DEC-ffee4e. Its Registry Authoring Panel runs in bc-core.
 
 ### Housekeeping Run Record
 
-bc-ai runs eight housekeeping agents (DocStaleness, SessionHygiene, TaskTriage, NcAging, RegistryRefresh, RiskReview, QaPatrol, MkDocsMaintainer). Each agent produces a `HousekeepingReport` with findings and actions; the report is written to bc-ai's local SQLite under `housekeeping_run` (run metadata) and `housekeeping_finding` (per-finding rows) by `app/housekeeping/persistence.py:save_report()`. The SQLite store is the durable record; the DevHub push is REST-mediated through `app/housekeeping/client.py` and lands in DevHub through the standard project, session, task, and document endpoints. The QA housekeeping action posts to singular `/api/qa/audit`, while DevHub exposes `/api/qa/audits` for recording and `/api/qa/audits/run` for triggering; the mismatch is recorded as drift.
+The `bc-ai` housekeeping runner is retired under DEC-ffee4e. Under ADR-ERR-007, `qa-patrol`, `mkdocs-maintainer`, and `registry-refresh` are retired. `task-triage` is folded into `session-hygiene`, and `nc-aging`, `risk-review`, and `doc-staleness` remain in the roster.
 
-The housekeeping scheduler in `app/housekeeping/scheduler.py` is disabled at the time of writing. Per a code note dated to D269, scheduling has migrated to Claude Code scheduled tasks; the scheduler module remains in the repository but does not run in the active deployment. The housekeeping agents continue to be invokable on demand through bc-ai's MCP surface.
-
-**Governing source.** `bc-ai/app/housekeeping/persistence.py`; `bc-ai/app/housekeeping/client.py`; `bc-ai/app/housekeeping/__init__.py`; `bc-ai/app/db/schema.sql`.
+**Governing source.** DEC-ffee4e, ADR-ERR-007.
 
 ### Maker-Checker-Gate Verdict Trail
 

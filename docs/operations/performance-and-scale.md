@@ -13,7 +13,7 @@ governing_adrs:
   - DEC-3395bc (bc-docs SSOT cutover: the documentation layout, chapter list, voice discipline and editorial gates)
   - DEC-c0290f (Metric evaluation engine; grain-aware GROUP BY; schedule-driven orchestration)
   - DEC-01bd6b (Runtime Orchestration — governed scheduled commands; no-read-trigger; immutable forward acts; target doctrine)
-  - DEC-bebaec (Chain Completeness SSOT)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
   - DEC-1918d0 (Deployment and database architecture; ten normalization rules)
   - DEC-771baf (Tenant database topology; one tenant database per tenant)
   - DEC-35b34b (Formula-driven aggregation)
@@ -40,9 +40,9 @@ The chapter records what is measurable in the readiness baseline and what is que
 |---|---|---|
 | Metric engine per-CC evaluation | Latency of one CC evaluation across its bound COs | bc-core engine logs; one per scheduled run |
 | Metric engine per-MC evaluation | Latency of one MC formula evaluation against its bound COs | bc-core engine logs |
-| Chain status snapshot | The per-MC L1-L7 state at a point in time | `contract.chain_status` *(RETIRED — dropped D481 R3; live surface: `mcf.mcv_chain_status`)* SSOT; reconciled at operator request via the chain-status reconcile endpoint |
-| AI invocation latency | Per-call wall-clock from boto3 invoke to response | bc-ai evidence table |
-| AI invocation cost | Per-call cost estimate from token counts and per-model pricing | bc-ai evidence table |
+| Chain status snapshot | The per-MC chain state at a point in time | `mcf.mcv_chain_status` (`contract.chain_status` is retired under DEC-b390ef) |
+| AI invocation latency | Per-call wall-clock latency | `bc-ai` is retired under DEC-ffee4e. See AI Architecture. |
+| AI invocation cost | Per-call cost estimate | `bc-ai` is retired under DEC-ffee4e. See AI Architecture. |
 | HTTP request latency | Per-request handling time | bc-core stdout (no aggregation in the readiness baseline) |
 
 The platform records per-call data on each surface. Aggregation across surfaces (a performance dashboard, a per-tenant performance report, a per-MC-family latency profile) is queued; the substrate exists, the aggregation does not.
@@ -57,7 +57,7 @@ This chapter does not freeze live row counts. Current cardinality belongs in dat
 | --- | --- | --- |
 | Platform database | `pg_catalog`, `information_schema`, and generated Data Dictionary | Use live inspection for table and row counts. |
 | Tenant databases | Tenant DDL plus live tenant database inspection | Treat schema shape as design, row counts as runtime telemetry. |
-| AI telemetry | bc-ai SQLite `evidence` and `budget_log` | Evidence rows track completed AI acts; budget rows track supported provider costs. |
+| AI telemetry | `bc-ai` SQLite store retired (DEC-ffee4e) | The Registry Authoring Panel runs in bc-core. See AI Architecture. |
 | Documentation telemetry | Docs JSONL and CloudWatch pickup when deployed | Treat as access telemetry for successful docs controller responses, with denial gaps recorded elsewhere. |
 ## Per-Tenant Isolation as the Scale Model
 
@@ -72,7 +72,7 @@ The aggregate scale (many tenants under the platform umbrella) is bounded by:
 | PostgreSQL per-instance database count | Practical bound on a single Postgres instance; sharding across instances is queued |
 | Per-tenant connection pool sizing | bc-core's connection pool sizes for tenant DBs; current local-dev posture does not stress this |
 | Cross-tenant aggregation queries | The platform DB holds tenant identity but no cross-tenant data; cross-tenant aggregation requires application-side fan-out across per-tenant connections |
-| Per-tenant AI cost attribution | bc-ai records per-call cost; per-tenant aggregation is queued |
+| Per-tenant AI cost attribution | `bc-ai` is retired under DEC-ffee4e. Per-tenant aggregation is queued. |
 
 **Governing source.** Infrastructure; DEC-1918d0; DEC-771baf.
 
@@ -133,7 +133,7 @@ The Metric Registration chapter records that the platform applies a concurrency 
 
 | Surface | Form |
 |---|---|
-| Load testing | No formal load-test suite; `bc-sdg` (synthetic data generator) seeds source data shape but is not a load harness |
+| Load testing | No formal load-test suite (`bc-sdg` is archived under DEC-76aea4). |
 | Capacity planning | No documented capacity model; per-tenant scale is observed, not forecast |
 | Autoscaling | No autoscaling configuration; the deployed AuthStack carries a Cognito user pool whose scaling is provider-managed; the dormant `PlatformInfraStack` Lambda has no autoscaling beyond Lambda concurrency defaults |
 | Per-tenant performance budget | No SLA per tenant; no per-tenant latency guardrail enforced at the runtime |
@@ -190,7 +190,7 @@ The Metric Registration chapter records that the platform applies a concurrency 
 | Decision | Scope in this chapter |
 |---|---|
 | DEC-c0290f | Establishes the metric evaluation engine; per-CC and per-MC performance characteristics derive from the engine's design |
-| DEC-bebaec | Establishes the chain completeness SSOT; the per-MC L1-L7 read substrate is the operational scale measure |
+| DEC-bebaec | Superseded by DEC-b390ef. `contract.chain_status` is retired and replaced by `mcf.mcv_chain_status`. |
 | DEC-1918d0 | Establishes the deployment and database architecture; the index discipline and the per-tenant database isolation are the scale-relevant rules |
 | DEC-771baf | Establishes one tenant database per tenant; the per-tenant scale model |
 
@@ -218,7 +218,7 @@ The Metric Registration chapter records that the platform applies a concurrency 
 - Incident and Change Management
 - Support and Escalation
 - DEC-c0290f: Metric evaluation engine
-- DEC-bebaec: Chain Completeness SSOT
+- DEC-bebaec: Superseded by DEC-b390ef
 - DEC-1918d0: Deployment and database architecture
 - DEC-771baf: Tenant database topology
 - `bc-ai/config.py`

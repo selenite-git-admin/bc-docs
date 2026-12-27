@@ -4,7 +4,7 @@ slug: rbi
 title: "Reserve Bank of India (RBI)"
 description: "BareCount source-admission posture. Vendor facts must be verified during source onboarding."
 type: source-systems
-status: published
+status: retired
 domain: reference-data
 subdomain: india-macro
 focus: governance
@@ -14,6 +14,7 @@ official_docs_url: https://data.rbi.org.in/DBIE/
 reader_flavors: []
 admission_contract_versions: []
 governing_adrs:
+  - DEC-23d95a   # BareCount supplies no public reference data
   - DEC-b10dad   # D043 — Exchange Rate Reader Architecture (RBI/FBIL is a candidate flavor)
   - DEC-6cb4f3   # D385 — Source Systems framework
 supersedes: legacy-v2/reference/sources/rbi.md
@@ -29,7 +30,7 @@ Product-market descriptions, customer counts, pricing, release cadence, API limi
 
 ## 1. Proof Status
 
-**Proof status:** `designed`.
+**Status:** `retired` (DEC-23d95a); historical `proof_status`: `designed`. BareCount supplies no public reference data and observes only the tenant's own source systems.
 
 What this means concretely:
 
@@ -47,7 +48,7 @@ Empty list. Candidate flavors when scoped:
 - `monetary-policy-reader-rbi` — repo, reverse repo, MSF, bank rate, SDF rate, CRR, SLR.
 - `banking-statistics-reader-rbi` — Weekly Statistical Supplement (WSS) parse plus DBIE bulk loads.
 
-Per D043, the `rbi` flavor of `exchange_rate_reader` carries INR pairs. The non-currency readers are separate.
+Public reference-data readers are retired under DEC-23d95a. FX reference rates come only from the tenant's own ERP.
 
 ---
 
@@ -165,6 +166,7 @@ Same pattern as ECB — pre-loaded platform-wide once readers exist.
 
 | Resource | Link |
 |---|---|
+| ADR — No public reference data | [ADR-23d95a](../../governance/adrs/ADR-23d95a.md) |
 | ADR — Exchange Rate Reader Architecture (D043) | legacy-v2/docs/decisions/ADR-DEC-b10dad.md (pending v3 reconciliation) |
 | ADR — Source Systems framework (D385) | [ADR-6cb4f3](../../governance/adrs/ADR-6cb4f3.md) |
 | DBIE Portal (current URL) | https://data.rbi.org.in/DBIE/ |

@@ -21,8 +21,8 @@ governing_adrs:
   - DEC-1918d0 (Two-database split; the access-isolation substrate the section reports against)
   - DEC-771baf (Tenant database topology; the tenant-isolation refinement)
   - DEC-441665 (NPM supply chain mitigation via AWS CodeArtifact; the supplier-side preventive control)
-  - DEC-ee6018 (bc-qa standalone repo; the preventive-control authority)
-  - DEC-bebaec (Chain Completeness SSOT; the processing-integrity authority)
+  - DEC-ee6018 (Coding rules, bc-qa repo archived under DEC-5b760c)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
   - DEC-804874 (L-Node Verification with Semantic Family Classification; the session-close gate)
   - DEC-ebf0b4 (Session Discipline and Data Integrity Rules; the engineering session discipline that operates as the de facto information security policy)
 errata_referenced: []
@@ -98,7 +98,7 @@ Compliance reports against the substrate. The boundaries with other sections are
 | Section | Boundary role | What crosses the boundary |
 |---|---|---|
 | Foundation | Binds Compliance as locked authority | Compliance chapters cite Invariants (especially Invariant III for Privacy and the Immutable Fact), the Object Model, the Authority Model as the architectural authority |
-| Operating Model | Binds Compliance as locked authority | Compliance chapters cite the contract-execution runtime as the processing-integrity substrate; the Chain Completeness SSOT per `DEC-bebaec` is the SOC 2 PI authority |
+| Operating Model | Binds Compliance as locked authority | Compliance chapters cite the contract-execution runtime as the processing-integrity substrate. `contract.chain_status` (DEC-bebaec) is retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. |
 | Implementation | Binds Compliance as locked authority | Compliance chapters cite Backend Services (the bc-core auth boundary), Data Model and Schema (the database substrate), Audit and Activity Logging (the audit trail) |
 | AI | Adjacent | AI chapters describe AI participation; Compliance reports the AI's per-gate verdict trail and the AI provider risk surface |
 | Development | Adjacent | Development chapters govern DevHub (the change-record substrate that Compliance cites as the ISO 27001 plan-and-report pair), Decision and Change Procedure (the engineering session discipline), Quality Assurance (the preventive-control surface) |
@@ -121,7 +121,7 @@ Several concerns thread the five Compliance chapters. The matrix below routes th
 | Supply-chain control | Risk and Vendor Management (the CodeArtifact mitigation; `RSK-cb8929`) | InfoSec and Access Control (the technical surface); ISO 27001 Conformance (A.5.20 Supplier relationships) |
 | Audit trail | Audit and Activity Logging in Implementation (the substrate authority) | ISO 27001 Conformance (A.8.15 Logging); SOC 2 Conformance (CC2 Communication; CC4 Monitoring) |
 | Change-record plan-and-report pair | Decision and Change Procedure in Development (the procedure authority) | ISO 27001 Conformance (A.5.36 Compliance with policies); SOC 2 Conformance (CC8 Change management) |
-| Internal-audit substrate | Quality Assurance in Development (the bc-qa harness); Decision and Change Procedure (the ADR audit script) | ISO 27001 Conformance (the internal-audit mapping); SOC 2 Conformance (CC4 Monitoring) |
+| Internal-audit substrate | Quality Assurance in Development (per-repo CI, `bc-qa` archived under DEC-5b760c) and Decision and Change Procedure | ISO 27001 Conformance (the internal-audit mapping); SOC 2 Conformance (CC4 Monitoring) |
 | Privacy erasure mechanism | Privacy and the Immutable Fact (the nullification authority) | ISO 27001 Conformance (A.8.10 Information deletion); SOC 2 Conformance (Privacy criterion's deferred substrate) |
 | Processing-integrity SSOT | Chain Completeness and Verdict in Operating Model (the substrate authority) | SOC 2 Conformance (Processing Integrity category) |
 | Session-close gate | DevHub in Development (the gate implementation); Decision and Change Procedure (the override discipline) | SOC 2 Conformance (CC9 Risk mitigation) |
@@ -159,8 +159,8 @@ The Compliance section rests on the ADRs below. Each row carries the bounded sco
 | DEC-1918d0 | Two-database split | Governs the access-isolation substrate that InfoSec and Access Control records and that ISO 27001 and SOC 2 cite |
 | DEC-771baf | Tenant database topology | Governs the tenant-isolation refinement |
 | DEC-441665 | NPM supply chain mitigation via AWS CodeArtifact | Governs the supply-chain control that Risk and Vendor Management records |
-| DEC-ee6018 | bc-qa standalone repo | Governs the preventive-control authority that ISO 27001 and SOC 2 cite |
-| DEC-bebaec | Chain Completeness SSOT | Governs the processing-integrity authority that SOC 2 PI cites |
+| DEC-ee6018 | Coding rules | Enforced through per-repo CI (`bc-qa` archived under DEC-5b760c) |
+| DEC-bebaec | Superseded by DEC-b390ef | `contract.chain_status` is retired and replaced by `mcf.mcv_chain_status` |
 | DEC-804874 | L-Node Verification with Semantic Family Classification | Governs the session-close gate that SOC 2 CC9 cites |
 | DEC-ebf0b4 | Session Discipline and Data Integrity Rules | Governs the engineering-session discipline that operates as the de facto information-security policy |
 
@@ -192,8 +192,8 @@ This overview routes governance to the owning chapter. The bounded scope languag
 - DEC-1918d0 (Two-database split)
 - DEC-771baf (Tenant database topology)
 - DEC-441665 (NPM supply chain mitigation via AWS CodeArtifact)
-- DEC-ee6018 (bc-qa standalone repo)
-- DEC-bebaec (Chain Completeness SSOT)
+- DEC-ee6018 (Coding rules, `bc-qa` archived under DEC-5b760c)
+- DEC-bebaec (superseded by DEC-b390ef, replaced by `mcf.mcv_chain_status`)
 - DEC-804874 (L-Node Verification with Semantic Family Classification)
 - DEC-ebf0b4 (Session Discipline and Data Integrity Rules)
 - bc-docs Documentation System chapter (section structure)

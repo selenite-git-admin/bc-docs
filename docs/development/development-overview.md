@@ -19,7 +19,7 @@ governing_adrs:
   - DEC-623f8f (ADR Hygiene Policy; the Decision and Change Procedure chapter records the eight rules)
   - DEC-ebf0b4 (Session Discipline and Data Integrity Rules; threads through DevHub, Decision and Change Procedure, and Developer Experience)
   - DEC-804874 (L-Node Verification with Semantic Family Classification; the DevHub session-close gate)
-  - DEC-ee6018 (bc-qa standalone repo; the Quality Assurance chapter records it)
+  - DEC-ee6018 (Coding rules, bc-qa repo archived under DEC-5b760c)
   - DEC-3395bc (bc-docs SSOT cutover; the Documentation System chapter records it)
   - DEC-b97390 (bc-admin embedded reader; the Documentation System chapter records it)
   - DEC-890417 (pm2 service supervisor; superseded; the Build and Release chapter records the as-built model)
@@ -67,7 +67,7 @@ Development has twelve chapters: this overview plus the eleven chapters that fol
 | Engineering-coordination substrate | DevHub | Navigation entry for the DevHub MCP server and SQLite registry, the session and task lifecycle, the change-record and decision tables, the activity log, the L-node semantic gate at session close |
 | Governance procedure | Decision and Change Procedure | Navigation entry for the ADR-first procedure, the canonical UID and D-code allocator, the ADR hygiene rules, the change-record plan-and-report pair, the D268 session-discipline rules |
 | Build cycle | Build and Release | Navigation entry for the CodeArtifact registry routing, the per-repo dev commands, the build outputs, the docker compose substrate, the canonical DDL location, the seed scripts, the as-built CI gap |
-| Quality enforcement | Quality Assurance | Navigation entry for the bc-qa repository, the audit harness, the gate-config severity matrix, the eslint-config package, the pre-commit hook, the QA NC register |
+| Quality enforcement | Quality Assurance | Covers per-repo CI QA enforcement (`bc-qa` archived under DEC-5b760c), `@barecount/eslint-config`, and DevHub non-conformity records. |
 | Documentation tooling | Documentation System | Navigation entry for the bc-docs SSOT, the bc-admin embedded reader, the bc-core JWT-served document endpoints, the sync-docs manifest builder, the data-dictionary generator, the DevHub document scanner |
 | Developer-machine substrate | Developer Experience | Navigation entry for the per-repo CLAUDE.md instruction surface, the SOP catalog, the .claude harness, the worktree harness, the verification surface, the port reservation discipline, the AWS profile discipline, the database change protocol |
 | Engineering-coordination substrate | The Controller Operating Model | Navigation entry for the fleet of controller sessions: the roster of thirteen controllers, the collective rules and their rollout status, the escalation ladder, one charter per controller, and how a brief derives from a charter |

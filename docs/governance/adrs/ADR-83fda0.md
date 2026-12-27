@@ -46,3 +46,11 @@ FOUNDATION: as-of is the Invariant-IV governed selection artifact; balance is a 
 > **Netting = the partials generalization, deferred.** The postings−clearings netting is not a different model — it is this same selection when clearing is *many* dated+amounted events (partial settlement) instead of one. Deferred until partial settlement is in scope.
 >
 > **GATING Foundation finding.** The as-of selection is a governed selection artifact in the Invariant-IV sense, and `foundation/the-invariants.md §IV` **reserves** such an artifact as "future definition … does not assume such an artifact exists in the current runtime," while explicitly **disallowing** the read-time alternatives ("latest semantics that resolve at read time," "time-based inference without a declared governed rule," "query-driven selection not represented by a governed artifact" — exactly the stored-status-flag shortcut). Therefore the next build step is **not** an ad-hoc as-of metric/query; it is to **define the governed selection artifact** in Foundation (its versioned shape; the resolved selected-set recorded in Lineage per Invariants IV + VI), then implement it, then express the first aging bucket (`outstanding in last 30 days`, over `arpi`) as its first instance. Whether as-of fact-selection IS that exact reserved artifact or a sibling is itself part of the definition to lock. This revises SCOPE + SEQUENCING above: "author postings/clearings surfaces" (Slice 2) is not the base-case path; define-the-selection-artifact → arpi-aging-proof is.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Partially. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Restore as_of.reference_kind ∈ {posting_date, period_end, evaluation_at, custom_field}; add cumulative_to_date + period_end; add the trailing_window end-anchor; implement PE-MC-6 coherence (+ wire MC_DEFECT_TEMPORAL_GATE_INCOHERENT); fix the dead time_anchor role_kind / C-FX-8 branch.

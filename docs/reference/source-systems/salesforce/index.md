@@ -71,7 +71,7 @@ Two orthogonal vocabularies — never infer one from the other (D526 Amendment 1
 
 **Evidence maturity — `designed`** as of 2026-07-13. Evidence maturity requires *governed* evidence; none exists for Salesforce yet, so no maturity above `designed` can be projected. **This is a downgrade from the flat page's `shape_tested`:** no governed evidence object (UID/digest) was ever minted for that claim.
 
-- **Ungoverned historical background (not a maturity claim):** the REST executor (`bc-core/src/boundary/reader-runtime/executors/sfdc-rest.executor.ts`) has unit-test coverage (`sfdc-rest.executor.spec.ts`) and BareCount operates an internal Salesforce **simulator profile** in `bc-sdg` (`src/simulators/salesforce/rest-server.ts`, port 6110, standard Salesforce REST JSON shapes + SOQL endpoint + 15/18-char ID format). Together these prove **conformance to the declared simulator profile — not Salesforce itself**, and they are **not governed evidence objects** (no UID/digest). They cannot lift `proof_status` on their own. See [evidence.md](evidence.md).
+- **Ungoverned historical background (not a maturity claim):** the REST executor (`bc-core/src/boundary/reader-runtime/executors/sfdc-rest.executor.ts`) has unit-test coverage (`sfdc-rest.executor.spec.ts`). BareCount previously exercised an internal Salesforce simulator profile in `bc-sdg` (now archived under DEC-76aea4). Together these prove **conformance to the declared simulator profile — not Salesforce itself**, and they are **not governed evidence objects** (no UID/digest). They cannot lift `proof_status` on their own. See [evidence.md](evidence.md).
 - **Zero validation against a real Salesforce org.** No customer connected app or real-org API session has produced admissions through the BareCount chain.
 - Promotion to `shape_tested` requires a **minted governed proof-scope/evidence object** with `proof_scope_refs[]` / `source_realization_refs[]` populated; `first_hand_proven` requires a real-instance entity/scope-specific governed evidence entry — **never** a whole-system promotion of "Salesforce."
 - Zero-claims rule (D385): until a real Salesforce org has produced metric snapshots end-to-end, **no external "we work with Salesforce" claim may be made.**
@@ -91,7 +91,7 @@ Exact reader-flavor **version UIDs are pending** (`reader_flavor_versions: []` i
 - `salesforce-bulk-v2` — Bulk API 2.0 for historical loads.
 - `salesforce-cdc` — Change Data Capture event stream for delta admission.
 
-The simulator-shaped reader binding used in prior ungoverned testing is the same REST flavor configured against the bc-sdg simulator endpoint. The first real Salesforce org will require a customer-side connected app (or External Client App) authorization.
+Prior ungoverned testing configured the same REST flavor against the retired `bc-sdg` simulator endpoint (DEC-76aea4). The first real Salesforce org will require a customer-side connected app (or External Client App) authorization.
 
 ---
 

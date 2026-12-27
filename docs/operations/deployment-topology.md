@@ -120,8 +120,8 @@ Services running on the engineer's host:
 | bc-core | 3100 | `npm run start:dev` from `bc-core` (NestJS `--watch` via SWC) |
 | bc-portal (customer frontend) | 3000 | `npm run dev` from `bc-portal` |
 | bc-admin (admin frontend) | 3010 | `npm run dev` from `bc-admin` |
-| bc-ai | none | Local FastAPI service via uvicorn |
-| bc-core-dashboard | 4100 | optional, started on demand |
+| `bc-ai` | retired | Retired under DEC-ffee4e (Registry Authoring Panel runs in bc-core) |
+| `bc-core-dashboard` | 4100 (retired) | Retired under DEC-fbe2c2 (superseded by bc-admin) |
 
 These ports are reserved by DEC-e50b83. No project changes its port without updating the reservation. The current per-port assignment is recorded in CLAUDE.md and in Infrastructure.
 
@@ -187,7 +187,7 @@ The chapter records this honestly per pattern 81. The hosting-variant inventory 
 | Cognito user pool deletion attempted | Removal policy `RETAIN` for prod prevents accidental deletion; for dev the policy is `DESTROY`; deletion of a dev user pool is reversible only by reseeding the pool and rebinding the application clients |
 | `aws codeartifact login` token expires (twelve-hour TTL) | `npm ci` rejects with HTTP 401 or 403 in CI and locally; renewal is a manual operation per the CodeArtifact runbook owned by Build and Release (queued chapter) |
 | The `dev` Postgres container fails to start | bc-core, DevHub document scans, and bc-pg-mcp reject database connections; no platform request can complete until the container is healthy |
-| `dev` Postgres data volume corruption | Stop and assess; do not remove the volume. The one data volume (`redesign_data` in the compose file) holds `bc_platform_dev`, every `tbc_*_dev` tenant database and `bc_sdg` (bc-core `docker-compose.yml`, the comment above the volume mount), while `npm run db:restore:s3` restores `bc_platform_dev` only (bc-core `package.json`). Removing the volume would discard the tenant databases, and the platform restore does not bring them back. Preserve the volume where possible. Any destructive removal needs a verified recoverable copy of every affected database and a governed recovery procedure first, and is the operator's act under its own recorded grant |
+| `dev` Postgres data volume corruption | Stop and assess; do not remove the volume. The data volume (`redesign_data`) holds `bc_platform_dev` and tenant databases (`bc-sdg` is archived under DEC-76aea4). The command `npm run db:restore:s3` restores `bc_platform_dev` only. Removing the volume would discard the tenant databases, and the platform restore does not bring them back. Preserve the volume where possible. Any destructive removal needs a verified recoverable copy of every affected database and a governed recovery procedure first, and is the operator's act under its own recorded grant |
 | `PlatformInfraStack` re-instantiation drifts from dormant code | The stack would deploy with the configuration as-coded in the readiness baseline (Aurora `t3.micro`, Lambda demo, single VPC); a deployment without a pre-deploy review of the dormant code may produce a configuration that no longer matches the current architectural intent |
 
 **Governing source.** Infrastructure; `platform-infra-stack/`; `bc-core/docker-compose.yml`.

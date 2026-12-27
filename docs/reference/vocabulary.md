@@ -617,7 +617,7 @@ An **AI panel** is a fixed set of AI models, each in a named seat, that answers 
 | **registry authoring panel** | May this act on the business concept registry be drafted: a new concept, characteristic, version or supersession? | maker, checker, moderator | `bcf.panel_output_record` |
 | **metric authoring panel** | Is this metric contract draft admissible as written? | maker, checker, judge (DEC-09f86b) | `mcf.metric_authoring_panel_run`, with one transcript per seat; its verdict is also written to `bcf.panel_output_record` |
 | **certification panel** | Is anything in the frozen metric package to be flagged? It runs on every certification and never blocks it (The Contract Grammar, MCF Metric Contract family). | assessor, adversary, moderator | `mcf.audit_contextual_panel_run`; its decision is in `metric_audit.decision` |
-| **ABC reasoning panel** | Bounded reasoning inside the Autonomous Business Chain orchestrator (DEC-cff0cf) | maker, checker, judge | no record of its runs found (S5.6 defect 7) |
+| **`ABC reasoning panel` (retired)** | Retired and deleted from bc-core (DEC-cff0cf reversed) | none (retired) | none (retired) |
 
 "AI panel" in `the-dual-layer-interaction-model.md` names the advisory conversation surface of the user interface. That is a screen, not a panel in this sense. Say "conversation panel" for it.
 

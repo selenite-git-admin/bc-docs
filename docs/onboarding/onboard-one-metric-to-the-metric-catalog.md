@@ -260,11 +260,11 @@ Request certification: the version becomes audit pending. The demo world's evalu
 
 **Inputs:** Steps 7 and 8.
 
-- **CLI (planned):** `bc version request-certification --version <mcv-uid> [--cohort <code>]`. Trial: see the task guide
+- **CLI (planned):** `bc version request-certification --version <mcv-uid> --cohort <code>`. Trial: see the task guide
 - **API (today):** `POST /api/mcf/metric-contract-versions/:mcvUid/request-audit`
 - **Writes:** see the task guide
 - **Failure modes:** See the task guide's failure modes.
-- **Note:** A 422 refusal (`refused_no_operative_realization`) means the version has no realization (step 7).
+- **Note:** A 200 answer with `computable:false` is a refusal: the version has no realization (step 7).
 - **Next:** step 10
 
 #### Step 10. Prove on the demo world (task guide F, steps 6 to 13)
@@ -284,18 +284,18 @@ Prove the version on the demo world: serve it, admit, stop it, resolve, evaluate
 - **Note:** Important: probe the resolve read-only first: it may collide with the canonical rows kept from the superseded binding (gap G14).
 - **Next:** step 11
 
-#### Step 11. Certify and activate (task guide G, steps 2 to 4)
+#### Step 11. Certify and activate (task guide G, steps 2 to 7)
 
 Certify and activate the version, then read it back in the Metric Catalog.
 
 **Task guide:** [Certify and activate a metric version, step 2](certify-and-activate-a-metric-version.md#step-2)
 
-**Actor:** `mcf_publisher`, held literally. **Grant:** desk grant (certification, the first real certify is the owner's).
+**Actor:** `mcf_publisher`, held literally. **Grant:** desk grant (certification; the first real certify is the owner's).
 
 **Inputs:** Step 10 (the version Demoed).
 
-- **CLI (planned):** `bc chain status`, `bc version certify`, `bc metric show`. Trial: see the task guide
-- **API (today):** `GET /api/registry/mcf/chain-status/candidate/:mcvUid` and `POST /api/mcf/metric-contract-versions/:mcvUid/admit`
+- **CLI (planned):** `bc version certification-run open`, `bc version certification-run decide`, `bc version certify`, `bc metric show`. Trial: see the task guide
+- **API (today):** `POST /api/mcf/metric-contract-versions/:mcvUid/certification-runs` … `POST /api/mcf/metric-contract-versions/:mcvUid/admit`
 - **Writes:** see the task guide
 - **Failure modes:** See the task guide's failure modes.
 - **Next:** The next metric, from step 1.
@@ -312,7 +312,7 @@ This chapter lists the refusals that come from doing the steps in the wrong orde
 | 400 "concept(s) absent or not active", or a member recorded as blocked | 5 | Step 3 is not done for one concept. |
 | 400 "has no current Group Version" | 5 | Step 4: author the group's version. |
 | 400 "state 'draft' is not realizable (needs approved\|active)" | 7 | Approve first (step 6). |
-| 422 `refused_no_operative_realization` | 9 | Realize first (step 7). |
+| 200 `computable:false` | 9 | A refusal: realize first (step 7). |
 | "its state is 'approved'; requires … audit_pending, active or superseded" | 10 | Request certification first (step 9). |
 | `w3_declaration` | 10 | Declare first (step 8). |
 | 422 `demoed_absent` on certify | 11 | Carry the proof over first (step 10). |
@@ -370,11 +370,11 @@ This appendix lists the gaps that belong to the whole path, and then where each 
 | G25 | Onboard a business concept, Appendix A |
 | G26 | Onboard a business concept, Appendix A |
 | G27 | Onboard a business concept, Appendix A |
-| G28 | retired (certification runs removed) |
-| G29 | retired (certification runs removed) |
+| G28 | Certify and activate a metric version, Appendix A |
+| G29 | Certify and activate a metric version, Appendix A |
 | G30 | Certify and activate a metric version, Appendix A |
 | G31 | Link a directory member to its contract (realize), Appendix A |
-| G32 | Certify and activate a metric version, Appendix A (closed) |
+| G32 | Certify and activate a metric version, Appendix A |
 
 ### G6. The tool's read of the raw-material copy
 

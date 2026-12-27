@@ -16,8 +16,8 @@ governing_adrs:
 
 # Microsoft Dynamics 365 Business Central — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and seed store
-> (`bc_seed.*`). This page indexes what is registered and its catalog root. The Business Central table/entity
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog root. The Business Central table/entity
 > definitions below are **provisional seed provenance**: they are sourced from Microsoft's own vendor-published
 > surfaces — the per-table [application reference on Microsoft Learn](https://learn.microsoft.com/en-us/dynamics365/business-central/application/base-application/table/microsoft.finance.generalledger.ledger.g-l-entry)
 > and the MIT-licensed AL source in [microsoft/BCApps](https://github.com/microsoft/BCApps) — unusually strong

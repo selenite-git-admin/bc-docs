@@ -144,7 +144,7 @@ The Platform DB carries fifteen schemas (twelve original plus `concept_registry`
 
 | Schema | Concern |
 |---|---|
-| `contract` | The contract registry: the seven contract families with their version histories and approvals, the Canonical Mapping supporting schema, legacy Business Object vocabulary primitives (Business Object, Business Field, Canonical Field — superseded by `concept_registry` for semantic identity; retained for OC/CC field_selection binding), CC field mapping, chain lineage and meta-schema bookkeeping. **Retired tables:** `contract.chain_status` (D305, dropped R3/R6 — replaced by `mcf.mcv_chain_status`), `contract.l_node_semantic_verdict` (D366, never populated, dropped R3/R6). `contract.l_node_semantic_trace` retained for historical reference only |
+| `contract` | The contract registry. It holds the seven contract families with their versions and approvals. It also holds the Source-Canonical Contract Map, chain lineage and meta-schema bookkeeping. The `business_object`, `business_field` and `canonical_field` tables are retired. Retired tables: `contract.chain_status` (replaced by `mcf.mcv_chain_status`) and legacy `l_node` tables (`contract.l_node_semantic_verdict`, `contract.l_node_semantic_trace`) are retired under DEC-b390ef. |
 | `concept_registry` | The Business Concept Framework (BCF) — the platform's semantic identity spine. Replaces legacy BO/BF vocabulary (DEC-02f5a9 greenfield, DEC-61850f adoption). Tables: `characteristic`, `representation_term`, `entity`, `entity_version`, `business_concept`, `business_concept_version`, `alias`, `entity_supersession`, `business_concept_supersession`, `supersession_proposal`, `characteristic_supersession`, `characteristic_definition_amendment`. Governed by AI panel (Maker/Checker/Moderator) + C5 operator-confirm + F3 write ceremony |
 | `bcf` | BCF operational support: `oagis_seed` (the OAGIS standard seed corpus for vocabulary derivation) |
 | `master` | Reference and master data shared across the platform: dimensions (country, currency, fiscal periods), the master function and subfunction taxonomy, industry classifications, source-classification dimensions (criticality, pattern, velocity, veracity, volume), status, system type, library |
@@ -238,13 +238,13 @@ Per pattern 69 (Foundation-invariant claims require code verification), the gaps
 
 | Gap | Severity | Detail |
 |---|---|---|
-| `metric.metric_knowledge` defined in DDL but no Drizzle TS file found | Low | The DDL declares the table; no `*.ts` file exists in `src/database/schema/metric/` for it. Either the table is unused at runtime (vestigial in DDL) or a Drizzle definition is missing. Closing the gap requires identifying which |
+| `metric.metric_knowledge` | Closed | Retired under DEC-80eade and replaced by `mcf.metric_knowledge_profile`. |
 | `master.dim_fiscal_calendar` referenced in tenant DDL as cross-DB soft-ref but no Drizzle TS file found | Low | Cross-DB references are not enforced as FKs (cross-DB FKs are not supported in Postgres); the reference is documentary. The Drizzle absence is consistent with it being a soft-ref, but a Drizzle definition would aid type-safe reads |
 | Drizzle `source/` consolidates 6 DDL source tables into 3 TS files | Intentional | `source_catalog.ts` and `source_reference.ts` aggregate the six-tier hierarchy for ergonomic consumption; the underlying tables remain six in the DDL |
 | Index naming drift: DDL uses `idx_*` prefix; Drizzle internal naming uses `ix_*` | Cosmetic | Both prefixes are valid Postgres identifier names; no functional impact. The DDL prefix is the canonical declaration in the frozen files; the Drizzle internal name is its representation of the same index |
 | `execution.boundary_progression` Drizzle definition in `execution/run-summary.ts` | Cosmetic | The two are the same table; the rename disambiguates from the retired `contract.chain_status`. The Drizzle export is `boundaryProgression` |
 | `01-platform-schemas.sql` still says "Platform DB schemas (12)" | Low | The file creates the original 12; `concept_registry`, `bcf`, and `ai_telemetry` are added by migrations. The comment count is stale but harmless — the schemas exist. The file is frozen and is not updated |
-| `contract.l_node_semantic_trace` DDL present but table is historical-only | Low | The trace table was never dropped (only the verdict table was); it remains as a reference artifact with no active writers. Drizzle definitions reference it for read-only historical queries |
+| `contract.l_node_semantic_trace` | Closed | Legacy `l_node` tables are retired under DEC-b390ef with no active Drizzle definitions. |
 
 The drift inventory is stable as of the survey date; future migrations will either close gaps or surface new ones.
 
@@ -272,7 +272,7 @@ The drift inventory is stable as of the survey date; future migrations will eith
 | DEC-771baf | Tenant database topology; platform-tenant one-way dependency | The one-directional ownership rule that constrains where each table lives |
 | DEC-69f09e | ISO 11179 naming convention | Every column, table, index, and constraint name follows the convention |
 | DEC-bebaec | Chain completeness SSOT — **retired** | `contract.chain_status` dropped (R3/R6); replaced by `mcf.mcv_chain_status` per DEC-9c0da7. The `execution.boundary_progression` table (renamed from `execution.chain_status` per 2026-05-09 errata) carries per-tenant runtime boundary counts |
-| DEC-804874 | L-node semantic verification gate at session close | `contract.l_node_semantic_verdict` dropped (never populated, R3/R6); `contract.l_node_semantic_trace` retained as historical reference. Session-close gate now reads `mcf.mcv_chain_status` per DEC-9c0da7 |
+| DEC-804874 | Superseded by DEC-b390ef | Legacy `l_node` tables and the L-node semantic gate are retired. |
 | DEC-9c58c6 | Operating Model section name; fiscal-period rename | The `master.dim_fiscal_period` table is the renamed `fiscal_period` per DEC-9c58c6 |
 | DEC-ee6018 | bc-qa standalone repo; QA tooling | The ten DB rules are audited post-hoc by `bc-qa` per DEC-ee6018 |
 | DEC-f02230 | Tenant database schema reorganization (D368) | The seven-schema tenant DB layout (envelope, progression, fact, evidence, admin, organization, tenant_dim) per DEC-f02230 |

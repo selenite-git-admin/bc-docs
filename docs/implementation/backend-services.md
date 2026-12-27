@@ -41,7 +41,7 @@ diagrams: []
 
 This chapter describes the deployable backend services that compose the BareCount platform: bc-core (the single execution authority for the contract-execution spine), DevHub (the governance backbone for sessions, plans, decisions, and change records), and bc-pg-mcp (a read-only PostgreSQL surface for development tooling). For each service, the chapter records purpose, runtime, port, database access, authorization, dependencies, deployment shape, behavior, constraints, failure modes, and interactions with the other services.
 
-This chapter sits between Architecture and the rest of Implementation. Architecture established the layers, surfaces, execution spine, contract chain, and repository composition that the platform realizes. Backend Services names the deployable backend artifacts that host that architecture and records what each one runs, on which port, against which database, under which authorization, and in dependency on which other services. The internal module catalog inside bc-core is owned by Internal Modules; the smaller deployables (bc-core-dashboard, bc-sdg, bc-website) are owned by Auxiliary Services; the AI runtime (bc-ai) is owned by AI Architecture in the AI section; the frontend services (bc-portal, bc-admin) are owned by Frontend Experience.
+This chapter sits between Architecture and the rest of Implementation. Architecture established the layers, surfaces, execution spine, contract chain, and repository composition that the platform realizes. Backend Services names the deployable backend artifacts that host that architecture and records what each one runs, on which port, against which database, under which authorization, and in dependency on which other services. Internal Modules owns the module catalog inside bc-core. Auxiliary Services covers the smaller deployables (`bc-core-dashboard` is retired under DEC-fbe2c2, and `bc-sdg` is archived under DEC-76aea4). AI Architecture covers the retired `bc-ai` service (DEC-ffee4e). Frontend Experience covers bc-portal and bc-admin.
 
 This chapter does not redefine Foundation invariants, the Object Model, the Contract Grammar, the Evaluation Boundaries, the Authority Model, or the Dual-Layer Interaction Model. It does not redefine the architectural commitments, layers, surfaces, execution spine, contract chain, two-database split, port reservation, or residency boundary recorded in Architecture. It does not enumerate AWS network, compute, secret, or storage detail (deferred to Infrastructure); database schemas (deferred to Data Model and Schema); endpoint catalogues (deferred to API Surface); the NestJS module catalog inside bc-core (deferred to Internal Modules); the per-service deployment topology in production (deferred to Infrastructure and to Deployment Topology in Operations); the development-tooling protocol that DevHub implements (deferred to Decision and Change Workflow in the Development section); the AI service runtime (deferred to AI Architecture in the AI section); or the synthetic-data and testing surfaces (deferred to Synthetic Data and Testing).
 
@@ -80,7 +80,7 @@ bc-core is the single execution authority for the contract-execution spine. The 
 | Tenant scope | `custom:tenant_id` JWT claim binds tenant-scoped requests to one Tenant DB |
 | Route annotations | `@PlatformOnly()` for control-plane routes; `@TenantScoped()` for execution-plane routes; both enforced by a global ScopeGuard |
 | Cache | Redis (`REDIS_URL`, default `redis://localhost:6379`) |
-| AI dependencies | bc-ai (`BC_AI_URL`, default `http://localhost:4300`) for orchestrated agent invocations; the Anthropic SDK is also called directly from bc-core for inline verification routines (catalog and Business Object verification) |
+| AI dependencies | `bc-ai` and port 4300 are retired (DEC-ffee4e). The Registry Authoring Panel runs inside bc-core. |
 | Object storage | AWS S3 for evidence archival and the typed-fact / canonical / archive layer |
 | Package registry | AWS CodeArtifact via `barecount/npm-mirror` (per `.npmrc`) |
 | Source repository | `barecount-devhub` |
@@ -91,7 +91,7 @@ bc-core hosts both control-plane modules and execution-plane modules in one runt
 
 bc-core also serves the documentation read-surface introduced by DEC-3395bc. Three routes (`/api/docs/manifest`, `/api/docs/file/*splat`, `/api/docs/asset/*splat`) deliver manifest, markdown, and asset content to the bc-admin embedded reader. The routes are `@PlatformOnly()` JWT-guarded and rate-limited (60 requests per minute and 1000 per day per Cognito subject, enforced by an in-memory sliding-window interceptor). The source content lives in a gitignored `private-docs/` directory populated by `bc-admin/scripts/sync-docs.js`. The documentation surface is a delivery-plane concern colocated with the platform runtime so that authentication, rate limiting, and audit logging are shared with the rest of the platform's read paths.
 
-bc-core depends on a small set of external systems by capability. PostgreSQL holds Platform DB and Tenant DB; the local development topology runs PostgreSQL on port 5434 via Docker compose. Redis on port 6379 holds short-lived runtime cache and rate-limit counters. AWS Cognito is the user-pool issuer; bc-core validates each request's JWT locally against the issuer's published JWKS rather than calling Cognito per request. The AI surface has two paths: bc-core invokes bc-ai over HTTP for orchestrated agent operations, and bc-core also calls the Anthropic SDK directly for inline verification routines such as catalog verification and Business Object verification. The model routing inside bc-ai (Bedrock inference profiles, model-family selection) is owned by the AI section. AWS S3 stores evidence archives and the canonical-archive layer that the Tenant DB references. The npm package registry is AWS CodeArtifact (`barecount/npm-mirror`) per DEC-441665; raw npmjs.org is not used for dependency installation.
+bc-core depends on a small set of external systems by capability. PostgreSQL holds Platform Database and Tenant Database. The local development topology runs PostgreSQL on port 5434 via Docker compose. Redis on port 6379 holds short-lived runtime cache and rate-limit counters. AWS Cognito is the user-pool issuer; bc-core validates each request's JWT locally against the issuer's published JWKS rather than calling Cognito per request. The `bc-ai` Python service is retired (DEC-ffee4e). Its Registry Authoring Panel runs in bc-core. AI Architecture owns the model routing. AWS S3 stores evidence archives and the canonical-archive layer that the Tenant Database references. The npm package registry is AWS CodeArtifact (`barecount/npm-mirror`) per DEC-441665; raw npmjs.org is not used for dependency installation.
 
 ### Constraints
 
@@ -140,7 +140,7 @@ DevHub is the governance backbone for the platform's engineering practice. It re
 | MCP transport | A separate `src/mcp-server.js` runtime binds standard input and output and calls the Express HTTP API on `localhost:4000` for tool invocations |
 | Authentication | Reads are open. Every write needs the `x-devhub-token` header or a paired browser cookie |
 | Documentation index | Scans `bc-docs/docs/` on boot and on demand; derives type, domain, and authority from filesystem path and frontmatter; default path overridable via `BC_DOCS_PATH` |
-| Source repository | `C:\MyProjects\barecount-devhub` |
+| Source repository | `barecount-devhub` (on the Mac Mini workstation, Windows laptop stack retired) |
 
 ### Behavior
 
@@ -198,7 +198,7 @@ bc-pg-mcp is a read-only PostgreSQL MCP server that surfaces Platform DB and Ten
 | Row cap | `PGMCP_MAX_ROWS` env var, hard range [1, 10000], default 1000 |
 | Query timeout | `PGMCP_TIMEOUT_MS` env var |
 | Write mode | Not part of BareCount-governed operation; the service contract is read-only |
-| Source repository | `C:\MyProjects\bc-pg-mcp` |
+| Source repository | `bc-pg-mcp` (Windows laptop path retired) |
 
 ### Behavior
 
@@ -258,13 +258,13 @@ The three services are designed to be started independently on the development m
 
 | Service | Working directory | Start command | Watch behavior |
 |---|---|---|---|
-| DevHub | `C:\MyProjects\barecount-devhub` | `npm run dev` | Node `--watch` restarts on source change |
-| bc-core | `C:\MyProjects\bc-core` | `npm run start:dev` after `docker compose up -d` for PostgreSQL and Redis | NestJS with SWC restarts on source change |
+| DevHub | `barecount-devhub` | Runs on the AWS DevHub box (Windows laptop stack retired) | Managed by `devhub.service` |
+| bc-core | `bc-core` on the Mac Mini | `npm run start:dev:aws` (via `~/bc-stack/servers.sh`) | NestJS with SWC restarts on source change |
 | bc-pg-mcp | Registered in the consumer's Claude Code settings | Launched on demand by the MCP client | Restarted by the MCP client when it reconnects |
 
 DevHub is started first and kept running for the entire engineering session. It is the MCP backbone; subsequent service starts assume it is up. bc-core is started when contract-execution work is in scope. bc-pg-mcp is launched by the MCP client when a developer invokes one of its tools; it does not need a long-running supervisor.
 
-The local development topology depends on Docker compose for PostgreSQL on port 5434 and Redis on port 6379. Both are started from `C:\MyProjects\bc-core` via `docker compose up -d`. The compose configuration is owned by bc-core because bc-core is the only runtime that authors against PostgreSQL and Redis; DevHub holds its own SQLite store independently, and bc-pg-mcp connects to the same PostgreSQL instance read-only through its own connection string.
+The local development topology depends on Docker compose for PostgreSQL on port 5434 and Redis on port 6379. The Windows laptop stack is retired. See [Dev Workstation (Mac Mini)](../development/dev-workstation-mac-mini.md) for current local services. The compose configuration is owned by bc-core because bc-core is the only runtime that authors against PostgreSQL and Redis; DevHub holds its own SQLite store independently, and bc-pg-mcp connects to the same PostgreSQL instance read-only through its own connection string.
 
 The CodeArtifact token has a finite TTL. When `npm install` rejects with HTTP 401 or 403, the package-registry session has usually expired. Renewal is a developer-side Build and Release procedure and does not affect running services.
 

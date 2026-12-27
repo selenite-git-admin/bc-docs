@@ -12,7 +12,7 @@ governing_sources:
 governing_adrs:
   - DEC-3395bc (bc-docs SSOT cutover: the documentation layout, chapter list, voice discipline and editorial gates)
   - DEC-1918d0 (Deployment and database architecture; ten normalization rules)
-  - DEC-bebaec (Chain Completeness SSOT)
+  - DEC-bebaec (Superseded by DEC-b390ef, contract.chain_status retired, replaced by mcf.mcv_chain_status)
   - DEC-633b2a (D-code monotonic allocator; concurrent-session safety)
   - DEC-324d9e (Stripe billing integration; subscription and payment management from day 1)
   - DEC-ebf0b4 (Session Discipline and Data Integrity Rules; D268 self-audit at session close)
@@ -108,7 +108,7 @@ The platform's incident triage in the readiness baseline is operator-judgment. T
 | Surface | Triage path |
 |---|---|
 | The chain status SSOT shows a regression | Operator reviews the SSOT (`devhub_chain_status` or the Metric Readiness UI); identifies the affected MC; routes to MC Chain Integrity diagnostic |
-| A bc-ai evidence row records a high-cost or red-verdict invocation | Operator reviews the evidence; identifies the agent, the prompt, and the model; takes corrective action |
+| A bc-core AI panel run records a review or rejection verdict | `bc-ai` is retired under DEC-ffee4e. The operator reviews the panel record in bc-core (see AI Architecture). |
 | A bc-core log line surfaces an unexpected error | Operator reads the local stdout (current local-dev posture) or the CloudWatch log group (queued for AWS deployment); identifies the request that failed |
 
 Once triaged, the operator opens a session, runs the appropriate remediation (MC Chain Integrity walk, contract migration, schema repair, etc.), and the session's change record carries the incident-response trail.
@@ -186,7 +186,7 @@ The change-management consequence: an ADR cited in a change record uses the `DEC
 | Decision | Scope in this chapter |
 |---|---|
 | DEC-1918d0 | Establishes the deployment and database architecture; the change-record substrate honors the two-database split (records live in DevHub, not in tenant DBs) |
-| DEC-bebaec | Establishes the chain completeness SSOT; this chapter records SSOT regressions as the primary incident-detection surface |
+| DEC-bebaec | Superseded by DEC-b390ef. `contract.chain_status` is retired and replaced by `mcf.mcv_chain_status`. |
 | DEC-633b2a | Establishes the D-code monotonic allocator; the discipline applies when this chapter's change records cite new ADRs |
 
 The retired L-node gate (D366, ADR-804874) is history. So are the D268 rules of that time. The corresponding ADR files are present in `docs/governance/adrs/`; the standalone ADR for D268 itself is referenced in CLAUDE.md without a directly verified ADR file in the chapter's review.
@@ -210,7 +210,7 @@ The retired L-node gate (D366, ADR-804874) is history. So are the D268 rules of 
 - MC Chain Integrity
 - Chain Completeness and Verdict
 - DEC-1918d0: Deployment and database architecture
-- DEC-bebaec: Chain Completeness SSOT
+- DEC-bebaec: Superseded by DEC-b390ef
 - DEC-633b2a: D-code monotonic allocator
 - CLAUDE.md (Session Protocol; D-code allocation; L-Node Semantic Gate; Session Discipline sections)
 - DEC-3395bc: Operations

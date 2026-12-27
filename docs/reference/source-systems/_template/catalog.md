@@ -16,8 +16,8 @@ governing_adrs:
 
 # <System Name> — Catalog
 
-> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`) and the seed
-> store (`bc_seed.*`). This page indexes what is registered and its catalog/mapping root; it does not define
+> **Projection, not authority (D526 Amendment 1).** Authority is the Source Catalog (`source.*`). MongoDB
+> `bc_seed` is retired as a served store under DEC-0b5a4c. This page indexes what is registered and its catalog/mapping root; it does not define
 > catalog identity. Seed material from community catalogues is **provisional provenance**, not verified source
 > truth, until exact release/DDIC (or vendor-equivalent) verification.
 

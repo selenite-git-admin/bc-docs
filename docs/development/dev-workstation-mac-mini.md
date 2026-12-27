@@ -197,7 +197,7 @@ BareCount runs entirely on the Mac, so nothing on the laptop needs changing.
 
 ## 7. The database
 
-- **Location:** the platform Postgres (`bc_platform_dev`, tenant databases, `bc_sdg`, `bc_audit_dev`) lives on the Mac. Cluster `system_identifier` **7689410286420172840**; the laptop's old cluster was 7619260324391063586.
+- **Location:** the platform Postgres (`bc_platform_dev`, tenant databases, `bc_audit_dev`) lives on the Mac (`bc-sdg` is archived under DEC-76aea4). Cluster `system_identifier` **7689410286420172840**; the laptop's old cluster was 7619260324391063586.
 - **Hand-off evidence:** 477/477 tables identical, ledger fingerprints identical. See `barecount-devhub/artifacts/infra/db-cluster-handoff-laptop-to-macmini-2026-09-25.md`.
 - **Rollback is a reverse cutover. It is never "switch the settings back".**
   - **The laptop's old volumes are stale.** They hold the pre-move state (retained until **2026-10-09** as a record) and missed every write made on the Mac since the move.
