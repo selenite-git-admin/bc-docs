@@ -84,3 +84,23 @@ Decided (re-scoped; merged bc-docs #185 + #186). Amended by Amendment 1 below (2
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): in_progress — aggregate_as_of (Amendment 2) built: bc-core 9c266975; demo.co_customer_invoice/co_supplier_invoice live. Left: Kaveri AR activation and master-BO prerequisite parked with the Demoed drive; amended by DEC-6187a8/DEC-47c3fb.*
 
 *Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. The aggregate_as_of shape is built (bc-core 9c266975). DEC-47c3fb and DEC-6187a8 amend this record and carry the remaining meaning. The owner dropped the unbuilt part on 2026-12-24. Read at bc-core f754bf41, bc-docs 54498b0 on 2026-12-24.*
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Yes, it is the earlier form of this decision. The file above is the authority.
+
+The DevHub record as written, whole:
+
+> D1 — Extend the OBSERVATION projection (repair A). Author new strict-backward versions of the line OC d702580d (oc-h827j) and the account.move header OC 45f8b60c, extending body.field_mappings + so_schema to project the catalogued sub-ledger fields: line — partner_id, amount_residual, amount_currency, date_maturity, reconciled/full_reconcile_id; header — partner_id, invoice_date, invoice_date_due, payment_state, amount_residual. Add matching admission-contract field_rules for the new fields where the AC requires them. The extension is additive (strict_backward per the OC compatibility_policy), so Invariants II/III hold (no reordering; new append-only versions). SOP: observation-contract-creation + source-and-admission-contract-creation.
+>
+> D2 — Extend the CANONICAL projection + binding (repair C). Extend the canonical contract projection (co_cc_*) to carry the new fields as canonical characteristics, and bind the metric variables' concepts to them. This is the C half (co_cc_* currently has zero sub-ledger columns).
+>
+> D3 — Metric Contracts UNCHANGED. The fields resolve through C-binding; the MCs already declare their semantic inputs, so no MC/formula edit is permitted or required (the new-source / onboard-through-binding rule).
+>
+> D4 — GATING PRECONDITION (the Foundation gate's condition): the LC5 value-population verify (Demo owns, LC5 up, read-only) must confirm v3_lc5 actually POPULATES the fields (non-null partner_id/amount_residual/date_maturity/full_reconcile_id on asset_receivable lines; invoice_date/invoice_date_due/payment_state on out_invoice headers). Catalogued does not equal populated. If LC5 does NOT populate them, this A+C ruling does NOT hold — the gap is then upstream (source extraction/origin) and Track 2 STOPS pending that re-grounding.
+>
+> D5 — DELIVERY GATING (not part of this design act). The admission run that follows is a tenant-plane LIVE WRITE (observe+admit from v3_lc5, superuser identity, reader d24f928a) and is OPERATOR-GRANT-GATED, pinned by a byte-precise manifest separately. In addition, the re-admission must SUPERSEDE the prior run's facts by explicit reference rather than double-admit — see the header-supersession ruling (bound to TSK-564901, the Invariant-IV world-stamp). So delivery is gated on: (a) the LC5 value-population verify (D4); (b) the operator admission grant; (c) the supersession mechanism (an explicit current-run / world reference; TSK-564901).
+>
+> D6 — Header earlier-world contaminant. fact.so_sc_929yc headers are 100% pre-dump earlier-world (09-23 run 35d1c701 + 09-27 run 67512fe1; the 09-28 refresh admitted 0 — immutability refused it). Their supersession by a clean v3_lc5 re-admission is NOT automatic and is ruled separately (the header-supersession Foundation ruling, bound to TSK-564901); this ADR authorises the projection extension, not the contaminant retraction.
+>
+> Status proposed; Chief-routed; Foundation-gated above. This is a governed contract act (new OC/AC/canonical versions) — authored through the SOP, reviewed, and proposed-until the operator decision grant. No build, no contract act, no run until the LC5 verify + the operator grant.
