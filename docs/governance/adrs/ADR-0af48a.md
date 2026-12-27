@@ -9,7 +9,7 @@ domain: metrics
 subdomain: "metrics/numeric-execution"
 focus: "exactness-invariant-jurisdiction"
 ---
-# The exactness invariant governs all amount-producing operations — extend DEC-c4619b scope to the resolution layer
+# DEC-0af48a (D684)
 
 *Restored on 2026-12-27 from the DevHub record. The record's text is quoted as written.*
 

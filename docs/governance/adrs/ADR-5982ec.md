@@ -9,7 +9,7 @@ domain: metrics
 subdomain: "contracts/metric-shape-semantics"
 focus: "point_in_time family reshape: per-member disposition by target shape, name↔definition fidelity, the TSK-36440f gate, active exposure"
 ---
-# The point_in_time family reshape: re-declare each member's true temporal meaning (shape and definition), grouped by target shape; the as_of/flow targets are gated on the per-input period predicate
+# DEC-5982ec (D656)
 
 *Restored on 2026-12-27 from the DevHub record. The record's text is quoted as written.*
 
