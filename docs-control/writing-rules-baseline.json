@@ -615,7 +615,7 @@
    "docs/development/dev-workstation-mac-mini.md": 10,
    "docs/development/developer-experience.md": 3,
    "docs/development/lessons-platform-readiness-umbrella.md": 3,
-   "docs/development/metric-readiness-toolkit.md": 3,
+   "docs/development/metric-readiness-toolkit.md": 2,
    "docs/development/platform-refactor-program/definition-observation-contracts.md": 13,
    "docs/development/platform-refactor-program/definition-vocabulary.md": 11,
    "docs/development/the-controller-operating-model.md": 5,
@@ -9004,8 +9004,6 @@
     "3828c41e1c|0",
     "70973fa534|0",
     "a5fd20cb51|0",
-    "b5886c89fd|0",
-    "bf91669a66|0",
     "d974481aa8|0"
    ],
    "docs/development/platform-refactor-program.md": [
@@ -22979,8 +22977,6 @@
     "f90629edda|0"
    ],
    "docs/implementation/synthetic-data-and-testing.md": [
-    "00fdfc4b9b|0",
-    "04ed3d7367|0",
     "06fb4b97bb|0",
     "0744928d78|0",
     "084818d741|0",
@@ -22999,7 +22995,6 @@
     "3fd7bcb3fb|0",
     "4c4552ecbb|0",
     "4ce1b4637a|0",
-    "56a5635cfe|0",
     "58288266b6|0",
     "59e59573da|0",
     "5a8d49c132|0",
@@ -23017,7 +23012,6 @@
     "82e1594b0c|0",
     "8e0e8e089c|0",
     "99e6c273e5|0",
-    "9c5b933aab|0",
     "9d1d3acb14|0",
     "9eb9e85465|0",
     "a4b0ac167f|0",
@@ -23031,7 +23025,6 @@
     "b755c7861c|0",
     "bbd36d7343|0",
     "c44bb3e314|0",
-    "d0bdc3f234|0",
     "d9c5fa2a99|0",
     "da57b62670|0",
     "db9ac9c8ba|0",
@@ -23041,7 +23034,6 @@
     "e8bb60771c|0",
     "ea1d586f35|0",
     "eac1284e1a|0",
-    "f0174ce339|0",
     "f4fe1d5b4a|0",
     "fb4f917250|0",
     "fe8cd3ed8f|0",
@@ -26445,7 +26437,6 @@
     "fe784d8e30|0"
    ],
    "docs/development/metric-readiness-toolkit.md": [
-    "0ad1bb14f9|0",
     "ec845f8372|0",
     "f3af906313|0"
    ],

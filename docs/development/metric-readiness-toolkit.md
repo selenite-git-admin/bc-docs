@@ -146,9 +146,8 @@ The route is removed in commit `<filled at deprecation time>`; the `ArSurveyServ
 
 ## Operating cadence
 
-- **Per session (Claude or operator)**: open session → call `devhub_readiness_dial` for the relevant tenant → if a number is wrong, call `devhub_formula_token_audit` to see why → fix or bind → re-call dial to verify movement → close session.
-- **Weekly**: re-run `devhub_formula_token_audit` for each tenant; watch the `null_in_tenant / type_mismatch / no_mapping` breakdown for drift; file follow-ups when reason categories change unexpectedly.
-- **Per change**: when an MC, CC, or BF is added or modified, the audit is the verification. Don't trust the engine's "evaluation accepted" alone — check the audit too, because the engine accepts numerically-coerced strings (e.g. `Number("2025") = 2025`) which the audit correctly flags as `type_mismatch`.
+- **Per session:** open the session, call `devhub_readiness_dial` for the tenant, then close the session.
+- The token audit and tenant bind tools are retired (DEC-b049f6 Amendment 1).
 
 ## Cross-references
 

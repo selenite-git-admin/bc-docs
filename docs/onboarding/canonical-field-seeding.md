@@ -2,7 +2,7 @@
 id: canonical-field-seeding
 order: 54
 title: "Canonical Field Seeding"
-status: drafting
+status: retired
 authority: authoritative
 depends_on: [the-object-model, the-contract-grammar, the-authority-model, business-vocabulary, metric-catalog, business-field-and-business-object-onboarding, data-model-and-schema]
 governing_sources:
@@ -27,6 +27,8 @@ diagrams: []
 ---
 
 # Canonical Field Seeding
+
+> **Retired procedure. Do not run it.** Canonical Field is retired for Business Concept under DEC-cb9d4f. The steps below are kept as history. To add a concept, use [Business Concept onboarding](business-field-and-business-object-onboarding.md).
 
 > **Bridging note.** `Business Field` and `Canonical Field` are retired for Business Concept under DEC-cb9d4f (DEC-02f5a9, FND-ERR-013). `Business Object` is retired for entity under DEC-cb9d4f. The legacy `contract.business_field`, `contract.business_object`, and `contract.canonical_field` tables are retired and no longer in use. See The Contract Grammar and Business Concept Registry for the current model.
 

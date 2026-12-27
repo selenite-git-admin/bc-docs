@@ -106,7 +106,7 @@ The platform's automated test surface is concentrated in bc-core; other reposito
 | bc-ai | pytest 8.0+ with pytest-asyncio | 4 files (`test_prompt_loader.py`, `test_pipeline.py`, `test_budget.py` plus `__init__.py`) | Filesystem fixtures via `tmp_path`; `monkeypatch` for env; `unittest.mock.MagicMock` and `patch` decorators; no real DB hits |
 | bc-portal | Vitest reportedly configured | 0 files reported | Prior grounding reports test-scaffolding present and zero specs authored; bc-portal repository not readable for independent verification in this drafting pass (see grounding caveat below) |
 | bc-admin | None | 0 files | No test framework in `package.json`; no testing-library dependencies |
-| barecount-devhub | None for application code; Playwright in devDeps | 0 application specs; Playwright unused | Pre-commit hook validates MCP tool registry shape (`scripts/check-mcp-tools.mjs`) but is not a test runner |
+| barecount-devhub | `node:test` | Run by `npm test` | Runs in CI |
 | bc-qa | None (config and audit only) | n/a | Hosts `@barecount/eslint-config` plus the pre-commit hook installation script; runs lint and code guards, not tests |
 
 bc-core's testing discipline keeps mocks restricted to unit specs and requires real PostgreSQL connections for integration specs. The integration suite is gated by an environment variable (`BCCORE_INTEGRATION_DB=1`) so that the default unit run stays fast and the integration suite only runs when explicitly requested. A representative integration spec (`typed-fact-writer.integration.spec.ts`) creates a real `postgres-js` pool, runs DDL generation against a real database, performs INSERT and DELETE, and cleans up; no mocked repository sits between the test and the database.
@@ -115,11 +115,12 @@ bc-core's testing discipline keeps mocks restricted to unit specs and requires r
 
 ## CI Test Execution
 
-The platform does not at the time of writing run automated tests in continuous integration. The repositories independently verified in this drafting pass (bc-core, `bc-ai`, bc-admin, DevHub, `bc-qa`) carry no `.github/workflows/` directory with a test-execution CI definition. `bc-sdg` is archived under DEC-76aea4. `bc-portal` was not directly readable in this pass. Its no-CI claim is inherited from prior grounding and carries residual risk until re-verified. `bc-qa` and its hook installer are archived under DEC-5b760c. Per-repo CI is the only QA enforcement home. The DevHub repository's pre-commit hook validates the MCP tool registry but does not run tests.
+bc-core and DevHub run tests in continuous integration.
 
-The current model relies on local test execution before the developer commits or pushes. This is an Open drift item; an automated CI test execution surface is anticipated but not yet implemented.
+- bc-core: `.github/workflows/ci.yml` runs `npx vitest run` in three shards. Read at commit `7d229688`.
+- DevHub: `.github/workflows/ci.yml` runs `npm test`. Read at commit `4cca549a`.
 
-**Grounding caveat.** Per pattern 75, the bc-portal row in the testing table above and the bc-portal-and-bc-sdg portion of the no-CI claim rest on prior grounding inherited from earlier drafting cycles; `C:\MyProjects\bc-portal` and `C:\MyProjects\bc-sdg` were not directly readable in this drafting pass. The other repositories' claims are independently verified.
+This chapter makes no CI claim for other repositories. The pre-commit hook does not run tests.
 
 **Governing source.** `bc-qa/hooks/install-hooks.sh`; `bc-qa/hooks/pre-commit`; `barecount-devhub/scripts/hooks/pre-commit`.
 
@@ -154,10 +155,10 @@ Per pattern 69, gaps between the design intent recorded above and the current st
 | qa-bench tenant is not provisioned | Open | Test-bench DDL comment documents qa-bench as the dedicated test tenant; no seed script creates it; pointing test-bench at sandbox1 contaminates sandbox1's runtime evidence |
 | Chain status preflight | Closed | `ChainStatusService` and `contract.chain_status` are retired under DEC-b390ef and replaced by `mcf.mcv_chain_status`. |
 | `bc-sdg` and simulator ports (4200, 6100) | Closed | `bc-sdg` is archived under DEC-76aea4, and ports 4200 and 6100 are retired. |
-| No CI workflows run automated tests | Open | No `.github/workflows/` test-execution file in any repository; pre-commit hook is lint-only |
+| CI test coverage | Closed | bc-core and DevHub run tests in CI (see CI Test Execution). |
 | bc-portal has 0 test files (testing-library installed but unused) | Open | The frontend testing scaffolding is present but no specs are authored |
 | bc-admin has no test framework | Open | No vitest or testing-library dependency; no specs exist |
-| DevHub has no application test suite | Open | Playwright is in devDeps but unused; no vitest or other test runner is configured |
+| DevHub test suite | Closed | DevHub runs `npm test` in CI. |
 | bc-ai pytest suite is mock-only (4 files) | Low | No real-DB integration spec; the maker-checker-gate triplets are exercised via mocks; cross-family verification has no automated regression test |
 | End-to-end and cross-service tests are absent | Open | The full bc-portal -> bc-core -> bc-ai -> DevHub -> tenant DB chain is not exercised by automated tests; manual exercise is the current substrate |
 | TestBench scenarios accept any `tenantSlug` text | Low | The scenario's tenantSlug is a free text column; no platform-side allowlist constrains it to test-only tenant slugs. A future hardening would constrain it once qa-bench (and any other test-only tenants) are provisioned |
