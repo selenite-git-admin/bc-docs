@@ -94,3 +94,11 @@ Add a blocker gate on `mc-onboarding` and `cc-onboarding`:
 - Discovered: SES-932d96 (Monitor wiring) → SES-7c28ea (per-grain hero) → SES-163a9b (multi-dim filters) — user-caught in bc-portal Value tab when filter dropdown listed 21 "fiscal_period" values that were clearly dates.
 - Related: ADR-c0290f (metric evaluation engine, grain-aware).
 - Related: D305 chain completeness SSOT — grain completeness check.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Partially. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] Resolved by architecture under Runtime Spine R3 (DEC-9c0da7): the grain key-source conflation lives only in the LEGACY metric.service (frozen; Retirement Register item 3). The governed runtime reads payload[key] uniformly and DEC-a8e8fc's fiscal-period stamping makes fiscal_period a genuine payload field — source=evaluation_period is a legacy-grammar artifact that dies with the legacy engine at R5. No engine change needed on the live path.
