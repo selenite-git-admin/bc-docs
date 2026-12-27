@@ -53,5 +53,4 @@ Contradicts the text above: Partially. The file above is the authority.
 
 The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
 
-> Of 619 routes, 475 were platform scoped and 300 of those needed no role (117 of them writes), and 21 routes declared no scope at all.
 > Status stays `decided` until the served bc-core runs a build containing 03153973 with COGNITO_PLATFORM_GROUP and COGNITO_ADMIN_CLIENT_ID set.
