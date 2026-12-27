@@ -9,7 +9,7 @@ created: 2026-12-27
 
 # Served-path inventory for DEC-001a88 (`bc-core` at `1370cb06`)
 
-**How far this is checked.** AGY built the inventory. A second AGY pass tried to disprove all 46 rows: 43 confirmed, 3 wrong, and it found 10 missed path groups. The controller checked the three wrong rows and that the missed routes exist. **The 43 confirmed rows were not read by the controller.**
+**How far this is checked.** The classification counts below are AGY's report. No command reproduces them, and the auditor did not reproduce them. AGY built the inventory. A second AGY pass tried to disprove all 46 rows: 43 confirmed, 3 wrong, and it found 10 missed path groups. The controller checked the three wrong rows and that the missed routes exist. **The 43 confirmed rows were not read by the controller.**
 
 ### Corrections to three rows (read these over the rows below)
 
