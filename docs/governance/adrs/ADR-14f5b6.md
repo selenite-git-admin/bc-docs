@@ -35,3 +35,12 @@ Decision (five rules, grammar-level; schema application deferred to a DBCP):
 5. **Schema application is a DBCP, not this ADR** (DEC-a6258b precedent — grammar decision now, implementation deferred): proposed columns `measure_class` (monetary | fixed_unit | quantity_uom | dimensionless) and `context_concept_id` (FK, nullable) on concept_registry.business_concept_version; backfill wave over the 88 amount + 9 quantity BCs through the governed version-amendment path (which itself waits on the BCV-amendment recommendation surface, TSK-f4a163 coordination). Until the DBCP lands, the admission gate applies to NEW candidates via the panel rubric, and the backfill is tracked on TSK-8219f1.
 
 Explicitly rejected: (a) ISO 4217 in the unit field — false vocabulary-level assertion of row-level fact; (b) leaving context declaration entirely to the CC layer — the CC can only bind what the vocabulary declares, and cross-source portability (same MC, second source) requires the dependency to be source-agnostic vocabulary, not per-contract convention; (c) converting amounts at admission/observation — reads/admission do not evaluate (boundary-independent rules); conversion is metric-evaluation work against the declared aggregation currency.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: No. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> [from rationale_text] Ratified 2026-07-06 under the operator's standing delegation ("you decide in logical progression" → "autonomously complete this arch").
+> [from rationale_text] Admission gates land with the quiet-window batch (spec Item 5 extension); measure_class/context_concept_id schema columns remain a separate DBCP; backfill rides the BCV-amendment surface.

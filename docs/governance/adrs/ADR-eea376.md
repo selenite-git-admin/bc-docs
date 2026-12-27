@@ -46,3 +46,11 @@ Scope granted by the choice of app client is a property of the client, which any
 - Any new controller must declare scope, and any new platform write must declare roles, or CI fails.
 - A platform admin who is not in bc-platform can no longer use bc-admin; membership is managed through Cognito under an operator grant.
 - Follow-ups (TSK-846529): require the user pool ID at boot independently of the issuer URL; stop the route gate from accepting an unrelated route guard in place of @Roles; fix the stale "D065" citation in the strategy comment to DEC-3a6f74 and this ADR. Later: bind bc-core to 127.0.0.1 (F5), inventory GET routes with side effects, and review whether bc-ai-service can drop to viewer.
+
+## Text recorded in DevHub (kept 2026-12-27)
+
+Contradicts the text above: Partially. The file above is the authority.
+
+The quotes are the DevHub record as written. A line marked [from rationale_text] comes from the record's rationale.
+
+> Status stays `decided` until the served bc-core runs a build containing 03153973 with COGNITO_PLATFORM_GROUP and COGNITO_ADMIN_CLIENT_ID set.
