@@ -292,7 +292,7 @@ def resolve_core_root(core_root_arg: Path) -> Path:
 
 def parse_apply_args(description: str | None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--apply", action="store_true", help="write changes to Markdown files")
+    parser.add_argument("--apply", action="store_true", required=True, help="write changes to Markdown files")
     return parser.parse_args()
 
 

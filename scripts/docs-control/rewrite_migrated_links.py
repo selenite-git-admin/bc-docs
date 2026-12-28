@@ -134,13 +134,12 @@ def rewrite_text(doc: DocRow, text: str, source_map: dict[str, str]) -> tuple[st
     return LINK_RE.sub(replace, text), rewrites
 
 
-def write_report(dry_run: bool, rewrites: list[Rewrite], skipped_missing_files: list[str]) -> None:
+def write_report(rewrites: list[Rewrite], skipped_missing_files: list[str]) -> None:
     by_doc = Counter(rewrite.canonical_path for rewrite in rewrites)
     lines = [
         "# Migrated Link Rewrite Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Rewrites: `{len(rewrites)}`",
         f"Files touched: `{len(by_doc)}`",
         f"Missing registered files skipped: `{len(skipped_missing_files)}`",
@@ -189,10 +188,9 @@ def main() -> None:
         if not rewrites:
             continue
         all_rewrites.extend(rewrites)
-        if args.apply:
-            path.write_text(new_text, encoding="utf-8")
-    write_report(not args.apply, all_rewrites, skipped_missing_files)
-    print(f"rewrites={len(all_rewrites)} files={len(set(r.canonical_path for r in all_rewrites))} apply={args.apply}")
+        path.write_text(new_text, encoding="utf-8")
+    write_report(all_rewrites, skipped_missing_files)
+    print(f"rewrites={len(all_rewrites)} files={len(set(r.canonical_path for r in all_rewrites))}")
     print(f"wrote {REPORT_PATH}")
 
 

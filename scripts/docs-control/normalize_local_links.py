@@ -88,14 +88,13 @@ def rewrite_text(canonical_path: str, text: str) -> tuple[str, list[Replacement]
     return LINK_RE.sub(replace, text), replacements
 
 
-def write_report(dry_run: bool, replacements: list[Replacement], missing_files: list[str]) -> None:
+def write_report(replacements: list[Replacement], missing_files: list[str]) -> None:
     by_doc = Counter(replacement.canonical_path for replacement in replacements)
     by_reason = Counter(replacement.reason for replacement in replacements)
     lines = [
         "# Local Link Normalization Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Replacements: `{len(replacements)}`",
         f"Files touched: `{len(by_doc)}`",
         f"Missing registered files skipped: `{len(missing_files)}`",
@@ -144,11 +143,11 @@ def main() -> None:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         new_text, replacements = rewrite_text(canonical_path, text)
-        if replacements and args.apply:
+        if replacements:
             path.write_text(new_text, encoding="utf-8", newline="\n")
         all_replacements.extend(replacements)
-    write_report(not args.apply, all_replacements, missing_files)
-    print(f"replacements={len(all_replacements)} files={len(set(r.canonical_path for r in all_replacements))} apply={args.apply}")
+    write_report(all_replacements, missing_files)
+    print(f"replacements={len(all_replacements)} files={len(set(r.canonical_path for r in all_replacements))}")
     print(f"wrote {REPORT_PATH}")
 
 

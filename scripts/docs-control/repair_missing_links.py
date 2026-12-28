@@ -130,7 +130,6 @@ def rewrite_text(
 
 
 def write_report(
-    dry_run: bool,
     run_id: int,
     repairs: list[Repair],
     unresolved: dict[str, list[str]],
@@ -142,7 +141,6 @@ def write_report(
         "# Missing Link Repair Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Audit run source: `{run_id}`",
         f"Repairs: `{len(repairs)}`",
         f"Files touched: `{len(by_doc)}`",
@@ -200,16 +198,16 @@ def main() -> None:
             continue
         text = path.read_text(encoding="utf-8", errors="replace")
         new_text, repairs, unresolved = rewrite_text(canonical_path, text, wanted_targets, by_name)
-        if repairs and args.apply:
+        if repairs:
             path.write_text(new_text, encoding="utf-8", newline="\n")
         all_repairs.extend(repairs)
         if unresolved:
             unresolved_by_doc[canonical_path] = unresolved
-    write_report(not args.apply, run_id, all_repairs, unresolved_by_doc, missing_files)
+    write_report(run_id, all_repairs, unresolved_by_doc, missing_files)
     print(
         "repairs="
         f"{len(all_repairs)} files={len(set(repair.canonical_path for repair in all_repairs))} "
-        f"unresolved={sum(len(values) for values in unresolved_by_doc.values())} apply={args.apply}"
+        f"unresolved={sum(len(values) for values in unresolved_by_doc.values())}"
     )
     print(f"wrote {REPORT_PATH}")
 

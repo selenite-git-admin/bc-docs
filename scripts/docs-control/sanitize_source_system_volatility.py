@@ -262,12 +262,11 @@ def sanitize_text(path: Path, text: str) -> tuple[str, list[Replacement]]:
     return updated.rstrip() + "\n", replacements
 
 
-def write_report(replacements: list[Replacement], dry_run: bool) -> None:
+def write_report(replacements: list[Replacement]) -> None:
     lines = [
         "# Source-System Volatility Sanitization Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Files changed: `{len(set(item.path for item in replacements))}`",
         f"Sections replaced: `{len(replacements)}`",
         "",
@@ -285,7 +284,7 @@ def write_report(replacements: list[Replacement], dry_run: bool) -> None:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="rewrite matching source-system sections")
+    parser.add_argument("--apply", action="store_true", required=True, help="rewrite matching source-system sections")
     return parser.parse_args()
 
 
@@ -296,10 +295,10 @@ def main() -> None:
         text = path.read_text(encoding="utf-8", errors="replace")
         updated, replacements = sanitize_text(path, text)
         all_replacements.extend(replacements)
-        if args.apply and updated != text:
+        if updated != text:
             path.write_text(updated, encoding="utf-8", newline="\n")
-    write_report(all_replacements, not args.apply)
-    print(f"files={len(set(item.path for item in all_replacements))} sections={len(all_replacements)} apply={args.apply}")
+    write_report(all_replacements)
+    print(f"files={len(set(item.path for item in all_replacements))} sections={len(all_replacements)}")
     print(f"wrote {REPORT_PATH}")
 
 

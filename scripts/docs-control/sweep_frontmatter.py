@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Mechanical frontmatter sweep for DEC-e0a8ca (TSK-d3dd83). Dry run by default.
+"""Mechanical frontmatter sweep for DEC-e0a8ca (TSK-d3dd83). Writes the files; needs --apply.
 
 Applies only the rules that need no judgement; every other offender is listed
 for its owning controller. Rules (see the ADR for the mapping table):
@@ -109,7 +109,7 @@ def rewrite(kind: str, fm: list[str], d: dict) -> list[str] | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Mechanical frontmatter sweep (DEC-e0a8ca).")
-    ap.add_argument("--apply", action="store_true", help="write the files (default: dry run)")
+    ap.add_argument("--apply", action="store_true", required=True, help="write the files")
     ap.add_argument("--kind", help="restrict to one kind")
     ap.add_argument("--only", help="restrict to one file (path relative to docs/), for one-then-many")
     args = ap.parse_args()
@@ -139,11 +139,9 @@ def main() -> int:
         (cleaned if not remaining else still)[kind] += 1
         if remaining:
             judgement.append(f"[{kind}] {rel} (after sweep): " + "; ".join(remaining))
-        if args.apply:
-            path.write_text(new_text, encoding="utf-8")
+        path.write_text(new_text, encoding="utf-8")
 
-    mode = "APPLIED" if args.apply else "DRY RUN"
-    print(f"Frontmatter sweep ({mode})")
+    print("Frontmatter sweep")
     print(f"  files rewritten: {sum(changed.values())} {dict(sorted(changed.items()))}")
     print(f"  clean after the sweep: {sum(cleaned.values())} {dict(sorted(cleaned.items()))}")
     print(f"  rewritten but still needing judgement: {sum(still.values())} {dict(sorted(still.items()))}")
