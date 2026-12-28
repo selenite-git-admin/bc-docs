@@ -16,7 +16,7 @@ focus: schema
 
 `DEC-80eade` (2026-09-19) established `mcf.*` as the single metric corpus and retired the legacy `contract.metric_contract*` and `metric.*` authoring tables. Clause `(3)` kept `metric.metric_definition` only because it held 2,271 rows in the golden database at that date. It also had 30+ consumers and was extended by ADRs. In dev, the table already held 0 rows after the greenfield wipe (`TSK-20f5e1`).
 
-This follows the live Foundation and Metric Directory model (`DEC-346ae7` Amendment 1, 2026-12-17). Under that model, a metric's meaning is owned by the Metric Directory member version that the MCF metric contract version realizes. `bc-db` migration `0079` cleared the pre-launch metric corpus while preserving a sealed backup. Server read paths are removed and owner approval is recorded. Dropping `metric.metric_definition` in `bc-db` migration `0254` (with rollback) finishes the single-corpus retirement inside the RL-165 window. This avoids leaving a dead legacy registry table in the platform database. Amending `DEC-80eade` in place replaces only clause `(3)` so the rest of `DEC-80eade`'s legacy-retirement rulings remain intact.
+This follows the live Foundation and Metric Directory model (`DEC-346ae7` Amendment 1, 2026-12-17). Under that model, a metric's meaning is owned by the Metric Directory member version that the MCF metric contract version realizes. `bc-db` migration `0079` cleared the pre-launch metric corpus while preserving a sealed backup. Server read paths are removed and owner approval is recorded. Dropping `metric.metric_definition` in `bc-db` migration `0254` (with rollback) finishes the single-corpus retirement inside the RL-165 (RUL-7ab1c2) window. This avoids leaving a dead legacy registry table in the platform database. Amending `DEC-80eade` in place replaces only clause `(3)` so the rest of `DEC-80eade`'s legacy-retirement rulings remain intact.
 
 ## Decision
 
@@ -26,7 +26,7 @@ With owner approval, the legacy table `metric.metric_definition` is retired.
 
 ### 2. Database drop with rollback
 
-`bc-db` migration `0254` (inside the RL-165 window `0249`–`0255`) drops `metric.metric_definition`, paired with a rollback migration.
+`bc-db` migration `0254` (inside the RL-165 (RUL-7ab1c2) window `0249`–`0255`) drops `metric.metric_definition`, paired with a rollback migration.
 
 ### 3. Server read paths removed
 
