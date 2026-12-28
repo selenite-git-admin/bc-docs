@@ -1,5 +1,5 @@
 {
- "export_set_sha256": "7d881635f897ad4da89c15ccdac3380a03e4e070cec017047e33db1b9e97fbb9",
+ "export_set_sha256": "4e22b85b077d845fc87ee43117571f7f279777a0cf5540c719e5fed4120b2d7c",
  "register_version": 1,
  "rules": [
   {
@@ -27,7 +27,7 @@
      "location": "ci"
     },
     {
-     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts stampOf and admission-stamp-outcomes.ts: admission records the fiscal calendar assigned to the legal entity on the business date, and refuses a record with no assigned calendar (fiscal_calendar_absent) or no period for that date (fiscal_period_absent).",
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts stampOf and admission-stamp-outcomes.ts (with bc-db 0146): admission records on each business record the fiscal calendar assigned on the business date or starting-position start day (after a year-end change, new records take the new calendar and older records keep the earlier), and refuses missing calendar (fiscal_calendar_absent) or period (fiscal_period_absent). Demo plane.",
      "location": "runtime"
     },
     {
@@ -37,6 +37,14 @@
     {
      "check_target": "bc-core:src/database/demo-loader/demo-readmission-act.ts (with bc-db 0198 and 0216): after a corrected fiscal calendar assignment the records it reaches are admitted again from the preserved payload, under one re-admission act. Demo plane.",
      "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl42-fiscal-calendar-never-edited.spec.ts (with bc-db 0107 master and 0048 demo frozen triggers): scans bc-core runtime code with zero baseline to refuse any act that edits a fiscal calendar, its periods, or a calendar assignment. Demo plane.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0197_fiscal_calendar_assignment_correction.sql (with 0048/0146): a corrected fiscal calendar assignment is a new dated row on demo.fiscal_calendar_config (demo_staging.fn_correct_fiscal_calendar_assignment) assigned to the legal entity from a stated date, naming its predecessor (corrected_config_id) and preserving earlier rows; bc-core legal-entity.service.ts enforces append-only dated revisions. Demo plane.",
+     "location": "database"
     }
    ],
    "status": "in_force",
@@ -71,11 +79,15 @@
      "location": "runtime"
     },
     {
-     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-resolution.ts refuses tie_unresolved and assert_equal_disagreement; the whole canonical Evaluation Run stops before any write, with a fault evidence row.",
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-resolution.ts and canonical-v3-evaluator.ts: refuses tie_unresolved, assert_equal_disagreement, and unruled multi-observation faults; the whole canonical Evaluation Run stops and rolls back with zero Canonical Objects written, recording one evaluation_rejected fault evidence row (failing closed if evidence cannot be written). Demo plane.",
      "location": "runtime"
     },
     {
      "check_target": "bc-core:src/registry/contracts/contract.service.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-evaluator.ts evaluateCanonical: without a declared combination, each source record gives its own Canonical Object at a cut-off (never one per observation, never collapsed across distinct source records). Demo plane.",
      "location": "runtime"
     }
    ],
@@ -219,6 +231,10 @@
     {
      "check_target": "bc-docs:scripts/docs-control/one_copy_tree.py from a reviewed bc-docs commit (8b0619f7; a2ffdaba with --repo in bc-external-audit), a CI step over every tracked text file of bc-exchange, bc-pg-mcp and bc-external-audit: a full copy of a platform rule's text fails the job.",
      "location": "ci"
+    },
+    {
+     "check_target": "bc-docs:scripts/docs-control/one_copy_tree.py from a reviewed bc-docs commit (9531ee18), a CI step over every tracked text file of bc-website-v2 (.github/workflows/one-copy.yml, on pull requests and pushes to v2/develop, its default branch): a full copy of a platform rule's text fails the job.",
+     "location": "ci"
     }
    ],
    "status": "in_force",
@@ -293,6 +309,20 @@
    ],
    "status": "in_force",
    "uid": "RUL-1eb779"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/demo-resolve/demo-correction-reevaluation.ts and src/boundary/demo-commit-finality.ts: after a canonical contract correction, each past cut-off of a completed run of an earlier version is evaluated again under the new version on a new world label, oldest first, as a new recorded act; a period with a standing final result keeps its cut-off and routine proof acts on a closed cell are refused (cell_final). Demo plane.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/contract.service.ts assertCanonicalActivationProven and canonical-activation-proof-gate.ts: refuses activating a canonical contract correction (single readiness resolve or bulk transition) while an active metric contract version reading its entity lacks a passed proof on the correction, leaving the earlier version active and serving. Demo plane.",
+     "location": "runtime"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-209ce4"
   },
   {
    "enforcement": [
@@ -449,6 +479,10 @@
     {
      "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-pre-read.ts refuses a canonical run through a map version that supplies no required concept (required_concept_not_supplied); no Canonical Object is written, and src/boundary/standing-canonical-refusal.reader.ts withholds the metric total (canonical_run_due).",
      "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/metric-proven-once.ts, map-version-proof.ts and src/schema-provisioner/shared-canonical-object-read.ts: a metric contract version proven once on source type A evaluates on source type B once map B has its own map-version proof, with no change above the canonical boundary and any second metric proof refused (METRIC_PROVEN_THROUGH_OTHER_MAP). Demo plane.",
+     "location": "runtime"
     }
    ],
    "status": "in_force",
@@ -467,6 +501,24 @@
    ],
    "status": "in_force",
    "uid": "RUL-3ba872"
+  },
+  {
+   "enforcement": [
+    {
+     "check_target": "bc-core:src/health/health.controller.ts and barecount-devhub:src/index.js report the running commit on /health; runtime(DevHub)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/common/served-build/served-build.guard.ts: covered routes, commands, scripts and scheduled writes (listed ones aside) run only on a clean build at the serve-move grant's commit (standing grant: the auditor's cleared move), else are refused. bc-db:tools/runner/live-grant.js: the live runner and way back write only at the apply grant's kit commit. barecount-devhub:scripts/governed-act/guard.mjs: an act started through it runs only on the commit its grant and runbook name.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/common/served-build/served-build.saved-plan.spec.ts",
+     "location": "ci"
+    }
+   ],
+   "status": "in_force",
+   "uid": "RUL-3d2bd5"
   },
   {
    "enforcement": [
@@ -499,6 +551,18 @@
     {
      "check_target": "bc-core:src/__architecture__/rl33-no-is-current-in-composite.spec.ts (empty shrink-only list) and src/boundary/composite-metric-inputs.service.spec.ts: the composite reads its own version by the pinned uid and no composite file selects a current version",
      "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl33-p2-no-input-reevaluation.spec.ts: the three composite evaluation files may not name a base-metric or canonical evaluator, the Canonical Object candidate reader or a Canonical Object table.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/rl33-p6-input-correction-unblocked.spec.ts: the certification writer activates a corrected input version without reading or locking a derived version.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/mcf/rl33-p10-derived-value-mismatch-refusal.spec.ts: the certification writer refuses a derived version when its Demoed proof failed or the matching values gate refuses, before the state changes, and records the refusal.",
+     "location": "ci"
     }
    ],
    "status": "in_force",
@@ -508,7 +572,7 @@
    "enforcement": [
     {
      "check_target": "bc-db:tools/check-layer-references.sh",
-     "location": "database"
+     "location": "ci"
     },
     {
      "check_target": "none yet: TSK-4bf401",
@@ -559,6 +623,10 @@
     {
      "check_target": "bc-db:migrations/0204_period_close.sql trg_metric_closing_commit_check (demo.fn_metric_closing_commit_check), present on the live platform database",
      "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0226_period_close_acts.sql: a deferred constraint trigger refuses at commit a closing candidate that rests on no admission or exit, on a source outside the cut-off, on an unproved source time or on a source time later than the cut-off (closing_candidate_past_cut_off).",
+     "location": "database"
     }
    ],
    "status": "in_force",
@@ -584,6 +652,10 @@
     },
     {
      "check_target": "bc-core:src/registry/contracts/contract.service.ts refuseSkippedReview and src/boundary/reader-runtime/resolved-admission-context.ts: an observation contract version comes into force, by one act or bulk transition, and is resolved for admission, only with an approval record (observation_contract_version_not_reviewed).",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/common/version-proven.ts, called by contract.service.ts and reader-runtime/resolved-admission-context.ts (PR 1479; reads demo.map_version_proof): a canonical contract version becomes active (one act, bulk, correction set, readiness pass) only when a recorded map version proof names it, a derived canonical contract version never, and a tenant admission of an observation contract version that no proof names is refused (*_contract_version_not_proven).",
      "location": "runtime"
     }
    ],
@@ -611,6 +683,14 @@
     {
      "check_target": "bc-core:src/__architecture__/rl13-removal-report-covers-every-contract-kind.spec.ts",
      "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0238_master_value_set_pin_required_in_force.sql: a canonical or observation contract version that uses a currency_master or country_master concept and pins no master value set version of it, or pins a set it does not use, cannot move into force (contract_version_master_value_set_pin_missing, _unused).",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-db:migrations/0217_master_value_set.sql: the member guard refuses a member written outside its set version's act (master_value_set_member_outside_version_act), so a code added to a master later enters no committed set version.",
+     "location": "database"
     }
    ],
    "status": "in_force",
@@ -625,6 +705,10 @@
     {
      "check_target": "bc-core:src/evidence/evidence.service.ts EvidenceService.createEvidence stamps ruleUids, derived from the compiled-in constants of src/evidence/rule-citations.ts (no rule table read), into admission_rejected and metric_rejected evidence and refuses a caller-supplied ruleUids (evidence_rule_uids_supplied); demo-commit-refusal-record.ts and plane/demo-canonical-run-refusal.ts carry them on demo refusal findings.",
      "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0245_authoring_panel_rejection_log_rule_uid.sql: with it every table whose name holds refusal, rejection, refused or denial carries a required rule_uid with a foreign key to rulebook.rule, or a citation table only its recorder writes; bc-db CI step refusal-rule-citation.test.sh runs tools/refusal-citation/uncited.sql and fails on any such table that does not.",
+     "location": "database"
     }
    ],
    "status": "in_force",
@@ -685,7 +769,7 @@
   {
    "enforcement": [
     {
-     "check_target": "bc-core:src/database/demo-loader/demo-period-close-cli.ts starting-position declare and confirm: refuses a company of another legal entity, a source entity with no complete reading, and a refused record before the start day; no confirmation is written. Demo plane.",
+     "check_target": "bc-core demo-period-close-cli.ts starting-position declare and confirm, over the bc-db 0226 routines: a confirmation that omits or leaves unread a needed pre-start record is refused (confirmation_record_omitted, confirmation_record_unread), as are a company of another legal entity, an entity with no complete reading and a refused record; bc-db 0232 keeps each refusal with the rule uid. Demo plane; no tenant starting position exists.",
      "location": "runtime"
     },
     {
@@ -694,6 +778,14 @@
     },
     {
      "check_target": "bc-core:src/boundary/period-close/demo-starting-position.service.ts, through demo-period-close-cli.ts starting-position confirm: a correcting confirmation without a reason and a mistake recorded after the original is refused (confirmation_correction_unrecorded); a correction is a new confirmation.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts, shared Canonical Object read at evaluation boundary (candidate reader passes state day): in a state on or after a confirmed starting position's start day, a pre-start event of its named company is read only if its admission is in demo.starting_position_record for the standing confirmation (none named by a correction); later admissions of recorded records, or records first admitted after cut-off, do not reach the state. Demo plane.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/demo-commit.service.ts emit with demo-commit-refusal-record.ts refusalFindingOfDry: a demo proof commit over a legal entity whose starting position has no confirmation refuses the cell at metric evaluation and records one refusal evidence row, code starting_position_unconfirmed, cited to RUL-630e49, naming the position; nothing is emitted. Demo plane.",
      "location": "runtime"
     }
    ],
@@ -877,7 +969,7 @@
      "location": "runtime"
     },
     {
-     "check_target": "bc-core:src/common/keyed-act/keyed-act-runner.service.ts KeyedActRunner.runInTx, on the 20 governed routes with @RequiredActId(): the same act id and request after a final act returns the committed receipt and runs nothing; the same id with another request or action is refused (409 idempotency_key_request_mismatch); a result that is not final records no receipt, so a retry checks the data again.",
+     "check_target": "bc-core:src/common/keyed-act/keyed-act-runner.service.ts KeyedActRunner.runInTx (on the 20 governed platform routes with @RequiredActId()) and src/registry/mcf/mcf-cert-writer.service.ts requestAudit: after a final act, the same act id and request replays the committed receipt and runs nothing; a changed request or action is refused 409; a non-final result or refusal records no committed receipt, so a retry checks the changed data again. Platform routes.",
      "location": "runtime"
     },
     {
@@ -903,7 +995,7 @@
      "location": "runtime"
     },
     {
-     "check_target": "bc-core:src/__architecture__/rl24-v3-shared-table-insert-only.spec.ts",
+     "check_target": "bc-core:src/__architecture__/rl24-v3-shared-table-insert-only.spec.ts and rl24-no-new-per-version-table.spec.ts (over bc-db 0113/0051/0059 shared demo.canonical_object, demo.ms_snapshot and demo.ms_snapshot_ccy): forbids per-version storage tables and requires every shared Canonical Object INSERT to name its pinned canonical contract version and replacement columns. Demo plane.",
      "location": "ci"
     },
     {
@@ -911,7 +1003,7 @@
      "location": "ci"
     },
     {
-     "check_target": "bc-db:migrations/0148_demo_canonical_object_source_record_identity.sql and 0172: on the demo world a correcting Canonical Object row names the row it replaces; one row has one successor; an older cut-off cannot displace a later row; no row is updated or deleted.",
+     "check_target": "bc-db:migrations/0148_demo_canonical_object_source_record_identity.sql, bc-db:migrations/0172_demo_canonical_run_general_writer.sql and bc-db:migrations/0228_demo_ms_snapshot_names_the_replaced.sql: correcting Canonical Object and Metric Snapshot rows name the row they replace (replaced_canonical_object_id, replaced_metric_snapshot_id, replaced_metric_snapshot_ccy_id), one row has one successor, no row is updated or deleted, and replaced rows stay queryable. Demo plane.",
      "location": "database"
     },
     {
@@ -919,12 +1011,16 @@
      "location": "database"
     },
     {
-     "check_target": "bc-core:src/demo-resolve/demo-correction-reevaluation.ts (command demo-correction-reevaluation-cli.ts): after a canonical contract correction, each past cut-off of a completed run of an earlier version is evaluated again under the new version on a new world label, oldest first, as a new recorded act; a cut-off already done under the new version is not run again and earlier rows stay unchanged.",
-     "location": "runtime"
-    },
-    {
      "check_target": "bc-db:migrations/0051_demo_proof_substrate.sql and bc-db:migrations/0059_demo_proof_grid_ccy.sql: the served login updates and deletes no demo Metric Snapshot row",
      "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl24-demo-canonical-and-snapshot-insert-only.spec.ts: scans all bc-core production files for zero UPDATE, DELETE, TRUNCATE, or ON CONFLICT DO UPDATE mutations on demo.canonical_object, demo.ms_snapshot and demo.ms_snapshot_ccy, and checks vendored 0051/0059 unconditional immutability triggers. Demo plane.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/boundary/demo-proof-projection.service.ts (with bc-db 0228): metric reads return only the unreplaced snapshot (NOT EXISTS replacement) per period, legal entity, and declared currency dimension on demo.ms_snapshot and demo.ms_snapshot_ccy, refusing missing currency or unsupported extra grouping dimensions. Demo plane.",
+     "location": "runtime"
     }
    ],
    "status": "in_force",
@@ -963,11 +1059,11 @@
      "location": "runtime"
     },
     {
-     "check_target": "bc-db:migrations/0145_legal_entity_fact_versions.sql and bc-db:migrations/0146_demo_admission_stamps.sql: admission keeps a date given on its own, records for an instant the business date and zone version under the earlier-zone midnight rule, and refuses with no zone version in force (time_zone_version_absent); bc-core admission-tenant-facts.ts asks it for every business record.",
+     "check_target": "bc-db:migrations/0145_legal_entity_fact_versions.sql and bc-db:migrations/0146_demo_admission_stamps.sql (demo.admission_stamp CHECK ck_admission_stamp_kind_complete), called by bc-core:src/boundary/admission-tenant-facts.ts stampOf: admission keeps a date given on its own, records for an instant the date and zone version under the earlier-zone midnight rule, and refuses with no zone version in force (time_zone_version_absent). Demo world.",
      "location": "database"
     },
     {
-     "check_target": "metric evaluation: withhold a total that still needs affected records admitted again",
+     "check_target": "bc-core:src/boundary/standing-canonical-refusal.reader.ts checkAdmitAgain withholds time_zone_correction_due (citing RL-63 and RL-142 in src/evidence/rule-citations.ts) when a total still needs affected records admitted again after a time-zone correction, and metric evaluation refuses the run leaving refusal evidence. Demo plane.",
      "location": "runtime"
     },
     {
@@ -1173,6 +1269,18 @@
     {
      "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-run-rows.ts",
      "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-run-rows.spec.ts (describe at line 141, test at line 144): after a proved exit the run leaves the admitted Source Object unchanged and readable; a run that writes to it fails CI.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/schema-provisioner/shared-canonical-object-read.ts (line 204, o.exit_proof_id IS NULL) and src/boundary/canonical-v3/canonical-v3-run-rows.ts exitRow (line 89, values {}): an exit row holds no value and is not read into open totals.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/canonical-v3/canonical-v3-evaluator.ts refused: a run whose write is refused leaves one refusal evidence row; an exit with no recorded proof is refused by the run writer (bc-db 0186 canonical_run_origin_unknown).",
+     "location": "runtime"
     }
    ],
    "status": "in_force",
@@ -1220,6 +1328,10 @@
     },
     {
      "check_target": "bc-core:src/registry/readers/reader-observation-binding.repository.ts",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/contract.service.ts",
      "location": "runtime"
     }
    ],
@@ -1315,11 +1427,15 @@
   {
    "enforcement": [
     {
-     "check_target": "bc-core:src/boundary/standing-canonical-refusal.reader.ts, called by MetricEvaluationOrchestrator before and after the read, withholds a total on the demo world while a reading is missing or partial, a refused record or a due canonical run can touch it, or another binding replaced its rows, and when a demo canonical pin names no map version (reading_not_complete, before any map read or transaction); the refusal leaves an evidence row.",
+     "check_target": "bc-core:src/boundary/standing-canonical-refusal.reader.ts (called by MetricEvaluationOrchestrator before and after the read): withholds a total with no partial value and one refusal evidence row while a canonical run is due/stopped, a reading is incomplete, a refused or admit-again record (after setup correction, undated, or across earlier and corrected totals) can reach it, or rows were replaced; non-feeding sources and standing exits do not withhold. Demo plane.",
      "location": "runtime"
     },
     {
      "check_target": "none yet: TSK-531c66",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/boundary/demo-commit-finality.ts closedCellsOf/cellFinalFindingOf (called by DemoCommitService before run start) over insert-only demo.metric_closing (bc-db 0204/0226): a routine proof act or withheld evaluation never withdraws, updates, or deletes a standing final result (cell_final, closing_cell_already_final). Demo plane.",
      "location": "runtime"
     }
    ],
@@ -1329,7 +1445,7 @@
   {
    "enforcement": [
     {
-     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts and admission-stamp-outcomes.ts, called by AdmissionBatchService for every chunk: admission stamps the legal entity and the legal-entity binding version selected by the business date, and refuses a record with no binding, no business date or no source company.",
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts and admission-stamp-outcomes.ts (with bc-db 0146): AdmissionBatchService stamps the legal entity and binding_revision_id selected by the business date (never observation time) and refuses any business record with no applicable binding (legal_entity_binding_absent), no business date or no source company, leaving a recorded refusal. Demo plane.",
      "location": "runtime"
     },
     {
@@ -1345,7 +1461,19 @@
      "location": "database"
     },
     {
-     "check_target": "bc-db:migrations/0055_demo_admit_canonical_progression.sql: source_key_value is NOT NULL and not blank (ck_source_entity_binding_key); bc-core admission stampPlanOf refuses a business record with no source company (source_company_absent).",
+     "check_target": "bc-db:migrations/0055_demo_admit_canonical_progression.sql and bc-db:migrations/0146_demo_admission_stamps.sql: demo.source_entity_binding (uq_source_entity_binding_key, ck_source_entity_binding_key) and demo.source_entity_binding_revision (FKs to binding and demo.dim_legal_entity, effective_from NOT NULL, fn_source_entity_binding_revision_guard) tie one Connection's source company to one declared legal entity from a stated date. Demo plane.",
+     "location": "database"
+    },
+    {
+     "check_target": "bc-core:src/__architecture__/rl37-canonical-evaluation-never-reads-the-binding.spec.ts: a canonical-v3 evaluation file naming a Legal-Entity Binding table or its resolver fails CI (that folder only). The contract can name no source field for the binding: its legal_entity block is closed (canonical-v3.schema.json, additionalProperties false), a schema row 4 also holds in the database.",
+     "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/registry/contracts/canonical-v3-acts.ts and canonical-identity.ts: a canonical contract that derives a reference to the Legal Entity is refused (rl37_legal_entity_bound_by_contract)",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-db:migrations/0048_demo_plane_substrate.sql and bc-db:migrations/0049_demo_co_writepath.sql (with 0055): demo.dim_legal_entity and demo_staging.fn_declare_demo_le declare each legal entity with an immutable opaque UUID legal_entity_id (UNIQUE NOT NULL DEFAULT gen_random_uuid()) and zero source-identifier columns, and fn_declare_source_entity_binding refuses undeclared entities; bc-core legal-entity.input.ts and legal-entity.service.ts enforce the same. Demo plane.",
      "location": "database"
     }
    ],
@@ -1373,7 +1501,7 @@
      "location": "runtime"
     },
     {
-     "check_target": "bc-db:migrations/0137_demo_admission_refusal_recorder.sql: the refusal recorder refuses a refusal that has an absent input and no finding that names it (`refusal_missing_not_named`).",
+     "check_target": "bc-db:migrations/0137_demo_admission_refusal_recorder.sql and bc-db:migrations/0119_demo_run_refusal_evidence.sql: demo_staging.fn_record_demo_run_refusal and demo.fn_record_demo_metric_refusal refuse any refusal with an absent input and no naming finding (refusal_missing_not_named), a named absence whose value is present, or a partial canonical pair; called by bc-core demo-co-producer.ts and demo-commit-refusal-record.ts. Demo plane.",
      "location": "database"
     },
     {
@@ -1427,8 +1555,16 @@
      "location": "runtime"
     },
     {
-     "check_target": "bc-core:src/__architecture__/d575-tenant-tx-seam.spec.ts: a Tenant Database call that does not go through the tenant transaction guard fails the bc-core checks, with a shrink-only baseline.",
+     "check_target": "bc-core:src/__architecture__/d575-tenant-tx-seam.spec.ts: a Tenant Database call that does not go through the tenant transaction guard fails the bc-core checks; the unguarded-site register is empty and held at zero (PRG-70 L7), and TenantConnectionService exposes no raw pool accessor.",
      "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/tenancy/tenant-unit-owner.ts (readyFor, assertActOpen) with tenant-admission.ts (admitBySlug, admitById, readmit) and tenant-act-scope.ts: a tenant unit runs only for a sealed admitted identity of an active tenant, re-admitted before every read-write unit, and only inside an open named act; otherwise it is refused before any connection.",
+     "location": "runtime"
+    },
+    {
+     "check_target": "bc-core:src/tenancy/tenant-unit-refusal.recorder.ts (record, insert), from tenant-unit-owner.ts: each tenant unit refused in a served, non-dry act leaves one row in tenant.tenant_unit_refusal (bc-db 0221, 0230) citing RUL-e895a4, named by the refusal. If the row cannot be written, the act halts, nothing after it runs, and the act ledger records the insert error; if that append fails too, it halts with both errors, no durable record. An unserved build (RL-71) or dry run (RL-56) opens no unit.",
+     "location": "runtime"
     }
    ],
    "status": "in_force",
@@ -1461,7 +1597,7 @@
      "location": "database"
     },
     {
-     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts: admission records the currency version selected by the business date and refuses a record with no applicable version (currency_version_absent), or with a required local currency that is missing (local_currency_absent) or differs (local_currency_differs).",
+     "check_target": "bc-core:src/boundary/admission-tenant-facts.ts and admission-stamp-outcomes.ts (with bc-db 0145 and 0146): admission records the currency and its version selected by the business date, which for a starting position is its start day, never by observation time, and refuses a record with no applicable version (currency_version_absent), or with a required local currency that is missing (local_currency_absent) or differs (local_currency_differs). Demo plane.",
      "location": "runtime"
     },
     {
@@ -1505,12 +1641,16 @@
      "location": "runtime"
     },
     {
-     "check_target": "none yet: TSK-7f6594",
-     "location": "restore_proof"
+     "check_target": "bc-core:src/boundary/governed-metric-runtime.ts localCurrencyFunctionalDefect refuses a local_currency amount not in the legal entity's recorded functional currency (MC_DEFECT_LOCAL_CURRENCY_NOT_FUNCTIONAL, citing RL-41) or with none recorded (MC_DEFECT_LOCAL_CURRENCY_MISSING); src/schema-provisioner/shared-canonical-object-read.ts reads functional currency through demo.admission_stamp to demo.legal_entity_currency_version. Demo plane.",
+     "location": "runtime"
     },
     {
      "check_target": "bc-core:src/__architecture__/rl41-no-rate-of-its-own.spec.ts: no evaluation, proof or snapshot file, and no module one loads, names an exchange, conversion or currency rate or a currency conversion, in code or SQL.",
      "location": "ci"
+    },
+    {
+     "check_target": "bc-core:src/boundary/composite-guards.ts",
+     "location": "runtime"
     }
    ],
    "status": "in_force",
@@ -1587,6 +1727,10 @@
     {
      "check_target": "bc-db:tools/tests/platform-refusal-vectors.test.sh, RL-23: trg_member_legacy_pointer refuses a write of metric_directory.member.realized_metric_contract_uid, and the column list of the member is pinned",
      "location": "ci"
+    },
+    {
+     "check_target": "bc-db:migrations/0235_member_realized_reads_operative_only.sql: metric_directory.v_member_realized reads the realized state only from realization_operative, the operative Metric Realization record; the legacy pointer and candidate_source_ref_json fallbacks are gone.",
+     "location": "database"
     }
    ],
    "status": "in_force",
