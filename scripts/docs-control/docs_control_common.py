@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -9,6 +10,7 @@ import posixpath
 import re
 import sqlite3
 import subprocess
+import sys
 from collections.abc import Iterator
 from pathlib import Path
 from urllib.parse import urlparse
@@ -351,8 +353,67 @@ def append_missing_files_section(
 
 
 def write_markdown_report(report_path: Path, lines: list[str]) -> None:
+    """Write the report of an acting run. A dry run prints it and writes no file."""
+    if _dry_depth[0]:
+        print("\n".join(lines))
+        return
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"wrote {report_path}")
+
+
+# RL-56 (RUL-78c5f2): a dry run runs with no write capability.
+_WRITE_FLAGS = os.O_WRONLY | os.O_RDWR | os.O_CREAT | os.O_TRUNC | os.O_APPEND
+_CHANGES = frozenset(("os.mkdir", "os.rmdir", "os.remove", "os.rename", "os.truncate", "os.chmod", "os.link",
+                      "os.symlink", "os.system", "shutil.copyfile", "shutil.rmtree"))
+_dry_depth = [0]
+_hooked = [False]
+
+
+class DryRunWrite(PermissionError):
+    """A dry run tried to write."""
+
+
+def _refuse_writes(event: str, args: tuple) -> None:
+    if not _dry_depth[0]:
+        return
+    writes = (
+        (event == "open" and bool((args[2] or 0) & _WRITE_FLAGS) and str(args[0]) != os.devnull)
+        or (event == "sqlite3.connect" and "mode=ro" not in str(args[0]) and str(args[0]) != ":memory:")
+        or (event == "subprocess.Popen" and not _is_git_read(args[1]))
+        or event in _CHANGES
+    )
+    if writes:
+        raise DryRunWrite(f"a dry run cannot write (RL-56): {event} {args[0] if args else ''}")
+
+
+def _is_git_read(argv: object) -> bool:
+    words = [str(a) for a in argv] if isinstance(argv, (list, tuple)) else []
+    rest = words[3:] if words[1:2] == ["-C"] else words[1:]
+    return words[:1] == ["git"] and rest[:1] in (["rev-parse"], ["log"], ["show"], ["ls-files"])
+
+
+@contextlib.contextmanager
+def dry_run(on: bool) -> Iterator[None]:
+    """When `on`, refuse every file write, directory change, writable database and child command but a git read."""
+    if not on:
+        yield
+        return
+    if not _hooked[0]:
+        sys.addaudithook(_refuse_writes)  # a hook cannot be removed: it does nothing outside this block
+        _hooked[0] = True
+    _dry_depth[0] += 1
+    try:
+        yield
+    finally:
+        _dry_depth[0] -= 1
+
+
+def connect_db(path: Path) -> sqlite3.Connection:
+    """The control database: read-only in a dry run."""
+    if _dry_depth[0]:
+        return sqlite3.connect(f"file:{path.resolve().as_posix()}?mode=ro", uri=True)
+    return sqlite3.connect(path)
 
 
 def reference_class(path: Path) -> str:

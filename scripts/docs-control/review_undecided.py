@@ -9,6 +9,8 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
+from docs_control_common import dry_run, connect_db, write_markdown_report
+
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "undecided-review.md"
@@ -456,8 +458,7 @@ def write_report(run_id: int, dry_run: bool, decisions: list[tuple[sqlite3.Row, 
             )
             + " |"
         )
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:
@@ -468,20 +469,20 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if not DB_PATH.exists():
-        raise SystemExit(f"database not found: {DB_PATH}")
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        run_id = latest_run_id(conn)
-        rows = undecided_rows(conn, run_id)
-        decisions = [(row, decide(row)) for row in rows]
-        if args.apply:
-            for row, decision in decisions:
-                update_decision(conn, row, decision)
-            conn.commit()
-        write_report(run_id, not args.apply, decisions)
-    print(f"reviewed={len(decisions)} apply={args.apply}")
-    print(f"wrote {REPORT_PATH}")
+    with dry_run(not args.apply):
+        if not DB_PATH.exists():
+            raise SystemExit(f"database not found: {DB_PATH}")
+        with connect_db(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            run_id = latest_run_id(conn)
+            rows = undecided_rows(conn, run_id)
+            decisions = [(row, decide(row)) for row in rows]
+            if args.apply:
+                for row, decision in decisions:
+                    update_decision(conn, row, decision)
+                conn.commit()
+            write_report(run_id, not args.apply, decisions)
+        print(f"reviewed={len(decisions)} apply={args.apply}")
 
 
 if __name__ == "__main__":

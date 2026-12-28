@@ -16,6 +16,7 @@ from docs_control_common import (
     upsert_target_document_row,
     within,
     write_markdown_report,
+    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -203,45 +204,45 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if not DB_PATH.exists():
-        raise SystemExit(f"database not found: {DB_PATH}")
-    source_root = args.source.resolve()
-    decisions = tuple(args.decision or DEFAULT_DECISIONS)
-    sections = tuple(args.section or ())
-    statuses: Counter[str] = Counter()
-    samples: list[tuple[str, str, str, str]] = []
+    with dry_run(args.dry_run):
+        if not DB_PATH.exists():
+            raise SystemExit(f"database not found: {DB_PATH}")
+        source_root = args.source.resolve()
+        decisions = tuple(args.decision or DEFAULT_DECISIONS)
+        sections = tuple(args.section or ())
+        statuses: Counter[str] = Counter()
+        samples: list[tuple[str, str, str, str]] = []
 
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        run_id = latest_run_id(conn)
-        rows = rows_for_import(conn, run_id, decisions, sections, args.limit)
-        for row in rows:
-            source_path = Path(row["abs_path"])
-            target_path = resolve_target(row["target_path"])
-            validate_source_path(source_path, source_root)
-            status = "dry_run"
-            if not args.dry_run:
-                target_path.parent.mkdir(parents=True, exist_ok=True)
-                existed_before = target_path.exists()
-                if existed_before and not args.force:
-                    target_hash = sha256(target_path)
-                    if target_hash == row["sha256"]:
-                        status = "already_current"
-                        upsert_target_document(conn, row)
+        with connect_db(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            run_id = latest_run_id(conn)
+            rows = rows_for_import(conn, run_id, decisions, sections, args.limit)
+            for row in rows:
+                source_path = Path(row["abs_path"])
+                target_path = resolve_target(row["target_path"])
+                validate_source_path(source_path, source_root)
+                status = "dry_run"
+                if not args.dry_run:
+                    target_path.parent.mkdir(parents=True, exist_ok=True)
+                    existed_before = target_path.exists()
+                    if existed_before and not args.force:
+                        target_hash = sha256(target_path)
+                        if target_hash == row["sha256"]:
+                            status = "already_current"
+                            upsert_target_document(conn, row)
+                        else:
+                            status = "conflict_existing"
                     else:
-                        status = "conflict_existing"
-                else:
-                    shutil.copy2(source_path, target_path)
-                    status = "copied_overwrite" if args.force and existed_before else "copied"
-                    upsert_target_document(conn, row)
-            statuses[status] += 1
-            if len(samples) < 80:
-                samples.append((status, row["rel_path"], row["target_path"], row["decision_code"]))
-        if not args.dry_run:
-            conn.commit()
-    write_report(run_id, args.dry_run, args.force, decisions, sections, statuses, samples)
-    print(f"rows={len(rows)} results={dict(statuses)}")
-    print(f"wrote {REPORT_PATH}")
+                        shutil.copy2(source_path, target_path)
+                        status = "copied_overwrite" if args.force and existed_before else "copied"
+                        upsert_target_document(conn, row)
+                statuses[status] += 1
+                if len(samples) < 80:
+                    samples.append((status, row["rel_path"], row["target_path"], row["decision_code"]))
+            if not args.dry_run:
+                conn.commit()
+        write_report(run_id, args.dry_run, args.force, decisions, sections, statuses, samples)
+        print(f"rows={len(rows)} results={dict(statuses)}")
 
 
 if __name__ == "__main__":

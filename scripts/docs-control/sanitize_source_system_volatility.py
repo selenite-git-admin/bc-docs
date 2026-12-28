@@ -8,6 +8,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from docs_control_common import dry_run, write_markdown_report
+
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SYSTEM_ROOT = ROOT / "docs" / "reference" / "source-systems"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "source-system-volatility-sanitization-report.md"
@@ -279,8 +281,7 @@ def write_report(replacements: list[Replacement], dry_run: bool) -> None:
     for item in replacements:
         rel_path = item.path.relative_to(ROOT).as_posix()
         lines.append(f"| {rel_path} | {item.heading} | {item.before_lines} | {item.after_lines} |")
-    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    write_markdown_report(REPORT_PATH, lines)
 
 
 def parse_args() -> argparse.Namespace:
@@ -291,16 +292,16 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    all_replacements: list[Replacement] = []
-    for path in source_files():
-        text = path.read_text(encoding="utf-8", errors="replace")
-        updated, replacements = sanitize_text(path, text)
-        all_replacements.extend(replacements)
-        if args.apply and updated != text:
-            path.write_text(updated, encoding="utf-8", newline="\n")
-    write_report(all_replacements, not args.apply)
-    print(f"files={len(set(item.path for item in all_replacements))} sections={len(all_replacements)} apply={args.apply}")
-    print(f"wrote {REPORT_PATH}")
+    with dry_run(not args.apply):
+        all_replacements: list[Replacement] = []
+        for path in source_files():
+            text = path.read_text(encoding="utf-8", errors="replace")
+            updated, replacements = sanitize_text(path, text)
+            all_replacements.extend(replacements)
+            if args.apply and updated != text:
+                path.write_text(updated, encoding="utf-8", newline="\n")
+        write_report(all_replacements, not args.apply)
+        print(f"files={len(set(item.path for item in all_replacements))} sections={len(all_replacements)} apply={args.apply}")
 
 
 if __name__ == "__main__":

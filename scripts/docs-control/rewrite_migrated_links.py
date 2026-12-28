@@ -15,6 +15,7 @@ from docs_control_common import (
     append_missing_files_section, clean_link, is_external_or_special,
     markdown_escape_pipes as markdown_escape, normalize_posix, parse_apply_args,
     relative_link, split_fragment, write_markdown_report,
+    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -172,28 +173,28 @@ def write_report(dry_run: bool, rewrites: list[Rewrite], skipped_missing_files: 
 
 def main() -> None:
     args = parse_apply_args(__doc__)
-    if not DB_PATH.exists():
-        raise SystemExit(f"database not found: {DB_PATH}")
-    with sqlite3.connect(DB_PATH) as conn:
-        docs = load_docs(conn)
-        source_map = load_source_map(conn)
-    all_rewrites: list[Rewrite] = []
-    skipped_missing_files: list[str] = []
-    for doc in docs:
-        path = ROOT / doc.target_path
-        if not path.exists():
-            skipped_missing_files.append(doc.target_path)
-            continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        new_text, rewrites = rewrite_text(doc, text, source_map)
-        if not rewrites:
-            continue
-        all_rewrites.extend(rewrites)
-        if args.apply:
-            path.write_text(new_text, encoding="utf-8")
-    write_report(not args.apply, all_rewrites, skipped_missing_files)
-    print(f"rewrites={len(all_rewrites)} files={len(set(r.canonical_path for r in all_rewrites))} apply={args.apply}")
-    print(f"wrote {REPORT_PATH}")
+    with dry_run(not args.apply):
+        if not DB_PATH.exists():
+            raise SystemExit(f"database not found: {DB_PATH}")
+        with connect_db(DB_PATH) as conn:
+            docs = load_docs(conn)
+            source_map = load_source_map(conn)
+        all_rewrites: list[Rewrite] = []
+        skipped_missing_files: list[str] = []
+        for doc in docs:
+            path = ROOT / doc.target_path
+            if not path.exists():
+                skipped_missing_files.append(doc.target_path)
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            new_text, rewrites = rewrite_text(doc, text, source_map)
+            if not rewrites:
+                continue
+            all_rewrites.extend(rewrites)
+            if args.apply:
+                path.write_text(new_text, encoding="utf-8")
+        write_report(not args.apply, all_rewrites, skipped_missing_files)
+        print(f"rewrites={len(all_rewrites)} files={len(set(r.canonical_path for r in all_rewrites))} apply={args.apply}")
 
 
 if __name__ == "__main__":

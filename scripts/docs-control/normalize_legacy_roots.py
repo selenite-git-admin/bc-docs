@@ -14,6 +14,7 @@ from docs_control_common import (
     latest_audit_run,
     markdown_escape_pipes as markdown_escape,
     write_markdown_report,
+    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -136,26 +137,26 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    if not DB_PATH.exists():
-        raise SystemExit(f"database not found: {DB_PATH}")
-    with sqlite3.connect(DB_PATH) as conn:
-        run_id = latest_audit_run(conn)
-        paths = candidate_paths(conn, run_id, args.scope)
-    all_changes: list[ReplacementCount] = []
-    missing_files: list[str] = []
-    for canonical_path in paths:
-        path = ROOT / canonical_path
-        if not path.exists():
-            missing_files.append(canonical_path)
-            continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        new_text, changes = normalize_text(canonical_path, text)
-        if changes and args.apply:
-            path.write_text(new_text, encoding="utf-8", newline="\n")
-        all_changes.extend(changes)
-    write_report(not args.apply, run_id, paths, all_changes, missing_files)
-    print(f"replacements={sum(change.count for change in all_changes)} files={len(set(change.canonical_path for change in all_changes))} apply={args.apply}")
-    print(f"wrote {REPORT_PATH}")
+    with dry_run(not args.apply):
+        if not DB_PATH.exists():
+            raise SystemExit(f"database not found: {DB_PATH}")
+        with connect_db(DB_PATH) as conn:
+            run_id = latest_audit_run(conn)
+            paths = candidate_paths(conn, run_id, args.scope)
+        all_changes: list[ReplacementCount] = []
+        missing_files: list[str] = []
+        for canonical_path in paths:
+            path = ROOT / canonical_path
+            if not path.exists():
+                missing_files.append(canonical_path)
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            new_text, changes = normalize_text(canonical_path, text)
+            if changes and args.apply:
+                path.write_text(new_text, encoding="utf-8", newline="\n")
+            all_changes.extend(changes)
+        write_report(not args.apply, run_id, paths, all_changes, missing_files)
+        print(f"replacements={sum(change.count for change in all_changes)} files={len(set(change.canonical_path for change in all_changes))} apply={args.apply}")
 
 
 if __name__ == "__main__":

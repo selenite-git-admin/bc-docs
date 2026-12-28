@@ -13,6 +13,7 @@ from docs_control_common import (
     append_missing_files_section, clean_link, code_text, latest_audit_run,
     markdown_escape_pipes as markdown_escape, normalize_posix, parse_apply_args,
     relative_link, split_fragment, write_markdown_report,
+    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -184,34 +185,34 @@ def write_report(
 
 def main() -> None:
     args = parse_apply_args(__doc__)
-    if not DB_PATH.exists():
-        raise SystemExit(f"database not found: {DB_PATH}")
-    with sqlite3.connect(DB_PATH) as conn:
-        run_id = latest_audit_run(conn)
-        targets_by_doc = missing_targets(conn, run_id)
-    by_name = file_index()
-    all_repairs: list[Repair] = []
-    unresolved_by_doc: dict[str, list[str]] = {}
-    missing_files: list[str] = []
-    for canonical_path, wanted_targets in targets_by_doc.items():
-        path = ROOT / canonical_path
-        if not path.exists():
-            missing_files.append(canonical_path)
-            continue
-        text = path.read_text(encoding="utf-8", errors="replace")
-        new_text, repairs, unresolved = rewrite_text(canonical_path, text, wanted_targets, by_name)
-        if repairs and args.apply:
-            path.write_text(new_text, encoding="utf-8", newline="\n")
-        all_repairs.extend(repairs)
-        if unresolved:
-            unresolved_by_doc[canonical_path] = unresolved
-    write_report(not args.apply, run_id, all_repairs, unresolved_by_doc, missing_files)
-    print(
-        "repairs="
-        f"{len(all_repairs)} files={len(set(repair.canonical_path for repair in all_repairs))} "
-        f"unresolved={sum(len(values) for values in unresolved_by_doc.values())} apply={args.apply}"
-    )
-    print(f"wrote {REPORT_PATH}")
+    with dry_run(not args.apply):
+        if not DB_PATH.exists():
+            raise SystemExit(f"database not found: {DB_PATH}")
+        with connect_db(DB_PATH) as conn:
+            run_id = latest_audit_run(conn)
+            targets_by_doc = missing_targets(conn, run_id)
+        by_name = file_index()
+        all_repairs: list[Repair] = []
+        unresolved_by_doc: dict[str, list[str]] = {}
+        missing_files: list[str] = []
+        for canonical_path, wanted_targets in targets_by_doc.items():
+            path = ROOT / canonical_path
+            if not path.exists():
+                missing_files.append(canonical_path)
+                continue
+            text = path.read_text(encoding="utf-8", errors="replace")
+            new_text, repairs, unresolved = rewrite_text(canonical_path, text, wanted_targets, by_name)
+            if repairs and args.apply:
+                path.write_text(new_text, encoding="utf-8", newline="\n")
+            all_repairs.extend(repairs)
+            if unresolved:
+                unresolved_by_doc[canonical_path] = unresolved
+        write_report(not args.apply, run_id, all_repairs, unresolved_by_doc, missing_files)
+        print(
+            "repairs="
+            f"{len(all_repairs)} files={len(set(repair.canonical_path for repair in all_repairs))} "
+            f"unresolved={sum(len(values) for values in unresolved_by_doc.values())} apply={args.apply}"
+        )
 
 
 if __name__ == "__main__":

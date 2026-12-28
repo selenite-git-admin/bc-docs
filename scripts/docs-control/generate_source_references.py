@@ -17,6 +17,7 @@ from docs_control_common import (
     source_commit,
     upsert_target_document_row,
     write_markdown_report,
+    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -551,44 +552,44 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    core_root = Path(args.core_root)
-    if not DB_PATH.exists():
-        raise SystemExit(f"database not found: {DB_PATH}")
-    generated_at = now_iso()
-    commit = source_commit(core_root)
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.row_factory = sqlite3.Row
-        targets = load_targets(conn)
-        planned = planned_generated_docs(conn)
-        controllers = [parse_controller(core_root, target) for target in targets if target.target_type == "controller"]
-        schemas = [parse_schema(core_root, target) for target in targets if target.target_type == "schema"]
-        outputs = planned_outputs(controllers, schemas, targets, commit, generated_at)
-        generated: list[str] = []
-        skipped: list[str] = []
-        for canonical_path, (title, text, source_targets) in sorted(outputs.items()):
-            additional_code_index = canonical_path.startswith(f"{CODE_INDEX_ROOT}/")
-            if canonical_path not in planned and not additional_code_index:
-                skipped.append(canonical_path)
-                continue
+    with dry_run(not args.apply):
+        core_root = Path(args.core_root)
+        if not DB_PATH.exists():
+            raise SystemExit(f"database not found: {DB_PATH}")
+        generated_at = now_iso()
+        commit = source_commit(core_root)
+        with connect_db(DB_PATH) as conn:
+            conn.row_factory = sqlite3.Row
+            targets = load_targets(conn)
+            planned = planned_generated_docs(conn)
+            controllers = [parse_controller(core_root, target) for target in targets if target.target_type == "controller"]
+            schemas = [parse_schema(core_root, target) for target in targets if target.target_type == "schema"]
+            outputs = planned_outputs(controllers, schemas, targets, commit, generated_at)
+            generated: list[str] = []
+            skipped: list[str] = []
+            for canonical_path, (title, text, source_targets) in sorted(outputs.items()):
+                additional_code_index = canonical_path.startswith(f"{CODE_INDEX_ROOT}/")
+                if canonical_path not in planned and not additional_code_index:
+                    skipped.append(canonical_path)
+                    continue
+                if args.apply:
+                    path = ROOT / canonical_path
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(text, encoding="utf-8", newline="\n")
+                    target_doc_id = upsert_target_doc(conn, canonical_path, title, planned.get(canonical_path))
+                    upsert_generated_reference(
+                        conn,
+                        target_doc_id,
+                        canonical_path,
+                        commit,
+                        generated_at,
+                        source_fingerprint(source_targets, commit),
+                    )
+                generated.append(canonical_path)
             if args.apply:
-                path = ROOT / canonical_path
-                path.parent.mkdir(parents=True, exist_ok=True)
-                path.write_text(text, encoding="utf-8", newline="\n")
-                target_doc_id = upsert_target_doc(conn, canonical_path, title, planned.get(canonical_path))
-                upsert_generated_reference(
-                    conn,
-                    target_doc_id,
-                    canonical_path,
-                    commit,
-                    generated_at,
-                    source_fingerprint(source_targets, commit),
-                )
-            generated.append(canonical_path)
-        if args.apply:
-            conn.commit()
-    write_report(generated, skipped, not args.apply, commit)
-    print(f"generated={len(generated)} skipped={len(skipped)} apply={args.apply}")
-    print(f"wrote {REPORT_PATH}")
+                conn.commit()
+        write_report(generated, skipped, not args.apply, commit)
+        print(f"generated={len(generated)} skipped={len(skipped)} apply={args.apply}")
 
 
 if __name__ == "__main__":
