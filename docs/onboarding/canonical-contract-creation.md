@@ -248,7 +248,7 @@ Tier 1 CCs do not require a `readiness_gate`. Tier 2 CCs (derived; consume prece
 
 ## Step 8: Assemble, Validate, Activate
 
-The actor assembles the `barecount/canonical/v1` envelope (header plus body) and submits to `POST /api/contracts` with `category: canonical`. The CC validation gate runs all thirteen checks below. On pass, the actor follows the contract lifecycle: submit for review, approve, then activate through the version lifecycle endpoints. `submit` alone does not make the version active.
+The actor assembles the `barecount/canonical/v1` envelope (header plus body) and submits to `POST /api/contracts` with `category: canonical`. The CC validation gate runs all thirteen checks below. On pass, the actor follows the contract lifecycle: submit for review, approve, then activate through the version lifecycle endpoints. `submit` alone does not make the version active. The version lifecycle endpoints and `POST /api/contracts/{contractId}/versions` each need an `Idempotency-Key` header (8 to 200 characters, no surrounding space). The caller chooses the key, one per act.
 
 **Governing source.** The Contract Grammar.
 
