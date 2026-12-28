@@ -46,6 +46,7 @@ Rule RL-44 (RUL-8dfacf) needs one in-force ADR that lists every check that can m
    - No effective decision exists, or it is not PASS (`resolveEffectivePassDecisionInTx`).
    - The Demoed record, its proof subject, its canonical contract version or its matching values fail (`assertCandidateDemoedInTx`).
    - A pinned input metric contract version is not active and Demoed (`assertPinnedInputsProvenActiveInTx`).
+   - A canonical contract version it pins, directly or through others, is a correction that is not yet active (`assertPinnedCorrectionsActiveInTx`, RL-108 (RUL-698341)). Added 2026-12-28 with the code that adds it (PRG-10 M2.3). The correction and the version activate as one set.
    - The certificate actor or the authorizing role is refused (`insertCert`).
    - The version is not intrinsic-decision-ready (`bindAdmitEvidenceAndAssertInTx`).
    - For `readmitCorrectedMetric`, the version is not in an open accepted reintake batch.
