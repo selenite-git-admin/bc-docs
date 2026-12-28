@@ -18,7 +18,7 @@ Under `DEC-346ae7` (Amendment 1, 2026-12-17), an active metric version makes one
 
 The `metric_audit` schema holds 39 tables, 1 view, and 61 functions. That schema and its `bc-core` code served the earlier multi-step external-audit exchange, checker-import lane, and audit-run/decision ceremony (`DEC-793e13`, `DEC-9f7c18`). In live state before the RL-165 window, the platform held 0 MCVs, 0 `mcf.certification_record` rows, 0 `metric_audit.decision` rows, and 0 `metric_audit.audit_run` rows. `metric_audit.decision` only echoed `judgeCandidate`, `fn_c6_run_cascade` had 0 `bc-core` callers, and `mcf.mcv_closure_dependency` had 0 rows and 0 writers. The 46 rows across 7 preserved feed and signer archive tables had zero active referents. That followed `bc-db` migration `0079`, which copied and cleared the pre-launch corpus.
 
-Keeping dead `metric_audit` tables would require splitting them to satisfy RL-165's 20-column cap. That would add four child tables and over 1,000 lines of migration SQL to preserve retired machinery. Retiring the schema in one replacement migration (`0253`) inside the RL-165 window (`0249`–`0255`) removes unused schema debt. It avoids rewriting two `metric_audit` functions in `0252` and cuts W6-P `bc_platform_runtime` EXECUTE pins from 32 to 23. It also aligns the database and server directly with `DEC-346ae7` Amendment 1 while preserving every emitted-evidence invariant in `mcf`.
+Keeping dead `metric_audit` tables would require splitting them to satisfy the 20-column cap of RL-165 (RUL-7ab1c2). That would add four child tables and over 1,000 lines of migration SQL to preserve retired machinery. Retiring the schema in one replacement migration (`0253`) inside the RL-165 window (`0249`–`0255`) removes unused schema debt. It avoids rewriting two `metric_audit` functions in `0252` and cuts W6-P `bc_platform_runtime` EXECUTE pins from 32 to 23. It also aligns the database and server directly with `DEC-346ae7` Amendment 1 while preserving every emitted-evidence invariant in `mcf`.
 
 ## Decision
 
@@ -66,7 +66,7 @@ Three retired paths are removed in both database and server code:
 - **The `audit_blocked` cascade (C6):** `audit_blocked` state transitions, `metric_audit.invalidation`, `fn_c6_run_cascade`, and `mcf.mcv_closure_dependency` are removed.
 - **The rejected exit:** `mcf.rejected_version_retirement` and `POST .../:mcvUid/retire-rejected` are removed. All pre-certification exits use `withdraw-retire`.
 
-### 5. Database and code retirement (`bc-db` migration `0253`, inside RL-165 window `0249`–`0255`)
+### 5. Database and code retirement (`bc-db` migration `0253`, inside RL-165 (RUL-7ab1c2) window `0249`–`0255`)
 
 - Drops schema `metric_audit`, including all 39 tables, view `v_audit_run`, and all 61 `metric_audit` functions. Those 39 tables include the 9 preserved feed and signer archive tables. Those 9 tables held 46 orphaned pre-launch rows across 7 populated tables, snapshotted in the pre-window backup. `fn_demoed_record_activatable` is relocated to `mcf.fn_demoed_record_activatable`.
 - Drops collateral dependent objects: `mcf.rejected_version_retirement`, `mcf.mcv_closure_dependency`, `metric_directory.off_pool_exception_event`, `metric_directory.off_pool_operative`, `mcf.fn_rre_record_insert_guard`, and `metric_directory.fn_off_pool_guard` / `fn_off_pool_operative_maint` / `fn_effective_off_pool`.
