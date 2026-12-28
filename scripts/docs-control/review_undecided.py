@@ -9,8 +9,6 @@ from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 
-from docs_control_common import dry_run, connect_db, write_markdown_report
-
 ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = ROOT / "docs-control" / "docs-control.db"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "undecided-review.md"
@@ -416,7 +414,7 @@ def markdown_escape(value: object) -> str:
     return str(value or "").replace("|", "\\|")
 
 
-def write_report(run_id: int, dry_run: bool, decisions: list[tuple[sqlite3.Row, dict[str, object]]]) -> None:
+def write_report(run_id: int, decisions: list[tuple[sqlite3.Row, dict[str, object]]]) -> None:
     decision_counts = Counter(decision["decision_code"] for _, decision in decisions)
     bucket_counts = Counter(decision["bucket"] for _, decision in decisions)
     confidence_counts = Counter(decision["confidence"] for _, decision in decisions)
@@ -425,7 +423,6 @@ def write_report(run_id: int, dry_run: bool, decisions: list[tuple[sqlite3.Row, 
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
         f"Inventory run: `{run_id}`",
-        f"Dry run: `{dry_run}`",
         f"Rows reviewed: `{len(decisions)}`",
         "",
         "## Decision Summary",
@@ -458,31 +455,31 @@ def write_report(run_id: int, dry_run: bool, decisions: list[tuple[sqlite3.Row, 
             )
             + " |"
         )
-    write_markdown_report(REPORT_PATH, lines)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="apply decisions to migration_decisions")
+    parser.add_argument("--apply", action="store_true", required=True, help="apply decisions to migration_decisions")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    with dry_run(not args.apply):
-        if not DB_PATH.exists():
-            raise SystemExit(f"database not found: {DB_PATH}")
-        with connect_db(DB_PATH) as conn:
-            conn.row_factory = sqlite3.Row
-            run_id = latest_run_id(conn)
-            rows = undecided_rows(conn, run_id)
-            decisions = [(row, decide(row)) for row in rows]
-            if args.apply:
-                for row, decision in decisions:
-                    update_decision(conn, row, decision)
-                conn.commit()
-            write_report(run_id, not args.apply, decisions)
-        print(f"reviewed={len(decisions)} apply={args.apply}")
+    if not DB_PATH.exists():
+        raise SystemExit(f"database not found: {DB_PATH}")
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.row_factory = sqlite3.Row
+        run_id = latest_run_id(conn)
+        rows = undecided_rows(conn, run_id)
+        decisions = [(row, decide(row)) for row in rows]
+        for row, decision in decisions:
+            update_decision(conn, row, decision)
+        conn.commit()
+        write_report(run_id, decisions)
+    print(f"reviewed={len(decisions)}")
+    print(f"wrote {REPORT_PATH}")
 
 
 if __name__ == "__main__":

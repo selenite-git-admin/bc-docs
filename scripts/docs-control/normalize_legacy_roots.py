@@ -14,7 +14,6 @@ from docs_control_common import (
     latest_audit_run,
     markdown_escape_pipes as markdown_escape,
     write_markdown_report,
-    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -73,7 +72,6 @@ def normalize_text(canonical_path: str, text: str) -> tuple[str, list[Replacemen
 
 
 def write_report(
-    dry_run: bool,
     run_id: int,
     target_paths: list[str],
     changes: list[ReplacementCount],
@@ -88,7 +86,6 @@ def write_report(
         "# Legacy Root Normalization Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Audit run source: `{run_id}`",
         f"Candidate files: `{len(target_paths)}`",
         f"Replacements: `{sum(change.count for change in changes)}`",
@@ -125,7 +122,7 @@ def write_report(
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="write changes to Markdown files")
+    parser.add_argument("--apply", action="store_true", required=True, help="write changes to Markdown files")
     parser.add_argument(
         "--scope",
         choices=["errors", "all-stale"],
@@ -137,26 +134,26 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    with dry_run(not args.apply):
-        if not DB_PATH.exists():
-            raise SystemExit(f"database not found: {DB_PATH}")
-        with connect_db(DB_PATH) as conn:
-            run_id = latest_audit_run(conn)
-            paths = candidate_paths(conn, run_id, args.scope)
-        all_changes: list[ReplacementCount] = []
-        missing_files: list[str] = []
-        for canonical_path in paths:
-            path = ROOT / canonical_path
-            if not path.exists():
-                missing_files.append(canonical_path)
-                continue
-            text = path.read_text(encoding="utf-8", errors="replace")
-            new_text, changes = normalize_text(canonical_path, text)
-            if changes and args.apply:
-                path.write_text(new_text, encoding="utf-8", newline="\n")
-            all_changes.extend(changes)
-        write_report(not args.apply, run_id, paths, all_changes, missing_files)
-        print(f"replacements={sum(change.count for change in all_changes)} files={len(set(change.canonical_path for change in all_changes))} apply={args.apply}")
+    if not DB_PATH.exists():
+        raise SystemExit(f"database not found: {DB_PATH}")
+    with sqlite3.connect(DB_PATH) as conn:
+        run_id = latest_audit_run(conn)
+        paths = candidate_paths(conn, run_id, args.scope)
+    all_changes: list[ReplacementCount] = []
+    missing_files: list[str] = []
+    for canonical_path in paths:
+        path = ROOT / canonical_path
+        if not path.exists():
+            missing_files.append(canonical_path)
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        new_text, changes = normalize_text(canonical_path, text)
+        if changes:
+            path.write_text(new_text, encoding="utf-8", newline="\n")
+        all_changes.extend(changes)
+    write_report(run_id, paths, all_changes, missing_files)
+    print(f"replacements={sum(change.count for change in all_changes)} files={len(set(change.canonical_path for change in all_changes))}")
+    print(f"wrote {REPORT_PATH}")
 
 
 if __name__ == "__main__":

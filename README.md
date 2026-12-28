@@ -25,7 +25,6 @@ python scripts/docs-control/inventory_v3.py --source C:\MyProjects\bc-docs-v3-re
 python scripts/docs-control/classify_migration.py
 python scripts/docs-control/report_inventory.py
 python scripts/docs-control/report_migration_plan.py
-python scripts/docs-control/import_approved.py --dry-run
 python scripts/docs-control/import_approved.py
 python scripts/docs-control/seed_navigation.py
 python scripts/docs-control/audit_target_docs.py

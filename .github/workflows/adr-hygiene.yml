@@ -35,7 +35,7 @@ jobs:
         run: python -m unittest discover -s scripts/docs-control -p 'test_rl67_*.py'
       - name: Zero-scan guards (RL-65; each docs-control check fails when it scans nothing)
         run: python -m unittest discover -s scripts/docs-control -p 'test_zero_scan_*.py'
-      - name: RL-56 no docs-control dry run writes (planted writes and an unguarded script are refused)
+      - name: No dry-run mode or name in a script (RL-56)
         run: python -m unittest discover -s scripts/docs-control -p 'test_rl56_*.py'
       - name: Foundation facts tests (RL-61; planted breach per generated section)
         run: python -m unittest discover -s scripts/docs-control -p 'test_foundation_facts.py'

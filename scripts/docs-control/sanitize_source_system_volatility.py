@@ -8,8 +8,6 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from docs_control_common import dry_run, write_markdown_report
-
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_SYSTEM_ROOT = ROOT / "docs" / "reference" / "source-systems"
 REPORT_PATH = ROOT / "docs-control" / "reports" / "source-system-volatility-sanitization-report.md"
@@ -264,12 +262,11 @@ def sanitize_text(path: Path, text: str) -> tuple[str, list[Replacement]]:
     return updated.rstrip() + "\n", replacements
 
 
-def write_report(replacements: list[Replacement], dry_run: bool) -> None:
+def write_report(replacements: list[Replacement]) -> None:
     lines = [
         "# Source-System Volatility Sanitization Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Files changed: `{len(set(item.path for item in replacements))}`",
         f"Sections replaced: `{len(replacements)}`",
         "",
@@ -281,27 +278,28 @@ def write_report(replacements: list[Replacement], dry_run: bool) -> None:
     for item in replacements:
         rel_path = item.path.relative_to(ROOT).as_posix()
         lines.append(f"| {rel_path} | {item.heading} | {item.before_lines} | {item.after_lines} |")
-    write_markdown_report(REPORT_PATH, lines)
+    REPORT_PATH.parent.mkdir(parents=True, exist_ok=True)
+    REPORT_PATH.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply", action="store_true", help="rewrite matching source-system sections")
+    parser.add_argument("--apply", action="store_true", required=True, help="rewrite matching source-system sections")
     return parser.parse_args()
 
 
 def main() -> None:
     args = parse_args()
-    with dry_run(not args.apply):
-        all_replacements: list[Replacement] = []
-        for path in source_files():
-            text = path.read_text(encoding="utf-8", errors="replace")
-            updated, replacements = sanitize_text(path, text)
-            all_replacements.extend(replacements)
-            if args.apply and updated != text:
-                path.write_text(updated, encoding="utf-8", newline="\n")
-        write_report(all_replacements, not args.apply)
-        print(f"files={len(set(item.path for item in all_replacements))} sections={len(all_replacements)} apply={args.apply}")
+    all_replacements: list[Replacement] = []
+    for path in source_files():
+        text = path.read_text(encoding="utf-8", errors="replace")
+        updated, replacements = sanitize_text(path, text)
+        all_replacements.extend(replacements)
+        if updated != text:
+            path.write_text(updated, encoding="utf-8", newline="\n")
+    write_report(all_replacements)
+    print(f"files={len(set(item.path for item in all_replacements))} sections={len(all_replacements)}")
+    print(f"wrote {REPORT_PATH}")
 
 
 if __name__ == "__main__":

@@ -19,7 +19,6 @@ from docs_control_common import (
     parse_apply_args,
     within,
     write_markdown_report,
-    dry_run, connect_db,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -89,14 +88,13 @@ def rewrite_text(canonical_path: str, text: str) -> tuple[str, list[Replacement]
     return LINK_RE.sub(replace, text), replacements
 
 
-def write_report(dry_run: bool, replacements: list[Replacement], missing_files: list[str]) -> None:
+def write_report(replacements: list[Replacement], missing_files: list[str]) -> None:
     by_doc = Counter(replacement.canonical_path for replacement in replacements)
     by_reason = Counter(replacement.reason for replacement in replacements)
     lines = [
         "# Local Link Normalization Report",
         "",
         f"Generated: `{datetime.now(timezone.utc).isoformat()}`",
-        f"Dry run: `{dry_run}`",
         f"Replacements: `{len(replacements)}`",
         f"Files touched: `{len(by_doc)}`",
         f"Missing registered files skipped: `{len(missing_files)}`",
@@ -132,25 +130,25 @@ def write_report(dry_run: bool, replacements: list[Replacement], missing_files: 
 
 def main() -> None:
     args = parse_apply_args(__doc__)
-    with dry_run(not args.apply):
-        if not DB_PATH.exists():
-            raise SystemExit(f"database not found: {DB_PATH}")
-        with connect_db(DB_PATH) as conn:
-            paths = target_paths(conn)
-        all_replacements: list[Replacement] = []
-        missing_files: list[str] = []
-        for canonical_path in paths:
-            path = ROOT / canonical_path
-            if not path.exists():
-                missing_files.append(canonical_path)
-                continue
-            text = path.read_text(encoding="utf-8", errors="replace")
-            new_text, replacements = rewrite_text(canonical_path, text)
-            if replacements and args.apply:
-                path.write_text(new_text, encoding="utf-8", newline="\n")
-            all_replacements.extend(replacements)
-        write_report(not args.apply, all_replacements, missing_files)
-        print(f"replacements={len(all_replacements)} files={len(set(r.canonical_path for r in all_replacements))} apply={args.apply}")
+    if not DB_PATH.exists():
+        raise SystemExit(f"database not found: {DB_PATH}")
+    with sqlite3.connect(DB_PATH) as conn:
+        paths = target_paths(conn)
+    all_replacements: list[Replacement] = []
+    missing_files: list[str] = []
+    for canonical_path in paths:
+        path = ROOT / canonical_path
+        if not path.exists():
+            missing_files.append(canonical_path)
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        new_text, replacements = rewrite_text(canonical_path, text)
+        if replacements:
+            path.write_text(new_text, encoding="utf-8", newline="\n")
+        all_replacements.extend(replacements)
+    write_report(all_replacements, missing_files)
+    print(f"replacements={len(all_replacements)} files={len(set(r.canonical_path for r in all_replacements))}")
+    print(f"wrote {REPORT_PATH}")
 
 
 if __name__ == "__main__":
