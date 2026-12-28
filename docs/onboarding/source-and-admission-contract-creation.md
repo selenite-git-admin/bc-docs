@@ -81,6 +81,7 @@ The actor selects a Source Catalog object (drilling Provider to System to Versio
 
 ```
 POST /api/contracts
+Idempotency-Key: {act-key}
 {
   "name": "sc__ecc__bkpf",
   "displayName": "SC ECC BKPF",
@@ -151,6 +152,7 @@ The actor selects the active SC the AC will govern and submits the AC identity:
 
 ```
 POST /api/contracts
+Idempotency-Key: {act-key}
 {
   "name": "ac__ecc__bkpf",
   "displayName": "AC ECC BKPF",
