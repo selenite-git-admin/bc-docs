@@ -332,6 +332,12 @@ class HeldEntryTests(unittest.TestCase):
     def test_a_closure_whose_range_covers_the_migration_is_refused(self):
         self.assertEqual(self.run_held("0249-0255", "window 1").returncode, 1)
 
+    def test_the_window_1_folder_list_is_refused(self):
+        self.assertEqual(self.run_held("0249-0254-0255", "window 1 applied").returncode, 1)
+
+    def test_a_list_folder_without_the_number_keeps_the_entry(self):
+        self.assertEqual(self.run_held("0249-0254-0256", "applied").returncode, 0)
+
     def test_a_closure_that_names_the_migration_is_refused(self):
         self.assertEqual(self.run_held("window-1", "| 244 | `0255_contract_canonical_mapping_parity` |").returncode, 1)
 

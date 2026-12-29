@@ -617,8 +617,9 @@ def held_applied_findings(root: Path, bc_db: Path) -> list[str]:
         name = entry["migration"].removesuffix(".sql")
         number = int(name.split("_", 1)[0])
         for folder, text in closures:
-            span = re.fullmatch(r"(\d{4})-(\d{4})", folder)
-            covered = folder == f"{number:04d}" or bool(span and int(span[1]) <= number <= int(span[2]))
+            # bc-db folder names: one number, a two-end range (0264-0268), or a list (0249-0254-0255).
+            parts = [int(p) for p in folder.split("-")] if re.fullmatch(r"\d{4}(-\d{4})*", folder) else []
+            covered = number in parts or (len(parts) == 2 and parts[0] <= number <= parts[1])
             if covered or name in text:
                 found.append(f"not_applied_live still holds {name}, but docs/dbcp/{folder}/window-closure.md records "
                              "its window: remove the entry and take the facts snapshot again")
