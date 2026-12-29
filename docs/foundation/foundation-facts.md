@@ -5,14 +5,14 @@ status: generated
 generator: scripts/docs-control/foundation_facts.py
 source_repo: bc-db, bc-core, bc-docs
 source_commit: 92d4ac70e90c5b14715aaf1d3682ca3087b9459d
-generated_at: 2026-12-26
+generated_at: 2026-12-29
 ---
 
 # Foundation facts (generated)
 
 GENERATED. Do not edit. Regenerate with `python scripts/docs-control/foundation_facts.py write`; CI runs `python scripts/docs-control/foundation_facts.py check`, which refuses a section that differs from its source (RL-61).
 
-Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-26 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
+Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-29 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
 
 <!-- BEGIN GENERATED foundation-facts id=adr.status-set -->
 *The allowed status set of a decision record (held row F-011).*
@@ -149,20 +149,6 @@ Edges: 10.
 
 States: 5 (`draft`, `review`, `approved`, `active`, `superseded`).
 <!-- END GENERATED foundation-facts id=scc_map.states -->
-
-No transition guard in the substrate for this family.
-
-## Canonical Mapping (superseded supporting schema)
-
-<!-- BEGIN GENERATED foundation-facts id=canonical_mapping.states -->
-*Canonical Mapping (superseded supporting schema): states (held rows F-016, F-018).*
-
-| Table | CHECK | States |
-|---|---|---|
-| `contract.canonical_mapping_version` | `canonical_mapping_version_governance_state_code_check` | `draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded` |
-
-States: 6 (`draft`, `review`, `approved`, `pending_provisioning`, `active`, `superseded`).
-<!-- END GENERATED foundation-facts id=canonical_mapping.states -->
 
 No transition guard in the substrate for this family.
 

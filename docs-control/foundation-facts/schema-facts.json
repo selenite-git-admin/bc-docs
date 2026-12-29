@@ -1,6 +1,6 @@
 {
   "source_database": "bc_platform_dev",
-  "read_on": "2026-12-26",
+  "read_on": "2026-12-29",
   "reader": "bc-postgres MCP pg_query (SELECT only), catalog reads only",
   "queries_file": "docs-control/foundation-facts/schema-facts.sql",
   "note": "Each key holds the rows of the query of the same name in schema-facts.sql, in that query's order.",
@@ -33,11 +33,6 @@
     {
       "schema_name": "contract",
       "table_name": "canonical_contract_version",
-      "column_name": "governance_state_code"
-    },
-    {
-      "schema_name": "contract",
-      "table_name": "canonical_mapping_version",
       "column_name": "governance_state_code"
     },
     {
@@ -117,13 +112,6 @@
       "table_name": "canonical_contract_version",
       "column_name": "governance_state_code",
       "constraint_name": "canonical_contract_version_governance_state_code_check",
-      "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
-    },
-    {
-      "schema_name": "contract",
-      "table_name": "canonical_mapping_version",
-      "column_name": "governance_state_code",
-      "constraint_name": "canonical_mapping_version_governance_state_code_check",
       "constraint_def": "CHECK ((governance_state_code = ANY (ARRAY['draft'::text, 'review'::text, 'approved'::text, 'pending_provisioning'::text, 'active'::text, 'superseded'::text])))"
     },
     {

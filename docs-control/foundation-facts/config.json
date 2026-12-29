@@ -38,17 +38,6 @@
       }
     },
     {
-      "id": "canonical_mapping",
-      "title": "Canonical Mapping (superseded supporting schema)",
-      "tables": [
-        "contract.canonical_mapping_version"
-      ],
-      "transitions": {
-        "kind": "none",
-        "gap_text": "No transition guard in the substrate for this family."
-      }
-    },
-    {
       "id": "concept_registry",
       "title": "Business Concept Registry family",
       "tables": [
@@ -87,15 +76,6 @@
   ],
   "exclusions": [],
   "not_applied_live": [
-    {
-      "migration": "0117_contract_canonical_mapping_dropped.sql",
-      "reason": "Recorded as excepted in the live schema ledger (infrastructure.schema_migration_event): the two Canonical Mapping tables are still live. The from-zero build leaves it out so that it builds the live schema."
-    },
-    {
-      "migration": "0255_contract_canonical_mapping_parity.sql",
-      "may_be_absent": true,
-      "reason": "Merged in bc-db and not applied to the live database. The two Canonical Mapping tables are still live. This entry ends with window 1: the change that records its apply removes this entry and the 0117 entry and takes the facts snapshot again. The check-held step refuses the entry once a bc-db window closure record shows 0255."
-    },
     {
       "migration": "0269_column_cap_mcf_snapshot_and_cert_splits.sql",
       "may_be_absent": true,
