@@ -20,7 +20,7 @@ Under `DEC-346ae7` (Amendment 1, 2026-12-17), an active metric version makes one
 
 The `metric_audit` schema holds 39 tables, 1 view, and 61 functions. That schema and its `bc-core` code served the earlier multi-step external-audit exchange, checker-import lane, and audit-run/decision ceremony (`DEC-793e13`, `DEC-9f7c18`). In live state before the RL-165 window, the platform held 0 MCVs, 0 `mcf.certification_record` rows, 0 `metric_audit.decision` rows, and 0 `metric_audit.audit_run` rows. `metric_audit.decision` only echoed `judgeCandidate`, `fn_c6_run_cascade` had 0 `bc-core` callers, and `mcf.mcv_closure_dependency` had 0 rows and 0 writers. The 46 rows across 7 preserved feed and signer archive tables had zero active referents. That followed `bc-db` migration `0079`, which copied and cleared the pre-launch corpus.
 
-Keeping dead `metric_audit` tables would require splitting them to satisfy the 20-column cap of RL-165 (RUL-7ab1c2). That would add four child tables and over 1,000 lines of migration SQL to preserve retired machinery. Retiring the schema in one replacement migration (`0270`) inside the third RL-165 window (`0269` and `0270`) removes unused schema debt. It avoids rewriting two `metric_audit` functions in `0252` and cuts W6-P `bc_platform_runtime` EXECUTE pins from 32 to 23. It also aligns the database and server directly with `DEC-346ae7` Amendment 1 while preserving every emitted-evidence invariant in `mcf`.
+Keeping dead `metric_audit` tables would require splitting them to satisfy the 20-column cap of RL-165 (RUL-7ab1c2). That would add four child tables and over 1,000 lines of migration SQL to preserve retired machinery. Retiring the schema in one replacement migration (`0270`) inside the third RL-165 window (`0269` and `0270`) removes unused schema debt. It avoids rewriting two `metric_audit` functions in `0269` and cuts W6-P `bc_platform_runtime` EXECUTE pins from 32 to 23. It also aligns the database and server directly with `DEC-346ae7` Amendment 1 while preserving every emitted-evidence invariant in `mcf`.
 
 ## Decision
 
@@ -42,7 +42,7 @@ A fix is always a new version. "Certified" is not a state: certification is the 
 Metric certification moves from the run-and-decision sequence to one request and one certification act, separated by demo proof:
 
 - **Step 1 — Request certification (`POST /api/mcf/metric-contract-versions/:mcvUid/request-certification`):**
-  - Checks literal `mcf_publisher`, `@ServedBuildAct`, active `mcf` `framework_policy`, and that the MCV is in `approved` and not corrected or retired.
+  - Checks literal `mcf_publisher`, `@ServedBuildAct`, active `mcf` `framework_policy`, and that the MCV is in `approved` and not corrected or withdrawn.
   - Also checks the declaration-level lifecycle gate (`G1`/`G2`/currency), operative Metric Directory realization, and v3-computable closure.
   - Writes the certification request record (`request_certification`) with its own evidence, and `mcf.certification_authority` for operator actors. The MCV stays `approved`.
   - Precondition refusals return HTTP 422 with no lifecycle row written (closing G32).
@@ -67,7 +67,7 @@ Every certification act emits durable evidence rather than inferring it:
 - `mcf.certification_transition_evidence`: a new 14-column append-only table in `mcf` replacing 16-column `metric_audit.transition_evidence`.
   - Binds `transition_evidence_uid`, `certification_record_id`, `metric_contract_version_uid`, `action_code`, `from_state_code`, `to_state_code`, `chain_verdict_code`, `chain_dependency_fingerprint_hash`, and `chain_recomputed_at`.
   - Also binds `demoed_evidence_bridge_uid`, `served_numeric_profile_code`, `exactness_basis_code`, nullable `panel_run_uid` referencing `mcf.audit_contextual_panel_run`, and `recorded_at`.
-  - Drops `request_uid`, `decision_uid`, `block_reason_kind`, and `invalidation_uid`.
+  - Drops `request_uid`, `decision_uid`, `block_reason_kind`, and `invalidation_uid`. Adds `exactness_basis_code` and `panel_run_uid`, and names the time column `recorded_at` in place of `created_at`.
 - `mcf.audit_contextual_panel_run` and `mcf.audit_panel_roster_registration`, already in `mcf`, carrying raw seat outputs, scores, calibrated roster, and `PANEL_VERIFIED`/`PANEL_REJECTED` ruling.
 - Panel flags are written to no platform database table. They are returned as advisory `flags` for a DevHub `panel-flag` task and re-derived from `mcf.certification_transition_evidence` and `mcf.audit_contextual_panel_run`.
 
@@ -88,11 +88,14 @@ The withdrawal record merges `mcf.withdrawn_version_retirement` and `mcf.rejecte
 
 ### 5. Database and code retirement (`bc-db` migration `0270`, inside the third RL-165 (RUL-7ab1c2) window, `0269` and `0270`)
 
-- Drops schema `metric_audit`, including all 39 tables, view `v_audit_run`, and all 61 `metric_audit` functions. Those 39 tables include the 9 preserved feed and signer archive tables. Those 9 tables held 46 orphaned pre-launch rows across 7 populated tables, snapshotted in the pre-window backup. `fn_demoed_record_activatable` is relocated to `mcf.fn_demoed_record_activatable`.
+- Drops schema `metric_audit`, including all 39 tables, view `v_audit_run`, and all 61 `metric_audit` functions. Those 39 tables include the 9 preserved feed and signer archive tables. Those 9 tables held 46 orphaned pre-launch rows across 7 populated tables, snapshotted in the pre-window backup. Three setup tables (`checker_registration`, `intrinsic_authority_pin`, `intrinsic_authority_pin_event`) held 4 more rows, so 50 rows go in all. `fn_demoed_record_activatable` is relocated to `mcf.fn_demoed_record_activatable`.
 - Drops collateral dependent objects: `mcf.rejected_version_retirement`, `mcf.mcv_closure_dependency`, `metric_directory.off_pool_exception_event`, `metric_directory.off_pool_operative`, `mcf.fn_rre_record_insert_guard`, and `metric_directory.fn_off_pool_guard` / `fn_off_pool_operative_maint` / `fn_effective_off_pool`.
-- Narrows the state CHECK of `mcf.metric_contract_version` to the six states of section 1.
-- Rewrites the action and state CHECK of `mcf.certification_record` to six acts. The first two are create (to `draft`) and approve (`review` to `approved`). The third is request certification, recorded at `approved` without a change of state. The others are certify (`approved` to `active`), supersede (`active` to `superseded`) and withdraw (to `withdrawn`).
+- Drops two more triggers with their functions. They are `trg_cert_legacy_tuple_freeze` (`mcf.fn_cert_legacy_tuple_freeze`) and `trg_wvr_record_archived_by_commit` (`mcf.fn_wvr_retirement_archived_by_commit`).
+- Rewrites the state CHECK of `mcf.metric_contract_version` to the six states of section 1. `audit_pending` and `audit_blocked` leave the list, and `withdrawn` joins it.
+- Rewrites the two CHECKs on the action and its states of `mcf.certification_record` to six acts. The first two are create (to `draft`) and approve (`review` to `approved`). The third is request certification, recorded at `approved` without a change of state. The others are certify (`approved` to `active`), supersede (`active` to `superseded`) and withdraw (to `withdrawn`).
 - Adds the certification request record. It is the `mcf.certification_record` row with the action `request_certification`.
+- Replaces the indexes `uq_cert_audit_admit_live` and `uq_cert_audit_reintake_live` with `uq_cert_certify_live` and `uq_cert_request_certification_live`.
+- Rewrites the reason CHECK of `mcf.withdrawn_version_retirement` to the three reasons of section 4. Rewrites the act CHECK of `mcf.metric_activation_refusal` to the one act `certify`.
 - Rewrites every remaining `mcf` and `demo` function that names `audit_pending` or `audit_blocked`, and the guards that list the frozen states. Drops `'published'` from view `metric_directory.v_family_coverage`.
 - Creates `mcf.certification_transition_evidence` and five slim `mcf` functions (`mcf.fn_demoed_record_activatable`, `mcf.fn_mcv_certify_refusal`, `mcf.fn_mcv_certify_ready`, `mcf.fn_transition_evidence_guard`, `mcf.fn_require_certify_evidence`).
 - Drops `mcf.fn_audit_panel_run_valid(metric_audit.decision)` and `mcf.fn_rre_refuse_change`. Rewrites 20 existing functions, 18 in `mcf` and 2 in `demo`. Seven of the `mcf` functions depended on the retired objects (`fn_customer_current_gate_refusal`, `fn_mcv_state_transition_check`, `fn_mcvc_insert_guard`, `fn_place_world_metric_version`, `fn_rre_archive_guard`, `fn_wvr_record_insert_guard`, `fn_wvr_terminal_cert_guard`).
