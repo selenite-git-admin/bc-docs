@@ -90,6 +90,10 @@
     {
       "migration": "0117_contract_canonical_mapping_dropped.sql",
       "reason": "Recorded as excepted in the live schema ledger (infrastructure.schema_migration_event): the two Canonical Mapping tables are still live. The from-zero build leaves it out so that it builds the live schema."
+    },
+    {
+      "migration": "0255_contract_canonical_mapping_parity.sql",
+      "reason": "Merged in bc-db and not applied to the live database. The two Canonical Mapping tables are still live. Remove this entry and the 0117 entry when the live ledger records 0255 as applied."
     }
   ],
   "not_in_substrate": [
