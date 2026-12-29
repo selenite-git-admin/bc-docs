@@ -345,6 +345,36 @@ class HeldEntryTests(unittest.TestCase):
         self.assertEqual(self.run_held(None, "").returncode, 2)
 
 
+class HeldLoopTests(unittest.TestCase):
+    """The leave-out step of foundation_facts_zero.sh, run on its own lines (the rest needs a database)."""
+
+    def run_loop(self, entry, files):
+        script = (REPO_ROOT / "scripts/docs-control/foundation_facts_zero.sh").read_text()
+        block = script[script.index("HELD=$("):script.index('done <<<"$HELD"') + len('done <<<"$HELD"')]
+        with tempfile.TemporaryDirectory() as tmp:
+            facts = Path(tmp, "docs-control", "foundation-facts")
+            facts.mkdir(parents=True)
+            (facts / "config.json").write_text(json.dumps({"not_applied_live": [entry]}))
+            migrations = Path(tmp, "migrations")
+            migrations.mkdir()
+            for name in files:
+                (migrations / name).write_text("")
+            setup = f"set -euo pipefail; ROOT={shlex.quote(tmp)}; MIGRATIONS={shlex.quote(str(migrations))}; GITREF=0123456789\n"
+            done = subprocess.run(["bash", "-c", setup + block], capture_output=True, text=True)
+            return done.returncode, sorted(p.name for p in migrations.iterdir())
+
+    def test_a_present_held_migration_is_left_out(self):
+        self.assertEqual(self.run_loop({"migration": "0255_x.sql", "may_be_absent": True}, ["0255_x.sql", "0001_a.sql"]),
+                         (0, ["0001_a.sql"]))
+
+    def test_an_absent_may_be_absent_migration_is_passed_over(self):
+        self.assertEqual(self.run_loop({"migration": "0255_x.sql", "may_be_absent": True}, ["0001_a.sql"]),
+                         (0, ["0001_a.sql"]))
+
+    def test_an_absent_migration_without_the_mark_is_refused(self):
+        self.assertEqual(self.run_loop({"migration": "0117_x.sql"}, ["0001_a.sql"])[0], 2)
+
+
 class VerifyHeadsTests(unittest.TestCase):
     """RL-61: the sources as they are now, without a new snapshot. The database is a stand-in that answers the four
     catalog reads; the workflow runs the same command against a schema built from zero."""

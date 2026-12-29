@@ -93,6 +93,7 @@
     },
     {
       "migration": "0255_contract_canonical_mapping_parity.sql",
+      "may_be_absent": true,
       "reason": "Merged in bc-db and not applied to the live database. The two Canonical Mapping tables are still live. This entry ends with window 1: the change that records its apply removes this entry and the 0117 entry and takes the facts snapshot again. The check-held step refuses the entry once a bc-db window closure record shows 0255."
     }
   ],
