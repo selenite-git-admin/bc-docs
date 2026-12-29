@@ -22,7 +22,7 @@ diagrams: []
 
 *DevGuide · end-to-end guide · drafted 2026-11-24 · read only: nothing in this guide was run.*
 
-Workflow on the board: PW009 Manage the Metric Catalog
+Workflows on the board: this order has no workflow of its own. Its steps are done by these workflows, in the order the steps use them: PW082, PW005, PW064, PW065, PW080, PW008, PW103, PW027, PW084, PW081, PW026, DW008, DW011, PW107, PW029, DW004, PW100. (PW009 Manage the Metric Catalog, named here before, only reads contracts and corrects names.)
 
 > **Open question** (chapter 3). The resolve under the current binding may meet the canonical rows kept from the superseded binding (G14): read, not run; probe read-only first.
 
