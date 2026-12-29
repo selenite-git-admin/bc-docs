@@ -22,7 +22,27 @@ diagrams: []
 
 *DevGuide · end-to-end guide · drafted 2026-11-24 · read only: nothing in this guide was run.*
 
-Workflow on the board: PW009 Manage the Metric Catalog
+Workflows on the board: this order has no workflow of its own. Its steps use these workflows, in this order:
+
+- PW082 Manage Metric Seeds
+- PW005 Manage Business Concepts
+- PW064 Author Business Concepts
+- PW065 Publish Business Concepts
+- PW080 Manage Metric Families
+- PW008 Register Metrics in the Directory
+- PW103 Propose a Metric
+- PW027 Draft a Metric
+- PW084 Review a Metric Draft
+- PW081 Realize a Directory Member
+- PW026 Certify a Metric
+- DW008 Work Out Expected Values from the World
+- DW011 Lock References for an Area
+- PW107 Place a Version on the Demo World
+- PW029 Demo a Metric Version
+- DW004 Serve the World
+- PW100 Prepare the Demonstration Data
+
+PW009 Manage the Metric Catalog, named here before, only reads contracts and corrects names.
 
 > **Open question** (chapter 3). The resolve under the current binding may meet the canonical rows kept from the superseded binding (G14): read, not run; probe read-only first.
 
