@@ -45,7 +45,7 @@ Rule RL-44 (RUL-8dfacf) needs one in-force ADR that lists every check that can m
    - A stored pin no longer holds (`assertStoredPins`, RL-03 (RUL-133ad6)).
    - No effective decision exists, or it is not PASS (`resolveEffectivePassDecisionInTx`).
    - The Demoed record, its proof subject, its canonical contract version or its matching values fail (`assertCandidateDemoedInTx`).
-   - A pinned input metric contract version is not active and Demoed (`assertPinnedInputsProvenActiveInTx`).
+   - A pinned input metric contract version is refused unless it is active and Demoed and its proof pin names the subject in hand (`assertPinnedInputsProvenActiveInTx`).
    - A canonical contract version it pins, directly or through others, is a correction that is not yet active (`assertPinnedCorrectionsActiveInTx`, RL-108 (RUL-698341)). Added 2026-12-28 with the code that adds it (PRG-10 M2.3). The correction and the version activate as one set.
    - The certificate actor or the authorizing role is refused (`insertCert`).
    - The version is not intrinsic-decision-ready (`bindAdmitEvidenceAndAssertInTx`).
@@ -76,6 +76,8 @@ Decided on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-1
 ## Provenance
 
 The additions dated 2026-12-24 were decided under grant 1123, grant id `2026-12-24T14-52-37-135Z-bae5a6fe`, text sha256 `bae5a6fec03bca7aee52cc364f9f2c67f2949d480003907b46be3544d2e09a2f` (owner decision 32, item 2).
+
+The words on the proof pin, added 2026-12-29, were decided under grant `2026-12-29T01-50-03-390Z-889c8fd4`, text sha256 `889c8fd455bd75065962f92ef4bfd53d6f5ad4834bdea300d09a291dfb74abae`.
 
 The owner approved, in chat to the Chief on 2026-12-02 at about 03:56Z (date -u), the recommendation of one new short proposed ADR that lists the checks and the certified-while-not-blocked ruling. The Chief relayed that approval. The owner then decided the record under grant 907 (see Decisions 6 and 7). It authorizes no code, database or rule change.
 
