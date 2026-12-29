@@ -39,6 +39,15 @@ A metric contract version has six states. Every move goes forward, and `supersed
 
 A fix is always a new version. "Certified" is not a state: certification is the act, and the certification record is its evidence. No version waits in a state of its own. A version waits for certification when it is `approved` and an open certification request exists.
 
+A version in `review` never goes back to `draft`. The reviewer's changes are made while the version is in `review`:
+
+- The formula is locked from `review` on (`bc-db` migration `0120`, kept in `0270`).
+- The bindings, filters and pins may still be edited in `review`. They freeze at `approved`.
+- A wrong formula means that the version is withdrawn with the reason `abandoned`, and a new version is written. The reason `found_wrong` is for a version that was `active`.
+- Not yet built: on 2026-12-29 `bc-core` has no act that edits a version in `review`.
+
+The owner decided this in chat on 2026-12-29. It replaces the move from `review` back to `draft` in the study behind request 1287.
+
 Metric certification moves from the run-and-decision sequence to one request and one certification act, separated by demo proof:
 
 - **Step 1 — Request certification (`POST /api/mcf/metric-contract-versions/:mcvUid/request-certification`):**
