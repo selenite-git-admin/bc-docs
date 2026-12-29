@@ -86,6 +86,8 @@ Two states and three paths are removed in both database and server code:
 
 The withdrawal record merges `mcf.withdrawn_version_retirement` and `mcf.rejected_version_retirement`. It carries a reason code: `abandoned`, `found_wrong` or `retired`.
 
+A metric contract is archived only once every version of it is superseded or withdrawn. The owner approved this with the migration files in grant `2026-12-29T13-16-51-332Z-8af2ebc1` (request 1296). The database function `mcf.fn_rre_archive_guard` refuses an archive before that.
+
 ### 5. Database and code retirement (`bc-db` migration `0270`, inside the third RL-165 (RUL-7ab1c2) window, `0269` and `0270`)
 
 - Drops schema `metric_audit`, including all 39 tables, view `v_audit_run`, and all 61 `metric_audit` functions. Those 39 tables include the 9 preserved feed and signer archive tables. Those 9 tables held 46 orphaned pre-launch rows across 7 populated tables, snapshotted in the pre-window backup. Three setup tables (`checker_registration`, `intrinsic_authority_pin`, `intrinsic_authority_pin_event`) held 4 more rows, so 50 rows go in all. `fn_demoed_record_activatable` is relocated to `mcf.fn_demoed_record_activatable`.
@@ -122,3 +124,9 @@ Platform certification is self-certification, never external or independent audi
 | `DEC-b049f6` | The projection no longer splits active versions into certified and not certified. It returns the six states. | The projection reads only the sources of truth, and the supersessions and the seed-ledger reconcile stand. |
 
 - **Closes by record:** `DEC-21ca17`. On 2026-12-29 `mcf.metric_contract_version` held 0 rows, so its population is 0 and its stopping condition is met.
+
+### 8. The tenant side
+
+Point 4 of the design grant (request 1287) decides the tenant side, in these words:
+
+> On the tenant side, only Available (read from the platform's Active version) and Enabled are built now. Subscribed, Disabled and Visible or Hidden stay listed as not built.
