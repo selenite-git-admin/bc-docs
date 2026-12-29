@@ -310,6 +310,71 @@ print(json.dumps(rows[name]))
 """
 
 
+class HeldEntryTests(unittest.TestCase):
+    def run_held(self, folder, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            facts = root / "docs-control" / "foundation-facts"
+            facts.mkdir(parents=True)
+            (facts / "config.json").write_text(json.dumps(
+                {"not_applied_live": [{"migration": "0255_contract_canonical_mapping_parity.sql"}]}))
+            if folder:
+                closure = root / "bcdb" / "docs" / "dbcp" / folder
+                closure.mkdir(parents=True)
+                (closure / "window-closure.md").write_text(text)
+            return subprocess.run(
+                [sys.executable, str(REPO_ROOT / "scripts/docs-control/foundation_facts.py"), "check-held",
+                 "--root", str(root), "--bc-db", str(root / "bcdb")], capture_output=True, text=True)
+
+    def test_an_unrelated_closure_keeps_the_entry(self):
+        self.assertEqual(self.run_held("0264-0268", "0264 to 0268 applied").returncode, 0)
+
+    def test_a_closure_whose_range_covers_the_migration_is_refused(self):
+        self.assertEqual(self.run_held("0249-0255", "window 1").returncode, 1)
+
+    def test_the_window_1_folder_list_is_refused(self):
+        self.assertEqual(self.run_held("0249-0254-0255", "window 1 applied").returncode, 1)
+
+    def test_a_list_folder_without_the_number_keeps_the_entry(self):
+        self.assertEqual(self.run_held("0249-0254-0256", "applied").returncode, 0)
+
+    def test_a_closure_that_names_the_migration_is_refused(self):
+        self.assertEqual(self.run_held("window-1", "| 244 | `0255_contract_canonical_mapping_parity` |").returncode, 1)
+
+    def test_no_closure_record_at_all_is_a_source_error(self):
+        self.assertEqual(self.run_held(None, "").returncode, 2)
+
+
+class HeldLoopTests(unittest.TestCase):
+    """The leave-out step of foundation_facts_zero.sh, run on its own lines (the rest needs a database)."""
+
+    def run_loop(self, entry, files):
+        script = (REPO_ROOT / "scripts/docs-control/foundation_facts_zero.sh").read_text()
+        block = script[script.index("HELD=$("):script.index('done <<<"$HELD"') + len('done <<<"$HELD"')]
+        with tempfile.TemporaryDirectory() as tmp:
+            facts = Path(tmp, "docs-control", "foundation-facts")
+            facts.mkdir(parents=True)
+            (facts / "config.json").write_text(json.dumps({"not_applied_live": [entry]}))
+            migrations = Path(tmp, "migrations")
+            migrations.mkdir()
+            for name in files:
+                (migrations / name).write_text("")
+            setup = f"set -euo pipefail; ROOT={shlex.quote(tmp)}; MIGRATIONS={shlex.quote(str(migrations))}; GITREF=0123456789\n"
+            done = subprocess.run(["bash", "-c", setup + block], capture_output=True, text=True)
+            return done.returncode, sorted(p.name for p in migrations.iterdir())
+
+    def test_a_present_held_migration_is_left_out(self):
+        self.assertEqual(self.run_loop({"migration": "0255_x.sql", "may_be_absent": True}, ["0255_x.sql", "0001_a.sql"]),
+                         (0, ["0001_a.sql"]))
+
+    def test_an_absent_may_be_absent_migration_is_passed_over(self):
+        self.assertEqual(self.run_loop({"migration": "0255_x.sql", "may_be_absent": True}, ["0001_a.sql"]),
+                         (0, ["0001_a.sql"]))
+
+    def test_an_absent_migration_without_the_mark_is_refused(self):
+        self.assertEqual(self.run_loop({"migration": "0117_x.sql"}, ["0001_a.sql"])[0], 2)
+
+
 class VerifyHeadsTests(unittest.TestCase):
     """RL-61: the sources as they are now, without a new snapshot. The database is a stand-in that answers the four
     catalog reads; the workflow runs the same command against a schema built from zero."""

@@ -19,14 +19,17 @@ LOG=$(mktemp)
 # named in config.json (not_applied_live); a name that is no file of the bc-db checkout is refused.
 MIGRATIONS=$(mktemp -d)
 cp "$BCDB"/migrations/*.sql "$MIGRATIONS/"
-HELD=$(python3 -c 'import json,sys; print("\n".join(e["migration"] for e in json.load(open(sys.argv[1])).get("not_applied_live", [])))' \
+HELD=$(python3 -c 'import json,sys; print("\n".join(e["migration"] + (" may_be_absent" if e.get("may_be_absent") else "") for e in json.load(open(sys.argv[1])).get("not_applied_live", [])))' \
   "$ROOT/docs-control/foundation-facts/config.json") || exit 2
-while IFS= read -r held; do
+while read -r held flag; do
   [[ -z $held ]] && continue
+  # An entry marked may_be_absent holds nothing while bc-db main does not carry the file.
+  [[ -f $MIGRATIONS/$held || $flag != may_be_absent ]] || { echo "not in bc-db ${GITREF:0:8}, nothing to leave out: $held"; continue; }
   [[ -f $MIGRATIONS/$held ]] || { echo "not_applied_live names '$held', which is no migration of bc-db $GITREF" >&2; exit 2; }
   rm "$MIGRATIONS/$held"
   echo "left out (not applied live): $held"
 done <<<"$HELD"
+python3 "$ROOT/scripts/docs-control/foundation_facts.py" check-held --bc-db "$BCDB" || exit $?
 # bc-db's own scratch guard (RL-67, RL-71): the container is checked and marked before the first write, and the
 # governed runner is told that this cluster is a scratch one.
 . "$BCDB/tools/tests/scratch-guard.sh"
