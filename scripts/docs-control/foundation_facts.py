@@ -34,6 +34,8 @@ Subcommands (--root DIR runs on a copy of the repository, for the tests):
           foundation_facts_zero.sh), renders the generated files from them and refuses a section that differs. So a
           state or a transition added in code or in a migration is refused until Foundation's facts follow it.
           Exit 0 clean, 1 refused, 2 a source that cannot be read.
+  check-held --bc-db DIR
+          refuses a config.json not_applied_live entry whose apply a bc-db window closure record shows.
   check   the CI check; writes nothing. Exit 0 clean, 1 refused (one line per finding), 2 a source
           that cannot be read or parsed.
 """
@@ -599,6 +601,31 @@ def run_verify_source(root: Path, bc_core: Path) -> int:
 QUERY_HEADER_RE = re.compile(r"^-- query: ([a-z_]+)$", re.M)
 
 
+def held_applied_findings(root: Path, bc_db: Path) -> list[str]:
+    """A not_applied_live entry must not outlive its apply: a bc-db window closure record that names the migration,
+    or whose folder range covers its number, refuses the entry. CI cannot read the live ledger; these records can."""
+    try:
+        config = json.loads((root / FACTS_DIR / "config.json").read_text(encoding="utf-8"))
+        closures = [(p.parent.name, p.read_text(encoding="utf-8"))
+                    for p in sorted(bc_db.glob("docs/dbcp/*/window-closure.md"))]
+    except (OSError, ValueError) as exc:
+        raise SourceError(f"cannot read config.json or a window closure record: {exc}") from exc
+    if not closures:
+        raise SourceError(f"no docs/dbcp/*/window-closure.md under {bc_db}: the held entries cannot be checked")
+    found = []
+    for entry in config.get("not_applied_live", []):
+        name = entry["migration"].removesuffix(".sql")
+        number = int(name.split("_", 1)[0])
+        for folder, text in closures:
+            span = re.fullmatch(r"(\d{4})-(\d{4})", folder)
+            covered = folder == f"{number:04d}" or bool(span and int(span[1]) <= number <= int(span[2]))
+            if covered or name in text:
+                found.append(f"not_applied_live still holds {name}, but docs/dbcp/{folder}/window-closure.md records "
+                             "its window: remove the entry and take the facts snapshot again")
+                break
+    return found
+
+
 def catalog_queries(root: Path) -> dict[str, str]:
     """schema-facts.sql split into its named catalog reads."""
     try:
@@ -662,8 +689,9 @@ def run_verify_heads(root: Path, bc_core: Path, psql: list[str]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="RL-61 Foundation facts: write, pin, check.")
-    ap.add_argument("command", choices=("write", "pin", "check", "verify-source", "verify-heads"))
+    ap.add_argument("command", choices=("write", "pin", "check", "verify-source", "verify-heads", "check-held"))
     ap.add_argument("--bc-core", type=Path, help="bc-core checkout for verify-source and verify-heads")
+    ap.add_argument("--bc-db", type=Path, help="bc-db checkout for check-held")
     ap.add_argument("--psql", help="psql command and connection arguments, for verify-heads")
     ap.add_argument("--root", type=Path, default=DEFAULT_ROOT)
     args = ap.parse_args(argv)
@@ -677,6 +705,13 @@ def main(argv: list[str] | None = None) -> int:
             if not args.bc_core or not args.psql:
                 raise SourceError("verify-heads needs --bc-core DIR and --psql CMD")
             return run_verify_heads(args.root.resolve(), args.bc_core.resolve(), shlex.split(args.psql))
+        if args.command == "check-held":
+            if not args.bc_db:
+                raise SourceError("check-held needs --bc-db DIR")
+            found = held_applied_findings(args.root.resolve(), args.bc_db.resolve())
+            for line in found:
+                print(f"held {line}")
+            return 1 if found else 0
         return actions[args.command](args.root.resolve())
     except SourceError as exc:
         print(f"foundation-facts: source error: {exc}", file=sys.stderr)

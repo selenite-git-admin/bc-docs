@@ -310,6 +310,35 @@ print(json.dumps(rows[name]))
 """
 
 
+class HeldEntryTests(unittest.TestCase):
+    def run_held(self, folder, text):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            facts = root / "docs-control" / "foundation-facts"
+            facts.mkdir(parents=True)
+            (facts / "config.json").write_text(json.dumps(
+                {"not_applied_live": [{"migration": "0255_contract_canonical_mapping_parity.sql"}]}))
+            if folder:
+                closure = root / "bcdb" / "docs" / "dbcp" / folder
+                closure.mkdir(parents=True)
+                (closure / "window-closure.md").write_text(text)
+            return subprocess.run(
+                [sys.executable, str(REPO_ROOT / "scripts/docs-control/foundation_facts.py"), "check-held",
+                 "--root", str(root), "--bc-db", str(root / "bcdb")], capture_output=True, text=True)
+
+    def test_an_unrelated_closure_keeps_the_entry(self):
+        self.assertEqual(self.run_held("0264-0268", "0264 to 0268 applied").returncode, 0)
+
+    def test_a_closure_whose_range_covers_the_migration_is_refused(self):
+        self.assertEqual(self.run_held("0249-0255", "window 1").returncode, 1)
+
+    def test_a_closure_that_names_the_migration_is_refused(self):
+        self.assertEqual(self.run_held("window-1", "| 244 | `0255_contract_canonical_mapping_parity` |").returncode, 1)
+
+    def test_no_closure_record_at_all_is_a_source_error(self):
+        self.assertEqual(self.run_held(None, "").returncode, 2)
+
+
 class VerifyHeadsTests(unittest.TestCase):
     """RL-61: the sources as they are now, without a new snapshot. The database is a stand-in that answers the four
     catalog reads; the workflow runs the same command against a schema built from zero."""

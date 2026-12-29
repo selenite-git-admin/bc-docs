@@ -27,6 +27,7 @@ while IFS= read -r held; do
   rm "$MIGRATIONS/$held"
   echo "left out (not applied live): $held"
 done <<<"$HELD"
+python3 "$ROOT/scripts/docs-control/foundation_facts.py" check-held --bc-db "$BCDB" || exit $?
 # bc-db's own scratch guard (RL-67, RL-71): the container is checked and marked before the first write, and the
 # governed runner is told that this cluster is a scratch one.
 . "$BCDB/tools/tests/scratch-guard.sh"
