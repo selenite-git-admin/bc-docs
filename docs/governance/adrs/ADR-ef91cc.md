@@ -68,32 +68,46 @@ This record authorizes no code change, schema change, rulebook act or live apply
 
 ## Amendment 1 (2026-12-30): the governed business vocabulary
 
-AUTHORITY: recorded operator grant `2026-12-30T13-53-56-935Z-98ac6f6a`, text sha256 `98ac6f6a2ad49425e579bfa4ead947e351d1bb3350567f7b6669d40846676505`, method totp.
+AUTHORITY: recorded operator grant `2026-12-30T14-13-15-720Z-0b79a4f3`, text sha256 `0b79a4f3171d104a306176aaf7a3cbff6aa42d4e4f4084f93924d0bd524fef21`, method totp.
 
 The original text above stays as decided and is not rewritten. This amendment adds Decisions 7 to 11 and Rules R4 to R7. Decisions 1 to 6 and R1 to R3 stand.
 
-7. **The registry's words come from a governed business vocabulary.** Every word that a registry row carries in a name, a code, a label, a definition, a reason, a rationale or a provenance note is a word of the governed business vocabulary. The vocabulary holds ordinary words, business words and acronyms, each as its own row. A word in lower case or sentence case matches a word row in any case. A word in capitals or mixed case matches an acronym row exactly. Numerals, and the punctuation between words, are not words.
-8. **The admission act.** A word enters the vocabulary only by a reviewed admission act. The act records the words it admits, who reviewed them, when, and a digest of the list. A word taken from a Glossary term names that term version. A word on the source vocabulary list (the list of source words that the registry already refuses) is never admitted. An admitted word is never changed. It leaves the vocabulary only by another reviewed act, which judges no stored row.
-9. **The refusal at the registry write.** The write of a registry row is refused when a word it carries is not in the vocabulary, when a word is joined inside by a full stop or an underscore, when a word has digits fused into its letters, or when a word is on the source vocabulary list. The refusal names the first word it refused and is returned to the actor. Only new writes are judged; stored rows are not judged again (Invariant III). The one reference-only link of Decision 4 is not judged, because R2 sets it apart. A field whose values come from a closed list is limited by that list, not by the word check.
-10. **Where the vocabulary is read.** Only the registry write check and the authoring surfaces that propose or admit words read the vocabulary. No evaluation, scheduled run, proof, contract or Metric Directory object reads it. The registry stays an authoring dictionary (Decision 2; DEC-5b01b8).
-11. **The source vocabulary list stays as a second net.** It is read at the admission act and at the registry write. It refuses; it never admits.
+### Decision 7: the registry's words come from a governed business vocabulary
+
+A registry row carries words in a name, a code, a label, a definition, a reason, a rationale or a provenance note. Every such word is a word of the governed business vocabulary. The vocabulary holds ordinary words, business words and acronyms, each as its own row. A word in lower case or sentence case matches a word row in any case. A word in capitals or mixed case matches an acronym row exactly. Numerals, and the punctuation between words, are not words.
+
+### Decision 8: the admission act
+
+A word enters the vocabulary only by a reviewed admission act. The act records the words it admits, who reviewed them, when, and a digest of the list. A word taken from a Glossary term names that term version. The registry already refuses the words on the source vocabulary list. A word on that list is never admitted. An admitted word is never changed. It leaves the vocabulary only by another reviewed act, and that act judges no stored row.
+
+### Decision 9: the refusal at the registry write
+
+The write of a registry row is refused in four cases. The first is a word that is not in the vocabulary. The second is a word joined inside by a full stop or an underscore. The third is a word with digits fused into its letters. The fourth is a word on the source vocabulary list. The refusal names the first word it refused and is returned to the actor. Only new writes are judged. Stored rows are not judged again (Invariant III). The one reference-only link of Decision 4 is not judged, because R2 sets it apart. A field whose values come from a closed list is limited by that list, not by the word check.
+
+### Decision 10: where the vocabulary is read
+
+Only the registry write check reads the vocabulary, with the authoring surfaces that propose or admit words. No evaluation, scheduled run, proof, contract or Metric Directory object reads it. The registry stays an authoring dictionary, as Decision 2 and DEC-5b01b8 say.
+
+### Decision 11: the source vocabulary list stays as a second net
+
+The source vocabulary list is read at the admission act and at the registry write. It refuses a word. It never admits one.
 
 ### Rules added
 
 - **R4.** Every word a registry row carries is a word of the governed business vocabulary.
-- **R5.** A word enters the vocabulary only by a reviewed admission act, and a word on the source vocabulary list is never admitted.
-- **R6.** The write of a registry row that carries a word outside the vocabulary, a word joined inside by a full stop or an underscore, a word with digits fused into its letters, or a listed source word, is refused at the write, and the refusal names the word.
+- **R5.** A word enters the vocabulary only by a reviewed admission act. A word on the source vocabulary list is never admitted.
+- **R6.** The write of a registry row is refused when a word it carries breaks Decision 9. The refusal names the word.
 - **R7.** No evaluation, scheduled run, proof, contract or Metric Directory object reads the vocabulary.
 
 ### Foundation gate (DEC-79b62f), for this amendment
 
-1. **Location.** A: the admission of a registry row, at its write.
-2. **Not upper.** RL-06 (RUL-9e084d) and Decision 3 already say a concept never names a source. What they do not declare is which words are business words. That declaration is this amendment.
-3. **Not lower.** A list of forbidden words is a net, not a declaration: a name it lacks passes. The existing list is kept as a second net (Decision 11), not bypassed.
-4. **Design act** (DEC-c48b0f): the missing declaration of the business vocabulary and its admission act.
+- **Location.** A, the admission of a registry row at its write.
+- **Not upper.** RL-06 (RUL-9e084d) and Decision 3 already say a concept never names a source. They do not declare which words are business words. This amendment makes that declaration.
+- **Not lower.** A list of forbidden words is a net, not a declaration. A name the list lacks passes. The existing list is kept as a second net (Decision 11), not bypassed.
+- **Design act** (DEC-c48b0f). The missing declaration is the business vocabulary and its admission act.
 
 ### Boundary of this amendment
 
-This amendment authorizes no schema change, code change, rulebook act, admission of words or live apply. The vocabulary and its review record need the owner's database yes. Admitting the first words is its own reviewed act. The guards switch on only after that, so that ordinary writes are not refused. The Foundation text does not change: the Contract Grammar already says that a concept and its versions never name a source-bound object, and this amendment declares how that is checked.
+This amendment authorizes no schema change, code change, rulebook act, admission of words or live apply. The vocabulary and its review record need the owner's database yes. Admitting the first words is its own reviewed act. The guards switch on only after that, so that ordinary writes are not refused. The Foundation text does not change. The Contract Grammar already says that a concept and its versions never name a source-bound object. This amendment declares how that is checked.
 
 *Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0157 and 0215 are applied. The bc-core spec rl01-source-reference-readers and the bc-db layer reference check refuse a read. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*
