@@ -12,6 +12,8 @@ focus: derived-canonical-field
 
 # D461 derivation home — canonical-boundary 1-hop derived fields; cross-concept comparison at the metric boundary (corrects DEC-bc6be2 observation-boundary mechanism + design-doc L2/L3)
 
+> **Amendment (proposed 2026-12-30).** DEC-41a32c amends this record at this point. (a) Decision 1: a canonical contract holds no derived field until a run evaluates derivations. The canonical contract stays the home of a derivation, one hop only. It applies when DEC-41a32c is implemented. The rest of this record stands.
+
 ## Context
 
 Grounded in a full re-read of three authoritative Foundation chapters. (1) Invariant I: "Business meaning is produced exactly once per Canonical Object version, at the canonical evaluation boundary, by applying a Canonical Contract to one or more Source Objects." (2) the-contract-grammar lists "An Observation Contract declares canonical evaluation logic" as a DISALLOWED behavior; the OC declares field SELECTION only; the CC declares "resolution rules across multiple Source Objects." (3) Canonical Mapping is Superseded (DEC-02f5a9): "Field-resolution content … survives within the Observation and Canonical Contract bodies … new authoring does not create Canonical Mappings." (4) Invariant II forbids "hidden derivation" and fixes object ordering. Two prior D461 choices contradict this and are corrected here before any are implemented.
