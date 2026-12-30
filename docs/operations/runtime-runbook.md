@@ -1,10 +1,10 @@
 ---
 title: "Runtime Runbook"
-description: "Operator procedures for the runtime spine: services, nightly cycle, campaigns, chain status, value audit, tickets, webhooks, SDG datasets, backup and recovery."
+description: "Operator procedures for the runtime spine: services, timers, campaigns, chain status, value audit, tickets, webhooks, SDG datasets, backup and recovery."
 authority: authoritative
 domain: operations
 status: active
-date: 2026-12-25
+date: 2026-12-30
 refs:
   - type: decision
     label: "DEC-9c0da7 (D481) — Runtime Doctrine (authority)"
@@ -39,11 +39,29 @@ A developer can run a separate bc-core from their own checkout with `npm run sta
 
 The former `sap-ecc` simulator row is gone. The bc-sdg repository is archived, and the demo-world Foundry lives in bc-demo.
 
-## 2. Nightly cycle (scheduler)
+## 2. Timers (no scheduled mode)
 
-Off by default. Enable with env `BC_SCHEDULER_ENABLED=1` on bc-core; runs at 02:00 (`@Cron('0 2 * * *')`): run reconcile → scheduled admissions (`BC_SCHEDULE_ADMISSION_READERS` = comma-separated `readerId:flavorId` pairs) → nightly campaign → chain-status refresh → value audit. Scheduled admission is watermark-gated: each fetch starts after the per-entity `progression.reader_watermark` mark, so re-runs fetch only deltas.
+The trigger mode `scheduled` is retired (DEC-9c0da7, Amendment of 2026-12-30). By that decision no timer starts a Source Reading, an evaluation campaign or the value audit. The bc-core merge `25e84bc7` (pull request 1615) removed the nightly cycle and its `BC_SCHEDULE_*` variables. Two searches return 0 lines each: `git grep -n RuntimeSchedulerService 25e84bc7 -- src` and `git grep -n BC_SCHEDULE_ 25e84bc7 -- src ':!*.spec.ts'`. A served build without that merge still holds the old cycle. Read the served commit at `GET /api/health`.
 
-> **As-built / source-axis pending (DEC-01bd6b, register C8).** `BC_SCHEDULE_ADMISSION_READERS` is a **reader-keyed** initiation surface. Under the accepted two-axis orchestration, admission scheduling is a **source-axis** cycle keyed on source-cycle / run identity, not on `readerId:flavorId`, and it commands a governed admission (the schedule is not itself the authority — reads/schedules never trigger evaluation). The move to source-cycle identity lands with the source-axis doctrine (register C8); until then this env var is the operative surface.
+Start each act by hand:
+
+- a Source Reading (section 3)
+- an evaluation campaign (section 4)
+- the value audit (section 6)
+
+The timers of bc-core were searched for at `25e84bc7` on 2026-12-30.
+
+- The command: `git grep -nE '@(Cron|Interval|Timeout)\(|addCronJob\(|addInterval\(|setInterval\(' 25e84bc7 -- src ':!*.spec.ts' ':!*__fixtures__*'`.
+- The full result: 6 lines. Three are the timers in the table. Two belong to platform monitoring (`src/mls/mls-state-recorder.service.ts` and `src/mls/mls-trigger-binding-resolver.service.ts`). One watches a database session during provisioning (`src/schema-provisioner/owner/provisioning-execution-lock.service.ts`).
+- What was read: the file of each timer and the service method that it calls. None of the six starts a Source Reading, an evaluation, a campaign or the value audit.
+
+`BC_SCHEDULER_ENABLED=1` on bc-core turns on the timers in the table. They are off by default: each of the three files returns at once unless the value is `1`.
+
+| Timer | When | What it does |
+|---|---|---|
+| `canonical-hand-over-sweep.ts` | every 5 minutes | Ends the hand-over of a canonical contract version when it is due |
+| `provisioning-readiness.scheduler.ts` | every 5 minutes | Moves a version from `pending_provisioning` to `active` when its tenants are provisioned |
+| `chain-status-nightly.service.ts` | 04:00 | Writes the chain status again (section 5) |
 
 ## 3. Admission (manual)
 
@@ -115,7 +133,7 @@ Restore with `pg_restore -d <db> <dump>`. Backup and recovery for a platform hos
 
 Admission load-test measurements, including the retired per-row path and the DEC-4472ca batch-write path, are preserved in [Runtime Retirement Register Evidence](../evidence/ledgers/operations/runtime-retirement-register.md). Rerun recipe: use the isolated load-test tenant and load-test reader, regenerate datasets via the simulator volume knobs, compare typed payloads against the simulator source, and record fresh measurements in the evidence ledger.
 
-Crash recovery (sessions): `devhub_session_boot` surfaces orphans → read plan + checkpoints → resume or close. Runtime recovery: stale `running` rows are finalized `abandoned` by the run reconciler (nightly step 1) **only on the run surfaces that carry the heartbeat/reaper lifecycle substrate**. **Admission runs are excluded:** `runtime.admission_run` has no heartbeat, reaper, or auto-expiry — a stale `running` admission run requires a **dedicated, actor-attributed cancel/reconcile operation** (reason ≥ 40 chars, append-only disposition), never automatic abandonment. Campaigns are resumable by relaunching with the same scope/periods (idempotent per metric×period).
+Crash recovery (sessions): `devhub_session_boot` surfaces orphans → read plan + checkpoints → resume or close. Runtime recovery: the nightly cycle that this section named is removed (bc-core merge `25e84bc7`). None of the six timers that the search in section 2 returns finalizes a stale `running` row. **Admission runs are excluded:** `runtime.admission_run` has no heartbeat, reaper, or auto-expiry — a stale `running` admission run requires a **dedicated, actor-attributed cancel/reconcile operation** (reason ≥ 40 chars, append-only disposition), never automatic abandonment. Campaigns are resumable by relaunching with the same scope/periods (idempotent per metric×period).
 
 ## 10. Known limitations (v1)
 

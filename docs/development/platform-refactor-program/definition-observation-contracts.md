@@ -160,7 +160,7 @@ The command is engine code; a session, the operator console and DevHub use it, a
 **The definition (for question 3, answer b).**
 - A version stays in force from its successor's activation until two things hold: its declared window has passed, and nothing in force pins it (an active reader observation binding, or a canonical version in force whose `observation_references[]` names it).
 - So **several versions of one contract can be in force at once, with no end date while a pin stays**. The dossier's lock condition "at most one version per contract is in state `active`, enforced in the database" (`functions-authoring-lanes.md:557`) is replaced for L4 by section 8, item 3. Stitch contract 10 already allows two in force for L5 until the old one is superseded (`stitch-contracts.md:324`).
-- O5 `do` is issued by a person or a session, from O5 `status`, until the nightly cycle carries the step that stitch contract 10 gives it (`stitch-contracts.md:321`); adding that step is Runtime's repair (RT, phase 7) **(inferred)**, as for the resolve step of ruling B7 (`platform-refactor-program.md:374`). O5 refuses while anything pins the version, and names what does. A refusal is recorded and the act is tried again.
+- O5 `do` is issued by a person or a session, from O5 `status`, until the nightly cycle carries the step that stitch contract 10 gives it (`stitch-contracts.md:321`); adding that step is Runtime's repair (RT, phase 7) **(inferred)**, as for the resolve step of ruling B7 (`platform-refactor-program.md:374`). O5 refuses while anything pins the version, and names what does. A refusal is recorded and the act is tried again. **Note of 2026-12-30:** the nightly cycle is retired (DEC-9c0da7, Amendment of 2026-12-30), so no step is added to it. A person or a session issues O5.
 - `status` lists every version past its window, with what still pins it.
 
 **What must change.**
@@ -305,7 +305,7 @@ Each is put as a proposed ruling. Where the register's ruling covers more functi
   - (c) After a declared window, by a built finisher, whatever still pins it.
   - (d) As today: only a person's supersede call ends it.
 - Recommendation: (b), with its cost said plainly: an old version stays in force for as long as something pins it, with no end date, so several versions of one contract can be in force at once. The dossier's lock condition of at most one version in force per contract (`functions-authoring-lanes.md:557`) is dropped for L4 and replaced by section 8, item 3; `status` lists every version past its window and what pins it. Under (a) and (c), every canonical version in force that pins the old version refuses to resolve at once (`ccv2-canonical-resolver.service.ts:887-905`) and every bound reader reads it as not in force, until L5 re-pins and L7 repoints; and a canonical version cannot pin the successor before it is in force, so under (a) the two cannot happen in one act. Under (d) the defect stays.
-- What follows: (b) the finisher is built in phase 4; the window keeps its 48 hours, moved into a declaration (question 4); a person or a session issues O5 until Runtime adds the step to the nightly cycle (phase 7) **(inferred)**; (a) canonical resolution and readers break at each new version until re-pinned; (c) the same, after 48 hours; (d) no change.
+- What follows: (b) the finisher is built in phase 4; the window keeps its 48 hours, moved into a declaration (question 4); a person or a session issues O5 until Runtime adds the step to the nightly cycle (phase 7) **(inferred)**; (a) canonical resolution and readers break at each new version until re-pinned; (c) the same, after 48 hours; (d) no change. **Note of 2026-12-30:** the nightly cycle is retired, so a person or a session issues O5.
 - Cost to you: under (b), several versions of one contract may stay in force; someone (a session, or you) must issue O5 until phase 7; nothing else beyond question 4.
 
 **4. Changes to held files in phase 4.** Under the recommended answers, two changes touch held files (section 7).
@@ -356,7 +356,7 @@ There is no disagreement on the line between the functions. AI hands L4 nothing 
 
 - The live state beyond the Chief's reads ("What was checked"): the stored meta-schema text and active reader bindings. The Audit step reads them, and reads again what the Chief read.
 - Whether publish-chain or the harness has ever been used, and the value of `HARNESS_OC_APPLY`.
-- Whether the nightly cycle is switched on (`BC_SCHEDULER_ENABLED`, value not read), and whether the file that holds it is under the hold.
+- Whether the nightly cycle is switched on (`BC_SCHEDULER_ENABLED`, value not read), and whether the file that holds it is under the hold. **Note of 2026-12-30:** the cycle is removed from bc-core (merge `25e84bc7`), so this point is closed. The search `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines.
 - Whether any database rule refuses the new edge `approved` to `draft`: none was found in bc-db's migrations; the frozen baseline was not searched.
 - DEC-1bb88e, which the code cites for the re-typing refusal, has no file in `bc-docs:docs/governance/adrs/` at `f1a20074`.
 - Not opened: the chain-audit, chain declaration and metric-audit wire files that name `observation_contract`, beyond the search for writes.

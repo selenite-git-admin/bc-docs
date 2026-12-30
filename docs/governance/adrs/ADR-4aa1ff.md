@@ -19,6 +19,8 @@ amends:
 
 > **Amendment (decided 2026-12-10).** Amendment 2 at the end of this record governs how a business record gets its legal entity (DEC-e48fde, DEC-3b5831, grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450`). The rest of this record stands where Amendment 2 does not change it.
 
+> **Amendment (decided 2026-12-30).** Amendment 3 at the end of this record retires the scheduled campaigns named in D5. The rest of this record stands.
+
 ## Context
 
 ADR-c05551 and ADR-bacbf5 already decide the separation of LE identity from source keys, the many-to-one binding and tenant ≠ LE. What remains open is the identity form (B1 was deferred: a free-text tenant label is still the PK), the point where identity is established, attribute survivorship, and above all the partition. Evaluation today is a de-facto tenant=LE, because checkScopeEntity refuses any multi-LE tenant, and the scheduler still uses '*'. Minting a platform id, realizing it against source evidence, keeping source keys as confirmed xrefs and making the LE the explicit partition axis closes these gaps with declarations, not resolver patches. That is consistent with the ERP/MDM practice the operator cited and with Invariants I–VI.
@@ -302,3 +304,13 @@ The D9 successor must also settle physical old-row timestamps and the alias-inte
 *Decided by the owner on the bc-exchange desk under grant 907, grant id `2026-12-10T12-23-07-109Z-e79e7450`, text sha256 `e79e7450` (part B, item 3). Proposed by the PRG-10 controller (unit SES-734be6, TSK-52673a). Draft: barecount-devhub PRG-10 M6.1 plan at `05864f5856cf19ffa9bbab298693b3fc844548fc`, C-16.*
 
 DEC-e48fde and DEC-3b5831 govern how a business record gets its legal entity. Admission resolves the legal entity through the declared binding of the source company that the record carries. The record's business date or instant selects that binding. Canonical evaluation never reads the binding. No canonical contract declares a legal-entity derivation or names a source field for it (RL-37 (RUL-c74518)). D5, first bullet, reads: every Canonical Object of a legal-entity-bearing entity carries exactly one legal entity ID, set at admission. D7, third bullet, and Knock-ons (c) no longer hold. The rest of D5 and D7 stands.
+
+## Amendment 3 (2026-12-30): no scheduled campaign
+
+The owner decided on 2026-12-30 to remove the scheduled mode (DEC-9c0da7, Amendment of 2026-12-30).
+
+**Retired.** D5, the bullet "Scheduled campaigns iterate the tenant's **realized** LEs", no longer holds, because that decision retires scheduled campaigns. The second sentence of that bullet is met: `bc-core` merge `25e84bc7` removed the scheduler and its legal entity variable. At that commit `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines, and `git grep -n BC_SCHEDULE_LEGAL_ENTITY 25e84bc7 -- src` returns 0 lines.
+
+**In its place.** An explicit act starts each evaluation campaign and names its legal entity.
+
+**What stays.** The legal entity stays the partition of every evaluation. The rest of D5 stands as Amendment 2 left it.
