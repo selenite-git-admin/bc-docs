@@ -24,10 +24,10 @@ Foundation requires a decision record for a change to a contract family's format
 
 ## Decision
 
-1. **No semantic rules and no derivations, for now.** Both keys stay in the format and must be empty.
-2. **The output is a flat list of the contract's own fields.** `resolved_schema` names exactly the selected fields. It holds no nested object, reference, pattern or default.
-3. **Each output field takes its business concept's dictionary name,** in lower case with underscores. "Document number" gives `document_number`. For a reference, the name is its reference role.
-4. **The record's own legal entity is carried in one place only,** and no rule chooses between two. If two inputs give different legal entities, the run stops.
+- **Point 1: no semantic rules and no derivations, for now.** Both keys stay in the format and must be empty.
+- **Point 2: the output is a flat list of the contract's own fields.** `resolved_schema` names exactly the selected fields. It holds no nested object, reference, pattern or default.
+- **Point 3: each output field takes its business concept's dictionary name,** in lower case with underscores. "Document number" gives `document_number`. For a reference, the name is its reference role.
+- **Point 4: the record's own legal entity is carried in one place only,** and no rule chooses between two. If two inputs give different legal entities, the run stops.
 
 The canonical contract check refuses anything else, at create, at approval and at every move into force. The database refuses the same at approval and at every move into force.
 
@@ -62,8 +62,8 @@ No accepted record fixes the full canonical-v3 body. Two fix parts of it:
 
 | Record | Part | What changes | What stands |
 |---|---|---|---|
-| DEC-b53011 | Decision 1; R1 | `semantic_rules[]` is empty until a run evaluates it. `resolved_schema` is flat. The translation to canonical fields uses the concept's dictionary name. | The canonical contract as the evaluation map; the four layers |
-| DEC-7d2f8c | Decision 1 | A canonical contract holds no derived field until a run evaluates derivations. | The canonical contract as the home of a derivation; one hop only |
+| DEC-b53011 | Decision 1 and R1 | `semantic_rules[]` is empty until a run evaluates it. `resolved_schema` is flat. The translation to canonical fields uses the concept's dictionary name. | The canonical contract as the evaluation map, and the four layers |
+| DEC-7d2f8c | Decision 1 | A canonical contract holds no derived field until a run evaluates derivations. | The canonical contract as the home of a derivation, with one hop only |
 
 Nothing is superseded. The records that add derivation functions stand, unused until derivations reopen. **No Foundation text and no rule word changes.**
 
