@@ -136,7 +136,7 @@ The eight ADR hygiene rules (ADR DEC-623f8f, `decided`) require the supersession
 
 ## Controller Review Steps
 
-Two controller practices have a named reviewer step. Each leaves a review record.
+Three controller practices have a named reviewer step. Each leaves a review record.
 
 ### Design review: a change of premise
 
@@ -160,6 +160,16 @@ The owner sets the method of measuring when the question arises.
 The Rules page in DevHub lists the memory files that cite an enforced rule (`src/lib/rule-memory-citations.js`). When the DevHub copy of the memory files is incomplete or unreadable, DevHub gives the cause and no list.
 
 **Governing source.** DEC-69bde7 rule R2 (archive of a memory lesson that a rule enforces). RUL-ad0640 (the Rules page list of memory files).
+
+### Messages: a ruling reversed in other words
+
+DevHub reads a message that has no supersedes field for four words: replaces, supersedes, overrides and reverses. It refuses the message when one of them points at a message uid (RUL-04b91b). Any other wording passes unseen.
+
+1. Read each controller message that changes an earlier instruction.
+2. Refuse a message that reverses an earlier ruling without naming that ruling's message in `supersedes_uid`.
+3. Leave the refusal in the review record.
+
+**Governing source.** RUL-04b91b (RL-83), DEC-69bde7, `barecount-devhub/src/lib/exchange.js` `bodyWithSupersedes`.
 
 ## The Escalation Ladder
 
