@@ -13,7 +13,9 @@ opened: 2026-12-30
 
 ## What it is
 
-DEC-6234ca sets six states for a metric contract version: `draft`, `review`, `approved`, `active`, `superseded` and `withdrawn`. The states `audit_pending` and `audit_blocked` are removed. bc-db migration `0270` is applied to the live platform database (ledger event 250, 2026-12-30). Two passages of `docs/foundation/the-contract-grammar.md` still described the removed states and their gates. This amendment corrects those two passages.
+DEC-6234ca sets six states for a metric contract version: `draft`, `review`, `approved`, `active`, `superseded` and `withdrawn`. The states `audit_pending` and `audit_blocked` are removed. bc-db migration `0270` is applied to the live platform database (ledger event 250, 2026-12-30). This amendment corrects two passages of `docs/foundation/the-contract-grammar.md` that described the removed states and their gates.
+
+The edges in edit 2 are read in one file, bc-db `migrations/0270_column_cap_certification_simplify.sql` at `4badd63f`. Line 11 of its header states them, and the function `mcf.fn_mcv_state_transition_check` holds them (lines 1075 to 1082).
 
 ## Authority
 
