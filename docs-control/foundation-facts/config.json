@@ -75,18 +75,7 @@
     }
   ],
   "exclusions": [],
-  "not_applied_live": [
-    {
-      "migration": "0269_column_cap_mcf_snapshot_and_cert_splits.sql",
-      "may_be_absent": true,
-      "reason": "Window 3 of the column cap, not applied to the live database. This entry ends with window 3: the change that records its apply removes it and takes the facts snapshot again. The check-held step refuses the entry once a bc-db window closure record shows it."
-    },
-    {
-      "migration": "0270_column_cap_certification_simplify.sql",
-      "may_be_absent": true,
-      "reason": "Window 3 of the column cap, not applied to the live database. This entry ends with window 3: the change that records its apply removes it and takes the facts snapshot again. The check-held step refuses the entry once a bc-db window closure record shows it."
-    }
-  ],
+  "not_applied_live": [],
   "not_in_substrate": [
     {
       "subject": "contract.intervention_contract_version",

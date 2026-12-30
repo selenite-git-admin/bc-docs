@@ -6,7 +6,7 @@
   },
   "schema-facts.json": {
     "path": "docs-control/foundation-facts/schema-facts.json",
-    "sha256": "836a50b81d6612e65d25cc3db7e1092f3fee2f03c7ec4f86cdec7a9165135aa7"
+    "sha256": "69c55486afc1b58ce2f96fd7bb30aeda02df57ba586345e25052dd8851eeb9f5"
   },
   "schema-facts.sql": {
     "path": "docs-control/foundation-facts/schema-facts.sql",
