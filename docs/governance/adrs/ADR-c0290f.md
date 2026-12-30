@@ -184,13 +184,13 @@ Amended clauses: `best_effort` "evaluate with whatever is available" (replaced b
 
 The owner decided on 2026-12-30 to remove the scheduled mode (DEC-9c0da7, Amendment of 2026-12-30).
 
-**Retired.** D4 no longer holds where it says that a schedule starts an evaluation. The same goes for Option D and for the consequences that name schedule-driven triggering. The metric contract does not declare `temporal_gate.schedule.cron`: no contract carries a schedule (DEC-e9b646, Decision 1).
+**Retired.** D4 no longer holds where it says that a schedule starts an evaluation. The same goes for Option D and for the consequences that name schedule-driven triggering. By DEC-e9b646, Decision 1, no contract carries a schedule, so the metric contract is not to declare `temporal_gate.schedule.cron`.
 
 **In its place.** An explicit act starts each metric evaluation or campaign.
 
 **What stays.**
 
-- A data event still starts no evaluation.
+- The rule that a data event starts no evaluation.
 - The readiness check stays, as DEC-01bd6b amended it.
-- DEC-01bd6b Decision 6 still names a governed scheduled command as a target. It is not built.
+- DEC-01bd6b Decision 6 still names a governed scheduled command as a target. It was not found in bc-core at `25e84bc7`. The search `git grep -nE '@(Cron|Interval|Timeout)\(|addCronJob\(|addInterval\(|setInterval\(' 25e84bc7 -- src ':!*.spec.ts' ':!*__fixtures__*'` returns 6 lines, and none of those six timers starts an evaluation. The Runtime Runbook, section 2, names them.
 - The title keeps its words as the record. The status stays `implemented`.

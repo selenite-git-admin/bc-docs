@@ -309,7 +309,7 @@ DEC-e48fde and DEC-3b5831 govern how a business record gets its legal entity. Ad
 
 The owner decided on 2026-12-30 to remove the scheduled mode (DEC-9c0da7, Amendment of 2026-12-30).
 
-**Retired.** D5, the bullet "Scheduled campaigns iterate the tenant's **realized** LEs", no longer holds, because no scheduled campaign exists. The second sentence of that bullet is met: `bc-core` merge `25e84bc7` removed the scheduler and its legal entity variable.
+**Retired.** D5, the bullet "Scheduled campaigns iterate the tenant's **realized** LEs", no longer holds, because that decision retires scheduled campaigns. The second sentence of that bullet is met: `bc-core` merge `25e84bc7` removed the scheduler and its legal entity variable. At that commit `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines, and `git grep -n BC_SCHEDULE_LEGAL_ENTITY 25e84bc7 -- src` returns 0 lines.
 
 **In its place.** An explicit act starts each evaluation campaign and names its legal entity.
 

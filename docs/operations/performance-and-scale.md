@@ -78,7 +78,7 @@ The aggregate scale (many tenants under the platform umbrella) is bounded by:
 
 ## Metric Engine Performance Posture
 
-DEC-c0290f establishes the metric evaluation engine. The engine is grain-aware (`GROUP BY` on grain keys at the database layer, not in application memory) and formula-driven (formulas own aggregation per DEC-35b34b). No schedule starts an evaluation (DEC-9c0da7, Amendment of 2026-12-30). The Schedule cadence row below gives the target and the mounted state.
+DEC-c0290f establishes the metric evaluation engine. The engine is grain-aware (`GROUP BY` on grain keys at the database layer, not in application memory) and formula-driven (formulas own aggregation per DEC-35b34b). By DEC-9c0da7 (Amendment of 2026-12-30), no schedule starts an evaluation. The Schedule cadence row below gives the target and the mounted state.
 
 Engine performance characteristics:
 
@@ -86,7 +86,7 @@ Engine performance characteristics:
 |---|---|
 | Per-CO grain GROUP BY | Done at the database layer; the engine builds the GROUP BY clause from the MC's grain declaration |
 | Per-formula evaluation | One formula evaluation per grain group; `mathjs` parser interprets the formula expression |
-| Schedule cadence | **Target:** a governed scheduled command (DEC-01bd6b, Decision 6). No contract carries the schedule (DEC-e9b646, Decision 1). **As-built:** none. An explicit act starts each evaluation or campaign. bc-core merge `25e84bc7` removed the nightly full-catalog campaign |
+| Schedule cadence | **Target:** a governed scheduled command (DEC-01bd6b, Decision 6). By DEC-e9b646, Decision 1, no contract carries the schedule. **As-built:** bc-core merge `25e84bc7` removed the nightly full-catalog campaign: `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines. An explicit act starts each evaluation or campaign (DEC-9c0da7, Amendment of 2026-12-30) |
 | Idempotency | **Retry idempotency (as-built):** a retry of the **same deterministic `run_id`** re-lands the same row. A **new invocation** receives a **new run/evaluation identity** even for unchanged inputs, and a **changed** value yields a **new** Metric Snapshot version — the prior row is never mutated or reused, and is superseded **on read** (Invariant III; matching the Runtime Operations run-lifecycle rule). Same-run retry idempotency is not a new forward evaluation act |
 | Verification path | Verification **reads preserved state**: it compares recorded Metric Snapshot values against expected/reference values; it does not re-evaluate the metric (Invariant V — evaluation is non-replayable; a verification read never triggers a boundary act). **As-built divergence:** where the current `mc-verify.mjs` re-evaluates against a dataset and diffs old vs new values, that is a verification-that-evaluates pattern to be reconciled to a read-only comparison against preserved state |
 

@@ -60,6 +60,6 @@ The owner decided this in chat on 2026-12-30: "yes, remove scheduled mode and re
 
 **Not yet built.** On 2026-12-30 the nightly cycle is still in `bc-core` (`src/boundary/runtime-scheduler.service.ts`). TSK-b721c7 carries its removal, in `bc-core` pull request 1615, which is open.
 
-**Built later on 2026-12-30.** `bc-core` pull request 1615 merged as `25e84bc7`. It removed the nightly cycle and `runtime-scheduler.service.ts`. At 06:34 UTC the served build (`47441d1c`) did not yet contain it.
+**Built later on 2026-12-30.** `bc-core` pull request 1615 merged as `25e84bc7`. It removed the nightly cycle and `runtime-scheduler.service.ts`: `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines. At 06:34 UTC the served build (`47441d1c`) did not yet contain it. At 07:27 UTC it did: `GET /api/health` returned commit `25e84bc7`.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — Runtime spine delivered: campaign-evaluation.service/controller, run lifecycle/heartbeat, runtime.admission_run, Runtime Console (bc-admin 1d4ba29), R3/R8 commits.*

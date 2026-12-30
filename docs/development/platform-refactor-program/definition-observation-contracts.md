@@ -356,7 +356,7 @@ There is no disagreement on the line between the functions. AI hands L4 nothing 
 
 - The live state beyond the Chief's reads ("What was checked"): the stored meta-schema text and active reader bindings. The Audit step reads them, and reads again what the Chief read.
 - Whether publish-chain or the harness has ever been used, and the value of `HARNESS_OC_APPLY`.
-- Whether the nightly cycle is switched on (`BC_SCHEDULER_ENABLED`, value not read), and whether the file that holds it is under the hold. **Note of 2026-12-30:** the cycle is removed from bc-core (merge `25e84bc7`), so this point is closed.
+- Whether the nightly cycle is switched on (`BC_SCHEDULER_ENABLED`, value not read), and whether the file that holds it is under the hold. **Note of 2026-12-30:** the cycle is removed from bc-core (merge `25e84bc7`), so this point is closed. The search `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines.
 - Whether any database rule refuses the new edge `approved` to `draft`: none was found in bc-db's migrations; the frozen baseline was not searched.
 - DEC-1bb88e, which the code cites for the re-typing refusal, has no file in `bc-docs:docs/governance/adrs/` at `f1a20074`.
 - Not opened: the chain-audit, chain declaration and metric-audit wire files that name `observation_contract`, beyond the search for writes.

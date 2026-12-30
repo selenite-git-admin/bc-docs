@@ -59,11 +59,11 @@ The facts under "Today" were gathered by readers working from the dossiers, the 
 6. A failed admission or a refused resolution group is recorded and the cycle goes on. Before a metric evaluation, the act reads whether resolution has completed since the last completed admission for that tenant. If not, the evaluation is deferred: it records that outcome with the reason ("resolution not run since the last admission") and evaluates nothing. It never starts resolution itself. The next cycle tries again. A missing calendar or period still refuses.
 7. Admission may assume nothing about what follows. Evaluation may assume resolution ran after the last admission only if the check in point 6 passed. Nothing may assume an event started anything.
 
-> **Note of 2026-12-30.** The scheduled mode is retired (DEC-9c0da7, Amendment of 2026-12-30). bc-core merge `25e84bc7` removed the 02:00 cycle. The facts under "Today" stay as read at `df52506d`.
+> **Note of 2026-12-30.** The scheduled mode is retired (DEC-9c0da7, Amendment of 2026-12-30). bc-core merge `25e84bc7` removed the 02:00 cycle: `git grep -n RuntimeSchedulerService 25e84bc7 -- src` returns 0 lines. The facts under "Today" stay as read at `df52506d`.
 >
 > - Points 3 and 4: a person holding a role the command declares starts each act and issues the resolve command.
 > - Point 5: the operator supplies the period (ruling B6, note of 2026-12-30).
-> - Point 6: no next cycle tries again. A person starts the evaluation again.
+> - Point 6: the next cycle that tries again is retired with the mode. A person starts the evaluation again.
 > - Under "What must change", the repairs to the cycle fall away: the resolve step, the legal entities and the fixed `'dev'`.
 >
 > The rest of this contract stands.
@@ -332,7 +332,7 @@ The facts under "Today" were gathered by readers working from the dossiers, the 
 6. If the pair is invalid, the act is refused and the version stays `active`; the cycle records the refusal and tries again. A version already adopted by a tenant stays readable by its exact version whatever its state (contract 2).
 7. Two versions are in force for the platform from the successor becoming `active` until the old version is `superseded`. For one tenant, from the offer until it accepts. Superseding never ends a tenant's adoption. Only acceptance ends it. If the adopted version becomes incompatible, evaluation is refused with a reason (ruling T3).
 
-> **Note of 2026-12-30.** The scheduled cycle of points 4 and 6 is retired (DEC-9c0da7, Amendment of 2026-12-30). For a canonical contract version, a timer of its own ends the hand-over (`canonical-hand-over-sweep.ts`). For any other version, a person issues the command, and issues it again after a refusal. The rest of this contract stands.
+> **Note of 2026-12-30.** The scheduled cycle of points 4 and 6 is retired (DEC-9c0da7, Amendment of 2026-12-30). For a canonical contract version, a timer of its own ends the hand-over (`src/registry/contracts/canonical-hand-over-sweep.ts`, read at bc-core `25e84bc7`). In place of the cycle, a person issues the command for any other version, and issues it again after a refusal. The rest of this contract stands.
 
 **What must change to meet it:**
 - L5, repair: a built finisher moves a stamped version to `superseded` at the window's end. The window length moves into a declaration.

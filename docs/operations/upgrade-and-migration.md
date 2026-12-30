@@ -103,7 +103,7 @@ A contract version migration runs through the contract-creation services, not th
 | 2. Run the family's quality gate | The validation gate runs all checks (e.g., MC validation runs sixteen checks; CC validation runs thirteen) |
 | 3. Activate the new version | The version transitions from `draft` to `active` via `POST /api/contracts/{contractId}/versions/{version}/activate`. The call needs an `Idempotency-Key` header: 8 to 200 characters, no surrounding space, one key per act |
 | 4. Auto-supersede the prior active version | The chain status SSOT (DEC-bebaec) records the supersession; the prior version transitions to `superseded` |
-| 5. Re-evaluate later | If the contract is a CC or MC, an explicit act starts a new evaluation, which writes new snapshots. No scheduled run does it (DEC-9c0da7, Amendment of 2026-12-30) |
+| 5. Re-evaluate later | If the contract is a CC or MC, an explicit act starts a new evaluation, which writes new snapshots. The scheduled mode is retired (DEC-9c0da7, Amendment of 2026-12-30) |
 
 Per DEC-bebaec, the chain status SSOT carries version-aware traces; a later MC that bound to the prior CC version is re-evaluated against the new CC version on the next chain run. The MC Chain Integrity chapter governs the diagnostic that catches mis-bindings the migration may surface.
 
