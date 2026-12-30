@@ -1,0 +1,871 @@
+{
+ "rule": "RUL-78c5f2",
+ "about": "The closed set of the verbs, flags and environment switches each script reads. Change only with the script, under review.",
+ "scripts": {
+  "docs/evidence/closeouts/implementation/mls24-je-g1-2026-09-28/project-proof-neg.cjs": {
+   "verbs": [],
+   "flags": [
+    "-At",
+    "-U",
+    "-d",
+    "-i",
+    "-v"
+   ],
+   "env": [
+    "LE"
+   ]
+  },
+  "docs/evidence/closeouts/implementation/mls24-je-g1-2026-09-28/project-proof.cjs": {
+   "verbs": [],
+   "flags": [
+    "-At",
+    "-U",
+    "-d",
+    "-i",
+    "-v"
+   ],
+   "env": []
+  },
+  "docs/evidence/closeouts/implementation/w9-dso-grain-feasibility-2026-09-28/u94-feas-run.zsh": {
+   "verbs": [
+    "Online",
+    "Success",
+    "pinned",
+    "stopped"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "docs/evidence/dbcp/implementation/metric-output-declaration/0032-clone-proof.zsh": {
+   "verbs": [],
+   "flags": [],
+   "env": [
+    "C"
+   ]
+  },
+  "docs/evidence/dbcp/implementation/metric-output-declaration/0032-race.zsh": {
+   "verbs": [
+    "currency",
+    "local_currency"
+   ],
+   "flags": [],
+   "env": [
+    "T1",
+    "T2",
+    "V"
+   ]
+  },
+  "docs/evidence/dbcp/implementation/retire-rejected-exit/0029-interleave-I1.zsh": {
+   "verbs": [
+    "audit_blocked",
+    "audit_pending",
+    "replica"
+   ],
+   "flags": [],
+   "env": [
+    "SELECT"
+   ]
+  },
+  "docs/evidence/dbcp/implementation/retire-rejected-exit/0029-run-vectors.zsh": {
+   "verbs": [
+    "OK",
+    "audit_blocked",
+    "origin",
+    "rationale_text",
+    "replica",
+    "t",
+    "true",
+    "x"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "package.json": {
+   "verbs": [
+    "docs:audit",
+    "docs:audit:adrs",
+    "docs:check:foundation-facts",
+    "docs:classify",
+    "docs:coverage:bc-core",
+    "docs:generate:adr-registry",
+    "docs:generate:lifecycle-map",
+    "docs:generate:source-refs:apply",
+    "docs:import:approved",
+    "docs:init",
+    "docs:inventory:legacy-v3",
+    "docs:legacy-roots:normalize-all-stale:apply",
+    "docs:legacy-roots:normalize:apply",
+    "docs:links:normalize-local:apply",
+    "docs:links:repair-missing:apply",
+    "docs:links:rewrite:apply",
+    "docs:nav",
+    "docs:report:cleanup",
+    "docs:report:inventory",
+    "docs:report:migration",
+    "docs:report:mutable-claims",
+    "docs:review:undecided:apply",
+    "docs:sanitize:source-system-volatility:apply"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "packages/rule-register/bin/bc-rules.cjs": {
+   "verbs": [
+    "check-header"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "packages/rule-register/index.cjs": {
+   "verbs": [
+    "none"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "packages/rule-register/package.json": {
+   "verbs": [
+    "test"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/assemble_rules.py": {
+   "verbs": [
+    "check",
+    "in_force",
+    "write"
+   ],
+   "flags": [
+    "--root"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/audit_adrs.py": {
+   "verbs": [
+    "proposed",
+    "superseded",
+    "true"
+   ],
+   "flags": [
+    "--rule-fingerprints",
+    "--rulebook-export",
+    "--strict",
+    "-C",
+    "-z"
+   ],
+   "env": [
+    "GITHUB_ACTIONS"
+   ]
+  },
+  "scripts/docs-control/audit_bidirectional_bc_core.py": {
+   "verbs": [
+    "audit",
+    "auth",
+    "chain",
+    "class_symbol",
+    "code_path",
+    "contract",
+    "controller",
+    "curated_reference",
+    "current_chapter",
+    "current_claim_unverified",
+    "current_grounded",
+    "docs",
+    "endpoint",
+    "endpoint_path",
+    "env_var",
+    "generated_only",
+    "generated_reference",
+    "grounded",
+    "guard",
+    "interceptor",
+    "metric",
+    "middleware",
+    "module",
+    "normalize_endpoint_path",
+    "not_required",
+    "schema",
+    "schema_table",
+    "script_command",
+    "service",
+    "source_system_reference",
+    "src",
+    "tenant",
+    "uncovered"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/audit_bidirectional_report.py": {
+   "verbs": [
+    "boundary",
+    "code_path",
+    "docker",
+    "none",
+    "platform",
+    "registry",
+    "src"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/audit_frontmatter.py": {
+   "verbs": [
+    "absent",
+    "adr",
+    "amendment",
+    "any",
+    "archive",
+    "authoritative",
+    "chapter",
+    "docket",
+    "erratum",
+    "evidence",
+    "evidentiary",
+    "generated",
+    "projection",
+    "reference"
+   ],
+   "flags": [
+    "--write-baseline",
+    "-AMD-",
+    "-ERR-"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/audit_target_docs.py": {
+   "verbs": [
+    "adr",
+    "archive",
+    "archive_only",
+    "curated_reference",
+    "current_chapter",
+    "error",
+    "evidence",
+    "generated_reference",
+    "hidden",
+    "source_system_reference"
+   ],
+   "flags": [
+    "--limit"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/check_control_bytes.py": {
+   "verbs": [
+    "binary",
+    "db",
+    "docx",
+    "gif",
+    "gz",
+    "ico",
+    "jpeg",
+    "jpg",
+    "pdf",
+    "png",
+    "pptx",
+    "sqlite",
+    "woff",
+    "woff2",
+    "xlsx",
+    "zip"
+   ],
+   "flags": [
+    "-diff",
+    "-text",
+    "-z"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/check_errata_ids.py": {
+   "verbs": [],
+   "flags": [
+    "--name-only",
+    "-r"
+   ],
+   "env": [
+    "BASE_REF"
+   ]
+  },
+  "scripts/docs-control/check_writing_rules.py": {
+   "verbs": [
+    "RL-103",
+    "RL-103-review",
+    "RL-113",
+    "RL-114",
+    "RL-116",
+    "RL-117",
+    "RL-119",
+    "business",
+    "cell",
+    "heading",
+    "k",
+    "r",
+    "step"
+   ],
+   "flags": [
+    "--against-base",
+    "--check",
+    "--list",
+    "--name-only",
+    "--self-test",
+    "--warnings",
+    "--write-baseline",
+    "-z"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/classify_migration.py": {
+   "verbs": [
+    "abandoned",
+    "adr",
+    "ai",
+    "api",
+    "compliance",
+    "current_chapter_candidate",
+    "data-dictionary",
+    "development",
+    "errata",
+    "evidence_audit",
+    "evidence_closeout",
+    "evidence_dbcp",
+    "evidence_ledger",
+    "foundation",
+    "generated_or_curated_reference",
+    "glossary",
+    "implementation",
+    "onboarding",
+    "operating-model",
+    "operations",
+    "overview",
+    "retired",
+    "reversed",
+    "schemas",
+    "source_system_reference",
+    "superseded"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/docs_control_common.py": {
+   "verbs": [
+    "Archived",
+    "BareCount-Customer-Portal",
+    "Web-BareCount",
+    "app",
+    "barecount-devhub",
+    "bc-admin",
+    "bc-ai",
+    "bc-core",
+    "bc-core-dashboard",
+    "bc-core-runtime",
+    "bc-docs-safe-delete",
+    "bc-docs-v3",
+    "bc-docs-v4",
+    "bc-pg-mcp",
+    "bc-portal",
+    "bc-qa",
+    "bc-sdg",
+    "bc-seed",
+    "bc-website",
+    "github-mcp",
+    "http",
+    "https",
+    "mailto",
+    "mcp",
+    "platform-infra-stack",
+    "tel"
+   ],
+   "flags": [
+    "--apply",
+    "--core-root",
+    "--short",
+    "-C"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/export_rulebook.py": {
+   "verbs": [
+    "code",
+    "kind",
+    "locked",
+    "status",
+    "title",
+    "uid",
+    "withdrawn"
+   ],
+   "flags": [
+    "--fingerprints-out",
+    "--from-snapshot",
+    "--out",
+    "--working-rules"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/foundation_facts.py": {
+   "verbs": [
+    "FACTS_DOC",
+    "MAP_DOC",
+    "check",
+    "check-held",
+    "name",
+    "none",
+    "pin",
+    "verify-heads",
+    "verify-source",
+    "write"
+   ],
+   "flags": [
+    "--bc-core",
+    "--bc-db",
+    "--psql",
+    "--root",
+    "-C",
+    "-X",
+    "-qAt",
+    "-v"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/foundation_facts_code.mjs": {
+   "verbs": [],
+   "flags": [
+    "--bc-core",
+    "--ref",
+    "-C"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/foundation_facts_zero.sh": {
+   "verbs": [
+    "may_be_absent"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/generate_adr_registry.py": {
+   "verbs": [],
+   "flags": [
+    "--short"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/generate_enforcement_surface_map.mjs": {
+   "verbs": [
+    "NO",
+    "c",
+    "f",
+    "p",
+    "u"
+   ],
+   "flags": [
+    "--short",
+    "-A",
+    "-C",
+    "-F",
+    "-U",
+    "-c",
+    "-d",
+    "-t"
+   ],
+   "env": [
+    "BC_AUDITOR_PATH",
+    "BC_CORE_PATH",
+    "BC_PROJECTS"
+   ]
+  },
+  "scripts/docs-control/generate_source_references.py": {
+   "verbs": [
+    "admin",
+    "contract",
+    "controller",
+    "envelope",
+    "evidence",
+    "execution",
+    "fact",
+    "infrastructure",
+    "master",
+    "metric",
+    "operations",
+    "organization",
+    "pricing",
+    "progression",
+    "runtime",
+    "schema",
+    "source",
+    "support",
+    "tenant",
+    "tenant_dim",
+    "test_bench",
+    "users"
+   ],
+   "flags": [
+    "--apply",
+    "--core-root"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/import_approved.py": {
+   "verbs": [
+    "adr",
+    "archive_only",
+    "curated_reference",
+    "current_chapter",
+    "errata",
+    "generated_reference",
+    "migrate_current",
+    "migrate_evidence",
+    "migrate_governance",
+    "migrate_reference",
+    "source_system_reference"
+   ],
+   "flags": [
+    "--decision",
+    "--force",
+    "--limit",
+    "--section",
+    "--source"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/ingest_current_chapter.py": {
+   "verbs": [
+    "authoritative",
+    "retired",
+    "superseded"
+   ],
+   "flags": [],
+   "env": [
+    "DOCS_CONTROL_DB",
+    "DOCS_CONTROL_ROOT"
+   ]
+  },
+  "scripts/docs-control/inventory_bc_core.py": {
+   "verbs": [
+    "controller",
+    "module",
+    "service",
+    "src"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/inventory_v3.py": {
+   "verbs": [
+    "adrs",
+    "ai",
+    "api",
+    "compliance",
+    "data-dictionary",
+    "development",
+    "errata",
+    "foundation",
+    "glossary",
+    "http",
+    "https",
+    "implementation",
+    "mailto",
+    "mcp",
+    "onboarding",
+    "operating-model",
+    "operations",
+    "overview",
+    "schemas",
+    "source-systems"
+   ],
+   "flags": [
+    "--source"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/normalize_legacy_roots.py": {
+   "verbs": [
+    "all-stale",
+    "errors"
+   ],
+   "flags": [
+    "--apply",
+    "--scope"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/one_copy_tree.py": {
+   "verbs": [],
+   "flags": [
+    "--record-paths",
+    "--repo",
+    "--root",
+    "--rule-fingerprints",
+    "--rulebook-export",
+    "-C",
+    "-z"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/repair_missing_links.py": {
+   "verbs": [
+    "barecount-devhub",
+    "bc-core"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/report_cleanup_queues.py": {
+   "verbs": [
+    "absolute-local-link",
+    "iso-date-claim",
+    "large-number-stat",
+    "link-escapes-docs-root",
+    "missing-internal-link",
+    "percentage-stat",
+    "stale-doc-root-reference",
+    "temporal-claim",
+    "unit-stat"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/report_cutover_references.py": {
+   "verbs": [
+    "info",
+    "warning"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/report_cutover_replacement_queue.py": {
+   "verbs": [
+    "adr",
+    "barecount-devhub",
+    "claude_handoff_or_memory",
+    "code_or_config",
+    "defer_claude_ecosystem",
+    "documentation_or_report",
+    "external_repo",
+    "governance",
+    "manual_review",
+    "preserve_historical_provenance",
+    "primary",
+    "reference",
+    "replace_after_cutover",
+    "served_docs_copy"
+   ],
+   "flags": [
+    "--include-served-copies",
+    "-C"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/report_external_legacy_references.py": {
+   "verbs": [
+    "code_or_config"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/report_legacy_doc_roots.py": {
+   "verbs": [
+    "B",
+    "bc-docs-v3",
+    "bc-docs-v4",
+    "build",
+    "dist",
+    "node_modules",
+    "site-packages"
+   ],
+   "flags": [
+    "--short",
+    "--show-current",
+    "-C"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/report_mutable_claims.py": {
+   "verbs": [
+    "audit_pointer",
+    "body",
+    "code",
+    "date",
+    "frontmatter",
+    "iso-date-claim",
+    "last_verified_at",
+    "pre_doctrine_decisions",
+    "ratification"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/review_undecided.py": {
+   "verbs": [
+    "doctrine",
+    "implementation",
+    "onboarding",
+    "operating-model",
+    "requirements",
+    "title"
+   ],
+   "flags": [
+    "--apply"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/rulebook_export.py": {
+   "verbs": [
+    "WORKING_KIND",
+    "head_sha256",
+    "platform",
+    "sha256",
+    "uid",
+    "withdrawn"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/rulebook_fixture.py": {
+   "verbs": [
+    "name"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/rulebook_round_trip.py": {
+   "verbs": [],
+   "flags": [
+    "--bc-db",
+    "--export",
+    "--pin",
+    "--psql",
+    "-At",
+    "-X",
+    "-v"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/rulebook_rows.py": {
+   "verbs": [
+    "name",
+    "rule",
+    "rule_act",
+    "rule_enforcement",
+    "rule_version",
+    "rule_version_decision",
+    "rule_version_layer",
+    "rule_version_term",
+    "term",
+    "tuple",
+    "working"
+   ],
+   "flags": [],
+   "env": []
+  },
+  "scripts/docs-control/rulebook_snapshot.py": {
+   "verbs": [
+    "check_target",
+    "code",
+    "content_sha256",
+    "draft_state",
+    "enforcement",
+    "location",
+    "locked",
+    "locked_version",
+    "proving_test",
+    "rule",
+    "title",
+    "uid",
+    "withdrawn"
+   ],
+   "flags": [
+    "--out",
+    "--psql",
+    "-At",
+    "-X",
+    "-v"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/sanitize_source_system_volatility.py": {
+   "verbs": [],
+   "flags": [
+    "--apply"
+   ],
+   "env": []
+  },
+  "scripts/docs-control/seed_navigation.py": {
+   "verbs": [
+    "visible"
+   ],
+   "flags": [
+    "--check"
+   ],
+   "env": [
+    "DOCS_CONTROL_DB",
+    "DOCS_CONTROL_DOCS_ROOT",
+    "DOCS_CONTROL_NAV_DOC",
+    "DOCS_CONTROL_NAV_REPORT"
+   ]
+  },
+  "scripts/docs-control/sweep_frontmatter.py": {
+   "verbs": [
+    "accepted",
+    "adr",
+    "applied",
+    "approved",
+    "archive",
+    "chapter",
+    "closed",
+    "closeout_complete",
+    "complete",
+    "decided",
+    "derived",
+    "descriptive",
+    "docket",
+    "draft",
+    "draft-authoritative",
+    "draft-for-review",
+    "evidence",
+    "evidentiary",
+    "executed",
+    "generated",
+    "implemented",
+    "informative",
+    "locked",
+    "open",
+    "plan",
+    "proposed",
+    "retired",
+    "source-derived",
+    "verification_required"
+   ],
+   "flags": [
+    "--apply",
+    "--kind",
+    "--only"
+   ],
+   "env": []
+  },
+  "tools/no-shallow-fetch.check.cjs": {
+   "verbs": [],
+   "flags": [
+    "--depth",
+    "-z"
+   ],
+   "env": []
+  },
+  "tools/rule-code-keys.check.cjs": {
+   "verbs": [
+    "json",
+    "py",
+    "sql"
+   ],
+   "flags": [
+    "--name-only",
+    "--verify",
+    "-z"
+   ],
+   "env": [
+    "RL127_BASE_REF"
+   ]
+  }
+ }
+}
