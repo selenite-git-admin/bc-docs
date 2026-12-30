@@ -66,12 +66,12 @@ The original text above stays as decided and is not rewritten.
 
 AUTHORITY: The owner's grant is the desk grant that names bc-docs pull request 425 and its head.
 
-**The services.** The consequences above name `assertExistingRequestsSuperseded` in `reintake.service.ts`. BOUND 1 names `assertNotAlreadyIntaken`. Both were methods of `ReintakeService`. The bc-core change for the six metric states (pull request 1609) removed that service. Neither method is in the server source of the served build. The search `git grep -nE 'assertExistingRequestsSuperseded|assertNotAlreadyIntaken' 47441d1c -- src` in bc-core returns 0 lines.
+**The services.** The consequences above name `assertExistingRequestsSuperseded` in `reintake.service.ts`. BOUND 1 names `assertNotAlreadyIntaken`. Both were methods of `ReintakeService`. The bc-core change for the six metric states (pull request 1609) removed that service. At 07:34 UTC on 2026-12-30, `GET /api/health` returned commit `25e84bc7` of bc-core. Neither method is in the server source of that commit. The search `git grep -nE 'assertExistingRequestsSuperseded|assertNotAlreadyIntaken' 25e84bc7 -- src` in bc-core returns 0 lines.
 
 **The policy files.** The same change removed `source-authority-policy.r4.ts` and `locator-legality.ts`. The status line of 2026-12-03 names both as the enforcement of Decision 2. They checked the payloads of the retired audit exchange. What was searched for another check of Decision 2 is stated here, with its limit.
 
-- The command, in bc-core: `git grep -nE 'platform_internal|publisher_class|publisherClass|authority_rank|PRIMARY_AUTHORITATIVE|platform://|locator-legality' 47441d1c`.
-- The full result: 0 lines, over every tracked file of commit `47441d1c`.
+- The command, in bc-core: `git grep -nE 'platform_internal|publisher_class|publisherClass|authority_rank|PRIMARY_AUTHORITATIVE|platform://|locator-legality' 25e84bc7`.
+- The full result: 0 lines, over every tracked file of commit `25e84bc7`.
 - The limit: the search covers the words of Decision 2 and the name of the removed file. It does not show that a check under other words is absent.
 
 **The tables.** bc-db migration `0270` dropped the schema `metric_audit` from the live platform database on 2026-12-30 (ledger event 250). A read of that database on 2026-12-30 at 07:17Z confirms it: `SELECT count(*) FROM pg_namespace WHERE nspname = 'metric_audit'` returns 0. The schema held `intrinsic_authority_pin` (Decision 6) and `fn_intrinsic_decision_refusal` (BOUND 3). The pin that Decision 6 speaks of went with the schema. The state `audit_pending` in BOUND 3 is also removed (DEC-6234ca).
