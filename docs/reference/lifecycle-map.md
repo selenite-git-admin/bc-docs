@@ -5,14 +5,14 @@ status: generated
 generator: scripts/docs-control/foundation_facts.py
 source_repo: bc-db, bc-core, bc-docs
 source_commit: 92d4ac70e90c5b14715aaf1d3682ca3087b9459d
-generated_at: 2026-12-29
+generated_at: 2026-12-30
 ---
 
 # Lifecycle map (generated)
 
 GENERATED. Do not edit. Regenerate with `python scripts/docs-control/foundation_facts.py write`.
 
-Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-29 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
+Sources: the catalog snapshot of `bc_platform_dev` read on 2026-12-30 (`docs-control/foundation-facts/schema-facts.json`, made by the read-only queries in `schema-facts.sql`), bc-core `92d4ac70e90c5b14715aaf1d3682ca3087b9459d` (`code-facts.json`), the frontmatter check `scripts/docs-control/audit_frontmatter.py`, and the enumerating tables of the Foundation chapters. `pin.json` holds the sha256 of each snapshot.
 
 This map is a level-3 generated rendering. Foundation names the families and their states; this map states each family's states and edges from the substrate. The verbatim guard and gate bodies are in `enforcement-surface-map.md`. Map beats memory, substrate beats map.
 
@@ -45,20 +45,18 @@ The same edges are declared in bc-core `governanceMachine`.
 
 | Table | CHECK | States |
 |---|---|---|
-| `mcf.metric_contract_version` | `mcv_governance_state_chk` | `draft`, `review`, `approved`, `active`, `superseded`, `audit_pending`, `audit_blocked` |
+| `mcf.metric_contract_version` | `mcv_governance_state_chk` | `draft`, `review`, `approved`, `active`, `superseded`, `withdrawn` |
 
 | # | From | To | Disposition |
 |---|---|---|---|
 | 1 | `draft` | `review` | open |
 | 2 | `review` | `approved` | open |
-| 3 | `approved` | `audit_pending` | open |
-| 4 | `audit_pending` | `active` | open |
-| 5 | `audit_pending` | `audit_blocked` | open |
-| 6 | `active` | `audit_blocked` | open |
-| 7 | `active` | `audit_pending` | open |
-| 8 | `audit_blocked` | `audit_pending` | hard-closed |
-| 9 | `superseded` | `audit_pending` | open |
-| 10 | `active` | `superseded` | open |
+| 3 | `approved` | `active` | open |
+| 4 | `active` | `superseded` | open |
+| 5 | `draft` | `withdrawn` | open |
+| 6 | `review` | `withdrawn` | open |
+| 7 | `approved` | `withdrawn` | open |
+| 8 | `active` | `withdrawn` | open |
 
 Guard function `mcf.fn_mcv_state_transition_check`; guarded tables: `mcf.metric_contract_version` (`trg_mcf_mcv_state_transition`).
 
