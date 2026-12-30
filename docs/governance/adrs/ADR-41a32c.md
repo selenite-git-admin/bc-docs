@@ -16,7 +16,7 @@ related_adrs: [DEC-47c3fb, DEC-5b01b8, DEC-e48fde, DEC-49ea38, DEC-40066c]
 
 ## Context
 
-Three parts of the canonical-v3 body are open: `derivations`, `semantic_rules` and `resolved_schema`. The name of an output field is free text. A source field name can therefore sit in a canonical contract, which RL-10 and RL-37 forbid. A list of forbidden words did not stop this.
+Three parts of the canonical-v3 body are open: `derivations`, `semantic_rules` and `resolved_schema`. The name of an output field is free text. A source field name can therefore sit in a canonical contract, which RL-10 (RUL-f79cea) and RL-37 (RUL-c74518) forbid. A list of forbidden words did not stop this.
 
 Every run already refuses a version that holds a derivation or a semantic rule. Such a version can be authored and never used.
 
