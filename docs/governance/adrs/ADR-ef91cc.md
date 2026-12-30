@@ -1,7 +1,7 @@
 ---
 uid: DEC-ef91cc
 title: "The Business Concept Registry is a shared authoring dictionary, not a declaration above the canonical boundary"
-description: "Owner ruling 2026-12-16: amends DEC-47c3fb Decision 5 and R5. The registry is on neither side of the canonical boundary; concepts never name a source-bound object; one reference-only table, concept_registry.concept_source_reference, may relate a concept to a source catalog field for authoring; no evaluation, run, proof, contract or Metric Directory object reads it (RL-01, machine-checked). With FND-ERR-025."
+description: "Owner ruling 2026-12-16: amends DEC-47c3fb Decision 5 and R5. The registry is on neither side of the canonical boundary; concepts never name a source-bound object; one reference-only table, concept_registry.concept_source_reference, may relate a concept to a source catalog field for authoring; no evaluation, run, proof, contract or Metric Directory object reads it (RL-01, machine-checked). With FND-ERR-025. Amendment 1 (2026-12-30): every registry word comes from a governed business vocabulary, admitted by a reviewed act; any other word is refused at the registry write."
 status: implemented
 date: 2026-12-16T02:36:10.589Z
 project: bc-docs
@@ -13,6 +13,8 @@ related_adrs: [DEC-ddc13e, DEC-5b01b8, DEC-02f5a9, DEC-b7d985, DEC-79b62f]
 ---
 
 # The Business Concept Registry is a shared authoring dictionary, not a declaration above the canonical boundary
+
+> **Amendment (decided 2026-12-30).** Amendment 1 below declares the governed business vocabulary, its admission act and the refusal at the registry write (Decisions 7 to 11, R4 to R7). The original text stands.
 
 *Recorded in DevHub as D724 (unit SES-4a8cad, task TSK-604c8d). The owner's ruling, 2026-12-16, in chat: "registry as shared dictionary, amend foundation". The Foundation erratum is FND-ERR-025.*
 
@@ -63,5 +65,49 @@ The Contract Grammar, "Source agnosticism above the canonical boundary", and a n
 ## Boundary
 
 This record authorizes no code change, schema change, rulebook act or live apply. Its status change and the Foundation landing need the owner's recorded grant. The RL-01 amendment is a rulebook act (RL-130 (RUL-138d4e)) under its own grant.
+
+## Amendment 1 (2026-12-30): the governed business vocabulary
+
+AUTHORITY: recorded operator grant `2026-12-30T14-13-15-720Z-0b79a4f3`, text sha256 `0b79a4f3171d104a306176aaf7a3cbff6aa42d4e4f4084f93924d0bd524fef21`, method totp.
+
+The original text above stays as decided and is not rewritten. This amendment adds Decisions 7 to 11 and Rules R4 to R7. Decisions 1 to 6 and R1 to R3 stand.
+
+### Decision 7: the registry's words come from a governed business vocabulary
+
+A registry row carries words in a name, a code, a label, a definition, a reason, a rationale or a provenance note. Every such word is a word of the governed business vocabulary. The vocabulary holds ordinary words, business words and acronyms, each as its own row. A word in lower case or sentence case matches a word row in any case. A word in capitals or mixed case matches an acronym row exactly. Numerals, and the punctuation between words, are not words.
+
+### Decision 8: the admission act
+
+A word enters the vocabulary only by a reviewed admission act. The act records the words it admits, who reviewed them, when, and a digest of the list. A word taken from a Glossary term names that term version. The registry already refuses the words on the source vocabulary list. A word on that list is never admitted. An admitted word is never changed. It leaves the vocabulary only by another reviewed act, and that act judges no stored row.
+
+### Decision 9: the refusal at the registry write
+
+The write of a registry row is refused in four cases. The first is a word that is not in the vocabulary. The second is a word joined inside by a full stop or an underscore. The third is a word with digits fused into its letters. The fourth is a word on the source vocabulary list. The refusal names the first word it refused and is returned to the actor. Only new writes are judged. Stored rows are not judged again (Invariant III). The one reference-only link of Decision 4 is not judged, because R2 sets it apart. A field whose values come from a closed list is limited by that list, not by the word check.
+
+### Decision 10: where the vocabulary is read
+
+Only the registry write check reads the vocabulary, with the authoring surfaces that propose or admit words. No evaluation, scheduled run, proof, contract or Metric Directory object reads it. The registry stays an authoring dictionary, as Decision 2 and DEC-5b01b8 say.
+
+### Decision 11: the source vocabulary list stays as a second net
+
+The source vocabulary list is read at the admission act and at the registry write. It refuses a word. It never admits one.
+
+### Rules added
+
+- **R4.** Every word a registry row carries is a word of the governed business vocabulary.
+- **R5.** A word enters the vocabulary only by a reviewed admission act. A word on the source vocabulary list is never admitted.
+- **R6.** The write of a registry row is refused when a word it carries breaks Decision 9. The refusal names the word.
+- **R7.** No evaluation, scheduled run, proof, contract or Metric Directory object reads the vocabulary.
+
+### Foundation gate (DEC-79b62f), for this amendment
+
+- **Location.** A, the admission of a registry row at its write.
+- **Not upper.** RL-06 (RUL-9e084d) and Decision 3 already say a concept never names a source. They do not declare which words are business words. This amendment makes that declaration.
+- **Not lower.** A list of forbidden words is a net, not a declaration. A name the list lacks passes. The existing list is kept as a second net (Decision 11), not bypassed.
+- **Design act** (DEC-c48b0f). The missing declaration is the business vocabulary and its admission act.
+
+### Boundary of this amendment
+
+This amendment authorizes no schema change, code change, rulebook act, admission of words or live apply. The vocabulary and its review record need the owner's database yes. Admitting the first words is its own reviewed act. The guards switch on only after that, so that ordinary writes are not refused. The Foundation text does not change. The Contract Grammar already says that a concept and its versions never name a source-bound object. This amendment declares how that is checked.
 
 *Status reconciled 2026-12-24 (DEC-623f8f Amendment 1): implemented. bc-db 0157 and 0215 are applied. The bc-core spec rl01-source-reference-readers and the bc-db layer reference check refuse a read. Read at bc-core f754bf41 and bc-db 337f5de8, with the migration ledger and the rulebook read on 2026-12-24.*
