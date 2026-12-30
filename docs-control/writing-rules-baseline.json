@@ -597,7 +597,7 @@
    "docs/operations/operations-overview.md": 2,
    "docs/operations/performance-and-scale.md": 13,
    "docs/operations/runtime-operations.md": 7,
-   "docs/operations/runtime-runbook.md": 6,
+   "docs/operations/runtime-runbook.md": 5,
    "docs/operations/security-operations.md": 4,
    "docs/operations/support-and-escalation.md": 2,
    "docs/operations/tenant-lifecycle-and-subscription.md": 9,
@@ -694,7 +694,7 @@
    "docs/operating-model/the-runtime-ecosystem.md": 2,
    "docs/operations/observability-and-telemetry.md": 2,
    "docs/operations/runtime-operations.md": 3,
-   "docs/operations/runtime-runbook.md": 4,
+   "docs/operations/runtime-runbook.md": 3,
    "docs/operations/tenant-lifecycle-and-subscription.md": 1,
    "docs/overview/audited-metrics-differentiator.md": 7,
    "docs/overview/platform-db-foundation.md": 3,
@@ -7514,8 +7514,7 @@
    "producing|ac5640c007|0",
    "recompute|0f1cb3c746|0",
    "recompute|6a1b64beab|0",
-   "refresh|6a1b64beab|0",
-   "refresh|d158706c72|0"
+   "refresh|6a1b64beab|0"
   ],
   "docs/operations/security-operations.md": [
    "bc-ai|641df3cb40|0",
@@ -25780,7 +25779,6 @@
     "3b9a821129|0",
     "3d4e4d5178|0",
     "3f1b2d67a8|0",
-    "46644ba47c|0",
     "4a2b1ab8de|0",
     "4bf066a5a2|0",
     "4d25829ed2|0",
@@ -25789,7 +25787,6 @@
     "50a8d550a7|0",
     "5515340036|0",
     "59b92eec17|0",
-    "5ee0ded19d|0",
     "6da1dea4a7|0",
     "72d608ceaa|0",
     "73a8af871e|0",
@@ -25822,7 +25819,6 @@
     "d19ff3fdc8|0",
     "dd2a962f7f|0",
     "de40ddd0e3|0",
-    "e1dc1e9b37|0",
     "e21751810e|0",
     "ee0836ffac|0",
     "f1119b2f1a|0",
@@ -25833,16 +25829,13 @@
     "081bc3327f|0",
     "140a9cb81a|0",
     "2a6d1ac306|0",
-    "331733eaa9|0",
     "3dea60fbd9|0",
     "426eb1e9af|0",
     "4b8c2511dd|0",
-    "51bb1a6aae|0",
     "51eab198e9|0",
     "5204678df1|0",
     "6042604ca6|0",
     "776816e0fa|0",
-    "974ea2c439|0",
     "a5ae616958|0",
     "a9a9e2cb41|0",
     "ac0e5f1037|0",
@@ -25871,11 +25864,9 @@
     "6f3b559694|0",
     "842e3cfc8a|0",
     "ae54c9da9c|0",
-    "b6013edbb5|0",
     "bfbc81dfdf|0",
     "c00c368b81|0",
     "eb3717b3e1|0",
-    "f0e137ae99|0",
     "f8fb43f850|0",
     "fc34ff83fe|0"
    ],
@@ -26929,8 +26920,7 @@
    "docs/operations/runtime-runbook.md": [
     "47bbbf5681|0",
     "a591f0485c|0",
-    "be211be033|0",
-    "cc9182e3e6|0"
+    "be211be033|0"
    ],
    "docs/operations/tenant-lifecycle-and-subscription.md": [
     "cb3ed7bcb7|0"

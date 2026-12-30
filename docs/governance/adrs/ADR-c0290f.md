@@ -33,6 +33,8 @@ devhub_registration: doc-registry indexed; decision-registry PATH_MISMATCH **RES
 
 > **Decision-registration integrity (2026-06-22).** Originally classified `PATH_MISMATCH` in the [integrity audit](../../evidence/audits/implementation/devhub-decision-registration-integrity-audit-2026-06-22.md) §3.1 — **resolved the same day** via the audit-driven `devhub_decision_update` tool extension. The registry row `DEC-c0290f` now correctly carries title "Metric Evaluation Engine — Universal Formula Engine with Schedule-Driven Orchestration" with `file_path: docs/adrs/ADR-c0290f.md`. `DEC-637072` remains the separate "Derived Canonical Fields" registration (no duplicate doctrine in the registry post-repair). See the [repair closeout](../../evidence/closeouts/implementation/devhub-decision-registration-integrity-repair-closeout-2026-06-22.md) for the full pre-repair vs post-repair record. Content below is preserved verbatim per Foundation Invariant III.
 
+> **Amendment (decided 2026-12-30).** D4: no schedule starts a metric evaluation. The Amendment of 2026-12-30 at the end of this record states what it covers. The rest of this record stands as amended.
+
 ## Context
 
 The MetricEvaluationEngine in bc-core's `src/boundary/` evaluated metrics using a hardcoded `computation.operations[]` array format from the TypeScript KPI seed path. However, the official MC creation path (mc-onboarding.service.ts) produces contracts with `body.formula` + `body.variables` — the contract-native format defined in `barecount/metric/v1` schema. The engine couldn't understand contracts created through the official path, producing `metricValueJson: {}`.
@@ -177,3 +179,18 @@ Cron trigger → readiness check → evaluate if ready → wait if not. Clean se
 
 ## Amendment (DEC-01bd6b, 2026-08-18)
 Amended clauses: `best_effort` "evaluate with whatever is available" (replaced by governed version-pinned selection) and single-engine orchestration (superseded by the two-orchestrator model - Admission on the source axis, Evaluation on the metric axis). The schedule survives as one governed trigger among several. Status remains `implemented`.
+
+## Amendment (2026-12-30): no schedule starts an evaluation
+
+The owner decided on 2026-12-30 to remove the scheduled mode (DEC-9c0da7, Amendment of 2026-12-30).
+
+**Retired.** D4 no longer holds where it says that a schedule starts an evaluation. The same goes for Option D and for the consequences that name schedule-driven triggering. The metric contract does not declare `temporal_gate.schedule.cron`: no contract carries a schedule (DEC-e9b646, Decision 1).
+
+**In its place.** An explicit act starts each metric evaluation or campaign.
+
+**What stays.**
+
+- A data event still starts no evaluation.
+- The readiness check stays, as DEC-01bd6b amended it.
+- DEC-01bd6b Decision 6 still names a governed scheduled command as a target. It is not built.
+- The title keeps its words as the record. The status stays `implemented`.

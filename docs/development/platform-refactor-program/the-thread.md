@@ -80,6 +80,8 @@ By ruling T2 this is the whole of what the program builds for subscription and d
 | 7 | A governed act and a record for agreement with an expected value on the tenant's own data | PV | Yes | 8 |
 | 8 | The tenant's creation and its first admin joined in one act | S3, S2 | Not established | 11 |
 
+> **Note of 2026-12-30, on row 5.** The scheduled cycle is retired (DEC-9c0da7, Amendment of 2026-12-30). A person or a session issues the resolve command and supplies the period.
+
 Designed in phase 2 and **not** built in the program, because the thread does not need them: the release record (every certified metric stays treated as released); a package that lists metrics; the visible and hidden switch (every metric stays treated as visible); disabling a metric; billing and the tiers.
 
 ## 4. The two metric shapes of the finish test
