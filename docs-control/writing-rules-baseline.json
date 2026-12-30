@@ -467,7 +467,6 @@
    "docs/governance/adrs/ADR-e7b7b3.md": 18,
    "docs/governance/adrs/ADR-e82f0a.md": 3,
    "docs/governance/adrs/ADR-e8a4d2.md": 1,
-   "docs/governance/adrs/ADR-e8c6ed.md": 2,
    "docs/governance/adrs/ADR-e8dd2d.md": 3,
    "docs/governance/adrs/ADR-e9294b.md": 49,
    "docs/governance/adrs/ADR-e98827.md": 2,
@@ -1220,7 +1219,6 @@
    "docs/governance/adrs/ADR-e50b83.md": 1,
    "docs/governance/adrs/ADR-e6d5f0.md": 8,
    "docs/governance/adrs/ADR-e7b7b3.md": 7,
-   "docs/governance/adrs/ADR-e8c6ed.md": 2,
    "docs/governance/adrs/ADR-e8dd2d.md": 3,
    "docs/governance/adrs/ADR-e9294b.md": 16,
    "docs/governance/adrs/ADR-e99811.md": 2,
@@ -5296,10 +5294,6 @@
   ],
   "docs/governance/adrs/ADR-e8a4d2.md": [
    "complete|c62b3a7006|0"
-  ],
-  "docs/governance/adrs/ADR-e8c6ed.md": [
-   "recompute|26c7a1414d|0",
-   "recompute|fdc9529936|0"
   ],
   "docs/governance/adrs/ADR-e8dd2d.md": [
    "recompute|5adb6d535a|0",
@@ -20224,15 +20218,11 @@
     "e3eb4f5f2f|0"
    ],
    "docs/governance/adrs/ADR-e8c6ed.md": [
-    "48b708a46a|0",
-    "52d62e6e64|0",
     "6fa7b4011e|0",
     "7264c17ee3|0",
-    "73a0b94518|0",
     "9bc0569d36|0",
     "b2bd5b7cb2|0",
-    "bbae04182b|0",
-    "c320bddd3e|0"
+    "bbae04182b|0"
    ],
    "docs/governance/adrs/ADR-e8dd2d.md": [
     "03d03a973c|0",
@@ -29501,10 +29491,6 @@
     "aaa68b1fdb|0",
     "cd90564e22|0",
     "e307e86152|0"
-   ],
-   "docs/governance/adrs/ADR-e8c6ed.md": [
-    "67edb51343|0",
-    "d85a346ba8|0"
    ],
    "docs/governance/adrs/ADR-e8dd2d.md": [
     "1f4a6ac892|0",

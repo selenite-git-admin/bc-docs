@@ -1,20 +1,25 @@
 ---
 uid: DEC-6234ca
 title: "Metric states and certification in `mcf`: Active is the platform end state, certification is one act, and the `metric_audit` schema is retired"
-description: "Retires the `metric_audit` schema (39 tables, 1 view, 61 functions) in `bc-db` migration `0270` and sets six states for a metric contract version (`draft`, `review`, `approved`, `active`, `superseded`, `withdrawn`). One certification act moves a version from `approved` to `active`; the request is a recorded event, and the AI panel flags and never blocks. Proposes to supersede `DEC-793e13` and `DEC-9f7c18`, and amends `DEC-c48b0f`, `DEC-346ae7`, `DEC-05815d`, `DEC-414ba2`, `DEC-dd11e3`, and `DEC-b049f6`."
-status: proposed
+description: "Retires the `metric_audit` schema (39 tables, 1 view, 61 functions) in `bc-db` migration `0270` and sets six states for a metric contract version (`draft`, `review`, `approved`, `active`, `superseded`, `withdrawn`). One certification act moves a version from `approved` to `active`; the request is a recorded event, and the AI panel flags and never blocks. Supersedes `DEC-793e13` and `DEC-9f7c18`, and amends `DEC-c48b0f`, `DEC-346ae7`, `DEC-05815d`, `DEC-414ba2`, `DEC-dd11e3`, and `DEC-b049f6`."
+status: decided
 date: 2026-12-27
 project: platform
 domain: metrics
 subdomain: metrics/certification
 focus: lifecycle
+supersedes:
+  - DEC-793e13
+  - DEC-9f7c18
 ---
 
 # Metric states and certification in `mcf`: Active is the platform end state, certification is one act, and the `metric_audit` schema is retired
 
 ## Context
 
-**Changed on 2026-12-29, while proposed.** The owner decided the metric states. The desk grant is `2026-12-29T11-26-51-264Z-70789f37`, text sha256 `70789f375ed7657fa6ccf9bf3ddbf163ace68ad357d4876478950fe545fbca27` (request 1287). That grant decides the design. The acceptance of this record is its own act.
+**Decided.** The owner accepted this record. The owner's grant is the desk grant that names bc-docs pull request 425 and its head. Section 9 states what is built.
+
+**Changed on 2026-12-29, while proposed.** The owner decided the metric states. The desk grant is `2026-12-29T11-26-51-264Z-70789f37`, text sha256 `70789f375ed7657fa6ccf9bf3ddbf163ace68ad357d4876478950fe545fbca27` (request 1287). That grant decides the design.
 
 Under `DEC-346ae7` (Amendment 1, 2026-12-17), an active metric version makes one claim resting on three parts. Meaning comes from the realized Metric Directory member version, and the formula expresses that meaning. Deterministic checks plus Demoed proof prove the calculation, while the AI panel acts as an advisory flagger that never blocks.
 
@@ -44,7 +49,7 @@ A version in `review` never goes back to `draft`. The reviewer's changes are mad
 - The formula is locked from `review` on (`bc-db` migration `0120`, kept in `0270`).
 - The bindings, filters and pins may still be edited in `review`. They freeze at `approved`.
 - A wrong formula means that the version is withdrawn with the reason `abandoned`, and a new version is written. The reason `found_wrong` is for a version that was `active`.
-- Not yet built: on 2026-12-29 `bc-core` has no act that edits a version in `review`.
+- Not yet built: an act that edits these parts of a version in `review`. Section 9 gives the search.
 
 The owner decided this in chat on 2026-12-29. It replaces the move from `review` back to `draft` in the study behind request 1287.
 
@@ -120,7 +125,7 @@ Platform certification is self-certification, never external or independent audi
 
 ### 7. Supersessions and amendments
 
-- **Proposes to supersede:** `DEC-793e13` and `DEC-9f7c18`. Their status flips, and the `supersedes` field is set, when the owner accepts this ADR with the window grant.
+- **Supersedes:** `DEC-793e13` and `DEC-9f7c18`. Their status is `superseded` from the landing that accepts this record.
 - **Amends in place:**
 
 | ADR | What changes | What stays |
@@ -139,3 +144,18 @@ Platform certification is self-certification, never external or independent audi
 Point 4 of the design grant (request 1287) decides the tenant side, in these words:
 
 > On the tenant side, only Available (read from the platform's Active version) and Enabled are built now. Subscribed, Disabled and Visible or Hidden stay listed as not built.
+
+### 9. What is built on 2026-12-30
+
+- **The database.** `bc-db` `0269` and `0270` are applied to the live platform database (ledger events 249 and 250). Two reads of that database on 2026-12-30 at 07:17Z confirm the result. `SELECT pg_get_constraintdef(oid) FROM pg_constraint WHERE conname = 'mcv_governance_state_chk'` returns the six states. `SELECT count(*) FROM pg_namespace WHERE nspname = 'metric_audit'` returns 0.
+- **The server.** At 07:34 UTC on 2026-12-30, `GET /api/health` returned commit `25e84bc7` of `bc-core`. That commit holds the six states, the recorded request and the one certification act.
+
+These points of the Decision are not yet built as written. Each is read in `bc-core` at `25e84bc7`. The list holds what was found, and there may be others.
+
+- **Route names.** The server still has the earlier names. The request act is `POST .../:mcvUid/request-audit` (`mcf-request-audit.controller.ts:78`). The certification act is `POST .../:mcvUid/admit` (`mcf-admit.controller.ts:54`).
+- **One withdrawal act.** The database has one act, `withdraw`. The server reaches it through four routes: `abandon`, `retire`, `retire-demoted-duplicate` and `withdraw-retire`. The first three also archive the metric contract. The search `git grep -nE 'certWriter\.(abandonDraftOrReviewSuccessor|retireActiveErroneousMetric|retireDemotedDuplicateMetric|withdrawVersion)\(' 25e84bc7 -- src ':!*.spec.ts'` returns 4 lines, one in the controller of each route.
+- **Recorded refusals.** In `mcf-cert-writer.service.ts`, a refusal is written to `mcf.metric_activation_refusal` when the Demoed check or the pinned-input check refuses. The search `git grep -nE 'recordActivationRefusal\(' 25e84bc7 -- src/registry/mcf/mcf-cert-writer.service.ts` returns 2 lines (2803 and 2951). Both calls stand behind a test for the error class of those two checks, so in that file another failed check writes no row.
+- **Edits in review.** An act that edits the bindings, filters or pins of a version in `review` (section 1) was searched for and not found.
+  - The command, in `bc-core`: `git grep -nE '(UPDATE|INSERT INTO|DELETE FROM) mcf\.metric_(variable_binding|filter_clause|computed_dimension_ref|contract_version_pin)|\.(insert|update|delete)\(metric(VariableBinding|FilterClause|ComputedDimensionRef|ContractVersionPin)\)' 25e84bc7 -- src ':!*.spec.ts' ':!*__fixtures__*' ':!*__tests__*' ':!*__integration__*'`.
+  - The full result: 8 lines. Five insert the rows of a new draft (`mcf-cert-writer.service.ts` 1672, 1817 and 1845, `metric-pin-writer.ts` 61 and 79). Three are the row locks of the approval act, which set a sort key to its own value (`mcv-package-snapshot-writer.service.ts` 125 to 127).
+  - The limit: the search covers statements that name these four tables in the server source. It does not cover functions inside the database.
