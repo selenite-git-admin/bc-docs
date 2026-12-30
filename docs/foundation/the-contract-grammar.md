@@ -140,7 +140,7 @@ Two header fields govern relationships between this contract and other artifacts
 
 `bindings[].relation` uses the enum `extracts_from`, `structured_by`, `validates`, `consumed_by`, `maps_from`, `measures`, `responds_to`, or `references`.
 
-`governance.state` uses the DDL-enforced lifecycle. Five states are common to every family: `draft`, `review`, `approved`, `active`, `superseded`. A further state, `pending_provisioning`, comes before `active` for commanded provisioning (DEC-3f6b1b, owner, 2026-12-15, Q2, FND-ERR-024). In that state activation has fired and the declaration is frozen, but the version is not yet globally active. Read on 2026-12-15, the state CHECK allows it on five tables: `source_contract_version`, `admission_contract_version`, `canonical_contract_version`, `canonical_mapping_version` and `ai_contract_version`. The AI Contract stays a provisional family outside the six contract kinds (owner, 2026-12-15, Q1). The metric contract family adds `audit_pending` and `audit_blocked`. Legacy states such as `deprecated` and `retired` do not appear at the version level. The Lifecycle and deprecation policy section maps those legacy terms to the governing lifecycle. It also names the code and the migration that enforce the edges between states.
+`governance.state` uses the DDL-enforced lifecycle. Five states are common to every family: `draft`, `review`, `approved`, `active`, `superseded`. A further state, `pending_provisioning`, comes before `active` for commanded provisioning (DEC-3f6b1b, owner, 2026-12-15, Q2, FND-ERR-024). In that state activation has fired and the declaration is frozen, but the version is not yet globally active. Read on 2026-12-15, the state CHECK allows it on five tables: `source_contract_version`, `admission_contract_version`, `canonical_contract_version`, `canonical_mapping_version` and `ai_contract_version`. The AI Contract stays a provisional family outside the six contract kinds (owner, 2026-12-15, Q1). The metric contract family adds `withdrawn`. Legacy states such as `deprecated` and `retired` do not appear at the version level. The Lifecycle and deprecation policy section maps those legacy terms to the governing lifecycle. It also names the code and the migration that enforce the edges between states.
 
 ## Active contract families
 
@@ -455,7 +455,7 @@ Family-level retirement occurs only through a governance act recorded as a decis
 
 ### MCF Metric Contract family
 
-The generated section `mcf.states` states the family's states, and `mcf.transitions` states its transition matrix. The matrix includes the C6 invalidation cascade, the C7 reintake gate and the C8 activation gate.
+The generated section `mcf.states` states the family's states, and `mcf.transitions` states its transition matrix. Every edge goes forward, and `superseded` and `withdrawn` are final. The certification gate stands on the edge from `approved` to `active`.
 Substrate triggers enforce it, and the generated enforcement-surface map renders it. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*.
 
 **What `active` asserts.** A version reaches `active` only with a certification record, and
