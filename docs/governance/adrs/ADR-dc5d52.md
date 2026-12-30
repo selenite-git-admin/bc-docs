@@ -59,3 +59,17 @@ IP POSTURE SHIFTS FROM "CITE CORRECTLY" TO "RETAIN NOTHING THIRD-PARTY". Non-att
 RISKS: auditor acceptance of r4 is required (the code-review engagement concluded 2026-07-19 and the operator is sole ratifier, but the pin rotation touches the exchanged wire contract); pin rotation is a governed act with live-substrate effect (DBCP + auditor sign-off apply); removing external publishers narrows any future path to score 5, accepted deliberately.
 
 *Status reconciled 2026-12-03 (DEC-623f8f Amendment 1): implemented — source-authority-policy.r4.ts and locator-legality.ts enforce platform_internal sole-publisher rule with r4 spec (D531).*
+
+## Amendment 1 (2026-12-30): the audit services and tables that this record names are removed
+
+The original text above stays as decided and is not rewritten.
+
+AUTHORITY: The owner's grant is the desk grant that names bc-docs pull request 425 and its head.
+
+**The services.** The consequences above name `assertExistingRequestsSuperseded` in `reintake.service.ts`. BOUND 1 names `assertNotAlreadyIntaken`. Both were methods of `ReintakeService`. The bc-core change for the six metric states (pull request 1609) removed that service. The served build `47441d1c` does not hold it, so neither method is a current check.
+
+**The policy files.** The same change removed `source-authority-policy.r4.ts` and `locator-legality.ts`. The status line of 2026-12-03 names both as the enforcement of Decision 2. They checked the payloads of the retired audit exchange. On 2026-12-30 bc-core holds no other check of Decision 2.
+
+**The tables.** bc-db migration `0270` dropped the schema `metric_audit` from the live platform database on 2026-12-30 (ledger event 250). The schema held `intrinsic_authority_pin` (Decision 6) and `fn_intrinsic_decision_refusal` (BOUND 3). No pin is left to rotate. The state `audit_pending` in BOUND 3 is also removed (DEC-6234ca).
+
+These passages remain as the record of the reads of 2026-07-24 and 2026-12-03. The Decision items do not change.
