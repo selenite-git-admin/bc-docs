@@ -3,7 +3,7 @@ id: FND-ERR-026
 title: "Foundation requires sixteen header keys of every contract family; a canonical contract has two, and a metric contract holds no free text"
 status: closed
 authority: authoritative
-affected: "The Contract Grammar (Envelope and common structure, the opening sentences and the header row; Common header; Active contract families, the opening sentence; Versioning and immutability on publish, the row Immutability on publish; Lifecycle and deprecation policy, the contract-family envelope subsection; Scope, Chapter boundaries and References)"
+affected: "The Contract Grammar (Envelope and common structure, the opening sentences and the header row; Common header; Active contract families, the opening sentences; Metric Contract, Declared elements; the Master Shape row of Three-level governance; Versioning and immutability on publish, the row Immutability on publish; Lifecycle and deprecation policy, the contract-family envelope subsection; Scope, Chapter boundaries and References)"
 temporary_governance:
   - until this erratum closes, the in-force text of The Contract Grammar governs, and a departure carries a Foundation-gate override (DEC-79b62f item 5)
 target_resolution: the chapter takes the corrected text in the same landing as this erratum, on the owner's word-by-word approval, before any code of the closed form merges
@@ -36,13 +36,13 @@ As read on 2026-12-31:
 
 ## Evidence of the reads
 
-**E1, number check.** bc-docs, after `git fetch origin`. The first command prints no line for a number above 025 on any origin branch. The second prints no line from the files of the open pull requests.
+**E1, number check.** bc-docs, after `git fetch origin`. The first command prints no line for a number above 025 on any origin branch. The second lists every open pull request, paginated. Read on 2026-12-31 at 02:58Z, 12 were open, and the only line was the file of this erratum, from its own pull request 430.
 
 ```sh
 P='errata/FND-ERR-(02[6-9]|0[3-9][0-9])'
 for b in $(git for-each-ref --format='%(refname)' refs/remotes/origin | grep -v '/HEAD$'); do
   git ls-tree -r --name-only $b docs/governance/errata | grep -E "$P"; done
-for n in $(gh pr list --state open --limit 100 --json number -q '.[].number'); do
+for n in $(gh api --paginate "repos/selenite-git-admin/bc-docs/pulls?state=open&per_page=100" -q '.[].number'); do
   gh api --paginate "repos/selenite-git-admin/bc-docs/pulls/$n/files?per_page=100" -q '.[].filename' | grep -E "$P"; done
 ```
 
@@ -74,7 +74,8 @@ The text is in `docs/foundation/the-contract-grammar.md`, changed in the same la
 2. Common header: the Canonical Contract header has two keys, `contract_id` and `predecessor_version`.
 3. Common header: a Metric Contract holds no header text and no chosen name.
 4. Envelope and common structure: a Metric Contract is held as typed records, not as one JSON document, and the envelope applies to the other families. The sentences that said every active family shares it follow. In that paragraph the three retired primitive names take code marks and one long sentence is split in two, with no change of words.
-5. The sentences on `governance.state`, `lineage[]`, immutability, Scope, Chapter boundaries and References follow.
+5. A metric contract has no document body: the sentences in Scope, Active contract families, Metric Contract, the Immutability row, the Master Shape row, Chapter boundaries and References say so. In Scope and Chapter boundaries, long sentences are split and `Canonical Mapping` takes code marks.
+6. The sentences on `governance.state`, `lineage[]`, immutability, Scope, Chapter boundaries and References follow.
 
 The decision record is DEC-293f12 (`docs/governance/adrs/ADR-293f12.md`, decided). No rule word and no Glossary wording changes.
 

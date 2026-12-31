@@ -65,7 +65,7 @@ word_target: 5000
 
 ## Scope
 
-This chapter defines the fifteen grammar artifacts in the platform's contract-grammar taxonomy (extended from twelve by DEC-5a9dee, which admitted the MCF Metric Contract, the Business Concept Registry, and the Metric Directory Member under the authority-creation test — see FND-ERR-007). Four of them — the three vocabulary primitives and the Canonical Mapping supporting schema — are superseded by the Business Concept Registry (DEC-02f5a9); the Artifact classification and Vocabulary sections state which artifacts govern and which persist only as the physical taxonomy retained until the greenfield cutover. The chapter classifies each artifact, defines the common envelope and header used by contract-family instances, describes the family-specific body shape each active family declares, and states the versioning, immutability, binding, and lifecycle rules that apply across the grammar. It does not describe contract storage in the database (Data Model and Schema), API validation and publication workflows (API Surface), or the runtime behavior of Readers and evaluators that apply these artifacts (Sources and the Catalog through Chain Status).
+This chapter defines the fifteen grammar artifacts in the platform's contract-grammar taxonomy (extended from twelve by DEC-5a9dee, which admitted the MCF Metric Contract, the Business Concept Registry, and the Metric Directory Member under the authority-creation test — see FND-ERR-007). Four of them — the three vocabulary primitives and the `Canonical Mapping` supporting schema — are superseded by the Business Concept Registry (DEC-02f5a9). The Artifact classification and Vocabulary sections state which artifacts govern and which persist only as the physical taxonomy retained until the greenfield cutover. The chapter classifies each artifact. It defines the envelope and common header of the contract families that are documents. It describes the family-specific content each active family declares. It states the versioning, immutability, binding, and lifecycle rules that apply across the grammar. It does not describe contract storage in the database (Data Model and Schema), API validation and publication workflows (API Surface), or the runtime behavior of Readers and evaluators that apply these artifacts (Sources and the Catalog through Chain Status).
 
 ## Artifact classification
 
@@ -163,7 +163,7 @@ The governance state of a version uses the DDL-enforced lifecycle. The sixteen-k
 
 ## Active contract families
 
-The envelope and common header defined above apply to the six active contract families as that section states. Each family declares a family-specific `body`. This section describes the grammar-level responsibility of each family. How each family is applied at runtime is described in the Operating Model chapters named in the relevant cross-reference.
+The envelope and common header defined above apply to the active contract families only as that section states. Each family declares its family-specific content: the five envelope families in the `body` key, the Metric Contract in its typed records. This section describes the grammar-level responsibility of each family. How each family is applied at runtime is described in the Operating Model chapters named in the relevant cross-reference.
 
 ### Source Contract
 
@@ -289,7 +289,7 @@ Above the canonical boundary (metric contracts, the metric directory, interventi
 
 **Purpose.** A Metric Contract version pins Canonical Contract versions and declares a numeric assertion over one or more Canonical Object versions. It declares the Canonical Contract fields it pins, formula, Metric Grain, temporal gate, thresholds, and unit semantics.
 
-**Body elements.** The body declares the formula expression and its inputs, filters and dimensions by pinned Canonical Contract version and field. It declares its grain by pinned Canonical Contract version (DEC-485cd0, FND-ERR-017). It also declares grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. A Metric Contract version pins its inputs and names no Business Concept and no Registry entity. The meaning of each input is the concept that its pinned Canonical Contract version records for the field. The grain entity is the one that version records.
+**Declared elements.** The typed records declare the formula expression and its inputs, filters and dimensions by pinned Canonical Contract version and field. It declares its grain by pinned Canonical Contract version (DEC-485cd0, FND-ERR-017). It also declares grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. A Metric Contract version pins its inputs and names no Business Concept and no Registry entity. The meaning of each input is the concept that its pinned Canonical Contract version records for the field. The grain entity is the one that version records.
 
 **Governs.** The metric evaluation boundary (The Evaluation Boundaries). Each Metric Snapshot emission applies one Metric Contract at the boundary.
 
@@ -393,7 +393,7 @@ Every contract family instance is identified by `contract_id` plus `version`. Th
 
 | Rule | Effect |
 |---|---|
-| Immutability on publish | A contract version in the `active` governance state is immutable. Neither header nor body may be modified in place. |
+| Immutability on publish | A contract version in the `active` governance state is immutable. Neither header nor body may be modified in place, and for a Metric Contract no record of an active version is modified in place. |
 | New versions for changes | Any change is expressed as a new version. The prior version remains preserved. |
 | Version coexistence | Multiple versions may coexist. Authoritative objects remain bound to the version under which they were produced. |
 | Semantic versioning | `MAJOR` indicates incompatible change, `MINOR` backward-compatible addition, `PATCH` backward-compatible correction. |
@@ -419,7 +419,7 @@ Contract grammar is governed at three operationally distinct levels. A lower lev
 
 | Level | Artifact | Governs | Scope |
 |---|---|---|---|
-| Master Shape | Meta-schema per family | Shape of the family: keys, types, governance tags, and validation rules | Platform-locked. Changes require a decision record. |
+| Master Shape | Meta-schema per family, or the typed records of the Metric Contract | Shape of the family: keys, types, governance tags, and validation rules | Platform-locked. Changes require a decision record. |
 | Platform Instance | Contract version | A specific governed contract in the family | Platform-locked once `active`. Changes produce new versions. |
 | Tenant selection | Contract Binding | Which contracts a tenant uses, through its registered source | Tenant-scoped. Selects only; holds no override and never varies meaning. No tenant override exists until a decision record defines an allowed override shape (DEC-3d5070, FND-ERR-016). |
 
@@ -611,7 +611,7 @@ sections 5 and 8).
 
 ## Chapter boundaries
 
-This chapter has defined the fifteen grammar artifacts, the common envelope and header used by contract-family instances, the family-specific bodies of the six active families, the Business Concept Registry that supersedes the three vocabulary primitives and the Canonical Mapping supporting schema (DEC-02f5a9), and the versioning, governance, and lifecycle rules that apply across the grammar. It has deferred:
+This chapter has defined the fifteen grammar artifacts. It has defined the envelope and common header of the contract families that are documents. It has defined the family-specific content of the six active families. It has defined the Business Concept Registry, which supersedes the three vocabulary primitives and the `Canonical Mapping` supporting schema (DEC-02f5a9). It has defined the versioning, governance, and lifecycle rules that apply across the grammar. It has deferred:
 
 - Evaluation boundary semantics and once-only application rules (The Evaluation Boundaries).
 - The authority model and decision record mechanism governing grammar change (The Authority Model).
@@ -622,7 +622,7 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 ## References
 
 - Foundation: Contract families (earlier taxonomy; superseded by the Artifact classification section)
-- Foundation F03 Contract Schemas: authoritative source for per-family body shapes
+- Foundation F03 Contract Schemas: authoritative source for per-family content shapes
 - Foundation Common Header: the sixteen-key header (the Canonical Contract and the Metric Contract differ, FND-ERR-026)
 - Patent §1.3: Contract-governed execution
 - FND-ERR-001: Observation Contract outside six-family Foundation list (Foundation Erratum)
