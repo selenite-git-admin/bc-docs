@@ -12,7 +12,7 @@ focus: derived-canonical-field
 
 # D461 derivation home — canonical-boundary 1-hop derived fields; cross-concept comparison at the metric boundary (corrects DEC-bc6be2 observation-boundary mechanism + design-doc L2/L3)
 
-> **Amendment (proposed 2026-12-30).** DEC-41a32c amends this record at this point. (a) Decision 1: a canonical contract holds no derived field until a run evaluates derivations. The canonical contract stays the home of a derivation, one hop only. It applies when DEC-41a32c is implemented. The rest of this record stands.
+> **Amendment (proposed 2026-12-30, implemented 2026-12-31).** DEC-41a32c amends this record at this point. (a) Decision 1: a canonical contract holds no derived field until a run evaluates derivations. The canonical contract stays the home of a derivation, one hop only. It applies when DEC-41a32c is implemented. The rest of this record stands.
 
 ## Context
 

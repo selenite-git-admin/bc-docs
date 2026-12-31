@@ -2,7 +2,7 @@
 uid: DEC-41a32c
 title: "Canonical contract format: no semantic rules or derivations until a run evaluates them, a flat output, dictionary names, one legal entity"
 description: "Closes the open parts of the canonical-v3 body. For now it holds no semantic rules and no derivations; its output is a flat list of its own fields; each output field takes its concept's dictionary name; the record's own legal entity is carried in one place. Amends DEC-b53011 and DEC-7d2f8c. No Foundation text or rule word changes."
-status: proposed
+status: implemented
 date: 2026-12-30T17:12:42.148Z
 project: bc-docs
 domain: contracts
@@ -69,4 +69,4 @@ Nothing is superseded. The records that add derivation functions stand, unused u
 
 ## Status
 
-Proposed. It becomes implemented when the bc-core change that closes the format is served and bc-db 0285 is applied.
+Implemented on 2026-12-31. The bc-core change that closes the format is served at `fd0d1515`. bc-db 0285 is applied as ledger event 258.
