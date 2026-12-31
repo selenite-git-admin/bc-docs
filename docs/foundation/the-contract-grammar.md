@@ -17,6 +17,7 @@ governing_adrs:
   - DEC-47c3fb (N:1 Source Object to Canonical Object cardinality, carried from DEC-97bb94)
   - DEC-02f5a9 (Business Concept Registry), which ends the supersession chain DEC-d72560 -> DEC-a17d0f -> DEC-02f5a9
   - DEC-02f5a9 (Business Concept Registry — supersedes the BF/BO/CF vocabulary model)
+  - DEC-3fe389 (One short code for each contract, given by the platform; no descriptive name)
   - DEC-6187a8 (Concept grounding of metric groups — the named grammar commitment of the Metric Directory Member family; the platform-version record of that change)
   - DEC-c7762c (Concept grounding of metric groups: the grounding additions — the second amendment of that commitment; the platform-version record of that change)
   - DEC-47c3fb (One universal canonical contract per entity, meaning only; one Source-Canonical Contract Map per source type; the platform-version record of FND-ERR-012 and FND-ERR-013)
@@ -42,6 +43,7 @@ errata_referenced:
   - FND-ERR-019
   - FND-ERR-024
   - FND-ERR-025
+  - FND-ERR-026
 v2_sources:
   - system/foundation/contract-schemas/index.md
   - system/foundation/contract-schemas/common-header.md
@@ -63,7 +65,7 @@ word_target: 5000
 
 ## Scope
 
-This chapter defines the fifteen grammar artifacts in the platform's contract-grammar taxonomy (extended from twelve by DEC-5a9dee, which admitted the MCF Metric Contract, the Business Concept Registry, and the Metric Directory Member under the authority-creation test — see FND-ERR-007). Four of them — the three vocabulary primitives and the Canonical Mapping supporting schema — are superseded by the Business Concept Registry (DEC-02f5a9); the Artifact classification and Vocabulary sections state which artifacts govern and which persist only as the physical taxonomy retained until the greenfield cutover. The chapter classifies each artifact, defines the common envelope and header used by contract-family instances, describes the family-specific body shape each active family declares, and states the versioning, immutability, binding, and lifecycle rules that apply across the grammar. It does not describe contract storage in the database (Data Model and Schema), API validation and publication workflows (API Surface), or the runtime behavior of Readers and evaluators that apply these artifacts (Sources and the Catalog through Chain Status).
+This chapter defines the fifteen grammar artifacts in the platform's contract-grammar taxonomy (extended from twelve by DEC-5a9dee, which admitted the MCF Metric Contract, the Business Concept Registry, and the Metric Directory Member under the authority-creation test — see FND-ERR-007). Four of them — the three vocabulary primitives and the `Canonical Mapping` supporting schema — are superseded by the Business Concept Registry (DEC-02f5a9). The Artifact classification and Vocabulary sections state which artifacts govern and which persist only as the physical taxonomy retained until the greenfield cutover. The chapter classifies each artifact. It defines the envelope and common header of the contract families that are documents. It describes the family-specific content each active family declares. It states the versioning, immutability, binding, and lifecycle rules that apply across the grammar. It does not describe contract storage in the database (Data Model and Schema), API validation and publication workflows (API Surface), or the runtime behavior of Readers and evaluators that apply these artifacts (Sources and the Catalog through Chain Status).
 
 ## Artifact classification
 
@@ -95,20 +97,35 @@ The `FND-ERR-001` entry documents the historical gap between this taxonomy and F
 
 ## Envelope and common structure
 
-Each instance of an active contract family is represented as a JSON document with four top-level keys. The same envelope also applies to the provisional AI Contract. Envelope validation uses `additionalProperties: false` at the envelope level and at nested objects unless a family schema explicitly defines an extension point.
+Each instance of an active contract family other than the Metric Contract is represented as a JSON document with four top-level keys. A Metric Contract is held as typed records, not as one JSON document (FND-ERR-026). The same envelope also applies to the provisional AI Contract. Envelope validation uses `additionalProperties: false` at the envelope level and at nested objects unless a family schema explicitly defines an extension point.
 
 | Key | Type | Required | Purpose |
 |---|---|---|---|
 | `$contract` | string constant | Yes | Meta-schema identifier declaring family and schema version, for example `barecount/canonical/v1`. |
 | `version` | string (semver) | Yes | Version of the published contract instance. This is distinct from the meta-schema version. |
-| `header` | object | Yes | Common governance and identity metadata shared across families. |
+| `header` | object | Yes | Identity and governance data of the version. Its keys depend on the family (Common header). |
 | `body` | object | Yes | Family-specific declaration governed by the family's schema. |
 
-The envelope applies to the six active contract families and to the provisional AI Contract. The vocabulary primitives — Business Object, Business Field, Canonical Field — do not use the envelope; until the greenfield cutover they are governed through primitive specifications and relational constraints rather than through JSON contract instances. Under DEC-02f5a9 they are superseded by the Business Concept Registry (see the Vocabulary section), which is likewise not an envelope-using contract family.
+The envelope applies to the source, admission, observation, canonical and intervention contract families and to the provisional AI Contract. The vocabulary primitives — `Business Object`, `Business Field`, `Canonical Field` — do not use the envelope. Until the greenfield cutover they are governed through primitive specifications and relational constraints rather than through JSON contract instances. Under DEC-02f5a9 they are superseded by the Business Concept Registry (see the Vocabulary section), which is likewise not an envelope-using contract family.
 
 ## Common header
 
-The common header is shared by the six active contract families and by the provisional AI Contract. It contains sixteen direct keys. Each key is required. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*. Tenant customization does not modify header fields. A tenant selects contracts through a separate Contract Binding record, and that record never varies what a contract means (the Three-level governance section; FND-ERR-016).
+The common header is shared by the source, admission, observation and intervention contract families and by the provisional AI Contract. It contains sixteen direct keys. Each key is required. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*. Tenant customization does not modify header fields. A tenant selects contracts through a separate Contract Binding record, and that record never varies what a contract means (the Three-level governance section; FND-ERR-016).
+
+**Canonical and metric contracts (FND-ERR-026).** A Canonical Contract and a Metric Contract hold no free text. The title of each is its short code (DEC-3fe389). The platform gives the code, and nobody chooses or changes it. The code is held beside the contract, not inside it. The title is a label for people. No meaning is read from it, and every reference uses the UUID.
+
+The header is data inside the contract and is separate from the title. The header of a Canonical Contract has two keys. Each key is required.
+
+| Key | Type | Purpose |
+|---|---|---|
+| `contract_id` | uuid | Matches the parent contract record primary key. Immutable. |
+| `predecessor_version` | semver or null | The version of the same contract that is in force, which this version replaces. Null where none is in force. |
+
+For a Canonical Contract the platform fixes the compatibility rule, and the contract declares none. An incompatible change needs a new major version.
+
+A Metric Contract holds no `display_name`, `kind`, `owner`, `tags`, `description`, `domain`, `subdomain` or `tenant_scope`. It has no chosen `name`: its title is the short code.
+
+The other families named above hold the sixteen keys below.
 
 | Key | Type | Purpose |
 |---|---|---|
@@ -129,7 +146,7 @@ The common header is shared by the six active contract families and by the provi
 | `lineage` | array | Predecessor relationships declared by the contract. |
 | `bindings` | array | Target relationships declared by the contract. |
 
-Two header fields govern relationships between this contract and other artifacts.
+In the sixteen-key header, two fields govern relationships between the contract and other artifacts. A Canonical Contract declares its predecessor in `predecessor_version` and declares no bindings.
 
 | Field | Declares | Required elements |
 |---|---|---|
@@ -140,11 +157,13 @@ Two header fields govern relationships between this contract and other artifacts
 
 `bindings[].relation` uses the enum `extracts_from`, `structured_by`, `validates`, `consumed_by`, `maps_from`, `measures`, `responds_to`, or `references`.
 
-`governance.state` uses the DDL-enforced lifecycle. Five states are common to every family: `draft`, `review`, `approved`, `active`, `superseded`. A further state, `pending_provisioning`, comes before `active` for commanded provisioning (DEC-3f6b1b, owner, 2026-12-15, Q2, FND-ERR-024). In that state activation has fired and the declaration is frozen, but the version is not yet globally active. Read on 2026-12-15, the state CHECK allows it on five tables: `source_contract_version`, `admission_contract_version`, `canonical_contract_version`, `canonical_mapping_version` and `ai_contract_version`. The AI Contract stays a provisional family outside the six contract kinds (owner, 2026-12-15, Q1). The metric contract family adds `withdrawn`. Legacy states such as `deprecated` and `retired` do not appear at the version level. The Lifecycle and deprecation policy section maps those legacy terms to the governing lifecycle. It also names the code and the migration that enforce the edges between states.
+The governance state of a version uses the DDL-enforced lifecycle. The sixteen-key header carries it as `governance.state`. For a Canonical Contract and a Metric Contract, only the version record holds it. Five states are common to every family: `draft`, `review`, `approved`, `active`, `superseded`. A further state, `pending_provisioning`, comes before `active` for commanded provisioning (DEC-3f6b1b, owner, 2026-12-15, Q2, FND-ERR-024). In that state activation has fired and the declaration is frozen, but the version is not yet globally active. Read on 2026-12-15, the state CHECK allows it on five tables: `source_contract_version`, `admission_contract_version`, `canonical_contract_version`, `canonical_mapping_version` and `ai_contract_version`. The AI Contract stays a provisional family outside the six contract kinds (owner, 2026-12-15, Q1). The metric contract family adds `withdrawn`. Legacy states such as `deprecated` and `retired` do not appear at the version level. The Lifecycle and deprecation policy section maps those legacy terms to the governing lifecycle. It also names the code and the migration that enforce the edges between states.
+
+**Governing source.** Foundation, DEC-3fe389, FND-ERR-024 and FND-ERR-026.
 
 ## Active contract families
 
-The six active contract families share the envelope and common header defined above. Each family declares a family-specific `body`. This section describes the grammar-level responsibility of each family. How each family is applied at runtime is described in the Operating Model chapters named in the relevant cross-reference.
+The envelope and common header defined above apply to the active contract families only as that section states. Each family declares its family-specific content: the five envelope families in the `body` key, the Metric Contract in its typed records. This section describes the grammar-level responsibility of each family. How each family is applied at runtime is described in the Operating Model chapters named in the relevant cross-reference.
 
 ### Source Contract
 
@@ -270,7 +289,7 @@ Above the canonical boundary (metric contracts, the metric directory, interventi
 
 **Purpose.** A Metric Contract version pins Canonical Contract versions and declares a numeric assertion over one or more Canonical Object versions. It declares the Canonical Contract fields it pins, formula, Metric Grain, temporal gate, thresholds, and unit semantics.
 
-**Body elements.** The body declares the formula expression and its inputs, filters and dimensions by pinned Canonical Contract version and field. It declares its grain by pinned Canonical Contract version (DEC-485cd0, FND-ERR-017). It also declares grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. A Metric Contract version pins its inputs and names no Business Concept and no Registry entity. The meaning of each input is the concept that its pinned Canonical Contract version records for the field. The grain entity is the one that version records.
+**Declared elements.** The typed records declare the formula expression and its inputs, filters and dimensions by pinned Canonical Contract version and field. It declares its grain by pinned Canonical Contract version (DEC-485cd0, FND-ERR-017). It also declares grain alignment, required parameters, evaluation timing, result shape and units, and admissible comparison operations. A Metric Contract version pins its inputs and names no Business Concept and no Registry entity. The meaning of each input is the concept that its pinned Canonical Contract version records for the field. The grain entity is the one that version records.
 
 **Governs.** The metric evaluation boundary (The Evaluation Boundaries). Each Metric Snapshot emission applies one Metric Contract at the boundary.
 
@@ -374,7 +393,7 @@ Every contract family instance is identified by `contract_id` plus `version`. Th
 
 | Rule | Effect |
 |---|---|
-| Immutability on publish | A contract version in `governance.state == "active"` is immutable. Neither header nor body may be modified in place. |
+| Immutability on publish | A contract version in the `active` governance state is immutable. Neither header nor body may be modified in place, and for a Metric Contract no record of an active version is modified in place. |
 | New versions for changes | Any change is expressed as a new version. The prior version remains preserved. |
 | Version coexistence | Multiple versions may coexist. Authoritative objects remain bound to the version under which they were produced. |
 | Semantic versioning | `MAJOR` indicates incompatible change, `MINOR` backward-compatible addition, `PATCH` backward-compatible correction. |
@@ -400,7 +419,7 @@ Contract grammar is governed at three operationally distinct levels. A lower lev
 
 | Level | Artifact | Governs | Scope |
 |---|---|---|---|
-| Master Shape | Meta-schema per family | Shape of the family: keys, types, governance tags, and validation rules | Platform-locked. Changes require a decision record. |
+| Master Shape | Meta-schema per family, or the typed records of the Metric Contract | Shape of the family: keys, types, governance tags, and validation rules | Platform-locked. Changes require a decision record. |
 | Platform Instance | Contract version | A specific governed contract in the family | Platform-locked once `active`. Changes produce new versions. |
 | Tenant selection | Contract Binding | Which contracts a tenant uses, through its registered source | Tenant-scoped. Selects only; holds no override and never varies meaning. No tenant override exists until a decision record defines an allowed override shape (DEC-3d5070, FND-ERR-016). |
 
@@ -427,7 +446,7 @@ enforced in substrate and canonically rendered by the generated enforcement-surf
 
 ### Contract-family envelope (source, admission, observation, canonical, AI)
 
-The `governance.state` field in the common header uses the states in the table below. The generated section `contract.states` states them.
+The governance state of a version uses the states in the table below. The generated section `contract.states` states them.
 Each version of a source, admission, observation, canonical or AI contract follows one state machine. The generated section `contract.transitions` states its edges.
 bc-core enforces it in `src/registry/contracts/contract.service.ts` (`governanceMachine`).
 The database refuses any other edge on those five tables through bc-db migration 0127 (`contract_version_state_legality`).
@@ -447,7 +466,7 @@ FND-ERR-008 recorded these looser edges as legacy only, and FND-ERR-024 corrects
 
 Legacy terms such as `deprecated` and `retired` do not apply at the version level. Version-level replacement is represented by `superseded`. Family-level status is represented in the taxonomy in the Artifact classification section.
 
-When a new version enters `active`, the prior version stays `active` with a recorded end and only finishes runs already started. At that end it moves to `superseded`. The new version records its predecessor in `lineage[]` through a relation such as `derives_from` or `extends`. Prior authoritative objects produced under the superseded version remain valid and readable as preserved state.
+When a new version enters `active`, the prior version stays `active` with a recorded end and only finishes runs already started. At that end it moves to `superseded`. The new version records its predecessor. A Canonical Contract records it in `predecessor_version`. A source, admission, observation or AI contract records it in `lineage[]`, through a relation such as `derives_from` or `extends`. Prior authoritative objects produced under the superseded version remain valid and readable as preserved state.
 
 **One serving version, and handing over (DEC-afedb9).** At most one version of a Canonical Contract serves at a time (RL-20). New runs select only that version. When a successor activates, the prior version stays `active` with a recorded end. The prior version is then the Canonical Contract Version Handing Over, and it only finishes runs already started. At most one version is handing over at a time, and a further correction waits until the hand-over ends (RL-20). Three groups of versions start to serve as one set (DEC-e48fde, RL-108). They are the corrected version, each derived Canonical Contract version that pins the set, and each Metric Contract version, with its proof, that pins it. The earlier set serves until then (RL-30). At its recorded end the handing-over version moves to `superseded`, by a recorded act. The platform holds these few structural rules (one serving, at most one handing over, append-only with replacement, serve only what is proven) rather than a rule per scenario; scenarios are tests of them.
 
@@ -592,7 +611,7 @@ sections 5 and 8).
 
 ## Chapter boundaries
 
-This chapter has defined the fifteen grammar artifacts, the common envelope and header used by contract-family instances, the family-specific bodies of the six active families, the Business Concept Registry that supersedes the three vocabulary primitives and the Canonical Mapping supporting schema (DEC-02f5a9), and the versioning, governance, and lifecycle rules that apply across the grammar. It has deferred:
+This chapter has defined the fifteen grammar artifacts. It has defined the envelope and common header of the contract families that are documents. It has defined the family-specific content of the six active families. It has defined the Business Concept Registry, which supersedes the three vocabulary primitives and the `Canonical Mapping` supporting schema (DEC-02f5a9). It has defined the versioning, governance, and lifecycle rules that apply across the grammar. It has deferred:
 
 - Evaluation boundary semantics and once-only application rules (The Evaluation Boundaries).
 - The authority model and decision record mechanism governing grammar change (The Authority Model).
@@ -603,8 +622,8 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 ## References
 
 - Foundation: Contract families (earlier taxonomy; superseded by the Artifact classification section)
-- Foundation F03 Contract Schemas: authoritative source for per-family body shapes
-- Foundation Common Header: sixteen-key header shared across families
+- Foundation F03 Contract Schemas: authoritative source for per-family content shapes
+- Foundation Common Header: the sixteen-key header (the Canonical Contract and the Metric Contract differ, FND-ERR-026)
 - Patent §1.3: Contract-governed execution
 - FND-ERR-001: Observation Contract outside six-family Foundation list (Foundation Erratum)
 - FND-ERR-002: Observation Contract governed source versus Reader Flavor runtime copy (Foundation Erratum)
@@ -632,6 +651,8 @@ This chapter has defined the fifteen grammar artifacts, the common envelope and 
 - DEC-cb9d4f: Rulebook vocabulary (Decisions)
 - DEC-e48fde: Record identity, admission checks, derived pins and final results (Decisions)
 - FND-ERR-019: Foundation on record identity, admission checks, derived pins and final results (Foundation Erratum)
+- DEC-3fe389: One short code for each contract, given by the platform (Decisions)
+- FND-ERR-026: The canonical and metric contracts hold no free text (Foundation Erratum)
 - Business Concept Registry: the adopted vocabulary identity model (docs/implementation/business-concept-registry.md)
 - The Invariants: The Invariants
 - The Object Model: The Object Model
