@@ -85,4 +85,4 @@ Open. It waits for the owner's approval of the exact words.
 ## References
 
 - `docs/foundation/the-contract-grammar.md`
-- DEC-3fe389 (one short code, no descriptive name), DEC-293f12 (closed contract form, proposed), DEC-41a32c (canonical contract format, proposed), DEC-79b62f (Foundation gate)
+- DEC-3fe389 (one short code, no descriptive name), DEC-293f12 (closed contract form, proposed), DEC-41a32c (canonical contract format, implemented), DEC-79b62f (Foundation gate)
