@@ -97,7 +97,7 @@ The `FND-ERR-001` entry documents the historical gap between this taxonomy and F
 
 ## Envelope and common structure
 
-Each instance of an active contract family is represented as a JSON document with four top-level keys. The same envelope also applies to the provisional AI Contract. Envelope validation uses `additionalProperties: false` at the envelope level and at nested objects unless a family schema explicitly defines an extension point.
+Each instance of an active contract family other than the Metric Contract is represented as a JSON document with four top-level keys. A Metric Contract is held as typed records, not as one JSON document (FND-ERR-026). The same envelope also applies to the provisional AI Contract. Envelope validation uses `additionalProperties: false` at the envelope level and at nested objects unless a family schema explicitly defines an extension point.
 
 | Key | Type | Required | Purpose |
 |---|---|---|---|
@@ -106,7 +106,7 @@ Each instance of an active contract family is represented as a JSON document wit
 | `header` | object | Yes | Identity and governance data of the version. Its keys depend on the family (Common header). |
 | `body` | object | Yes | Family-specific declaration governed by the family's schema. |
 
-The envelope applies to the six active contract families and to the provisional AI Contract. The vocabulary primitives — Business Object, Business Field, Canonical Field — do not use the envelope; until the greenfield cutover they are governed through primitive specifications and relational constraints rather than through JSON contract instances. Under DEC-02f5a9 they are superseded by the Business Concept Registry (see the Vocabulary section), which is likewise not an envelope-using contract family.
+The envelope applies to the source, admission, observation, canonical and intervention contract families and to the provisional AI Contract. The vocabulary primitives — `Business Object`, `Business Field`, `Canonical Field` — do not use the envelope. Until the greenfield cutover they are governed through primitive specifications and relational constraints rather than through JSON contract instances. Under DEC-02f5a9 they are superseded by the Business Concept Registry (see the Vocabulary section), which is likewise not an envelope-using contract family.
 
 ## Common header
 
@@ -163,7 +163,7 @@ The governance state of a version uses the DDL-enforced lifecycle. The sixteen-k
 
 ## Active contract families
 
-The six active contract families share the envelope and common header defined above. Each family declares a family-specific `body`. This section describes the grammar-level responsibility of each family. How each family is applied at runtime is described in the Operating Model chapters named in the relevant cross-reference.
+The envelope and common header defined above apply to the six active contract families as that section states. Each family declares a family-specific `body`. This section describes the grammar-level responsibility of each family. How each family is applied at runtime is described in the Operating Model chapters named in the relevant cross-reference.
 
 ### Source Contract
 

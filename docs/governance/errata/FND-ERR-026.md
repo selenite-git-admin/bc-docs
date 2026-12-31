@@ -3,7 +3,7 @@ id: FND-ERR-026
 title: "Foundation requires sixteen header keys of every contract family; a canonical contract has two, and a metric contract holds no free text"
 status: open
 authority: authoritative
-affected: "The Contract Grammar (Envelope and common structure, the header row; Common header; Versioning and immutability on publish, the row Immutability on publish; Lifecycle and deprecation policy, the contract-family envelope subsection; Scope, Chapter boundaries and References)"
+affected: "The Contract Grammar (Envelope and common structure, the opening sentences and the header row; Common header; Active contract families, the opening sentence; Versioning and immutability on publish, the row Immutability on publish; Lifecycle and deprecation policy, the contract-family envelope subsection; Scope, Chapter boundaries and References)"
 temporary_governance:
   - until this erratum closes, the in-force text of The Contract Grammar governs, and a departure carries a Foundation-gate override (DEC-79b62f item 5)
 target_resolution: the chapter takes the corrected text in the same landing as this erratum, on the owner's word-by-word approval, before any code of the closed form merges
@@ -23,6 +23,7 @@ The owner decided on 2026-12-31 that a canonical or metric contract holds no fre
 | The common header has sixteen keys, each required, for every contract family. Several keys hold typed text: `name`, `display_name`, `owner`, `tags`, `description`. | A canonical or metric contract holds no free text. A source name in a header can be read as if the contract served one source system only. |
 | A new version records its predecessor in `lineage[]`. | A canonical contract records it in `predecessor_version`. `lineage[]` carries a free `note`, so it leaves the canonical header. |
 | `name` is a stable machine name, and `display_name` a readable name. | The title of each contract is its short code, which the platform gives. The words that people read come from the dictionary and the Metric Directory on screen. |
+| Each instance of an active contract family is a JSON document with four top-level keys. | A metric contract holds no free text and is kept as typed records, not as one JSON document. The envelope applies to the other families. |
 
 No invariant changes. Invariant IV (every reference is explicit) still holds, because the predecessor stays a recorded value.
 
@@ -72,7 +73,8 @@ The text is in `docs/foundation/the-contract-grammar.md`, changed in the same la
 1. Common header: the sixteen keys apply to the source, admission, observation and intervention families and to the provisional AI Contract.
 2. Common header: the Canonical Contract header has two keys, `contract_id` and `predecessor_version`.
 3. Common header: a Metric Contract holds no header text and no chosen name.
-4. The sentences on `governance.state`, `lineage[]`, immutability, Scope, Chapter boundaries and References follow.
+4. Envelope and common structure: a Metric Contract is held as typed records, not as one JSON document, and the envelope applies to the other families. The sentences that said every active family shares it follow. In that paragraph the three retired primitive names take code marks and one long sentence is split in two, with no change of words.
+5. The sentences on `governance.state`, `lineage[]`, immutability, Scope, Chapter boundaries and References follow.
 
 The decision record is DEC-293f12 (`docs/governance/adrs/ADR-293f12.md`, proposed). No rule word and no Glossary wording changes.
 
