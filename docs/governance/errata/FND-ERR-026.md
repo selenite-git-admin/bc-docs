@@ -1,7 +1,7 @@
 ---
 id: FND-ERR-026
 title: "Foundation requires sixteen header keys of every contract family; a canonical contract has two, and a metric contract holds no free text"
-status: open
+status: closed
 authority: authoritative
 affected: "The Contract Grammar (Envelope and common structure, the opening sentences and the header row; Common header; Active contract families, the opening sentence; Versioning and immutability on publish, the row Immutability on publish; Lifecycle and deprecation policy, the contract-family envelope subsection; Scope, Chapter boundaries and References)"
 temporary_governance:
@@ -12,7 +12,7 @@ opened: 2026-12-31
 
 # FND-ERR-026 — The canonical and metric contracts hold no free text
 
-*Draft for the owner's approval (unit SES-43db0b, task TSK-d0861f). Nothing here is approved. FND-ERR-026 was the next free number, as read under "Evidence of the reads", E1.*
+*Unit SES-43db0b, task TSK-d0861f. FND-ERR-026 was the next free number, as read under "Evidence of the reads", E1.*
 
 ## Contradiction summary
 
@@ -76,13 +76,13 @@ The text is in `docs/foundation/the-contract-grammar.md`, changed in the same la
 4. Envelope and common structure: a Metric Contract is held as typed records, not as one JSON document, and the envelope applies to the other families. The sentences that said every active family shares it follow. In that paragraph the three retired primitive names take code marks and one long sentence is split in two, with no change of words.
 5. The sentences on `governance.state`, `lineage[]`, immutability, Scope, Chapter boundaries and References follow.
 
-The decision record is DEC-293f12 (`docs/governance/adrs/ADR-293f12.md`, proposed). No rule word and no Glossary wording changes.
+The decision record is DEC-293f12 (`docs/governance/adrs/ADR-293f12.md`, decided). No rule word and no Glossary wording changes.
 
 ## Resolution state
 
-Open. It waits for the owner's approval of the exact words.
+Closed. The owner approved the Foundation wording on 2026-12-31 ("foundation wording approved", barecount-devhub `artifacts/chief/owner-decisions-2026-12-31.md`, item 11). The amended text merges in the same landing as this erratum.
 
 ## References
 
 - `docs/foundation/the-contract-grammar.md`
-- DEC-3fe389 (one short code, no descriptive name), DEC-293f12 (closed contract form, proposed), DEC-41a32c (canonical contract format, implemented), DEC-79b62f (Foundation gate)
+- DEC-3fe389 (one short code, no descriptive name), DEC-293f12 (closed contract form, decided), DEC-41a32c (canonical contract format, implemented), DEC-79b62f (Foundation gate)
