@@ -112,9 +112,9 @@ The envelope applies to the source, admission, observation, canonical and interv
 
 The common header is shared by the source, admission, observation and intervention contract families and by the provisional AI Contract. It contains sixteen direct keys. Each key is required. *Awaiting a rule: this detail stays until PRG-10 locks a platform rule that holds it, and that rule then replaces it (owner ruling L2, 2026-12-10)*. Tenant customization does not modify header fields. A tenant selects contracts through a separate Contract Binding record, and that record never varies what a contract means (the Three-level governance section; FND-ERR-016).
 
-**Canonical and metric contracts (FND-ERR-026).** A Canonical Contract and a Metric Contract hold no free text. The title of each is its short code (DEC-3fe389). The platform gives the code, and nobody chooses or changes it. The code is held beside the contract, not inside it.
+**Canonical and metric contracts (FND-ERR-026).** A Canonical Contract and a Metric Contract hold no free text. The title of each is its short code (DEC-3fe389). The platform gives the code, and nobody chooses or changes it. The code is held beside the contract, not inside it. The title is a label for people. No meaning is read from it, and every reference uses the UUID.
 
-The header of a Canonical Contract has two keys. Each key is required.
+The header is data inside the contract and is separate from the title. The header of a Canonical Contract has two keys. Each key is required.
 
 | Key | Type | Purpose |
 |---|---|---|
