@@ -110,6 +110,8 @@ The development machine of the `dev` environment is fully formalized. Every engi
 | PostgreSQL | `postgres:17.11-alpine` | 5435 | No init scripts are mounted; the container starts with an empty `bc_platform_dev`, and the platform schema is restored with `npm run db:restore:s3` (bc-core `docker-compose.yml`, comment lines 9-11 and volume comment) |
 | Redis | `redis:7.4.7-alpine` | 6379 | None |
 
+From bc-core 1569, `npm run db:restore:s3` needs `DATABASE_URL` in the shell. Start it as `node scripts/with-dev-secrets.mjs npm run db:restore:s3`. Without that login, the restore's served-build check refuses it.
+
 The active stack is `docker-compose.yml` (container `bc-postgres`, port 5435). On the development machine the containers are started through `~/bc-stack/up.sh`, which adds `mac-ports.yml` (127.0.0.1-only ports; compose project `bc-core`); see the workstation runbook ([Development Workstation: Mac Mini and Laptop](../development/dev-workstation-mac-mini.md)). The compose file alone publishes both ports on every interface. The former `docker-compose.redesign.yml` / `bc-postgres-redesign` instance is retired.
 
 Services running on the engineer's host:
